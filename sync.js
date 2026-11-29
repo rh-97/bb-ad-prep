@@ -3,7 +3,7 @@
 // its own data with QS.restore (union, newest wins, deletions remembered) and pushes the result back.
 // Nothing is sent anywhere until the user presses "Connect Google Drive".
 (function () {
-  var CLIENT_ID = "__GOOGLE_CLIENT_ID__";
+  var CLIENT_ID = "879854918841-odp538gagc9gfni314dpd14kng44r42n.apps.googleusercontent.com";
   var SCOPE = "https://www.googleapis.com/auth/drive.appdata";
   var FILE = "bbad-sync.json";
   var API = "https://www.googleapis.com/drive/v3/files", UP = "https://www.googleapis.com/upload/drive/v3/files";
@@ -183,7 +183,7 @@
           'Keep your progress in step across your phone and computer. Your data is stored in a hidden app folder in <b>your own</b> Google Drive — only this site can read it, and nobody else (including the site owner) can see it.') + '</p>' +
         '<div class="row-b">' + (on ? '<button class="btn primary" id="sync-now">Sync now</button><button class="btn" id="sync-off">Turn off sync</button>' : '<button class="btn primary" id="sync-on">Connect Google Drive</button>') +
         '<span class="bk-msg" id="sync-msg">' + (on ? (s.status === "synced" ? "Last synced " + ago(s.last) + (s.newData ? " — new data arrived; reload to see it." : ".") : s.msg) : (s.msg && s.status !== "off" ? s.msg : (s.msg === "Sync is off" ? "" : s.msg))) + '</span></div>' +
-        (on ? '<details class="sync-more"><summary>More</summary><p><button class="btn" id="sync-wipe">Turn off and delete the copy in Drive</button></p><p class="sync-note">Turning sync off keeps everything on this device. Signing in again later merges the data back.</p></details>' : '<p class="sync-note">Sign-in opens a Google window. You may see a notice that the app is in testing; continue to allow access to its own app data only.</p>');
+        (on ? '<details class="sync-more"><summary>More</summary><p><button class="btn" id="sync-wipe">Turn off and delete the copy in Drive</button></p><p class="sync-note">Turning sync off keeps everything on this device. Signing in again later merges the data back.</p></details>' : '<p class="sync-note">Sign-in opens a Google window. If Google shows a notice that the app is not verified, choose Advanced → Continue. The site only asks for its own app folder, not your files.</p>');
       var on1 = document.getElementById("sync-on"), now = document.getElementById("sync-now"), off = document.getElementById("sync-off"), wipe = document.getElementById("sync-wipe");
       if (on1) on1.onclick = function () { connect().then(function () { if (state.newData) setTimeout(function () { location.reload(); }, 800); }).catch(function () {}); };
       if (now) now.onclick = function () { (state.status === "reconnect" ? reconnect() : syncNow()).then(function () { if (state.newData) location.reload(); }).catch(function () {}); };
