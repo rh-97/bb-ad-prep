@@ -9,6 +9,12 @@
   "orientation": "any",
   "background_color": "#0b6b4f",
   "theme_color": "#0b6b4f",
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://rh-97.github.io/bb-ad-prep/manifest.webmanifest"
+    }
+  ],
   "icons": [
     {
       "src": "icons/icon-192.png",

@@ -94,6 +94,8 @@ h1, h2, h3 { font-family: var(--f-head); line-height: 1.15; text-wrap: balance; 
 .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
 .intro h1 { font-size: clamp(32px, 5vw, 48px); margin: 8px 0 12px; }
 .intro p { color: var(--muted); max-width: 60ch; margin: 0; }
+.install { margin-top: 16px; display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; font-size: 14px; color: var(--muted); }
+.install .btn { gap: 8px; }
 .actions { display: none; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
 @media (max-width: 760px) { .actions { display: flex; } } /* shortcuts only on phones, where the tests and chapters are far down */
 .btn { display: inline-flex; align-items: center; gap: 6px; font: 600 14px var(--f-body); padding: 10px 16px; border-radius: 8px; text-decoration: none; border: 1px solid var(--rule); color: var(--ink); background: var(--sheet); }
@@ -227,6 +229,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
       <div class="eyebrow">Bangladesh Bank · Assistant Director (ICT)</div>
       <h1>Study book and mock tests</h1>
       <p>9 ICT chapters, plus English, Bangla, GK, Analytical and Maths chapters with priority badges, worked examples and practice questions, and a mock-test builder that draws fresh timed or untimed tests from 2,338 questions.</p>
+      <div class="install" id="install" hidden></div>
       <div class="actions">
         <a class="btn primary" href="#tests">Mock tests</a>
         <a class="btn" href="#chapters">Browse chapters</a>
@@ -590,6 +593,25 @@ var QS = (function () {
     f.text().then(t => { const n = QS.restore(JSON.parse(t)); msg.textContent = n ? "Backup merged (" + n + " kinds of data updated). Reloading…" : "Backup loaded — nothing new in it. Reloading…"; setTimeout(() => location.reload(), 900); })
       .catch(() => { msg.textContent = "That file is not a BB AD Prep backup."; });
   };
+
+  // "Install app": shown only when this browser offers installation (Chrome/Edge on Android and desktop),
+  // with Safari steps on iPhone/iPad, and nothing when the site is already running as an installed app.
+  (function () {
+    const box = document.getElementById("install"); if (!box) return;
+    const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    if (standalone) return;
+    let deferred = null;
+    const show = html => { box.innerHTML = html; box.hidden = false; };
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault(); deferred = e;
+      show('<button class="btn primary" id="install-btn" type="button"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 2v8m0 0L4.8 6.8M8 10l3.2-3.2M2.5 12.5h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Install app</button><span>Opens full screen and works offline.</span>');
+      document.getElementById("install-btn").onclick = async () => { deferred.prompt(); const r = await deferred.userChoice; deferred = null; if (r.outcome === "accepted") show("<span>Installing… you will find <b>BB AD Prep</b> on your home screen.</span>"); };
+    });
+    window.addEventListener("appinstalled", () => show("<span>Installed ✓ — open <b>BB AD Prep</b> from your home screen or app list.</span>"));
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (ios) { show("<span>To install on iPhone/iPad: tap <b>Share</b> → <b>Add to Home Screen</b> in Safari.</span>"); return; }
+    if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(apps => { if (apps.length && !deferred) show("<span>The app is installed on this device — open <b>BB AD Prep</b> from your home screen.</span>"); }).catch(() => {});
+  })();
 
   // Last reading position per chapter: shown on each chapter card, and listed (newest first) in a folded "Continue reading" box.
   const spots = [];
