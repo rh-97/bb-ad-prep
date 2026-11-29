@@ -527,6 +527,26 @@ textarea { width: 100%; min-height: 90px; font: 13px var(--f-mono); background: 
 </ol>
 <hr>
 </div></details>
+<details class="card rev" open><summary><span class="k">Chapter 13</span> Software Engineering <a class="go" href="chapters/software-engineering.html">open chapter</a></summary><div class="prose"><ol>
+<li>&quot;Software engineering&quot; popularised at the NATO conference 1968 (software crisis). Software doesn&#39;t wear out; it deteriorates with change.</li>
+<li>SDLC: feasibility → requirements (SRS) → design → coding → testing → deployment → maintenance; maintenance costs the most.</li>
+<li>Waterfall = linear (Royce 1970); V-model pairs each phase with a test level; spiral = risk-driven (Boehm); prototype = unclear requirements; RAD = 60–90-day time-boxes.</li>
+<li>Agile Manifesto 2001: 4 values, 12 principles. Scrum: Product Owner, Scrum Master, Developers; sprint ≤ 1 month; daily scrum 15 min; review and retrospective.</li>
+<li>XP: pair programming, TDD, CI. Kanban: WIP limits. DevOps: CI/CD.</li>
+<li>Functional = what; non-functional = how well. Good SRS: correct, unambiguous, complete, consistent, verifiable, traceable. MoSCoW.</li>
+<li>Cohesion best = functional, worst = coincidental. Coupling best = data (or none), worst = content.</li>
+<li>UML: 14 diagrams, 7 structural + 7 behavioural; created by Booch, Rumbaugh, Jacobson; managed by OMG. Use-case «include» = always, «extend» = optional.</li>
+<li>Error → fault/defect → failure. Verification = right product build (static); validation = right product (dynamic).</li>
+<li>Unit → integration (stubs top-down, drivers bottom-up) → system → acceptance (alpha, beta).</li>
+<li>Black-box: EP, BVA; white-box: statement &lt; branch &lt; path coverage. Regression after changes; smoke = build check.</li>
+<li>Cyclomatic complexity V(G) = E − N + 2 = decisions + 1 = regions.</li>
+<li>FP = UFP × (0.65 + 0.01 ΣFᵢ); COCOMO organic E = 2.4 KLOC^1.05, T = 2.5 E^0.38; Brooks&#39;s law.</li>
+<li>PERT tₑ = (O + 4M + P)/6; critical path = longest path, zero slack.</li>
+<li>CMMI levels: Initial, Managed, Defined, Quantitatively Managed, Optimizing.</li>
+<li>Maintenance: corrective, adaptive, perfective (largest), preventive. Availability = MTTF/(MTTF + MTTR); MTBF = MTTF + MTTR.</li>
+</ol>
+<hr>
+</div></details>
 <details class="card rev" open><summary><span class="k">Chapter 17</span> Cyber Security <a class="go" href="chapters/cyber-security.html">open chapter</a></summary><div class="prose"><ol>
 <li><strong>CIA triad</strong> = Confidentiality, Integrity, Availability; <strong>AAA</strong> = Authentication, Authorization, Accounting.</li>
 <li><strong>Non-repudiation</strong> is provided by <strong>digital signatures</strong>.</li>
@@ -593,6 +613,29 @@ textarea { width: 100%; min-height: 90px; font: 13px var(--f-mono); background: 
 <li><strong>Stuxnet</strong> (2010) attacked industrial control systems; <strong>Mirai</strong> (2016) was an IoT botnet.</li>
 <li><strong>Shor&#39;s algorithm</strong> threatens RSA and ECC; NIST published post-quantum standards in <strong>2024</strong>.</li>
 <li><strong>Bell–LaPadula</strong> protects confidentiality (no read up, no write down); <strong>Biba</strong> protects integrity.</li>
+</ol>
+<hr>
+</div></details>
+<details class="card rev" open><summary><span class="k">Chapter 25</span> Artificial Intelligence <a class="go" href="chapters/artificial-intelligence.html">open chapter</a></summary><div class="prose"><ol>
+<li>Turing test 1950; &quot;AI&quot; coined by John McCarthy, Dartmouth 1956; LISP 1958; Prolog 1972; ELIZA 1966.</li>
+<li>Deep Blue beat Kasparov 1997; Watson won Jeopardy! 2011; AlphaGo beat Lee Sedol 2016; transformer 2017; ChatGPT November 2022.</li>
+<li>PEAS = Performance, Environment, Actuators, Sensors. Agent types: simple reflex → model-based → goal-based → utility-based → learning.</li>
+<li>BFS = queue, optimal for equal costs, O(b^d) memory; DFS = stack, O(bm) memory, not optimal; IDDFS combines both.</li>
+<li>A*: f(n) = g(n) + h(n); optimal when h is admissible (never overestimates). Greedy uses h(n) only.</li>
+<li>Minimax for two-player games; alpha–beta gives the same answer and can search about twice as deep.</li>
+<li>Hill climbing gets stuck in local maxima; simulated annealing accepts some worse moves; genetic algorithms use selection, crossover, mutation.</li>
+<li>Expert system = knowledge base + inference engine; MYCIN (medical), DENDRAL (first). Forward chaining = data-driven; backward = goal-driven (Prolog).</li>
+<li>Fuzzy logic: truth between 0 and 1 (Zadeh, 1965). Bayes: P(A|B) = P(B|A)P(A)/P(B).</li>
+<li>Supervised (labels), unsupervised (no labels: k-means, PCA, Apriori), reinforcement (rewards; Q-learning).</li>
+<li>Logistic regression is a classification method; k-NN is lazy learning; random forest = bagging; XGBoost = boosting; SVM uses kernels.</li>
+<li>Precision = TP/(TP+FP); recall = TP/(TP+FN); F1 = harmonic mean; accuracy misleads on imbalanced data.</li>
+<li>Overfitting = high variance (fix: regularisation, dropout, more data); underfitting = high bias.</li>
+<li>Perceptron (1958) can&#39;t learn XOR (Minsky &amp; Papert 1969); backpropagation + gradient descent train deep nets.</li>
+<li>ReLU for hidden layers; softmax for multi-class output; sigmoid(0) = 0.5.</li>
+<li>CNN = images; RNN/LSTM = sequences; transformer = self-attention; GAN = generator vs discriminator.</li>
+<li>GPT = Generative Pre-trained Transformer; BERT = Bidirectional Encoder Representations from Transformers.</li>
+<li>Hallucination = confident false output; RAG grounds answers in retrieved documents.</li>
+<li>Banking uses: fraud detection, AML monitoring, credit scoring, chatbots, e-KYC face matching, robo-advisors. Risks: bias, black boxes (use XAI), privacy, model drift, deepfakes.</li>
 </ol>
 <hr>
 </div></details>

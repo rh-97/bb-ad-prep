@@ -1,0 +1,1272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0b6b4f">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/icon-32.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BB AD Prep">
+<script>
+// Theme switch: Auto (follow the device) → Light → Dark. Runs in <head> so the saved theme applies before the page draws.
+(function () {
+  var KEY = "bbad-theme", root = document.documentElement;
+  function saved() { try { return localStorage.getItem(KEY) || "auto"; } catch (e) { return "auto"; } }
+  function apply(t) { if (t === "light" || t === "dark") root.setAttribute("data-theme", t); else root.removeAttribute("data-theme"); }
+  apply(saved());
+  var ICON = {
+    auto: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg>',
+    light: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></g></svg>',
+    dark: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z" fill="currentColor"/></svg>'
+  };
+  var NEXT = { auto: "light", light: "dark", dark: "auto" }, NAME = { auto: "Auto (device)", light: "Light", dark: "Dark" };
+  function mount() {
+    var host = document.querySelector(".bar-in, .top .wrap, .top .in");
+    if (!host || document.getElementById("theme-btn")) return;
+    var b = document.createElement("button");
+    b.id = "theme-btn"; b.type = "button";
+    b.style.cssText = "flex:none;display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid var(--rule);background:var(--sheet);color:var(--muted);cursor:pointer;margin-left:4px";
+    function show() { var t = saved(); b.innerHTML = ICON[t]; b.title = "Theme: " + NAME[t] + " — click to change"; b.setAttribute("aria-label", "Theme: " + NAME[t] + ". Change theme"); }
+    b.onclick = function () { var t = NEXT[saved()]; try { localStorage.setItem(KEY, t); } catch (e) {} apply(t); show(); };
+    b.onmouseenter = function () { b.style.color = "var(--ink)"; }; b.onmouseleave = function () { b.style.color = "var(--muted)"; };
+    show(); host.appendChild(b);
+    // Trash button: opens the trash page; a small number shows how many items are waiting there.
+    if (!document.getElementById("trash-btn")) {
+      var t = document.createElement("a"); t.id = "trash-btn"; t.href = (/\/chapters\//.test(location.pathname) ? "../" : "") + "trash.html";
+      t.style.cssText = b.style.cssText + ";position:relative;text-decoration:none";
+      var ICON_T = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 4h11M6 4V2.6h4V4M4 4l.7 9.4h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      var paint = function () {
+        var n = 0; try { var cut = Date.now() - 7 * 864e5; n = (JSON.parse(localStorage.getItem("bbad-trash") || "[]") || []).filter(function (x) { return x && x.at > cut; }).length; } catch (e) {}
+        t.title = n ? "Trash: " + n + " item" + (n > 1 ? "s" : "") + " (kept for 7 days)" : "Trash"; t.setAttribute("aria-label", t.title);
+        t.innerHTML = ICON_T + (n ? '<span style="position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--accent);color:var(--sheet);font:700 10px/16px system-ui;text-align:center">' + (n > 99 ? "99+" : n) + '</span>' : '');
+      };
+      paint(); window.addEventListener("bbad-trash-changed", paint); window.addEventListener("storage", function (e) { if (e.key === "bbad-trash") paint(); });
+      t.onmouseenter = function () { t.style.color = "var(--ink)"; }; t.onmouseleave = function () { t.style.color = "var(--muted)"; };
+      host.insertBefore(t, b);
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Artificial Intelligence Study Notes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Bengali:wght@400;600&display=swap">
+<style>
+html, body { margin: 0; } [hidden] { display: none !important; } html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Layout: a study-book reader. Sticky bar, contents rail on wide screens (drawer on phones), one readable column. */
+:root {
+  --paper: #fbfcfb; --sheet: #ffffff; --ink: #18211d; --muted: #5a6761; --rule: #d9e1dc; --soft: #eef3f0;
+  --accent: #0b6b4f; --accent-soft: #dcefe7;
+  --must: #b4232c; --must-soft: #fbe4e5; --imp: #9a5b00; --imp-soft: #fbedd4; --opt: #5a6761; --opt-soft: #eceff0;
+  --code-bg: #f2f5f3; --mark: #fff2a8;
+  --f-body: "IBM Plex Sans", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-head: "IBM Plex Sans Condensed", "IBM Plex Sans", "Noto Sans Bengali", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px) + 10px); }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.62; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--sheet); }
+a { color: var(--accent); }
+.prose a { overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--sheet); border-bottom: 1px solid var(--rule);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px; }
+.bar-in { max-width: 2400px; margin: 0 auto; display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
+.bar .crumb { font-family: var(--f-head); font-weight: 600; font-size: 15px; letter-spacing: .01em; flex: 1 1 200px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .crumb small { color: var(--muted); font-weight: 500; margin-right: 6px; letter-spacing: .06em; text-transform: uppercase; font-size: 11.5px; }
+.btn { font: 600 13px var(--f-body); border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 6px; padding: 6px 11px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.seg button { font: 600 12.5px var(--f-body); border: 0; background: transparent; color: var(--muted); padding: 6px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.progress { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--accent); width: 0; }
+
+.layout { max-width: 2400px; margin: 0 auto; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 80px; }
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 70px); align-self: start; max-height: calc(100vh - 90px); overflow: auto; font-size: 13.5px; line-height: 1.4; padding-right: 6px; }
+.toc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.toc h2 { font: 600 11.5px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; flex: 1; }
+.linkbtn { font: 600 12px var(--f-body); color: var(--accent); background: none; border: 0; padding: 4px 2px; cursor: pointer; }
+.linkbtn:hover { text-decoration: underline; }
+.gh { display: flex; align-items: flex-start; }
+.gh a { flex: 1; min-width: 0; }
+.tw, .tw-gap { flex: none; width: 24px; height: 26px; }
+.tw { border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 5px; display: grid; place-items: center; padding: 0; }
+.tw:hover { background: var(--soft); color: var(--ink); }
+.tw svg { width: 10px; height: 10px; transition: transform .15s ease; }
+.tw[aria-expanded="true"] svg { transform: rotate(90deg); }
+.layout.toc-off { grid-template-columns: minmax(0, 1fr); }
+.layout.toc-off .toc { display: none; }
+.layout.toc-off main { margin: 0 auto; }
+.totop { position: fixed; z-index: 15; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,.12); display: grid; place-items: center; font-size: 18px; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; }
+.toc a { display: flex; gap: 6px; align-items: baseline; text-decoration: none; color: var(--ink); padding: 4px 8px; border-radius: 5px; border-left: 2px solid transparent; }
+.toc a:hover { background: var(--soft); }
+.toc a.on { background: var(--accent-soft); border-left-color: var(--accent); }
+.toc .l3 a { padding-left: 32px; color: var(--muted); font-size: 12.5px; }
+.toc .l3.top a { padding-left: 8px; }
+.toc .sub { margin: 1px 0 4px; }
+.toc .l3 a.on { color: var(--ink); }
+.toc .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; transform: translateY(-1px); }
+.dot.must { background: var(--must); } .dot.imp { background: var(--imp); } .dot.opt { background: var(--opt); opacity: .6; }
+.toc li.hide { display: none; }
+
+main { min-width: 0; }
+.hero { border-bottom: 1px solid var(--rule); padding-bottom: 20px; margin-bottom: 8px; }
+.hero .eyebrow { font: 600 12px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.hero h1 { font-family: var(--f-head); font-weight: 700; font-size: clamp(30px, 5vw, 44px); line-height: 1.08; margin: 6px 0 14px; text-wrap: balance; }
+.hero .stats { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hero .stats b { color: var(--ink); }
+.resume { margin-top: 14px; display: none; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; background: var(--soft); border-radius: 8px; padding: 10px 12px; }
+.resume.show { display: flex; }
+
+.sec[hidden] { display: none !important; }
+.prose h2, .prose h3, .prose h4 { font-family: var(--f-head); line-height: 1.2; text-wrap: balance; }
+.prose h2 { font-size: 27px; font-weight: 700; margin: 52px 0 14px; padding-top: 18px; border-top: 2px solid var(--ink); }
+.prose h3 { font-size: 21px; font-weight: 600; margin: 36px 0 10px; }
+.prose h4 { font-size: 17.5px; font-weight: 600; margin: 26px 0 8px; }
+.prose p, .prose li { max-width: 125ch; }
+@media (min-width: 1100px) { .mcq-opts { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1700px) { body { font-size: 17px; } .prose h2 { font-size: 30px; } }
+@media (min-width: 1000px) { .bar, .layout { padding-left: max(16px, env(safe-area-inset-left, 0px), 4vw); padding-right: max(16px, env(safe-area-inset-right, 0px), 4vw); } }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose li + li { margin-top: 3px; }
+.prose blockquote { margin: 18px 0; padding: 12px 16px; background: var(--soft); border-radius: 8px; color: var(--ink); }
+.prose blockquote p { margin: 6px 0; }
+.prose hr { border: 0; border-top: 1px solid var(--rule); margin: 30px 0; }
+.prose code { font-family: var(--f-mono); font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.prose pre { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+.prose pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.tbl { overflow-x: auto; margin: 16px 0; border: 1px solid var(--rule); border-radius: 8px; }
+.prose table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+.prose th { background: var(--soft); font-weight: 600; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose td { font-variant-numeric: tabular-nums; }
+
+.badge { display: inline-block; font: 600 11.5px/1.5 var(--f-body); letter-spacing: .02em; padding: 1px 8px; border-radius: 99px; vertical-align: 3px; white-space: nowrap; margin-left: 4px; }
+p > .badge:first-child, li > .badge:first-child { margin-left: 0; margin-right: 4px; vertical-align: 1px; }
+.badge.must { color: var(--must); background: var(--must-soft); }
+.badge.imp { color: var(--imp); background: var(--imp-soft); }
+.badge.opt { color: var(--opt); background: var(--opt-soft); }
+.mcq { border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; margin: 12px 0; background: var(--sheet); }
+.mcq-q { margin: 0 0 10px; }
+.mcq-opts { display: grid; gap: 6px; }
+.mcq-o { display: flex; gap: 10px; align-items: baseline; text-align: left; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+.mcq-o:hover { border-color: var(--accent); }
+.mcq-o:disabled { cursor: default; }
+.mcq-l { font: 600 12px var(--f-mono); width: 22px; height: 22px; flex: none; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 50%; }
+.mcq-o.right { border-color: var(--accent); background: var(--accent-soft); }
+.mcq-o.right .mcq-l { background: var(--accent); color: var(--sheet); border-color: var(--accent); }
+.mcq-o.wrong { border-color: var(--must); background: var(--must-soft); }
+.mcq-o.wrong .mcq-l { background: var(--must); color: var(--sheet); border-color: var(--must); }
+.mcq-e { margin: 10px 0 0; font-size: 14.5px; color: var(--muted); }
+.mcq-e b { color: var(--ink); }
+.mcq-report { display: inline-block; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+.mcq-report:hover { color: var(--accent); }
+.suggest { margin: 28px 0 8px; padding: 12px 14px; border: 1px dashed var(--rule); border-radius: 10px; font-size: 14px; color: var(--muted); }
+.suggest a { color: var(--accent); font-weight: 600; }
+.mcq-bar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px)); z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--soft); border-radius: 8px; padding: 8px 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.guide { border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); margin: 18px 0; }
+.guide > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 10px 14px; font-weight: 600; }
+.guide > summary::-webkit-details-marker { display: none; }
+.guide > summary::before { content: "▸"; font-size: 12px; color: var(--muted); transition: transform .15s; }
+.guide[open] > summary::before { transform: rotate(90deg); }
+.guide > summary .g-h { font-weight: 400; font-size: 13px; color: var(--muted); }
+.guide[open] > summary .g-h { display: none; }
+.guide > summary:hover { color: var(--accent); }
+.guide > .sec { padding: 0 16px 6px; }
+.guide > .sec:first-of-type > h2 { margin-top: 8px; border-top: 0; padding-top: 0; }
+.filter-note { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+.homelink { font: 600 13px var(--f-body); color: var(--accent); text-decoration: none; padding: 6px 4px; white-space: nowrap; }
+.homelink:hover { text-decoration: underline; }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.pager a { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 8px; text-decoration: none; color: var(--ink); min-width: 0; }
+.pager a:hover { border-color: var(--accent); }
+.pager small { color: var(--muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.pager .next { text-align: right; grid-column: 2; }
+body.drawer-open { overflow: hidden; }
+@media (max-width: 600px) { .pager { grid-template-columns: 1fr; } .pager .next { grid-column: 1; } }
+.tocbtn { display: inline-flex; align-items: center; gap: 6px; }
+.tocbtn svg { width: 14px; height: 14px; }
+.scrim { display: none; }
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 20px 70px; }
+  .layout.toc-off .toc { display: block; }
+  .toc a { padding-block: 7px; }
+  .toc { position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: min(86vw, 340px); align-self: stretch; height: 100vh; height: 100dvh; max-height: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--sheet); border-right: 1px solid var(--rule);
+    padding: calc(env(safe-area-inset-top, 0px) + 16px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px) max(14px, env(safe-area-inset-left, 0px)); transform: translateX(-105%); transition: transform .2s ease; }
+  .toc.open { transform: none; box-shadow: 0 0 40px rgba(0,0,0,.25); }
+  .scrim.open { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.35); }
+  .prose h2 { font-size: 23px; } .prose h3 { font-size: 19px; }
+  body { font-size: 15.5px; }
+}
+@media (max-width: 600px) {
+  .bar { padding-block: 8px; }
+  .bar-in { gap: 8px; }
+  .bar .crumb { flex: 1 1 0; font-size: 14px; }
+  .seg { order: 3; width: 100%; }
+  .seg button { flex: 1; padding: 8px 4px; font-size: 12.5px; }
+  .layout { padding-block: 16px 90px; }
+  .hero h1 { font-size: 28px; }
+  .hero .stats { font-size: 12.5px; gap: 4px 12px; }
+  .prose h2 { font-size: 21px; margin-top: 40px; }
+  .prose h3 { font-size: 18px; margin-top: 28px; }
+  .prose h4 { font-size: 16px; }
+  .prose ul, .prose ol { padding-left: 1.15em; }
+  .prose blockquote { padding: 10px 12px; }
+  .prose pre { font-size: 12.5px; padding: 10px; margin-inline: -4px; }
+  .prose table { font-size: 13px; }
+  .prose th, .prose td { padding: 6px 8px; }
+  .badge { font-size: 11px; padding: 1px 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .toc, .tw svg { transition: none; } html { scroll-behavior: auto; } }
+</style>
+
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="homelink" href="../index.html" title="Back to the home page">← Home</a><button class="btn tocbtn" id="tocbtn" aria-controls="toc" aria-expanded="false" title="Show or hide the contents"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 3.5h10M2 7h10M2 10.5h10" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>Contents</button>
+    <div class="crumb"><small>Ch 25</small>Artificial Intelligence</div>
+    <div class="seg" role="group" aria-label="Show sections by priority">
+      <button id="f3" data-f="3" aria-pressed="false">★★★ only</button>
+      <button id="f2" data-f="2" aria-pressed="false">★★★ + ★★</button>
+      <button id="f1" data-f="1" aria-pressed="true">All</button>
+    </div>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+  <nav class="toc" id="toc" aria-label="Chapter contents">
+    <div class="toc-head"><h2>Contents</h2><button class="linkbtn" id="exp-all">Expand all</button><button class="linkbtn" id="col-all">Collapse all</button></div>
+    <ol><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#1-introduction-to-ai"><span class="dot must"></span><span>1. Introduction to AI</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#2-intelligent-agents"><span class="dot imp"></span><span>2. Intelligent Agents</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#3-problem-solving-by-search"><span class="dot must"></span><span>3. Problem Solving by Search</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#4-knowledge-representation-reasoning-and-expert-systems"><span class="dot imp"></span><span>4. Knowledge Representation, Reasoning and Expert Systems</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg5" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#5-machine-learning"><span class="dot must"></span><span>5. Machine Learning</span></a></div><ol class="sub" id="tg5" hidden><li class="l3"><a href="#5-1-types-of-learning"><span class="dot" style="background:transparent"></span><span>5.1 Types of learning</span></a></li><li class="l3"><a href="#5-2-common-algorithms"><span class="dot" style="background:transparent"></span><span>5.2 Common algorithms</span></a></li><li class="l3"><a href="#5-3-training-and-evaluation"><span class="dot" style="background:transparent"></span><span>5.3 Training and evaluation</span></a></li><li class="l3"><a href="#5-4-confusion-matrix-and-metrics"><span class="dot" style="background:transparent"></span><span>5.4 Confusion matrix and metrics</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#6-neural-networks-and-deep-learning"><span class="dot must"></span><span>6. Neural Networks and Deep Learning</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#7-natural-language-processing-and-generative-ai"><span class="dot imp"></span><span>7. Natural Language Processing and Generative AI</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#8-ai-in-banking-ethics-and-governance"><span class="dot must"></span><span>8. AI in Banking, Ethics and Governance</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#9-key-differences"><span class="dot must"></span><span>9. Key Differences</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#10-quick-revision"><span class="dot must"></span><span>10. Quick Revision</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#11-study-plan"><span class="dot imp"></span><span>11. Study Plan</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#sources-and-further-reading"><span class="dot" style="background:transparent"></span><span>Sources and Further Reading</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg13" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#mcq-practice"><span class="dot" style="background:transparent"></span><span>MCQ practice (30)</span></a></div><ol class="sub" id="tg13" hidden><li class="l3"><a href="#mcq-agents-history"><span class="dot" style="background:transparent"></span><span>Agents &amp; history</span></a></li><li class="l3"><a href="#mcq-knowledge-reasoning"><span class="dot" style="background:transparent"></span><span>Knowledge &amp; reasoning</span></a></li><li class="l3"><a href="#mcq-neural-nets-nlp-banking"><span class="dot" style="background:transparent"></span><span>Neural nets, NLP &amp; banking</span></a></li><li class="l3"><a href="#mcq-machine-learning"><span class="dot" style="background:transparent"></span><span>Machine learning</span></a></li></ol></li></ol>
+  </nav>
+  <main class="prose" id="main">
+    <div class="hero">
+      <div class="eyebrow">Bangladesh Bank AD (ICT) · Study book</div>
+      <h1>Artificial Intelligence</h1>
+      <div class="stats"><span><b>18</b> sections</span><span><b>7</b> ★★★ Must-know</span><span><b>4</b> ★★ Important</span><span><b>0</b> ★ Optional</span><span>about <b>20</b> min to read</span></div>
+      <div class="resume" id="resume"><span id="resume-text"></span><button class="btn" id="resume-go">Continue</button></div>
+      <p class="filter-note" id="filter-note" hidden></p>
+    </div>
+    <details class="guide guide-top"><summary><span class="g-t">About this chapter and how to use it</span><span class="g-h">click to show</span></summary><section class="sec" data-id="intro" data-rank="0"><blockquote>
+<p><strong>Bangladesh Bank AD (ICT) Written Preparation — Study Book</strong></p>
+<p>Syllabus topics: 25.1 Introduction to AI · 25.2 Intelligent Agents · 25.3 Search · 25.4 Knowledge Representation and Expert Systems · 25.5 Machine Learning · 25.6 Neural Networks and Deep Learning · 25.7 Natural Language Processing and Generative AI · 25.8 AI in Banking.</p>
+<p>This chapter is <strong>MCQ-focused</strong>: definitions, milestones, algorithm facts, the maths of the confusion matrix and a few short numericals (entropy, Bayes, A*) that bank and BPSC IT papers ask. Every numerical answer was checked by computation.</p>
+<p>Every section carries a <strong>priority badge</strong>.</p>
+</blockquote>
+<hr>
+</section>
+<section class="sec" data-id="how-to-use-this-chapter" data-rank="0"><h2 id="how-to-use-this-chapter" data-label="How to use this chapter">How to use this chapter</h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Question type</th>
+<th>How often</th>
+<th>Section</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Who/when: Turing test, Dartmouth 1956, Deep Blue, AlphaGo, ChatGPT, transformer</td>
+<td>Every paper</td>
+<td>§1</td>
+</tr>
+<tr>
+<td>Supervised vs unsupervised vs reinforcement; which algorithm is which</td>
+<td>Every paper</td>
+<td>§5</td>
+</tr>
+<tr>
+<td>Precision, recall, F1, accuracy from a confusion matrix</td>
+<td>Often</td>
+<td>§5.4</td>
+</tr>
+<tr>
+<td>BFS/DFS/A*/minimax/alpha-beta facts</td>
+<td>Often</td>
+<td>§3</td>
+</tr>
+<tr>
+<td>Neural networks: perceptron, activation functions, CNN/RNN/LSTM/transformer</td>
+<td>Often</td>
+<td>§6</td>
+</tr>
+<tr>
+<td>Expert systems, fuzzy logic, forward/backward chaining</td>
+<td>Sometimes</td>
+<td>§4</td>
+</tr>
+<tr>
+<td>NLP, LLMs, hallucination, AI in banking (fraud, credit scoring, chatbots)</td>
+<td>Increasingly common</td>
+<td>§7–§8</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="priority-badges" data-rank="0"><h3 id="priority-badges" data-label="Priority badges">Priority badges</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Badge</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong><span class="badge must">★★★ Must-know</span></strong></td>
+<td>Asked very often</td>
+</tr>
+<tr>
+<td><strong><span class="badge imp">★★ Important</span></strong></td>
+<td>Asked regularly</td>
+</tr>
+<tr>
+<td><strong><span class="badge opt">★ Optional</span></strong></td>
+<td>Asked rarely</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+</details>
+<section class="sec" data-id="1-introduction-to-ai" data-rank="3"><h2 id="1-introduction-to-ai" data-label="1. Introduction to AI">1. Introduction to AI <span class="badge must">★★★ Must-know</span></h2><ul>
+<li><strong>Artificial Intelligence (AI):</strong> making machines perform tasks that normally need human intelligence — learning, reasoning, perception, language understanding and decision-making.</li>
+<li><strong>John McCarthy</strong> coined the term &quot;Artificial Intelligence&quot; for the <strong>Dartmouth workshop (1956)</strong>, the birth of AI as a field. He also created <strong>LISP</strong> (1958). Other founders: Marvin Minsky, Claude Shannon, Nathaniel Rochester.</li>
+<li><strong>Alan Turing</strong>, <em>Computing Machinery and Intelligence</em> (<strong>1950</strong>), proposed the <strong>Turing test</strong> (the &quot;imitation game&quot;): a machine passes if a human judge, chatting by text, cannot reliably tell it from a human.</li>
+<li><strong>Chinese Room</strong> argument (John Searle, 1980): passing the test by manipulating symbols does not prove understanding.</li>
+<li><strong>Strong vs weak AI:</strong> weak (<strong>narrow</strong>, ANI) AI does one task (chess, spam filtering, voice assistants) — all AI today. Strong AI / <strong>AGI</strong> would match human intelligence across tasks; <strong>ASI</strong> would exceed it (hypothetical).</li>
+<li><strong>By capability (common textbook list):</strong> reactive machines → limited memory → theory of mind → self-aware.</li>
+<li><strong>Milestones</strong></li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Year</th>
+<th>Event</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1950</td>
+<td>Turing test proposed</td>
+</tr>
+<tr>
+<td>1956</td>
+<td>Dartmouth workshop; term &quot;AI&quot;</td>
+</tr>
+<tr>
+<td>1958</td>
+<td>Rosenblatt&#39;s <strong>perceptron</strong>; McCarthy&#39;s LISP</td>
+</tr>
+<tr>
+<td>1966</td>
+<td><strong>ELIZA</strong>, early chatbot (Joseph Weizenbaum)</td>
+</tr>
+<tr>
+<td>1970s, late 1980s</td>
+<td>&quot;<strong>AI winters</strong>&quot;: funding cut after over-promising</td>
+</tr>
+<tr>
+<td>1972</td>
+<td><strong>Prolog</strong> (logic programming language)</td>
+</tr>
+<tr>
+<td>1997</td>
+<td>IBM <strong>Deep Blue</strong> beats chess champion Garry Kasparov</td>
+</tr>
+<tr>
+<td>2011</td>
+<td>IBM <strong>Watson</strong> wins <em>Jeopardy!</em></td>
+</tr>
+<tr>
+<td>2012</td>
+<td><strong>AlexNet</strong> (deep CNN) wins ImageNet — start of the deep-learning boom</td>
+</tr>
+<tr>
+<td>2016</td>
+<td>DeepMind&#39;s <strong>AlphaGo</strong> beats Go champion Lee Sedol</td>
+</tr>
+<tr>
+<td>2017</td>
+<td>Google&#39;s &quot;Attention Is All You Need&quot; introduces the <strong>transformer</strong></td>
+</tr>
+<tr>
+<td>2022 (Nov)</td>
+<td>OpenAI releases <strong>ChatGPT</strong></td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Programming languages for AI:</strong> <strong>Python</strong> (most used today), LISP and Prolog (classic), R (statistics), Java/C++ (production systems).</li>
+<li><strong>Branches:</strong> machine learning, deep learning, natural language processing (NLP), computer vision, robotics, expert systems, speech recognition, planning.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="2-intelligent-agents" data-rank="2"><h2 id="2-intelligent-agents" data-label="2. Intelligent Agents">2. Intelligent Agents <span class="badge imp">★★ Important</span></h2><ul>
+<li>An <strong>agent</strong> perceives its <strong>environment</strong> through <strong>sensors</strong> and acts on it through <strong>actuators</strong>. A <strong>rational agent</strong> chooses the action expected to maximise its performance measure.</li>
+<li><strong>PEAS</strong> describes an agent&#39;s task: <strong>P</strong>erformance measure, <strong>E</strong>nvironment, <strong>A</strong>ctuators, <strong>S</strong>ensors. (Self-driving car: safety/time/legality; roads/traffic; steering/brake; cameras/LIDAR/GPS.)</li>
+<li><strong>Agent types (simplest → most capable):</strong><ol>
+<li><strong>Simple reflex</strong> — condition–action rules on the current percept only (thermostat).</li>
+<li><strong>Model-based reflex</strong> — keeps an internal model of the world (handles partial observability).</li>
+<li><strong>Goal-based</strong> — chooses actions that reach a goal (needs search/planning).</li>
+<li><strong>Utility-based</strong> — chooses the action with the highest utility (&quot;how good&quot;), not just goal/no goal.</li>
+<li><strong>Learning agent</strong> — improves from experience (learning element, critic, performance element, problem generator).</li>
+</ol>
+</li>
+<li><strong>Environment properties:</strong> fully vs partially observable · deterministic vs stochastic · episodic vs sequential · static vs dynamic · discrete vs continuous · single vs multi-agent. Chess with a clock: fully observable, deterministic, sequential, semi-dynamic, discrete, multi-agent. Taxi driving: partially observable, stochastic, sequential, dynamic, continuous, multi-agent.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="3-problem-solving-by-search" data-rank="3"><h2 id="3-problem-solving-by-search" data-label="3. Problem Solving by Search">3. Problem Solving by Search <span class="badge must">★★★ Must-know</span></h2><p><strong>Notation:</strong> b = branching factor, d = depth of the shallowest goal, m = maximum depth.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Data structure</th>
+<th>Complete?</th>
+<th>Optimal?</th>
+<th>Time</th>
+<th>Space</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Breadth-first (BFS)</strong></td>
+<td>Queue (FIFO)</td>
+<td>Yes (finite b)</td>
+<td>Yes if all step costs equal</td>
+<td>O(b^d)</td>
+<td>O(b^d)</td>
+</tr>
+<tr>
+<td><strong>Depth-first (DFS)</strong></td>
+<td>Stack (LIFO)</td>
+<td>No (infinite paths)</td>
+<td>No</td>
+<td>O(b^m)</td>
+<td><strong>O(bm)</strong> — very little memory</td>
+</tr>
+<tr>
+<td><strong>Uniform-cost (UCS)</strong></td>
+<td>Priority queue by path cost g(n)</td>
+<td>Yes</td>
+<td><strong>Yes</strong></td>
+<td>depends on costs</td>
+<td>same</td>
+</tr>
+<tr>
+<td><strong>Depth-limited</strong></td>
+<td>Stack, depth cut-off l</td>
+<td>No (if l &lt; d)</td>
+<td>No</td>
+<td>O(b^l)</td>
+<td>O(bl)</td>
+</tr>
+<tr>
+<td><strong>Iterative deepening (IDDFS)</strong></td>
+<td>Repeated DFS with l = 0, 1, 2…</td>
+<td>Yes</td>
+<td>Yes (equal costs)</td>
+<td>O(b^d)</td>
+<td>O(bd)</td>
+</tr>
+<tr>
+<td><strong>Bidirectional</strong></td>
+<td>Two BFS meeting in the middle</td>
+<td>Yes</td>
+<td>Yes (equal costs)</td>
+<td>O(b^(d/2))</td>
+<td>O(b^(d/2))</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>These are <strong>uninformed (blind)</strong> searches: no knowledge of how close a state is to the goal.</li>
+<li><strong>Informed (heuristic) search</strong> uses a heuristic h(n) = estimated cost from n to the goal.<ul>
+<li><strong>Greedy best-first:</strong> expand the node with the lowest <strong>h(n)</strong>. Fast, but neither complete nor optimal.</li>
+<li><strong>A*</strong>: expand the node with the lowest <strong>f(n) = g(n) + h(n)</strong> (cost so far + estimated cost to go). A* is <strong>optimal if h is admissible</strong> (never overestimates the true cost) — for graph search, h must also be <strong>consistent</strong> (monotone).</li>
+<li><em>Worked example:</em> node X has g = 4 (cost from start) and h = 6; node Y has g = 7 and h = 2. A* expands <strong>Y</strong> first (f = 9 &lt; 10); greedy best-first also picks Y (h = 2 &lt; 6).</li>
+</ul>
+</li>
+<li><strong>Local search</strong> keeps only the current state:<ul>
+<li><strong>Hill climbing</strong> moves to the best neighbour; gets stuck on <strong>local maxima</strong>, <strong>plateaus</strong> and <strong>ridges</strong>. Fixes: random restarts, sideways moves.</li>
+<li><strong>Simulated annealing</strong> sometimes accepts worse moves, with a probability that falls as the &quot;temperature&quot; cools — escapes local maxima.</li>
+<li><strong>Genetic algorithms</strong>: a population evolves by <strong>selection, crossover and mutation</strong>; fitness function scores each individual.</li>
+</ul>
+</li>
+<li><strong>Adversarial search (games):</strong><ul>
+<li><strong>Minimax</strong>: MAX picks the highest value, MIN the lowest, assuming both play perfectly. Time O(b^m).</li>
+<li><strong>Alpha–beta pruning</strong> skips branches that cannot change the decision; <strong>same result as minimax</strong>, and with perfect move ordering it needs only about <strong>O(b^(m/2))</strong> — it can search roughly twice as deep. (For b = 10, depth 4: 10⁴ = 10,000 leaves for minimax vs about 10² = 100 with ideal ordering.)</li>
+</ul>
+</li>
+<li><strong>Constraint satisfaction problems (CSP):</strong> variables, domains, constraints (map colouring, Sudoku); solved by backtracking with heuristics such as minimum remaining values.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="4-knowledge-representation-reasoning-and-expert-systems" data-rank="2"><h2 id="4-knowledge-representation-reasoning-and-expert-systems" data-label="4. Knowledge Representation, Reasoning and Expert Systems">4. Knowledge Representation, Reasoning and Expert Systems <span class="badge imp">★★ Important</span></h2><ul>
+<li><strong>Propositional logic:</strong> statements that are true/false joined by ¬, ∧, ∨, →, ↔. <strong>First-order (predicate) logic</strong> adds objects, predicates and quantifiers <strong>∀ (for all)</strong> and <strong>∃ (there exists)</strong>.<ul>
+<li><em>Example:</em> &quot;Every banker is honest&quot; → ∀x Banker(x) → Honest(x).</li>
+</ul>
+</li>
+<li><strong>Inference rules:</strong> <strong>modus ponens</strong> (P → Q, P ⊢ Q); modus tollens (P → Q, ¬Q ⊢ ¬P). <strong>Resolution</strong> is a complete refutation method used in theorem provers and Prolog.</li>
+<li><strong>Forward chaining</strong> (data-driven): start from known facts, apply rules until the goal appears — used in production systems and monitoring. <strong>Backward chaining</strong> (goal-driven): start from the goal and work back to facts — used in <strong>Prolog</strong> and diagnosis.</li>
+<li><strong>Other representations:</strong> <strong>semantic networks</strong> (nodes and labelled links, &quot;is-a&quot; inheritance), <strong>frames</strong> (slots and fillers, Minsky), <strong>scripts</strong> (stereotyped event sequences), <strong>ontologies</strong>, production rules (IF–THEN).</li>
+<li><strong>Expert system:</strong> a program that copies a human expert&#39;s decision-making in a narrow field.<ul>
+<li>Parts: <strong>knowledge base</strong> (facts + rules) · <strong>inference engine</strong> (applies rules — forward/backward chaining) · user interface · explanation facility · knowledge-acquisition facility. The person who builds the knowledge base is a <strong>knowledge engineer</strong>.</li>
+<li>Classic systems: <strong>MYCIN</strong> (diagnosing blood infections, Stanford, 1970s), <strong>DENDRAL</strong> (chemical structures, the first expert system), XCON/R1 (configuring DEC computers).</li>
+</ul>
+</li>
+<li><strong>Reasoning under uncertainty</strong><ul>
+<li><strong>Bayes&#39; theorem:</strong> P(A|B) = P(B|A)·P(A) / P(B).</li>
+<li><em>Worked example:</em> 1% of transactions are fraud. A detector flags 90% of frauds and also 5% of genuine transactions. P(fraud | flagged) = 0.9×0.01 / (0.9×0.01 + 0.05×0.99) = 0.009 / 0.0585 ≈ <strong>0.154</strong> — only about 15% of alerts are real fraud, because fraud is rare.</li>
+<li><strong>Bayesian networks:</strong> directed acyclic graphs of variables with conditional probabilities.</li>
+<li><strong>Fuzzy logic</strong> (Lotfi <strong>Zadeh, 1965</strong>): truth values between 0 and 1 (&quot;partly true&quot;); used in washing machines, air conditioners, credit-risk grading. Steps: fuzzification → rule evaluation → <strong>defuzzification</strong>.</li>
+</ul>
+</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="5-machine-learning" data-rank="3"><h2 id="5-machine-learning" data-label="5. Machine Learning">5. Machine Learning <span class="badge must">★★★ Must-know</span></h2><p><strong>Machine learning (ML):</strong> systems that <strong>learn patterns from data</strong> instead of being explicitly programmed (Arthur Samuel, 1959). Tom Mitchell&#39;s definition: a program learns from experience E for task T and measure P if its performance on T, measured by P, improves with E.</p>
+</section>
+<section class="sec" data-id="5-1-types-of-learning" data-rank="3"><h3 id="5-1-types-of-learning" data-label="5.1 Types of learning">5.1 Types of learning</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Data</th>
+<th>Goal</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Supervised</strong></td>
+<td>Labelled (input → known output)</td>
+<td>Predict labels for new inputs</td>
+<td>Spam filter, loan default prediction, house prices</td>
+</tr>
+<tr>
+<td><strong>Unsupervised</strong></td>
+<td>Unlabelled</td>
+<td>Find structure</td>
+<td>Customer segmentation (clustering), anomaly detection, dimensionality reduction</td>
+</tr>
+<tr>
+<td><strong>Semi-supervised</strong></td>
+<td>A few labels + many unlabelled</td>
+<td>Use both</td>
+<td>Labelling large document sets</td>
+</tr>
+<tr>
+<td><strong>Reinforcement</strong></td>
+<td>Rewards/penalties from an environment</td>
+<td>Learn a policy that maximises total reward</td>
+<td>Games (AlphaGo), robotics, trading agents</td>
+</tr>
+<tr>
+<td><strong>Self-supervised</strong></td>
+<td>Labels made from the data itself</td>
+<td>Pre-training</td>
+<td>LLMs predicting the next word</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Classification</strong> predicts a <strong>category</strong> (fraud / not fraud); <strong>regression</strong> predicts a <strong>number</strong> (price, credit limit).</li>
+<li><strong>Reinforcement learning terms:</strong> agent, environment, state, action, <strong>reward</strong>, <strong>policy</strong>; <strong>Q-learning</strong> learns action values; the <strong>exploration vs exploitation</strong> trade-off.</li>
+</ul>
+</section>
+<section class="sec" data-id="5-2-common-algorithms" data-rank="3"><h3 id="5-2-common-algorithms" data-label="5.2 Common algorithms">5.2 Common algorithms</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Type</th>
+<th>Key idea</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Linear regression</strong></td>
+<td>Supervised, regression</td>
+<td>Best-fit line minimising squared error</td>
+</tr>
+<tr>
+<td><strong>Logistic regression</strong></td>
+<td>Supervised, <strong>classification</strong> (despite the name)</td>
+<td>Sigmoid gives a probability between 0 and 1</td>
+</tr>
+<tr>
+<td><strong>Decision tree</strong> (ID3, C4.5, CART)</td>
+<td>Supervised</td>
+<td>Splits on the feature with the highest <strong>information gain</strong> (entropy) or lowest <strong>Gini impurity</strong></td>
+</tr>
+<tr>
+<td><strong>Random forest</strong></td>
+<td>Supervised, ensemble</td>
+<td>Many trees on bootstrap samples (<strong>bagging</strong>), majority vote</td>
+</tr>
+<tr>
+<td><strong>Boosting</strong> (AdaBoost, Gradient Boosting, XGBoost)</td>
+<td>Supervised, ensemble</td>
+<td>Trees built one after another, each fixing earlier errors</td>
+</tr>
+<tr>
+<td><strong>k-nearest neighbours (k-NN)</strong></td>
+<td>Supervised, &quot;lazy&quot;</td>
+<td>Majority class of the k closest points; no training phase</td>
+</tr>
+<tr>
+<td><strong>Naive Bayes</strong></td>
+<td>Supervised</td>
+<td>Bayes&#39; theorem assuming features are independent; classic spam filter</td>
+</tr>
+<tr>
+<td><strong>Support vector machine (SVM)</strong></td>
+<td>Supervised</td>
+<td>Maximum-margin boundary; <strong>kernel trick</strong> for non-linear data</td>
+</tr>
+<tr>
+<td><strong>k-means</strong></td>
+<td>Unsupervised, clustering</td>
+<td>Assign points to the nearest of k centroids, recompute, repeat</td>
+</tr>
+<tr>
+<td><strong>Hierarchical clustering</strong></td>
+<td>Unsupervised</td>
+<td>Builds a tree of clusters (<strong>dendrogram</strong>)</td>
+</tr>
+<tr>
+<td><strong>DBSCAN</strong></td>
+<td>Unsupervised</td>
+<td>Density-based clusters; marks outliers as noise</td>
+</tr>
+<tr>
+<td><strong>PCA</strong></td>
+<td>Unsupervised, dimensionality reduction</td>
+<td>Projects data onto the directions of highest variance</td>
+</tr>
+<tr>
+<td><strong>Apriori</strong></td>
+<td>Unsupervised, association rules</td>
+<td>Frequent itemsets — &quot;bread → butter&quot; (support, confidence, lift)</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Entropy</strong> of a set with p positives and n negatives: H = −p′log₂p′ − n′log₂n′ (p′, n′ = proportions). A pure set has H = 0; a 50/50 set has H = 1.<ul>
+<li><em>Worked example:</em> 9 &quot;yes&quot; and 5 &quot;no&quot;: H = −(9/14)log₂(9/14) − (5/14)log₂(5/14) = <strong>0.940</strong>.</li>
+<li><strong>Information gain</strong> = H(parent) − weighted average H(children). Splitting that set into [6 yes, 2 no] (H = 0.811) and [3 yes, 3 no] (H = 1) gives gain = 0.940 − (8/14)(0.811) − (6/14)(1) ≈ <strong>0.048</strong> — a weak split.</li>
+</ul>
+</li>
+</ul>
+</section>
+<section class="sec" data-id="5-3-training-and-evaluation" data-rank="3"><h3 id="5-3-training-and-evaluation" data-label="5.3 Training and evaluation">5.3 Training and evaluation</h3><ul>
+<li>Data is split into <strong>training</strong>, <strong>validation</strong> (tuning) and <strong>test</strong> (final check) sets — e.g. 70/15/15. <strong>k-fold cross-validation</strong> rotates the test fold through k parts.</li>
+<li><strong>Overfitting:</strong> great on training data, poor on new data (model memorised noise; <strong>high variance</strong>). Fixes: more data, simpler model, <strong>regularisation</strong> (L1 lasso, L2 ridge), dropout, early stopping, pruning.</li>
+<li><strong>Underfitting:</strong> poor even on training data (model too simple; <strong>high bias</strong>).</li>
+<li><strong>Bias–variance trade-off:</strong> reducing one usually raises the other.</li>
+<li><strong>Feature engineering:</strong> choosing/creating input variables; <strong>normalisation</strong> scales features to a common range.</li>
+<li><strong>Hyperparameters</strong> (set before training: k in k-NN, tree depth, learning rate) vs <strong>parameters</strong> (learned: weights).</li>
+</ul>
+</section>
+<section class="sec" data-id="5-4-confusion-matrix-and-metrics" data-rank="3"><h3 id="5-4-confusion-matrix-and-metrics" data-label="5.4 Confusion matrix and metrics">5.4 Confusion matrix and metrics</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>Predicted positive</th>
+<th>Predicted negative</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Actually positive</strong></td>
+<td>True positive (TP)</td>
+<td>False negative (FN) — <em>missed</em></td>
+</tr>
+<tr>
+<td><strong>Actually negative</strong></td>
+<td>False positive (FP) — <em>false alarm</em></td>
+<td>True negative (TN)</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Accuracy</strong> = (TP + TN) / total · <strong>Precision</strong> = TP / (TP + FP) — of the alerts, how many were right · <strong>Recall (sensitivity)</strong> = TP / (TP + FN) — of the real positives, how many were caught · <strong>F1</strong> = 2PR / (P + R) · <strong>Specificity</strong> = TN / (TN + FP).</li>
+<li><em>Worked example (fraud model on 1,000 transactions):</em> TP = 80, FP = 20, FN = 10, TN = 890. Accuracy = 970/1000 = <strong>0.97</strong>; precision = 80/100 = <strong>0.80</strong>; recall = 80/90 ≈ <strong>0.889</strong>; F1 = 2(0.8)(0.889)/(0.8 + 0.889) ≈ <strong>0.842</strong>.</li>
+<li>On <strong>imbalanced data</strong> (fraud is rare) accuracy misleads — a model that says &quot;never fraud&quot; is 99% accurate. Use precision, recall, F1 or the <strong>ROC curve / AUC</strong>.</li>
+<li>In fraud detection a <strong>false negative</strong> (missed fraud) is usually costlier than a false positive, so banks favour <strong>recall</strong>.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="6-neural-networks-and-deep-learning" data-rank="3"><h2 id="6-neural-networks-and-deep-learning" data-label="6. Neural Networks and Deep Learning">6. Neural Networks and Deep Learning <span class="badge must">★★★ Must-know</span></h2><ul>
+<li><strong>Artificial neuron:</strong> output = activation(Σ wᵢxᵢ + b) — weighted inputs plus a <strong>bias</strong>.</li>
+<li><strong>Perceptron</strong> (Frank <strong>Rosenblatt, 1958</strong>): single-layer, can learn only <strong>linearly separable</strong> functions. <strong>Minsky and Papert (1969)</strong> showed it cannot learn <strong>XOR</strong> — this contributed to the first AI winter. A <strong>multi-layer perceptron</strong> (hidden layers) solves XOR.</li>
+<li><strong>Activation functions</strong></li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Output</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Sigmoid</strong></td>
+<td>0 to 1</td>
+<td>σ(0) = 0.5; used for binary probabilities; vanishing gradients</td>
+</tr>
+<tr>
+<td><strong>tanh</strong></td>
+<td>−1 to 1</td>
+<td>Zero-centred</td>
+</tr>
+<tr>
+<td><strong>ReLU</strong></td>
+<td>max(0, x)</td>
+<td>Default for hidden layers; fast, reduces vanishing gradients</td>
+</tr>
+<tr>
+<td><strong>Softmax</strong></td>
+<td>Probabilities summing to 1</td>
+<td>Output layer for multi-class classification</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Training:</strong> forward pass → <strong>loss function</strong> (mean squared error for regression, cross-entropy for classification) → <strong>backpropagation</strong> computes gradients (chain rule; popularised by Rumelhart, Hinton and Williams, 1986) → <strong>gradient descent</strong> updates weights by −(learning rate × gradient). One pass over all training data = one <strong>epoch</strong>; a subset = a <strong>batch</strong>. <strong>Stochastic gradient descent (SGD)</strong>, Adam = common optimisers.</li>
+<li><strong>Vanishing gradient</strong> problem: gradients shrink through many layers (sigmoid/tanh); ReLU, LSTM and residual connections help.</li>
+<li><strong>Deep learning</strong> = neural networks with <strong>many hidden layers</strong>; needs large data and GPUs. Deep learning ⊂ machine learning ⊂ AI.</li>
+<li><strong>Architectures</strong></li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Network</th>
+<th>Best for</th>
+<th>Key idea</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>CNN</strong> (convolutional)</td>
+<td>Images, video, cheque and signature images</td>
+<td>Convolution filters detect features; <strong>pooling</strong> shrinks the map; LeNet (LeCun), AlexNet</td>
+</tr>
+<tr>
+<td><strong>RNN</strong> (recurrent)</td>
+<td>Sequences: text, speech, time series</td>
+<td>Loops pass a hidden state forward</td>
+</tr>
+<tr>
+<td><strong>LSTM / GRU</strong></td>
+<td>Long sequences</td>
+<td><strong>Gates</strong> keep long-term memory (LSTM: Hochreiter &amp; Schmidhuber, 1997)</td>
+</tr>
+<tr>
+<td><strong>Transformer</strong></td>
+<td>Language, now vision too</td>
+<td><strong>Self-attention</strong> looks at all positions at once — parallel, no recurrence (2017)</td>
+</tr>
+<tr>
+<td><strong>GAN</strong> (generative adversarial)</td>
+<td>Generating realistic images</td>
+<td><strong>Generator vs discriminator</strong> compete (Ian Goodfellow, 2014) — also used for deepfakes</td>
+</tr>
+<tr>
+<td><strong>Autoencoder</strong></td>
+<td>Compression, anomaly detection</td>
+<td>Encoder → small code → decoder; high reconstruction error = anomaly</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Transfer learning:</strong> reuse a model trained on a big dataset and fine-tune it on a small one.</li>
+<li><strong>Geoffrey Hinton, Yoshua Bengio and Yann LeCun</strong> received the 2018 Turing Award for deep learning; Hinton and John Hopfield received the 2024 Nobel Prize in Physics for neural-network foundations.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="7-natural-language-processing-and-generative-ai" data-rank="2"><h2 id="7-natural-language-processing-and-generative-ai" data-label="7. Natural Language Processing and Generative AI">7. Natural Language Processing and Generative AI <span class="badge imp">★★ Important</span></h2><ul>
+<li><strong>NLP</strong> lets computers understand and generate human language: translation, sentiment analysis, chatbots, speech-to-text, spam filtering.</li>
+<li><strong>Text pipeline:</strong> <strong>tokenisation</strong> (split into words/sub-words) → lower-casing → <strong>stop-word</strong> removal (&quot;the&quot;, &quot;is&quot;) → <strong>stemming</strong> (crude suffix chopping: &quot;studies&quot; → &quot;studi&quot;; Porter stemmer) or <strong>lemmatisation</strong> (dictionary base form: &quot;studies&quot; → &quot;study&quot;, &quot;better&quot; → &quot;good&quot;) → features.</li>
+<li><strong>Representations:</strong> <strong>bag of words</strong> (word counts, order lost), <strong>TF-IDF</strong> (term frequency × inverse document frequency — rare words weigh more), <strong>word embeddings</strong> (dense vectors where similar words are close: <strong>word2vec</strong>, GloVe).</li>
+<li>Other tasks: <strong>named-entity recognition</strong> (people, places, amounts), part-of-speech tagging, <strong>OCR</strong> (optical character recognition) for scanned documents.</li>
+<li><strong>Large language models (LLMs):</strong> transformer models trained on huge text to predict the next token, then tuned to follow instructions (often with <strong>RLHF</strong> — reinforcement learning from human feedback).<ul>
+<li><strong>GPT</strong> = <strong>Generative Pre-trained Transformer</strong> (OpenAI) — decoder-only, generates text. <strong>BERT</strong> = <strong>Bidirectional Encoder Representations from Transformers</strong> (Google, 2018) — encoder-only, understands text (classification, search).</li>
+<li><strong>Prompt</strong> = the input instruction; <strong>prompt engineering</strong> = writing it well. <strong>Context window</strong> = how much text the model can consider at once. <strong>Tokens</strong> are word pieces.</li>
+<li><strong>Hallucination:</strong> a confident but false answer. Reduced with <strong>RAG (retrieval-augmented generation)</strong> — the model is given relevant documents to answer from — and by checking sources.</li>
+<li><strong>Fine-tuning:</strong> further training on a specific dataset.</li>
+</ul>
+</li>
+<li><strong>Generative AI</strong> creates new text, images, audio or code (ChatGPT, Gemini, Claude, Copilot; image models such as DALL·E and Stable Diffusion, which use <strong>diffusion</strong>).</li>
+<li><strong>Computer vision:</strong> image classification, object detection (YOLO), face recognition, OCR.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="8-ai-in-banking-ethics-and-governance" data-rank="3"><h2 id="8-ai-in-banking-ethics-and-governance" data-label="8. AI in Banking, Ethics and Governance">8. AI in Banking, Ethics and Governance <span class="badge must">★★★ Must-know</span></h2><ul>
+<li><strong>Uses in banks:</strong><ul>
+<li><strong>Fraud detection</strong> — anomaly detection and classifiers on card and transfer data in real time.</li>
+<li><strong>AML transaction monitoring</strong> — flagging suspicious patterns for STRs.</li>
+<li><strong>Credit scoring</strong> — predicting default from repayment, income and alternative data (mobile money use).</li>
+<li><strong>Chatbots and virtual assistants</strong> — 24/7 customer queries.</li>
+<li><strong>e-KYC</strong> — OCR of NID cards plus <strong>face matching</strong> and liveness checks.</li>
+<li><strong>Robo-advisors</strong> for investments; <strong>algorithmic trading</strong>; cash-demand forecasting for ATMs; churn prediction; cheque signature verification.</li>
+</ul>
+</li>
+<li><strong>RPA (robotic process automation)</strong> automates rule-based clicks and form-filling with software &quot;bots&quot; — it is <strong>not</strong> learning AI by itself, but is often combined with AI (intelligent automation).</li>
+<li><strong>Risks:</strong><ul>
+<li><strong>Bias</strong> — models learn unfair patterns from historical data (e.g. lending discrimination).</li>
+<li><strong>Explainability</strong> — &quot;black-box&quot; models; <strong>XAI</strong> methods such as SHAP and LIME explain individual decisions. Regulators expect banks to explain credit decisions.</li>
+<li><strong>Data privacy and security</strong> — personal data protection; adversarial attacks; data poisoning.</li>
+<li><strong>Model risk</strong> — models drift as customer behaviour changes and must be monitored and validated.</li>
+<li><strong>Deepfakes</strong> used for voice/video impersonation fraud; <strong>AI-written phishing</strong>.</li>
+</ul>
+</li>
+<li><strong>Governance:</strong> human oversight (&quot;human in the loop&quot;), model validation, audit trails, fairness testing. The <strong>EU AI Act</strong> (adopted 2024) classifies AI systems by risk — credit scoring of individuals is <strong>high-risk</strong>.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="9-key-differences" data-rank="3"><h2 id="9-key-differences" data-label="9. Key Differences">9. Key Differences <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>A</th>
+<th>B</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AI vs ML vs DL</td>
+<td><strong>AI</strong>: any technique for intelligent behaviour (including hand-written rules)</td>
+<td><strong>ML</strong> learns from data; <strong>DL</strong> is ML with deep neural networks (DL ⊂ ML ⊂ AI)</td>
+</tr>
+<tr>
+<td>Supervised vs unsupervised</td>
+<td>Labelled data; predicts known labels</td>
+<td>Unlabelled data; finds groups/patterns</td>
+</tr>
+<tr>
+<td>Classification vs regression</td>
+<td>Predicts a category</td>
+<td>Predicts a continuous number</td>
+</tr>
+<tr>
+<td>BFS vs DFS</td>
+<td>Queue; level by level; optimal for equal costs; lots of memory</td>
+<td>Stack; goes deep first; not optimal; little memory</td>
+</tr>
+<tr>
+<td>Greedy best-first vs A*</td>
+<td>Uses h(n) only; not optimal</td>
+<td>Uses g(n) + h(n); optimal with admissible h</td>
+</tr>
+<tr>
+<td>Forward vs backward chaining</td>
+<td>Data-driven, facts → goal</td>
+<td>Goal-driven, goal → facts (Prolog)</td>
+</tr>
+<tr>
+<td>Overfitting vs underfitting</td>
+<td>Too complex; high variance; fails on new data</td>
+<td>Too simple; high bias; fails even on training data</td>
+</tr>
+<tr>
+<td>Bagging vs boosting</td>
+<td>Parallel models on bootstrap samples (random forest); cuts variance</td>
+<td>Sequential models fixing errors (AdaBoost, XGBoost); cuts bias</td>
+</tr>
+<tr>
+<td>CNN vs RNN</td>
+<td>Grid data (images); convolution + pooling</td>
+<td>Sequences; hidden state passed along</td>
+</tr>
+<tr>
+<td>Stemming vs lemmatisation</td>
+<td>Rule-based chopping; may give non-words</td>
+<td>Dictionary base form; always a real word</td>
+</tr>
+<tr>
+<td>GPT vs BERT</td>
+<td>Decoder-only; generates text</td>
+<td>Encoder-only, bidirectional; understands/classifies text</td>
+</tr>
+<tr>
+<td>AI vs RPA</td>
+<td>Learns and handles unstructured data</td>
+<td>Follows fixed rules on structured screens/forms</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="10-quick-revision" data-rank="3"><h2 id="10-quick-revision" data-label="10. Quick Revision">10. Quick Revision <span class="badge must">★★★ Must-know</span></h2><ol>
+<li>Turing test 1950; &quot;AI&quot; coined by John McCarthy, Dartmouth 1956; LISP 1958; Prolog 1972; ELIZA 1966.</li>
+<li>Deep Blue beat Kasparov 1997; Watson won Jeopardy! 2011; AlphaGo beat Lee Sedol 2016; transformer 2017; ChatGPT November 2022.</li>
+<li>PEAS = Performance, Environment, Actuators, Sensors. Agent types: simple reflex → model-based → goal-based → utility-based → learning.</li>
+<li>BFS = queue, optimal for equal costs, O(b^d) memory; DFS = stack, O(bm) memory, not optimal; IDDFS combines both.</li>
+<li>A*: f(n) = g(n) + h(n); optimal when h is admissible (never overestimates). Greedy uses h(n) only.</li>
+<li>Minimax for two-player games; alpha–beta gives the same answer and can search about twice as deep.</li>
+<li>Hill climbing gets stuck in local maxima; simulated annealing accepts some worse moves; genetic algorithms use selection, crossover, mutation.</li>
+<li>Expert system = knowledge base + inference engine; MYCIN (medical), DENDRAL (first). Forward chaining = data-driven; backward = goal-driven (Prolog).</li>
+<li>Fuzzy logic: truth between 0 and 1 (Zadeh, 1965). Bayes: P(A|B) = P(B|A)P(A)/P(B).</li>
+<li>Supervised (labels), unsupervised (no labels: k-means, PCA, Apriori), reinforcement (rewards; Q-learning).</li>
+<li>Logistic regression is a classification method; k-NN is lazy learning; random forest = bagging; XGBoost = boosting; SVM uses kernels.</li>
+<li>Precision = TP/(TP+FP); recall = TP/(TP+FN); F1 = harmonic mean; accuracy misleads on imbalanced data.</li>
+<li>Overfitting = high variance (fix: regularisation, dropout, more data); underfitting = high bias.</li>
+<li>Perceptron (1958) can&#39;t learn XOR (Minsky &amp; Papert 1969); backpropagation + gradient descent train deep nets.</li>
+<li>ReLU for hidden layers; softmax for multi-class output; sigmoid(0) = 0.5.</li>
+<li>CNN = images; RNN/LSTM = sequences; transformer = self-attention; GAN = generator vs discriminator.</li>
+<li>GPT = Generative Pre-trained Transformer; BERT = Bidirectional Encoder Representations from Transformers.</li>
+<li>Hallucination = confident false output; RAG grounds answers in retrieved documents.</li>
+<li>Banking uses: fraud detection, AML monitoring, credit scoring, chatbots, e-KYC face matching, robo-advisors. Risks: bias, black boxes (use XAI), privacy, model drift, deepfakes.</li>
+</ol>
+<hr>
+</section>
+<details class="guide guide-plan"><summary><span class="g-t">Study Plan</span><span class="g-h">click to show</span></summary><section class="sec" data-id="11-study-plan" data-rank="2"><h2 id="11-study-plan" data-label="11. Study Plan">11. Study Plan <span class="badge imp">★★ Important</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Session</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 (45 min)</td>
+<td>§1 history table and §5.1–5.2 — the two most-asked areas</td>
+</tr>
+<tr>
+<td>2 (45 min)</td>
+<td>§3 search table, A* and alpha–beta; §5.4 work the confusion-matrix example yourself</td>
+</tr>
+<tr>
+<td>3 (30 min)</td>
+<td>§6 networks and §7 NLP/LLM terms</td>
+</tr>
+<tr>
+<td>4 (30 min)</td>
+<td>§8 banking uses and risks; §9 differences; then the MCQ practice below</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+</details>
+<section class="sec" data-id="sources-and-further-reading" data-rank="0"><h2 id="sources-and-further-reading" data-label="Sources and Further Reading">Sources and Further Reading</h2><ul>
+<li>Stuart Russell and Peter Norvig, <em>Artificial Intelligence: A Modern Approach</em> (4th ed., Pearson) — agents, search, logic, uncertainty.</li>
+<li>Tom Mitchell, <em>Machine Learning</em> (McGraw-Hill) — learning definition, decision trees and entropy.</li>
+<li>Ian Goodfellow, Yoshua Bengio and Aaron Courville, <em>Deep Learning</em> (MIT Press, free online): <a href="https://www.deeplearningbook.org">https://www.deeplearningbook.org</a></li>
+<li>Vaswani et al., &quot;Attention Is All You Need&quot; (2017): <a href="https://arxiv.org/abs/1706.03762">https://arxiv.org/abs/1706.03762</a></li>
+<li>Google Machine Learning Crash Course (precision, recall, overfitting): <a href="https://developers.google.com/machine-learning/crash-course">https://developers.google.com/machine-learning/crash-course</a></li>
+<li>European Union AI Act overview: <a href="https://artificialintelligenceact.eu">https://artificialintelligenceact.eu</a></li>
+</ul>
+</section>
+<section class="sec" data-id="mcq-practice" data-rank="0"><h2 id="mcq-practice" data-label="MCQ practice">MCQ practice</h2>
+<p>30 multiple-choice questions on this chapter, grouped by topic. Tap an option to check it straight away; there is no timer and no negative marking here. For exam conditions, <a href="../mock-tests.html#c25">build a timed test on this chapter</a> (−0.25 per wrong answer).</p>
+<div class="mcq-bar" id="mcq-bar"><span id="mcq-score">0 answered</span><button class="btn" id="mcq-reset" type="button">Clear my answers</button></div><h3 id="mcq-agents-history" data-label="Agents &amp; history">Agents &amp; history</h3><div class="mcq" data-a="0" data-n="1" data-s="Agents &amp; history"><p class="mcq-q"><b>1.</b> The Turing test was proposed by Alan Turing in:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>1950</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>1956</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>1936</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>1966</span></button></div><p class="mcq-e" hidden data-e="In 'Computing Machinery and Intelligence' (1950), as the imitation game."><b>Answer A.</b> In 'Computing Machinery and Intelligence' (1950), as the imitation game.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="2" data-s="Agents &amp; history"><p class="mcq-q"><b>2.</b> Which event in 1956 is regarded as the birth of AI as a field?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>The first Turing Award</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>The Dartmouth workshop</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>The launch of Sputnik</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>The ENIAC demonstration</span></button></div><p class="mcq-e" hidden data-e="John McCarthy coined 'Artificial Intelligence' for it."><b>Answer B.</b> John McCarthy coined 'Artificial Intelligence' for it.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="3" data-s="Agents &amp; history"><p class="mcq-q"><b>3.</b> IBM's Deep Blue defeated world chess champion Garry Kasparov in:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>1997</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>2005</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>1989</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>2011</span></button></div><p class="mcq-e" hidden data-e="Watson won Jeopardy! in 2011."><b>Answer A.</b> Watson won Jeopardy! in 2011.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="4" data-s="Agents &amp; history"><p class="mcq-q"><b>4.</b> An AI system that performs only one specific task, such as playing chess, is called:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Artificial general intelligence</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Super AI</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Strong AI</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Narrow (weak) AI</span></button></div><p class="mcq-e" hidden data-e="All current AI is narrow AI."><b>Answer D.</b> All current AI is narrow AI.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="5" data-s="Agents &amp; history"><p class="mcq-q"><b>5.</b> In the PEAS description of an agent, 'S' stands for:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Strategy</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>States</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Sensors</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Software</span></button></div><p class="mcq-e" hidden data-e="Performance measure, Environment, Actuators, Sensors."><b>Answer C.</b> Performance measure, Environment, Actuators, Sensors.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="6" data-s="Agents &amp; history"><p class="mcq-q"><b>6.</b> An agent that acts only on the current percept using condition–action rules is a:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Learning agent</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Utility-based agent</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Simple reflex agent</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Goal-based agent</span></button></div><p class="mcq-e" hidden data-e="Like a thermostat."><b>Answer C.</b> Like a thermostat.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-knowledge-reasoning" data-label="Knowledge &amp; reasoning">Knowledge &amp; reasoning</h3><div class="mcq" data-a="2" data-n="7" data-s="Knowledge &amp; reasoning"><p class="mcq-q"><b>7.</b> Breadth-first search uses which data structure for the frontier?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Hash table</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Stack</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Queue (FIFO)</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Heap only</span></button></div><p class="mcq-e" hidden data-e="DFS uses a stack."><b>Answer C.</b> DFS uses a stack.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="8" data-s="Knowledge &amp; reasoning"><p class="mcq-q"><b>8.</b> Which search uses the least memory, O(bm)?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Depth-first search</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Bidirectional search</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Uniform-cost search</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Breadth-first search</span></button></div><p class="mcq-e" hidden data-e="DFS stores only one path plus siblings."><b>Answer A.</b> DFS stores only one path plus siblings.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="9" data-s="Knowledge &amp; reasoning"><p class="mcq-q"><b>9.</b> In A* search, f(n) equals:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>g(n) + h(n)</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>g(n) − h(n)</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>g(n)</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>h(n)</span></button></div><p class="mcq-e" hidden data-e="Cost so far + estimated cost to the goal."><b>Answer A.</b> Cost so far + estimated cost to the goal.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="10" data-s="Knowledge &amp; reasoning"><p class="mcq-q"><b>10.</b> A heuristic that never overestimates the true cost to the goal is called:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Greedy</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Admissible</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Optimistic-complete</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Monotone-only</span></button></div><p class="mcq-e" hidden data-e="With an admissible heuristic A* (tree search) is optimal."><b>Answer B.</b> With an admissible heuristic A* (tree search) is optimal.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="11" data-s="Knowledge &amp; reasoning"><p class="mcq-q"><b>11.</b> Hill climbing can get stuck because of:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Alpha–beta pruning</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Too much memory use</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Local maxima and plateaus</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Admissible heuristics</span></button></div><p class="mcq-e" hidden data-e="It only moves to better neighbours."><b>Answer C.</b> It only moves to better neighbours.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="12" data-s="Knowledge &amp; reasoning"><p class="mcq-q"><b>12.</b> Alpha–beta pruning is an improvement of which algorithm?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>BFS</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>k-means</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Minimax</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>A*</span></button></div><p class="mcq-e" hidden data-e="It gives the same result as minimax with fewer nodes."><b>Answer C.</b> It gives the same result as minimax with fewer nodes.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="13" data-s="Knowledge &amp; reasoning"><p class="mcq-q"><b>13.</b> Selection, crossover and mutation are operations of:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Genetic algorithms</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Decision trees</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Expert systems</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Simulated annealing</span></button></div><p class="mcq-e" hidden data-e="A population of candidate solutions evolves: the fittest are selected, combined (crossover) and randomly changed (mutation)."><b>Answer A.</b> A population of candidate solutions evolves: the fittest are selected, combined (crossover) and randomly changed (mutation).<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-neural-nets-nlp-banking" data-label="Neural nets, NLP &amp; banking">Neural nets, NLP &amp; banking</h3><div class="mcq" data-a="0" data-n="14" data-s="Neural nets, NLP &amp; banking"><p class="mcq-q"><b>14.</b> The component of an expert system that applies rules to facts is the:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Inference engine</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Knowledge base</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Working memory only</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>User interface</span></button></div><p class="mcq-e" hidden data-e="Knowledge base + inference engine are the core."><b>Answer A.</b> Knowledge base + inference engine are the core.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="15" data-s="Neural nets, NLP &amp; banking"><p class="mcq-q"><b>15.</b> MYCIN, a classic expert system, was designed for:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Chess playing</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Configuring computers</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Diagnosing blood infections</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Weather forecasting</span></button></div><p class="mcq-e" hidden data-e="Stanford, 1970s."><b>Answer C.</b> Stanford, 1970s.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="16" data-s="Neural nets, NLP &amp; banking"><p class="mcq-q"><b>16.</b> Backward chaining reasoning is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Random</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Goal-driven</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Data-driven</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Used only in neural networks</span></button></div><p class="mcq-e" hidden data-e="It starts from the goal; Prolog uses it."><b>Answer B.</b> It starts from the goal; Prolog uses it.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="17" data-s="Neural nets, NLP &amp; banking"><p class="mcq-q"><b>17.</b> Fuzzy logic was introduced by:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>John McCarthy</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Alan Turing</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Marvin Minsky</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Lotfi Zadeh</span></button></div><p class="mcq-e" hidden data-e="In 1965; truth values between 0 and 1."><b>Answer D.</b> In 1965; truth values between 0 and 1.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="18" data-s="Neural nets, NLP &amp; banking"><p class="mcq-q"><b>18.</b> The value of the sigmoid function σ(x) = 1/(1 + e^(−x)) at x = 0 is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>−1</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>1</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>0.5</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>0</span></button></div><p class="mcq-e" hidden data-e="e⁰ = 1, so σ(0) = 1/2."><b>Answer C.</b> e⁰ = 1, so σ(0) = 1/2.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="19" data-s="Neural nets, NLP &amp; banking"><p class="mcq-q"><b>19.</b> In a convolutional neural network, the layer that shrinks feature maps (e.g. by taking the maximum of each 2×2 block) is the:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Embedding layer</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Pooling layer</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Softmax layer</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Convolution layer</span></button></div><p class="mcq-e" hidden data-e="Max pooling keeps the strongest feature in each region."><b>Answer B.</b> Max pooling keeps the strongest feature in each region.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="20" data-s="Neural nets, NLP &amp; banking"><p class="mcq-q"><b>20.</b> GPT stands for:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Generative Pre-trained Transformer</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>General Purpose Transformer</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Graph Processing Tool</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Gradient Propagation Technique</span></button></div><p class="mcq-e" hidden data-e="A transformer pre-trained on large text, then used to generate text (OpenAI)."><b>Answer A.</b> A transformer pre-trained on large text, then used to generate text (OpenAI).<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="21" data-s="Neural nets, NLP &amp; banking"><p class="mcq-q"><b>21.</b> Using AI to compare an applicant's live selfie with the photo on the NID card during account opening is part of:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>SWIFT gpi</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Chargeback</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>BACH</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>e-KYC</span></button></div><p class="mcq-e" hidden data-e="Face matching and liveness checks."><b>Answer D.</b> Face matching and liveness checks.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-machine-learning" data-label="Machine learning">Machine learning</h3><div class="mcq" data-a="1" data-n="22" data-s="Machine learning"><p class="mcq-q"><b>22.</b> Predicting next month's loan default amount in taka is a:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Association problem</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Regression problem</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Classification problem</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Clustering problem</span></button></div><p class="mcq-e" hidden data-e="The output is a number; classification would predict a category such as default / no default."><b>Answer B.</b> The output is a number; classification would predict a category such as default / no default.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="23" data-s="Machine learning"><p class="mcq-q"><b>23.</b> k-means is an example of:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Supervised classification</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Regression</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Reinforcement learning</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Unsupervised clustering</span></button></div><p class="mcq-e" hidden data-e="It groups unlabelled points around k centroids — e.g. customer segmentation."><b>Answer D.</b> It groups unlabelled points around k centroids — e.g. customer segmentation.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="24" data-s="Machine learning"><p class="mcq-q"><b>24.</b> Logistic regression is mainly used for:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Clustering</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Dimensionality reduction</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Predicting a continuous value</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Classification</span></button></div><p class="mcq-e" hidden data-e="Despite its name, it outputs a class probability."><b>Answer D.</b> Despite its name, it outputs a class probability.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="25" data-s="Machine learning"><p class="mcq-q"><b>25.</b> Random forest combines many decision trees using:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Boosting</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Bagging</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Backpropagation</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Pruning only</span></button></div><p class="mcq-e" hidden data-e="Bootstrap aggregating with a majority vote."><b>Answer B.</b> Bootstrap aggregating with a majority vote.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="26" data-s="Machine learning"><p class="mcq-q"><b>26.</b> A model that is too simple and performs poorly even on its training data shows:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Data leakage</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Underfitting</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>High variance</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Overfitting</span></button></div><p class="mcq-e" hidden data-e="Underfitting = high bias; overfitting = high variance."><b>Answer B.</b> Underfitting = high bias; overfitting = high variance.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="27" data-s="Machine learning"><p class="mcq-q"><b>27.</b> Precision is calculated as:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>TP/(TP+FN)</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>TP/(TP+FP)</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>TN/(TN+FP)</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>(TP+TN)/Total</span></button></div><p class="mcq-e" hidden data-e="Of the predicted positives, how many were right."><b>Answer B.</b> Of the predicted positives, how many were right.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="28" data-s="Machine learning"><p class="mcq-q"><b>28.</b> A confusion matrix has TP = 80, FP = 20, FN = 10, TN = 890. Recall is about:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>0.84</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>0.97</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>0.89</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>0.80</span></button></div><p class="mcq-e" hidden data-e="80/(80+10) ≈ 0.889."><b>Answer C.</b> 80/(80+10) ≈ 0.889.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="29" data-s="Machine learning"><p class="mcq-q"><b>29.</b> Entropy of a set with equal numbers of positive and negative examples is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>0</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>0.5</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>2</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>1</span></button></div><p class="mcq-e" hidden data-e="Maximum uncertainty for two classes."><b>Answer D.</b> Maximum uncertainty for two classes.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="30" data-s="Machine learning"><p class="mcq-q"><b>30.</b> In reinforcement learning, the agent learns mainly from:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Labelled examples</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Hand-written rules</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Cluster centroids</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Rewards and penalties</span></button></div><p class="mcq-e" hidden data-e="It learns a policy that maximises reward."><b>Answer D.</b> It learns a policy that maximises reward.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div></section>
+
+    <nav class="pager" aria-label="Other chapters"><a class="prev" href="cyber-security.html"><small>← Chapter 17</small>Cyber Security</a><a class="next" href="ict-in-banking.html"><small>Chapter 29 →</small>ICT in Banking</a></nav>
+    <p class="suggest">Missed an important topic in this chapter? <a id="suggest-link" href="#" target="_blank" rel="noopener">Suggest a topic</a> — it opens a short form on GitHub.</p>
+  </main>
+</div>
+<button class="totop" id="totop" aria-label="Back to top" hidden>↑</button>
+
+<script>
+// Shared mistake-notebook store. Inlined into chapter pages, the mock-test app, the quiz and the notebook.
+// Everything lives in this browser's localStorage under one key; nothing is sent anywhere.
+var QS = (function () {
+  var KEY = "bbad-mistakes";
+  var REPO = "https://github.com/rh-97/bb-ad-prep/issues/new";
+  // Stable id from the question text and its correct option (same function is used at build time).
+  function id(q) {
+    var s = q.q + "|" + q.o[q.a], h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  }
+  function all() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function save(m) { try { localStorage.setItem(KEY, JSON.stringify(m)); return true; } catch (e) { return false; } }
+  // Delete markers ("tombstones"): when something is removed on purpose, remember what and when,
+  // so merging a backup or syncing another device does not bring it back. Kind: mis (mistake), star (saved), att (test).
+  var DKEY = "bbad-deleted";
+  function deleted() { try { return JSON.parse(localStorage.getItem(DKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function forget(kind, k) { var d = deleted(); d[kind + ":" + k] = Date.now(); try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} }
+  function forgetMany(kind, ks) { var d = deleted(), now = Date.now(); ks.forEach(function (k) { d[kind + ":" + k] = now; }); try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} }
+  function unforget(kind, k) { var d = deleted(); if (d[kind + ":" + k]) { delete d[kind + ":" + k]; try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} } }
+  // A wrong answer adds (or re-opens) the question; two correct answers in a row clear it.
+  function wrong(q, subject, src) {
+    var m = all(), k = id(q);
+    var e = m[k] || { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", n: 0, ok: 0, first: Date.now() };
+    e.n = (e.n || 0) + 1; e.ok = 0; e.t = Date.now(); m[k] = e; save(m);
+  }
+  function right(q) {
+    var m = all(), k = id(q);
+    if (m[k]) { m[k].ok = (m[k].ok || 0) + 1; m[k].t = Date.now(); save(m); }
+  }
+  function open() { var m = all(), c = 0; for (var k in m) if ((m[k].ok || 0) < 2) c++; return c; }
+  function report(q, where) {
+    var L = "ABCD";
+    var title = "Mistake report: " + q.q.slice(0, 70);
+    var body = "Page: " + where + "\n\nQuestion: " + q.q + "\n" +
+      q.o.map(function (o, i) { return L[i] + ") " + o; }).join("\n") +
+      "\n\nAnswer given on the site: " + L[q.a] + ") " + q.o[q.a] +
+      "\n\nWhat is wrong (please add a source if you have one):\n";
+    return REPO + "?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body) + "&labels=content-error";
+  }
+  // Suggest a topic the book or question bank has missed: opens a pre-filled GitHub issue.
+  function suggest(where) {
+    var body = "Section or chapter: " + (where || "") + "\n\nTopic that seems to be missing:\n\n" +
+      "Why it matters for the BB AD exam (asked in a past paper? which exam and year?):\n\n" +
+      "Source or link (optional):\n";
+    return REPO + "?title=" + encodeURIComponent("Topic suggestion: ") + "&body=" + encodeURIComponent(body) + "&labels=topic-suggestion";
+  }
+  // ★ Saved questions: kept separately from mistakes, until the user removes them.
+  var SKEY = "bbad-saved";
+  function saved() { try { return JSON.parse(localStorage.getItem(SKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function isStar(q) { return !!saved()[id(q)]; }
+  function toggleStar(q, subject, src) {
+    var m = saved(), k = id(q);
+    if (m[k]) { delete m[k]; forget("star", k); } else { m[k] = { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", t: Date.now() }; unforget("star", k); }
+    try { localStorage.setItem(SKEY, JSON.stringify(m)); } catch (e) {}
+    return !!m[k];
+  }
+  // ---------- Trash: removed items wait here for 7 days, then they are deleted for good ----------
+  // Kept on this device only (not synced). Each entry: { id, kind: mis|star|att|old, key, item, label, sub, at }.
+  var TKEY = "bbad-trash", TDAYS = 7, DAY = 864e5;
+  function trash() {
+    var a; try { a = JSON.parse(localStorage.getItem(TKEY) || "[]") || []; } catch (e) { a = []; }
+    var cut = Date.now() - TDAYS * DAY, kept = a.filter(function (x) { return x && x.at > cut; });
+    if (kept.length !== a.length) saveTrash(kept);
+    return kept;
+  }
+  function saveTrash(a) {
+    try { localStorage.setItem(TKEY, JSON.stringify(a)); } catch (e) { return false; }
+    try { if (typeof window !== "undefined" && window.dispatchEvent && typeof CustomEvent === "function") window.dispatchEvent(new CustomEvent("bbad-trash-changed")); } catch (e) {}
+    return true;
+  }
+  function short(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+  // Move items to the trash. entries: [{ key, item }]. Returns the trash ids (for Undo).
+  function toTrash(kind, entries) {
+    var a = trash(), now = Date.now(), ids = [];
+    entries.forEach(function (e, i) {
+      var it = e.item || {}, label, sub;
+      if (kind === "mis") { label = short(it.q, 140); sub = "Mistake" + (it.subject ? " · " + it.subject : ""); }
+      else if (kind === "star") { label = short(it.q, 140); sub = "Saved question" + (it.subject ? " · " + it.subject : ""); }
+      else if (kind === "att") { label = (it.title || "Test") + " — " + (it.score != null ? (+it.score).toFixed(2) + " / " + ((it.qs || []).length || "?") : ""); sub = "Mock test · taken " + new Date(it.at || now).toLocaleDateString(undefined, { day: "numeric", month: "short" }); }
+      else { label = "Scores from the earlier fixed papers"; sub = "Old scores"; }
+      a = a.filter(function (x) { return !(x.kind === kind && x.key === e.key); });
+      var id = kind + ":" + e.key + ":" + now + ":" + i; ids.push(id);
+      a.push({ id: id, kind: kind, key: e.key, item: it, label: label, sub: sub, at: now });
+    });
+    if (!saveTrash(a)) {  // storage full: drop the oldest tests in the trash and try again
+      a.sort(function (x, y) { return x.at - y.at; });
+      while (a.length && !saveTrash(a)) { var j = a.findIndex(function (x) { return x.kind === "att"; }); a.splice(j < 0 ? 0 : j, 1); }
+    }
+    if (kind !== "old") forgetMany(kind, entries.map(function (e) { return e.key; }));
+    return ids;
+  }
+  // Put items back where they came from. A restored item is stamped "now", so it beats the deletion on synced devices.
+  function restoreTrash(ids) {
+    var a = trash(), want = {}, n = 0, now = Date.now();
+    ids.forEach(function (id) { want[id] = 1; });
+    var mis = all(), sv = saved(), atts; try { atts = JSON.parse(localStorage.getItem("bbad-attempts") || "[]") || []; } catch (e) { atts = []; }
+    var d = deleted(), left = [];
+    a.forEach(function (x) {
+      if (!want[x.id]) { left.push(x); return; }
+      n++;
+      if (x.kind === "mis") { x.item.t = now; mis[x.key] = x.item; }
+      else if (x.kind === "star") { x.item.t = now; sv[x.key] = x.item; }
+      else if (x.kind === "att") { x.item.ra = now; atts = atts.filter(function (t) { return t.id !== x.key; }); atts.push(x.item); }
+      else if (x.kind === "old") { try { localStorage.setItem("bbad-history", JSON.stringify(x.item)); } catch (e) {} }
+      delete d[x.kind + ":" + x.key];
+    });
+    atts.sort(function (p, q) { return q.at - p.at; });
+    save(mis); try { localStorage.setItem(SKEY, JSON.stringify(sv)); localStorage.setItem("bbad-attempts", JSON.stringify(atts.slice(0, 50))); localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {}
+    saveTrash(left);
+    return n;
+  }
+  function purgeTrash(ids) { var want = {}; ids.forEach(function (id) { want[id] = 1; }); saveTrash(trash().filter(function (x) { return !want[x.id]; })); }
+  // Convenience removers used by the notebook.
+  function removeMistakes(keys) { var m = all(), es = []; keys.forEach(function (k) { if (m[k]) { es.push({ key: k, item: m[k] }); delete m[k]; } }); save(m); return toTrash("mis", es); }
+  function removeSaved(keys) { var s = saved(), es = []; keys.forEach(function (k) { if (s[k]) { es.push({ key: k, item: s[k] }); delete s[k]; } }); try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch (e) {} return toTrash("star", es); }
+  // A small message at the bottom of the screen with Undo and a link to the trash.
+  function toast(msg, ids, onUndo) {
+    if (typeof document === "undefined") return;
+    var old = document.getElementById("bbad-toast"); if (old) old.remove();
+    var inCh = /\/chapters\//.test(location.pathname), el = document.createElement("div"); el.id = "bbad-toast";
+    el.setAttribute("role", "status");
+    el.style.cssText = "position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;max-width:calc(100% - 32px);display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--sheet);font:500 14px var(--f-body,system-ui);box-shadow:0 6px 24px rgba(0,0,0,.25)";
+    el.innerHTML = '<span></span><button type="button" style="font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline">Undo</button><a style="color:inherit;opacity:.8" href="' + (inCh ? "../" : "") + 'trash.html">Open trash</a>';
+    el.firstChild.textContent = msg;
+    el.querySelector("button").onclick = function () { restoreTrash(ids); el.remove(); if (onUndo) onUndo(); };
+    document.body.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.remove(); }, 7000);
+  }
+  // Backup: every key this site uses starts with "bbad-".
+  function backup() {
+    var data = {};
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf("bbad-") === 0) data[k] = localStorage.getItem(k); }
+    return { app: "bb-ad-prep", version: 1, saved: new Date().toISOString(), data: data };
+  }
+  // Restore merges: mistakes/saved by newest entry, tests by id, seen counts by max; other settings only fill gaps.
+  // Delete markers from either side win over entries that are not newer than the deletion.
+  // Returns the number of keys whose stored value actually changed.
+  function restore(obj) {
+    if (!obj || obj.app !== "bb-ad-prep" || !obj.data) throw new Error("not a backup");
+    var n = 0, parse = function (s, d) { try { return JSON.parse(s); } catch (e) { return d; } };
+    var inD = parse(obj.data[DKEY], {}) || {}, del = deleted();
+    for (var dk in inD) if (!del[dk] || inD[dk] > del[dk]) del[dk] = inD[dk];
+    var gone = function (kind, k, t) { var w = del[kind + ":" + k]; return w != null && (t || 0) <= w; };
+    var keys = {}; Object.keys(obj.data).forEach(function (k) { keys[k] = 1; }); [KEY, SKEY, "bbad-attempts"].forEach(function (k) { keys[k] = 1; });
+    Object.keys(keys).forEach(function (k) {
+      if (k.indexOf("bbad-") !== 0 || k === DKEY || k === TKEY) return;
+      var before = localStorage.getItem(k), inc = parse(obj.data[k], null), cur = parse(before, null), out;
+      if (k === KEY || k === SKEY) {
+        var kind = k === KEY ? "mis" : "star"; out = {};
+        [cur || {}, inc || {}].forEach(function (src) { for (var x in src) if (!gone(kind, x, src[x].t) && (!out[x] || (src[x].t || 0) > (out[x].t || 0))) out[x] = src[x]; });
+      } else if (k === "bbad-attempts") {
+        var seen = {}; out = [];
+        (cur || []).concat(inc || []).forEach(function (a) { if (a && !seen[a.id] && !gone("att", a.id, a.ra || 0)) { seen[a.id] = 1; out.push(a); } });
+        out.sort(function (a, b) { return b.at - a.at; }); out = out.slice(0, 50);
+      } else if (k === "bbad-seen") { out = cur || {}; inc = inc || {}; for (var y in inc) out[y] = Math.max(out[y] || 0, inc[y]); }
+      else {  // any other setting (some are plain strings, e.g. the theme): copy only if this device has none
+        if (before == null && obj.data[k] != null) { try { localStorage.setItem(k, obj.data[k]); n++; } catch (e) {} }
+        return;
+      }
+      if (out == null) return;
+      var str = JSON.stringify(out);
+      if (str !== before) { try { localStorage.setItem(k, str); n++; } catch (e) {} }
+    });
+    var dstr = JSON.stringify(del);
+    if (dstr !== (localStorage.getItem(DKEY) || "{}")) { try { localStorage.setItem(DKEY, dstr); } catch (e) {} }
+    return n;
+  }
+  return { KEY: KEY, id: id, all: all, save: save, wrong: wrong, right: right, open: open, report: report, suggest: suggest, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore, forget: forget, forgetMany: forgetMany, deleted: deleted,
+    trash: trash, toTrash: toTrash, restoreTrash: restoreTrash, purgeTrash: purgeTrash, removeMistakes: removeMistakes, removeSaved: removeSaved, toast: toast, TRASH_DAYS: TDAYS };
+})();
+
+</script>
+<script>
+(function () {
+  const KEY = "bbad-ch-25";
+  const SUBJECT = "ICT";
+  const SRC = "Artificial Intelligence · practice";
+  { const sg = document.getElementById("suggest-link"); if (sg && window.QS) sg.href = QS.suggest(SRC.replace(" · practice", "")); else if (sg) sg.closest(".suggest").hidden = true; }
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const secs = [...document.querySelectorAll(".sec")];
+  const links = new Map([...document.querySelectorAll(".toc a")].map(a => [a.getAttribute("href").slice(1), a]));
+  const note = document.getElementById("filter-note");
+
+  // Keep sticky offsets equal to the real header height (it wraps to two rows on phones)
+  const header = document.querySelector(".bar");
+  function setBarH() { document.documentElement.style.setProperty("--bar-h", header.offsetHeight + "px"); }
+  setBarH(); window.addEventListener("resize", setBarH);
+
+  // Open folded guides when something inside them is targeted (contents link, #hash, resume)
+  function openTo(el) { for (let d = el && el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true; }
+  function openHash() { const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) { openTo(t); t.scrollIntoView(); } }
+  window.addEventListener("hashchange", openHash);
+  document.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const t = document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1))); if (t) openTo(t); });
+  if (location.hash) setTimeout(openHash, 0);
+
+  // Priority filter
+  function applyFilter(f) {
+    let shown = 0;
+    secs.forEach(s => { const r = +s.dataset.rank; const hide = r > 0 && r < f; s.hidden = hide; if (!hide) shown++;
+      const a = links.get(s.dataset.id); if (a) a.closest("li").classList.toggle("hide", hide); });
+    document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.f === f)));
+    note.hidden = f === 1;
+    note.textContent = f === 3 ? "Showing only ★★★ Must-know sections. Badges on individual questions inside a section are not filtered." :
+      "Showing ★★★ and ★★ sections; ★ Optional sections are hidden.";
+    const st = store.get(KEY) || {}; st.f = f; store.set(KEY, st);
+  }
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => applyFilter(+b.dataset.f)));
+
+  // Contents drawer (phones)
+  const toc = document.getElementById("toc"), scrim = document.getElementById("scrim"), tb = document.getElementById("tocbtn");
+  const layout = document.querySelector(".layout");
+  const narrow = window.matchMedia("(max-width: 980px)");
+  function drawer(open) { toc.classList.toggle("open", open); scrim.classList.toggle("open", open); document.body.classList.toggle("drawer-open", open); tb.setAttribute("aria-expanded", String(open)); }
+  function rail(show) { layout.classList.toggle("toc-off", !show); tb.setAttribute("aria-expanded", String(show)); store.set("bbad-toc-rail", show); }
+  tb.addEventListener("click", () => { if (narrow.matches) drawer(!toc.classList.contains("open")); else rail(layout.classList.contains("toc-off")); });
+  narrow.addEventListener("change", () => { drawer(false); tb.setAttribute("aria-expanded", String(!narrow.matches && !layout.classList.contains("toc-off"))); });
+  { const show = store.get("bbad-toc-rail"); if (show === false) layout.classList.add("toc-off"); tb.setAttribute("aria-expanded", String(!narrow.matches && show !== false)); }
+
+  // Collapsible sub-topics in the contents
+  function setGroup(btn, open) { btn.setAttribute("aria-expanded", String(open)); document.getElementById(btn.getAttribute("aria-controls")).hidden = !open; btn.setAttribute("aria-label", open ? "Hide sub-topics" : "Show sub-topics"); }
+  const twists = [...toc.querySelectorAll(".tw")];
+  twists.forEach(b => b.addEventListener("click", () => setGroup(b, b.getAttribute("aria-expanded") !== "true")));
+  document.getElementById("exp-all").addEventListener("click", () => twists.forEach(b => setGroup(b, true)));
+  document.getElementById("col-all").addEventListener("click", () => twists.forEach(b => setGroup(b, false)));
+  function revealInToc(a) { const sub = a.closest(".sub"); if (sub && sub.hidden) { const b = toc.querySelector(`.tw[aria-controls="${sub.id}"]`); if (b) setGroup(b, true); } }
+
+  const totop = document.getElementById("totop");
+  totop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+  scrim.addEventListener("click", () => drawer(false));
+  toc.addEventListener("click", e => { if (e.target.closest("a")) drawer(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") drawer(false); });
+
+  // Scroll spy, progress bar, remembered position
+  const heads = secs.map(s => s.querySelector("h2,h3,h4")).filter(Boolean);
+  const bar = document.getElementById("progress");
+  let current = null, saveT = null;
+  function onScroll() {
+    const y = window.scrollY, h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (h > 0 ? Math.min(100, y / h * 100) : 0) + "%";
+    totop.hidden = y < 800;
+    let cur = null;
+    for (const el of heads) { if (el.offsetParent === null || el.closest("details:not([open])")) continue; if (el.getBoundingClientRect().top < 120) cur = el; else break; }
+    if (cur !== current) {
+      if (current && links.get(current.id)) links.get(current.id).classList.remove("on");
+      current = cur;
+      if (cur && links.get(cur.id)) { const a = links.get(cur.id); a.classList.add("on"); revealInToc(a); if (!narrow.matches && !layout.classList.contains("toc-off")) { const tr = toc.getBoundingClientRect(), ar = a.getBoundingClientRect(); if (ar.top < tr.top || ar.bottom > tr.bottom) toc.scrollTop += ar.top - tr.top - tr.height / 3; } }
+      clearTimeout(saveT);
+      saveT = setTimeout(() => { if (current) { const st = store.get(KEY) || {}; st.at = current.id; st.t = Date.now(); st.label = current.dataset.label || current.textContent; store.set(KEY, st); } }, 800);
+    }
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  const st = store.get(KEY) || {};
+  applyFilter(st.f || 1);
+  if (st.at && document.getElementById(st.at)) {
+    const r = document.getElementById("resume");
+    document.getElementById("resume-text").textContent = "You were last reading: " + st.label;
+    r.classList.add("show");
+    document.getElementById("resume-go").addEventListener("click", () => { const el = document.getElementById(st.at); openTo(el); const s = el.closest(".sec"); if (s && s.hidden) applyFilter(1); el.scrollIntoView(); r.classList.remove("show"); });
+  }
+
+  // MCQ practice: instant checking, answers remembered per chapter
+  const PKEY = KEY + "-mcq";
+  const mcqs = [...document.querySelectorAll(".mcq")];
+  if (mcqs.length) {
+    const saved = store.get(PKEY) || {};
+    const scoreEl = document.getElementById("mcq-score");
+    function showScore() { const done = Object.keys(saved).length; const right = mcqs.filter(m => saved[m.dataset.n] === +m.dataset.a).length;
+      scoreEl.textContent = done ? `${right} correct out of ${done} answered (of ${mcqs.length})` : `${mcqs.length} questions · none answered yet`; }
+    function mark(m, pick) {
+      const a = +m.dataset.a;
+      m.querySelectorAll(".mcq-o").forEach(b => { const i = +b.dataset.i; b.disabled = true; b.classList.toggle("right", i === a); b.classList.toggle("wrong", i === pick && pick !== a); });
+      m.querySelector(".mcq-e").hidden = false;
+    }
+    function clear(m) { m.querySelectorAll(".mcq-o").forEach(b => { b.disabled = false; b.classList.remove("right", "wrong"); }); m.querySelector(".mcq-e").hidden = true; }
+    mcqs.forEach(m => {
+      if (saved[m.dataset.n] !== undefined) mark(m, saved[m.dataset.n]);
+      const qobj = () => ({ q: m.querySelector(".mcq-q").textContent.replace(/^\d+\.\s*/, ""), o: [...m.querySelectorAll(".mcq-o > span:last-child")].map(x => x.textContent), a: +m.dataset.a, e: m.querySelector(".mcq-e").dataset.e || "", s: m.dataset.s || "" });
+      const rep = m.querySelector(".mcq-report"); if (rep && window.QS) rep.href = QS.report(qobj(), SRC);
+      m.querySelectorAll(".mcq-o").forEach(b => b.addEventListener("click", () => { const pick = +b.dataset.i; saved[m.dataset.n] = pick; store.set(PKEY, saved); mark(m, pick); showScore();
+        if (window.QS) { const q = qobj(); if (pick === q.a) QS.right(q); else QS.wrong(q, SUBJECT, SRC); } }));
+    });
+    document.getElementById("mcq-reset").addEventListener("click", () => { for (const k in saved) delete saved[k]; store.set(PKEY, saved); mcqs.forEach(clear); showScore(); });
+    showScore();
+  }
+  onScroll();
+})();
+</script>
+
+<script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("../sw.js").catch(() => {}));</script>
+<script src="../sync.js" defer></script>
+</body>
+</html>

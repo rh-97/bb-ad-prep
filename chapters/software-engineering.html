@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0b6b4f">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/icon-32.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BB AD Prep">
+<script>
+// Theme switch: Auto (follow the device) → Light → Dark. Runs in <head> so the saved theme applies before the page draws.
+(function () {
+  var KEY = "bbad-theme", root = document.documentElement;
+  function saved() { try { return localStorage.getItem(KEY) || "auto"; } catch (e) { return "auto"; } }
+  function apply(t) { if (t === "light" || t === "dark") root.setAttribute("data-theme", t); else root.removeAttribute("data-theme"); }
+  apply(saved());
+  var ICON = {
+    auto: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg>',
+    light: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></g></svg>',
+    dark: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z" fill="currentColor"/></svg>'
+  };
+  var NEXT = { auto: "light", light: "dark", dark: "auto" }, NAME = { auto: "Auto (device)", light: "Light", dark: "Dark" };
+  function mount() {
+    var host = document.querySelector(".bar-in, .top .wrap, .top .in");
+    if (!host || document.getElementById("theme-btn")) return;
+    var b = document.createElement("button");
+    b.id = "theme-btn"; b.type = "button";
+    b.style.cssText = "flex:none;display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid var(--rule);background:var(--sheet);color:var(--muted);cursor:pointer;margin-left:4px";
+    function show() { var t = saved(); b.innerHTML = ICON[t]; b.title = "Theme: " + NAME[t] + " — click to change"; b.setAttribute("aria-label", "Theme: " + NAME[t] + ". Change theme"); }
+    b.onclick = function () { var t = NEXT[saved()]; try { localStorage.setItem(KEY, t); } catch (e) {} apply(t); show(); };
+    b.onmouseenter = function () { b.style.color = "var(--ink)"; }; b.onmouseleave = function () { b.style.color = "var(--muted)"; };
+    show(); host.appendChild(b);
+    // Trash button: opens the trash page; a small number shows how many items are waiting there.
+    if (!document.getElementById("trash-btn")) {
+      var t = document.createElement("a"); t.id = "trash-btn"; t.href = (/\/chapters\//.test(location.pathname) ? "../" : "") + "trash.html";
+      t.style.cssText = b.style.cssText + ";position:relative;text-decoration:none";
+      var ICON_T = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 4h11M6 4V2.6h4V4M4 4l.7 9.4h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      var paint = function () {
+        var n = 0; try { var cut = Date.now() - 7 * 864e5; n = (JSON.parse(localStorage.getItem("bbad-trash") || "[]") || []).filter(function (x) { return x && x.at > cut; }).length; } catch (e) {}
+        t.title = n ? "Trash: " + n + " item" + (n > 1 ? "s" : "") + " (kept for 7 days)" : "Trash"; t.setAttribute("aria-label", t.title);
+        t.innerHTML = ICON_T + (n ? '<span style="position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--accent);color:var(--sheet);font:700 10px/16px system-ui;text-align:center">' + (n > 99 ? "99+" : n) + '</span>' : '');
+      };
+      paint(); window.addEventListener("bbad-trash-changed", paint); window.addEventListener("storage", function (e) { if (e.key === "bbad-trash") paint(); });
+      t.onmouseenter = function () { t.style.color = "var(--ink)"; }; t.onmouseleave = function () { t.style.color = "var(--muted)"; };
+      host.insertBefore(t, b);
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Software Engineering Study Notes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Bengali:wght@400;600&display=swap">
+<style>
+html, body { margin: 0; } [hidden] { display: none !important; } html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Layout: a study-book reader. Sticky bar, contents rail on wide screens (drawer on phones), one readable column. */
+:root {
+  --paper: #fbfcfb; --sheet: #ffffff; --ink: #18211d; --muted: #5a6761; --rule: #d9e1dc; --soft: #eef3f0;
+  --accent: #0b6b4f; --accent-soft: #dcefe7;
+  --must: #b4232c; --must-soft: #fbe4e5; --imp: #9a5b00; --imp-soft: #fbedd4; --opt: #5a6761; --opt-soft: #eceff0;
+  --code-bg: #f2f5f3; --mark: #fff2a8;
+  --f-body: "IBM Plex Sans", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-head: "IBM Plex Sans Condensed", "IBM Plex Sans", "Noto Sans Bengali", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px) + 10px); }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.62; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--sheet); }
+a { color: var(--accent); }
+.prose a { overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--sheet); border-bottom: 1px solid var(--rule);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px; }
+.bar-in { max-width: 2400px; margin: 0 auto; display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
+.bar .crumb { font-family: var(--f-head); font-weight: 600; font-size: 15px; letter-spacing: .01em; flex: 1 1 200px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .crumb small { color: var(--muted); font-weight: 500; margin-right: 6px; letter-spacing: .06em; text-transform: uppercase; font-size: 11.5px; }
+.btn { font: 600 13px var(--f-body); border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 6px; padding: 6px 11px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.seg button { font: 600 12.5px var(--f-body); border: 0; background: transparent; color: var(--muted); padding: 6px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.progress { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--accent); width: 0; }
+
+.layout { max-width: 2400px; margin: 0 auto; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 80px; }
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 70px); align-self: start; max-height: calc(100vh - 90px); overflow: auto; font-size: 13.5px; line-height: 1.4; padding-right: 6px; }
+.toc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.toc h2 { font: 600 11.5px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; flex: 1; }
+.linkbtn { font: 600 12px var(--f-body); color: var(--accent); background: none; border: 0; padding: 4px 2px; cursor: pointer; }
+.linkbtn:hover { text-decoration: underline; }
+.gh { display: flex; align-items: flex-start; }
+.gh a { flex: 1; min-width: 0; }
+.tw, .tw-gap { flex: none; width: 24px; height: 26px; }
+.tw { border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 5px; display: grid; place-items: center; padding: 0; }
+.tw:hover { background: var(--soft); color: var(--ink); }
+.tw svg { width: 10px; height: 10px; transition: transform .15s ease; }
+.tw[aria-expanded="true"] svg { transform: rotate(90deg); }
+.layout.toc-off { grid-template-columns: minmax(0, 1fr); }
+.layout.toc-off .toc { display: none; }
+.layout.toc-off main { margin: 0 auto; }
+.totop { position: fixed; z-index: 15; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,.12); display: grid; place-items: center; font-size: 18px; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; }
+.toc a { display: flex; gap: 6px; align-items: baseline; text-decoration: none; color: var(--ink); padding: 4px 8px; border-radius: 5px; border-left: 2px solid transparent; }
+.toc a:hover { background: var(--soft); }
+.toc a.on { background: var(--accent-soft); border-left-color: var(--accent); }
+.toc .l3 a { padding-left: 32px; color: var(--muted); font-size: 12.5px; }
+.toc .l3.top a { padding-left: 8px; }
+.toc .sub { margin: 1px 0 4px; }
+.toc .l3 a.on { color: var(--ink); }
+.toc .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; transform: translateY(-1px); }
+.dot.must { background: var(--must); } .dot.imp { background: var(--imp); } .dot.opt { background: var(--opt); opacity: .6; }
+.toc li.hide { display: none; }
+
+main { min-width: 0; }
+.hero { border-bottom: 1px solid var(--rule); padding-bottom: 20px; margin-bottom: 8px; }
+.hero .eyebrow { font: 600 12px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.hero h1 { font-family: var(--f-head); font-weight: 700; font-size: clamp(30px, 5vw, 44px); line-height: 1.08; margin: 6px 0 14px; text-wrap: balance; }
+.hero .stats { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hero .stats b { color: var(--ink); }
+.resume { margin-top: 14px; display: none; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; background: var(--soft); border-radius: 8px; padding: 10px 12px; }
+.resume.show { display: flex; }
+
+.sec[hidden] { display: none !important; }
+.prose h2, .prose h3, .prose h4 { font-family: var(--f-head); line-height: 1.2; text-wrap: balance; }
+.prose h2 { font-size: 27px; font-weight: 700; margin: 52px 0 14px; padding-top: 18px; border-top: 2px solid var(--ink); }
+.prose h3 { font-size: 21px; font-weight: 600; margin: 36px 0 10px; }
+.prose h4 { font-size: 17.5px; font-weight: 600; margin: 26px 0 8px; }
+.prose p, .prose li { max-width: 125ch; }
+@media (min-width: 1100px) { .mcq-opts { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1700px) { body { font-size: 17px; } .prose h2 { font-size: 30px; } }
+@media (min-width: 1000px) { .bar, .layout { padding-left: max(16px, env(safe-area-inset-left, 0px), 4vw); padding-right: max(16px, env(safe-area-inset-right, 0px), 4vw); } }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose li + li { margin-top: 3px; }
+.prose blockquote { margin: 18px 0; padding: 12px 16px; background: var(--soft); border-radius: 8px; color: var(--ink); }
+.prose blockquote p { margin: 6px 0; }
+.prose hr { border: 0; border-top: 1px solid var(--rule); margin: 30px 0; }
+.prose code { font-family: var(--f-mono); font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.prose pre { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+.prose pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.tbl { overflow-x: auto; margin: 16px 0; border: 1px solid var(--rule); border-radius: 8px; }
+.prose table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+.prose th { background: var(--soft); font-weight: 600; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose td { font-variant-numeric: tabular-nums; }
+
+.badge { display: inline-block; font: 600 11.5px/1.5 var(--f-body); letter-spacing: .02em; padding: 1px 8px; border-radius: 99px; vertical-align: 3px; white-space: nowrap; margin-left: 4px; }
+p > .badge:first-child, li > .badge:first-child { margin-left: 0; margin-right: 4px; vertical-align: 1px; }
+.badge.must { color: var(--must); background: var(--must-soft); }
+.badge.imp { color: var(--imp); background: var(--imp-soft); }
+.badge.opt { color: var(--opt); background: var(--opt-soft); }
+.mcq { border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; margin: 12px 0; background: var(--sheet); }
+.mcq-q { margin: 0 0 10px; }
+.mcq-opts { display: grid; gap: 6px; }
+.mcq-o { display: flex; gap: 10px; align-items: baseline; text-align: left; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+.mcq-o:hover { border-color: var(--accent); }
+.mcq-o:disabled { cursor: default; }
+.mcq-l { font: 600 12px var(--f-mono); width: 22px; height: 22px; flex: none; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 50%; }
+.mcq-o.right { border-color: var(--accent); background: var(--accent-soft); }
+.mcq-o.right .mcq-l { background: var(--accent); color: var(--sheet); border-color: var(--accent); }
+.mcq-o.wrong { border-color: var(--must); background: var(--must-soft); }
+.mcq-o.wrong .mcq-l { background: var(--must); color: var(--sheet); border-color: var(--must); }
+.mcq-e { margin: 10px 0 0; font-size: 14.5px; color: var(--muted); }
+.mcq-e b { color: var(--ink); }
+.mcq-report { display: inline-block; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+.mcq-report:hover { color: var(--accent); }
+.suggest { margin: 28px 0 8px; padding: 12px 14px; border: 1px dashed var(--rule); border-radius: 10px; font-size: 14px; color: var(--muted); }
+.suggest a { color: var(--accent); font-weight: 600; }
+.mcq-bar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px)); z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--soft); border-radius: 8px; padding: 8px 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.guide { border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); margin: 18px 0; }
+.guide > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 10px 14px; font-weight: 600; }
+.guide > summary::-webkit-details-marker { display: none; }
+.guide > summary::before { content: "▸"; font-size: 12px; color: var(--muted); transition: transform .15s; }
+.guide[open] > summary::before { transform: rotate(90deg); }
+.guide > summary .g-h { font-weight: 400; font-size: 13px; color: var(--muted); }
+.guide[open] > summary .g-h { display: none; }
+.guide > summary:hover { color: var(--accent); }
+.guide > .sec { padding: 0 16px 6px; }
+.guide > .sec:first-of-type > h2 { margin-top: 8px; border-top: 0; padding-top: 0; }
+.filter-note { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+.homelink { font: 600 13px var(--f-body); color: var(--accent); text-decoration: none; padding: 6px 4px; white-space: nowrap; }
+.homelink:hover { text-decoration: underline; }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.pager a { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 8px; text-decoration: none; color: var(--ink); min-width: 0; }
+.pager a:hover { border-color: var(--accent); }
+.pager small { color: var(--muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.pager .next { text-align: right; grid-column: 2; }
+body.drawer-open { overflow: hidden; }
+@media (max-width: 600px) { .pager { grid-template-columns: 1fr; } .pager .next { grid-column: 1; } }
+.tocbtn { display: inline-flex; align-items: center; gap: 6px; }
+.tocbtn svg { width: 14px; height: 14px; }
+.scrim { display: none; }
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 20px 70px; }
+  .layout.toc-off .toc { display: block; }
+  .toc a { padding-block: 7px; }
+  .toc { position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: min(86vw, 340px); align-self: stretch; height: 100vh; height: 100dvh; max-height: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--sheet); border-right: 1px solid var(--rule);
+    padding: calc(env(safe-area-inset-top, 0px) + 16px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px) max(14px, env(safe-area-inset-left, 0px)); transform: translateX(-105%); transition: transform .2s ease; }
+  .toc.open { transform: none; box-shadow: 0 0 40px rgba(0,0,0,.25); }
+  .scrim.open { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.35); }
+  .prose h2 { font-size: 23px; } .prose h3 { font-size: 19px; }
+  body { font-size: 15.5px; }
+}
+@media (max-width: 600px) {
+  .bar { padding-block: 8px; }
+  .bar-in { gap: 8px; }
+  .bar .crumb { flex: 1 1 0; font-size: 14px; }
+  .seg { order: 3; width: 100%; }
+  .seg button { flex: 1; padding: 8px 4px; font-size: 12.5px; }
+  .layout { padding-block: 16px 90px; }
+  .hero h1 { font-size: 28px; }
+  .hero .stats { font-size: 12.5px; gap: 4px 12px; }
+  .prose h2 { font-size: 21px; margin-top: 40px; }
+  .prose h3 { font-size: 18px; margin-top: 28px; }
+  .prose h4 { font-size: 16px; }
+  .prose ul, .prose ol { padding-left: 1.15em; }
+  .prose blockquote { padding: 10px 12px; }
+  .prose pre { font-size: 12.5px; padding: 10px; margin-inline: -4px; }
+  .prose table { font-size: 13px; }
+  .prose th, .prose td { padding: 6px 8px; }
+  .badge { font-size: 11px; padding: 1px 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .toc, .tw svg { transition: none; } html { scroll-behavior: auto; } }
+</style>
+
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="homelink" href="../index.html" title="Back to the home page">← Home</a><button class="btn tocbtn" id="tocbtn" aria-controls="toc" aria-expanded="false" title="Show or hide the contents"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 3.5h10M2 7h10M2 10.5h10" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>Contents</button>
+    <div class="crumb"><small>Ch 13</small>Software Engineering</div>
+    <div class="seg" role="group" aria-label="Show sections by priority">
+      <button id="f3" data-f="3" aria-pressed="false">★★★ only</button>
+      <button id="f2" data-f="2" aria-pressed="false">★★★ + ★★</button>
+      <button id="f1" data-f="1" aria-pressed="true">All</button>
+    </div>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+  <nav class="toc" id="toc" aria-label="Chapter contents">
+    <div class="toc-head"><h2>Contents</h2><button class="linkbtn" id="exp-all">Expand all</button><button class="linkbtn" id="col-all">Collapse all</button></div>
+    <ol><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#1-software-and-software-engineering"><span class="dot imp"></span><span>1. Software and Software Engineering</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#2-software-development-life-cycle-sdlc"><span class="dot must"></span><span>2. Software Development Life Cycle (SDLC)</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#3-process-models"><span class="dot must"></span><span>3. Process Models</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#4-agile-scrum-xp-and-devops"><span class="dot must"></span><span>4. Agile, Scrum, XP and DevOps</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#5-requirements-engineering"><span class="dot must"></span><span>5. Requirements Engineering</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#6-software-design"><span class="dot must"></span><span>6. Software Design</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#7-uml-and-other-diagrams"><span class="dot imp"></span><span>7. UML and Other Diagrams</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg8" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#8-software-testing"><span class="dot must"></span><span>8. Software Testing</span></a></div><ol class="sub" id="tg8" hidden><li class="l3"><a href="#8-1-basics"><span class="dot" style="background:transparent"></span><span>8.1 Basics</span></a></li><li class="l3"><a href="#8-2-levels-and-types"><span class="dot" style="background:transparent"></span><span>8.2 Levels and types</span></a></li><li class="l3"><a href="#8-3-cyclomatic-complexity-mccabe-1976"><span class="dot" style="background:transparent"></span><span>8.3 Cyclomatic complexity (McCabe, 1976)</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg9" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#9-estimation-and-project-management"><span class="dot must"></span><span>9. Estimation and Project Management</span></a></div><ol class="sub" id="tg9" hidden><li class="l3"><a href="#9-1-size-and-effort-estimation"><span class="dot" style="background:transparent"></span><span>9.1 Size and effort estimation</span></a></li><li class="l3"><a href="#9-2-scheduling"><span class="dot" style="background:transparent"></span><span>9.2 Scheduling</span></a></li><li class="l3"><a href="#9-3-risk-and-process-maturity"><span class="dot" style="background:transparent"></span><span>9.3 Risk and process maturity</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#10-maintenance-quality-and-reliability"><span class="dot imp"></span><span>10. Maintenance, Quality and Reliability</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#11-key-differences"><span class="dot must"></span><span>11. Key Differences</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#12-quick-revision"><span class="dot must"></span><span>12. Quick Revision</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#13-study-plan"><span class="dot imp"></span><span>13. Study Plan</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#sources-and-further-reading"><span class="dot" style="background:transparent"></span><span>Sources and Further Reading</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg15" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#mcq-practice"><span class="dot" style="background:transparent"></span><span>MCQ practice (30)</span></a></div><ol class="sub" id="tg15" hidden><li class="l3"><a href="#mcq-basics-sdlc"><span class="dot" style="background:transparent"></span><span>Basics &amp; SDLC</span></a></li><li class="l3"><a href="#mcq-process-models-agile"><span class="dot" style="background:transparent"></span><span>Process models &amp; Agile</span></a></li><li class="l3"><a href="#mcq-requirements"><span class="dot" style="background:transparent"></span><span>Requirements</span></a></li><li class="l3"><a href="#mcq-design-uml"><span class="dot" style="background:transparent"></span><span>Design &amp; UML</span></a></li><li class="l3"><a href="#mcq-testing"><span class="dot" style="background:transparent"></span><span>Testing</span></a></li><li class="l3"><a href="#mcq-estimation-maintenance"><span class="dot" style="background:transparent"></span><span>Estimation &amp; maintenance</span></a></li></ol></li></ol>
+  </nav>
+  <main class="prose" id="main">
+    <div class="hero">
+      <div class="eyebrow">Bangladesh Bank AD (ICT) · Study book</div>
+      <h1>Software Engineering</h1>
+      <div class="stats"><span><b>22</b> sections</span><span><b>9</b> ★★★ Must-know</span><span><b>4</b> ★★ Important</span><span><b>0</b> ★ Optional</span><span>about <b>15</b> min to read</span></div>
+      <div class="resume" id="resume"><span id="resume-text"></span><button class="btn" id="resume-go">Continue</button></div>
+      <p class="filter-note" id="filter-note" hidden></p>
+    </div>
+    <details class="guide guide-top"><summary><span class="g-t">About this chapter and how to use it</span><span class="g-h">click to show</span></summary><section class="sec" data-id="intro" data-rank="0"><blockquote>
+<p><strong>Bangladesh Bank AD (ICT) Written Preparation — Study Book</strong></p>
+<p>Syllabus topics: 13.1 Software and Software Engineering · 13.2 SDLC · 13.3 Process Models · 13.4 Agile and Scrum · 13.5 Requirements Engineering · 13.6 Software Design · 13.7 UML · 13.8 Software Testing · 13.9 Project Estimation and Management · 13.10 Maintenance, Quality and Reliability.</p>
+<p>This chapter is <strong>MCQ-focused</strong>: the models, definitions, orderings and formulas that bank and BPSC IT papers ask again and again. Every numerical answer (COCOMO, function points, cyclomatic complexity, PERT, availability) was checked by computation.</p>
+<p>Every section carries a <strong>priority badge</strong>.</p>
+</blockquote>
+<hr>
+</section>
+<section class="sec" data-id="how-to-use-this-chapter" data-rank="0"><h2 id="how-to-use-this-chapter" data-label="How to use this chapter">How to use this chapter</h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Question type</th>
+<th>How often</th>
+<th>Section</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Which process model (waterfall, spiral, V, prototype, Agile) fits a situation</td>
+<td>Every paper</td>
+<td>§3–§4</td>
+</tr>
+<tr>
+<td>Testing levels, black-box vs white-box, alpha vs beta, regression</td>
+<td>Every paper</td>
+<td>§8</td>
+</tr>
+<tr>
+<td>Cohesion and coupling — best and worst</td>
+<td>Often</td>
+<td>§6</td>
+</tr>
+<tr>
+<td>Cyclomatic complexity, COCOMO, function points, PERT</td>
+<td>Often (numerical)</td>
+<td>§8.3, §9</td>
+</tr>
+<tr>
+<td>Functional vs non-functional requirements; SRS qualities</td>
+<td>Often</td>
+<td>§5</td>
+</tr>
+<tr>
+<td>UML diagram types</td>
+<td>Often</td>
+<td>§7</td>
+</tr>
+<tr>
+<td>Maintenance types, CMMI levels, verification vs validation</td>
+<td>Sometimes</td>
+<td>§8, §10</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="priority-badges" data-rank="0"><h3 id="priority-badges" data-label="Priority badges">Priority badges</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Badge</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong><span class="badge must">★★★ Must-know</span></strong></td>
+<td>Asked very often</td>
+</tr>
+<tr>
+<td><strong><span class="badge imp">★★ Important</span></strong></td>
+<td>Asked regularly</td>
+</tr>
+<tr>
+<td><strong><span class="badge opt">★ Optional</span></strong></td>
+<td>Asked rarely</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+</details>
+<section class="sec" data-id="1-software-and-software-engineering" data-rank="2"><h2 id="1-software-and-software-engineering" data-label="1. Software and Software Engineering">1. Software and Software Engineering <span class="badge imp">★★ Important</span></h2><ul>
+<li><strong>Software</strong> = programs + documentation + data/configuration needed to run them.</li>
+<li><strong>Software engineering</strong> (IEEE): the application of a <strong>systematic, disciplined, quantifiable approach</strong> to the development, operation and maintenance of software.</li>
+<li>The term was popularised at the <strong>NATO Software Engineering Conference (1968)</strong>, held because of the <strong>software crisis</strong>: projects over budget, late, unreliable and hard to maintain.</li>
+<li><strong>Software vs hardware:</strong> software is developed (engineered), not manufactured; it <strong>does not wear out</strong> but <strong>deteriorates</strong> through changes. Hardware failure follows a <strong>bathtub curve</strong>; software&#39;s idealised curve falls and stays flat, but each change adds a spike.</li>
+<li><strong>Types:</strong> system software, application software, embedded, web/mobile apps, AI software; generic (off-the-shelf) vs custom (bespoke).</li>
+<li><strong>Good software attributes:</strong> maintainability, dependability (reliability, security, safety), efficiency, usability.</li>
+<li><strong>Layers of SE (Pressman):</strong> quality focus → <strong>process</strong> → <strong>methods</strong> → <strong>tools</strong>.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="2-software-development-life-cycle-sdlc" data-rank="3"><h2 id="2-software-development-life-cycle-sdlc" data-label="2. Software Development Life Cycle (SDLC)">2. Software Development Life Cycle (SDLC) <span class="badge must">★★★ Must-know</span></h2><p><strong>Phases:</strong> (1) <strong>Feasibility study / planning</strong> → (2) <strong>Requirements analysis</strong> (output: SRS) → (3) <strong>Design</strong> (high-level/architecture, then low-level/detailed) → (4) <strong>Implementation / coding</strong> → (5) <strong>Testing</strong> → (6) <strong>Deployment</strong> → (7) <strong>Maintenance</strong>.</p>
+<ul>
+<li><strong>Feasibility types:</strong> <strong>technical</strong> (can we build it?), <strong>economic</strong> (cost–benefit, ROI), <strong>operational</strong> (will users use it?), <strong>schedule</strong> (in time?), <strong>legal</strong>. Often remembered as <strong>TELOS</strong>.</li>
+<li>The most expensive phase over a system&#39;s life is <strong>maintenance</strong> (often 60–70% or more of total cost).</li>
+<li>The cost to fix a defect <strong>rises sharply</strong> the later it is found — a requirements error caught in maintenance can cost many times more than one caught during requirements.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="3-process-models" data-rank="3"><h2 id="3-process-models" data-label="3. Process Models">3. Process Models <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>How it works</th>
+<th>Best when</th>
+<th>Weakness</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Waterfall</strong> (classic linear, Winston Royce 1970)</td>
+<td>Phases in strict sequence; each finishes before the next</td>
+<td>Requirements are clear and stable (e.g. a regulatory report)</td>
+<td>No working software until late; changes are costly</td>
+</tr>
+<tr>
+<td><strong>V-model</strong> (verification &amp; validation)</td>
+<td>Waterfall with a <strong>test phase paired to each development phase</strong></td>
+<td>Safety-critical, well-defined systems</td>
+<td>Rigid, like waterfall</td>
+</tr>
+<tr>
+<td><strong>Incremental</strong></td>
+<td>Builds the system in <strong>increments</strong>, each a working part</td>
+<td>Core features needed early</td>
+<td>Needs good overall design up front</td>
+</tr>
+<tr>
+<td><strong>Iterative</strong></td>
+<td>Repeats the cycle, refining the whole system each time</td>
+<td>Requirements evolve</td>
+<td>Scope creep</td>
+</tr>
+<tr>
+<td><strong>Prototyping</strong></td>
+<td>A quick mock-up clarifies unclear requirements; <strong>throw-away</strong> or <strong>evolutionary</strong></td>
+<td>Users can&#39;t state requirements</td>
+<td>Users may mistake the prototype for the product</td>
+</tr>
+<tr>
+<td><strong>Spiral</strong> (Barry <strong>Boehm</strong>, 1986/88)</td>
+<td>Loops of 4 quadrants: objectives → <strong>risk analysis</strong> → engineering → evaluation/planning</td>
+<td><strong>Large, high-risk</strong> projects</td>
+<td>Costly; needs risk expertise</td>
+</tr>
+<tr>
+<td><strong>RAD</strong> (Rapid Application Development, James Martin)</td>
+<td>Reusable components, CASE tools, short time-boxes (60–90 days)</td>
+<td>Modular business apps, active users</td>
+<td>Not for large, high-risk or performance-critical systems</td>
+</tr>
+<tr>
+<td><strong>Agile</strong> (Scrum, XP, Kanban)</td>
+<td>Short iterations, working software every few weeks, customer collaboration</td>
+<td>Changing requirements</td>
+<td>Less documentation; needs a committed customer</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>V-model pairs:</strong> requirements ↔ <strong>acceptance testing</strong>; system design ↔ <strong>system testing</strong>; architectural design ↔ <strong>integration testing</strong>; module design ↔ <strong>unit testing</strong>.</li>
+<li>The spiral model is often called a <strong>meta-model</strong> because it can include the others; it is the model most associated with <strong>risk</strong>.</li>
+<li><strong>Big-bang model:</strong> no planning; code and hope — only for tiny or student projects.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="4-agile-scrum-xp-and-devops" data-rank="3"><h2 id="4-agile-scrum-xp-and-devops" data-label="4. Agile, Scrum, XP and DevOps">4. Agile, Scrum, XP and DevOps <span class="badge must">★★★ Must-know</span></h2><ul>
+<li><p><strong>Agile Manifesto (2001, Snowbird, Utah)</strong> — four values:</p>
+<ol>
+<li><strong>Individuals and interactions</strong> over processes and tools</li>
+<li><strong>Working software</strong> over comprehensive documentation</li>
+<li><strong>Customer collaboration</strong> over contract negotiation</li>
+<li><strong>Responding to change</strong> over following a plan</li>
+</ol>
+<p>It is backed by <strong>12 principles</strong> (e.g. deliver working software frequently, welcome changing requirements, simplicity).</p>
+</li>
+<li><p><strong>Scrum</strong></p>
+<ul>
+<li><strong>Roles (accountabilities):</strong> <strong>Product Owner</strong> (owns and orders the product backlog), <strong>Scrum Master</strong> (coach, removes impediments), <strong>Developers</strong> (cross-functional team, typically 10 or fewer).</li>
+<li><strong>Events:</strong> the <strong>Sprint</strong> (fixed time-box, <strong>one month or less</strong>, usually 2 weeks) containing <strong>Sprint Planning</strong>, the <strong>Daily Scrum</strong> (15 minutes), <strong>Sprint Review</strong> (demo to stakeholders) and <strong>Sprint Retrospective</strong> (improve the process).</li>
+<li><strong>Artifacts:</strong> <strong>Product Backlog</strong>, <strong>Sprint Backlog</strong>, <strong>Increment</strong> (usable, &quot;Done&quot; work).</li>
+<li><strong>User story:</strong> &quot;As a <em>role</em>, I want <em>feature</em> so that <em>benefit</em>&quot;; sized in <strong>story points</strong>; progress shown on a <strong>burndown chart</strong>; team speed = <strong>velocity</strong>.</li>
+</ul>
+</li>
+<li><p><strong>Extreme Programming (XP, Kent Beck):</strong> <strong>pair programming</strong>, <strong>test-driven development (TDD)</strong>, continuous integration, small releases, refactoring, collective code ownership, sustainable pace.</p>
+</li>
+<li><p><strong>Kanban:</strong> visual board (To do → In progress → Done) with <strong>work-in-progress (WIP) limits</strong>; continuous flow, no fixed sprints.</p>
+</li>
+<li><p><strong>DevOps:</strong> joins development and operations; <strong>CI</strong> (continuous integration: merge often, automatic build + tests) and <strong>CD</strong> (continuous delivery/deployment); infrastructure as code; monitoring. Tools: Git, Jenkins, Docker, Kubernetes.</p>
+</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="5-requirements-engineering" data-rank="3"><h2 id="5-requirements-engineering" data-label="5. Requirements Engineering">5. Requirements Engineering <span class="badge must">★★★ Must-know</span></h2><ul>
+<li><strong>Steps:</strong> feasibility → <strong>elicitation</strong> (gathering) → <strong>analysis</strong> → <strong>specification</strong> (SRS) → <strong>validation</strong> → <strong>management</strong> (changes, traceability).</li>
+<li><strong>Functional requirements:</strong> what the system must <strong>do</strong> — &quot;The system shall transfer funds between a customer&#39;s own accounts.&quot;</li>
+<li><strong>Non-functional requirements (quality attributes):</strong> <strong>how well</strong> it does it — performance (&quot;respond within 2 seconds&quot;), security, availability, usability, scalability, maintainability, portability, legal compliance.</li>
+<li><strong>Elicitation techniques:</strong> interviews, questionnaires, observation, document study, workshops/<strong>JAD</strong> (joint application development), brainstorming, prototyping, use cases.</li>
+<li><strong>SRS (Software Requirements Specification):</strong> the agreed statement of requirements — IEEE 830 (now ISO/IEC/IEEE 29148). A good SRS is <strong>correct, unambiguous, complete, consistent, ranked for importance, verifiable, modifiable and traceable</strong>. It states <strong>what</strong>, not <strong>how</strong>.</li>
+<li><strong>Requirements traceability matrix (RTM):</strong> links each requirement to design, code and test cases.</li>
+<li><strong>Use case:</strong> an actor&#39;s goal-driven interaction with the system (main success scenario + alternatives).</li>
+<li><strong>MoSCoW prioritisation:</strong> <strong>M</strong>ust have, <strong>S</strong>hould have, <strong>C</strong>ould have, <strong>W</strong>on&#39;t have (this time).</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="6-software-design" data-rank="3"><h2 id="6-software-design" data-label="6. Software Design">6. Software Design <span class="badge must">★★★ Must-know</span></h2><ul>
+<li><p><strong>Principles:</strong> abstraction, <strong>modularity</strong>, <strong>information hiding</strong> (David <strong>Parnas</strong>, 1972), separation of concerns, refinement (top-down), reuse.</p>
+</li>
+<li><p><strong>Cohesion</strong> = how strongly the parts <strong>inside one module</strong> belong together. Aim for <strong>high cohesion</strong>. From <strong>worst to best</strong>:</p>
+<p><strong>Coincidental &lt; Logical &lt; Temporal &lt; Procedural &lt; Communicational &lt; Sequential &lt; Functional</strong></p>
+</li>
+<li><p><strong>Coupling</strong> = how much <strong>modules depend on each other</strong>. Aim for <strong>low coupling</strong>. From <strong>worst (tightest) to best (loosest)</strong>:</p>
+<p><strong>Content &lt; Common &lt; External &lt; Control &lt; Stamp &lt; Data</strong> (best of all: no coupling)</p>
+<ul>
+<li>Content: one module changes another&#39;s internal data; Common: shared global data; Control: passes a flag that controls the other&#39;s logic; Stamp: passes a whole structure when only part is used; Data: passes only the needed simple parameters.</li>
+</ul>
+</li>
+<li><p><strong>Architectural styles:</strong> layered (n-tier: presentation, business, data), <strong>client–server</strong>, <strong>MVC</strong> (Model–View–Controller), <strong>microservices</strong> (small independent services, each with its own data, talking via APIs), service-oriented (SOA), event-driven, pipe-and-filter.</p>
+</li>
+<li><p><strong>Design patterns</strong> (Gang of Four book, 1994 — <strong>23 patterns</strong> in three groups):</p>
+<ul>
+<li><strong>Creational:</strong> Singleton, Factory Method, Abstract Factory, Builder, Prototype.</li>
+<li><strong>Structural:</strong> Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy.</li>
+<li><strong>Behavioural:</strong> Observer, Strategy, Command, Iterator, State, Template Method, Chain of Responsibility, Mediator, Memento, Visitor, Interpreter.</li>
+</ul>
+</li>
+<li><p><strong>SOLID:</strong> <strong>S</strong>ingle responsibility · <strong>O</strong>pen–closed · <strong>L</strong>iskov substitution · <strong>I</strong>nterface segregation · <strong>D</strong>ependency inversion.</p>
+</li>
+<li><p><strong>Function-oriented design</strong> uses DFDs and structure charts; <strong>object-oriented design</strong> uses classes and UML.</p>
+</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="7-uml-and-other-diagrams" data-rank="2"><h2 id="7-uml-and-other-diagrams" data-label="7. UML and Other Diagrams">7. UML and Other Diagrams <span class="badge imp">★★ Important</span></h2><p><strong>UML</strong> (Unified Modeling Language) was created by <strong>Grady Booch, James Rumbaugh and Ivar Jacobson</strong> (&quot;the three amigos&quot;) and is standardised by the <strong>OMG</strong>. UML 2.x has <strong>14 diagram types</strong>:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Structural (7)</th>
+<th>Behavioural (7)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Class</strong> (classes, attributes, operations, relationships)</td>
+<td><strong>Use case</strong> (actors and goals)</td>
+</tr>
+<tr>
+<td>Object</td>
+<td><strong>Activity</strong> (flowchart-like workflow, forks/joins)</td>
+</tr>
+<tr>
+<td>Component</td>
+<td><strong>State machine</strong> (states and transitions of one object)</td>
+</tr>
+<tr>
+<td><strong>Deployment</strong> (hardware nodes and installed software)</td>
+<td><strong>Sequence</strong> (messages in time order, lifelines)</td>
+</tr>
+<tr>
+<td>Package</td>
+<td>Communication (collaboration)</td>
+</tr>
+<tr>
+<td>Composite structure</td>
+<td>Timing</td>
+</tr>
+<tr>
+<td>Profile</td>
+<td>Interaction overview</td>
+</tr>
+</tbody></table></div>
+<p>(Sequence, communication, timing and interaction overview are together called <strong>interaction diagrams</strong>.)</p>
+<ul>
+<li><strong>Class-diagram relationships:</strong> <strong>association</strong> (plain line), <strong>aggregation</strong> (hollow diamond — &quot;has-a&quot;, parts can exist alone, e.g. department–employee), <strong>composition</strong> (filled diamond — strong ownership, parts die with the whole, e.g. house–room), <strong>generalisation/inheritance</strong> (hollow triangle — &quot;is-a&quot;), <strong>dependency</strong> (dashed arrow), <strong>realisation</strong> (dashed line + hollow triangle, class implements interface).</li>
+<li><strong>Use-case relationships:</strong> <strong>«include»</strong> (always performed, e.g. &quot;Withdraw cash&quot; includes &quot;Verify PIN&quot;) and <strong>«extend»</strong> (optional/conditional, e.g. &quot;Print receipt&quot;).</li>
+<li><strong>DFD (data flow diagram):</strong> processes, data flows, data stores, external entities; <strong>Level 0 = context diagram</strong> (whole system as one process). DFDs show <strong>data movement, not control or timing</strong>.</li>
+<li><strong>ER diagram</strong> for data; <strong>flowchart</strong> for algorithms; <strong>structure chart</strong> for module hierarchy; <strong>state-transition diagram</strong> for behaviour.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="8-software-testing" data-rank="3"><h2 id="8-software-testing" data-label="8. Software Testing">8. Software Testing <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="8-1-basics" data-rank="3"><h3 id="8-1-basics" data-label="8.1 Basics">8.1 Basics</h3><ul>
+<li><strong>Error (mistake)</strong> by a person → <strong>defect / fault / bug</strong> in the code → <strong>failure</strong> when the program runs and behaves wrongly.</li>
+<li><strong>Verification</strong> — &quot;Are we building the product <strong>right</strong>?&quot; (against the specification; reviews, inspections, walkthroughs — mostly <strong>static</strong>). <strong>Validation</strong> — &quot;Are we building the <strong>right product</strong>?&quot; (against user needs; executing the software — <strong>dynamic</strong>). (Boehm)</li>
+<li><strong>Static testing</strong> (no execution: reviews, inspections, walkthroughs, static analysis) vs <strong>dynamic testing</strong> (running the code).</li>
+<li>Testing shows the <strong>presence</strong> of defects, not their absence (Dijkstra). <strong>Exhaustive testing is impossible</strong>; <strong>defects cluster</strong> in a few modules; repeating the same tests stops finding bugs (<strong>pesticide paradox</strong>).</li>
+</ul>
+</section>
+<section class="sec" data-id="8-2-levels-and-types" data-rank="3"><h3 id="8-2-levels-and-types" data-label="8.2 Levels and types">8.2 Levels and types</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Tests</th>
+<th>Done by</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Unit</strong></td>
+<td>Single function/class</td>
+<td>Developers (drivers and stubs as needed)</td>
+</tr>
+<tr>
+<td><strong>Integration</strong></td>
+<td>Interfaces between modules — <strong>top-down</strong> (uses <strong>stubs</strong>), <strong>bottom-up</strong> (uses <strong>drivers</strong>), sandwich, big-bang</td>
+<td>Developers/testers</td>
+</tr>
+<tr>
+<td><strong>System</strong></td>
+<td>The whole system against the SRS, including non-functional tests</td>
+<td>Independent testers</td>
+</tr>
+<tr>
+<td><strong>Acceptance (UAT)</strong></td>
+<td>Whether the customer accepts it — <strong>alpha</strong> (users at the developer&#39;s site) and <strong>beta</strong> (real users in their own environment)</td>
+<td>Customer/users</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Black-box</strong> (functional; no code knowledge): <strong>equivalence partitioning</strong>, <strong>boundary value analysis</strong>, decision tables, state-transition, use-case testing.</li>
+<li><strong>White-box</strong> (structural/glass-box; uses the code): <strong>statement</strong>, <strong>branch/decision</strong>, condition and <strong>path coverage</strong>; basis-path testing. Strength order: path ≥ branch ≥ statement (100% branch coverage guarantees 100% statement coverage, not the reverse).</li>
+<li><strong>Grey-box:</strong> partial knowledge of internals.</li>
+<li><strong>Regression testing:</strong> re-running tests after a change to catch new bugs in old features. <strong>Smoke testing:</strong> quick check that a new build&#39;s main functions work (build verification). <strong>Sanity testing:</strong> narrow check of a specific fix.</li>
+<li><strong>Non-functional:</strong> <strong>performance</strong>, <strong>load</strong> (expected peak), <strong>stress</strong> (beyond limits, to find the breaking point), <strong>volume</strong>, <strong>security</strong> (penetration testing), <strong>usability</strong>, <strong>compatibility</strong>, <strong>recovery</strong>.</li>
+<li><strong>Mutation testing:</strong> small deliberate changes (&quot;mutants&quot;) check whether the test suite catches them.</li>
+<li><strong>TDD:</strong> write a failing test → write code to pass → refactor (&quot;red–green–refactor&quot;).</li>
+<li><strong>Boundary value example:</strong> a field accepts ages <strong>18–60</strong>. Test <strong>17, 18, 60, 61</strong> (and often 19 and 59). <strong>Equivalence classes:</strong> &lt; 18 (invalid), 18–60 (valid), &gt; 60 (invalid) — one value from each.</li>
+</ul>
+</section>
+<section class="sec" data-id="8-3-cyclomatic-complexity-mccabe-1976" data-rank="3"><h3 id="8-3-cyclomatic-complexity-mccabe-1976" data-label="8.3 Cyclomatic complexity (McCabe, 1976)">8.3 Cyclomatic complexity (McCabe, 1976)</h3><ul>
+<li><strong>V(G) = E − N + 2P</strong> (edges, nodes, connected components; P = 1 for one program) <strong>= number of decisions + 1 = number of regions</strong> in the planar flow graph.</li>
+<li>It equals the number of <strong>independent paths</strong> = the minimum number of test cases for basis-path coverage.</li>
+<li><em>Worked example:</em> a flow graph with <strong>11 edges and 9 nodes</strong>: V(G) = 11 − 9 + 2 = <strong>4</strong>. A function with two <code>if</code>s and one <code>while</code> also has V(G) = 3 + 1 = <strong>4</strong>.</li>
+<li>V(G) above about 10 suggests the module should be simplified.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="9-estimation-and-project-management" data-rank="3"><h2 id="9-estimation-and-project-management" data-label="9. Estimation and Project Management">9. Estimation and Project Management <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="9-1-size-and-effort-estimation" data-rank="3"><h3 id="9-1-size-and-effort-estimation" data-label="9.1 Size and effort estimation">9.1 Size and effort estimation</h3><ul>
+<li><strong>LOC / KLOC</strong> (lines of code) — simple but language-dependent.</li>
+<li><strong>Function points (FP, Allan Albrecht, IBM 1979)</strong> — size from what the user sees: <strong>external inputs, external outputs, external inquiries, internal logical files, external interface files</strong>, each weighted by complexity.<ul>
+<li><strong>FP = UFP × VAF</strong>, where <strong>VAF = 0.65 + 0.01 × ΣFᵢ</strong> (14 general system characteristics, each rated 0–5, so VAF ranges from 0.65 to 1.35).</li>
+<li><em>Worked example:</em> UFP = 450 and ΣFᵢ = 42 → VAF = 0.65 + 0.42 = 1.07 → <strong>FP = 481.5</strong>.</li>
+</ul>
+</li>
+<li><strong>COCOMO</strong> (Constructive Cost Model, <strong>Barry Boehm, 1981</strong>). Basic COCOMO: <strong>Effort E = a × (KLOC)^b person-months</strong>; <strong>Development time T = c × E^d months</strong>.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>a</th>
+<th>b</th>
+<th>c</th>
+<th>d</th>
+<th>Kind of project</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Organic</strong></td>
+<td>2.4</td>
+<td>1.05</td>
+<td>2.5</td>
+<td>0.38</td>
+<td>Small team, familiar problem</td>
+</tr>
+<tr>
+<td><strong>Semi-detached</strong></td>
+<td>3.0</td>
+<td>1.12</td>
+<td>2.5</td>
+<td>0.35</td>
+<td>Medium, mixed experience</td>
+</tr>
+<tr>
+<td><strong>Embedded</strong></td>
+<td>3.6</td>
+<td>1.20</td>
+<td>2.5</td>
+<td>0.32</td>
+<td>Tight hardware/regulatory constraints</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><em>Worked example:</em> an organic project of <strong>32 KLOC</strong>: E = 2.4 × 32^1.05 ≈ <strong>91.3 person-months</strong>; T = 2.5 × 91.3^0.38 ≈ <strong>13.9 months</strong>; average team ≈ 91.3 / 13.9 ≈ <strong>6.6 people</strong>.</li>
+<li>Intermediate COCOMO adds 15 cost drivers; <strong>COCOMO II</strong> (2000) suits modern, reuse-heavy development.</li>
+<li><strong>Brooks&#39;s law</strong> (<em>The Mythical Man-Month</em>, 1975): &quot;Adding manpower to a late software project makes it later.&quot;</li>
+</ul>
+</section>
+<section class="sec" data-id="9-2-scheduling" data-rank="3"><h3 id="9-2-scheduling" data-label="9.2 Scheduling">9.2 Scheduling</h3><ul>
+<li><strong>Gantt chart:</strong> tasks as bars against a calendar (Henry Gantt).</li>
+<li><strong>PERT</strong> (Program Evaluation and Review Technique) uses three estimates: expected time <strong>tₑ = (O + 4M + P) / 6</strong>; variance = ((P − O)/6)². <em>Worked example:</em> O = 4, M = 6, P = 14 days → tₑ = (4 + 24 + 14)/6 = <strong>7 days</strong>; variance ≈ 2.78.</li>
+<li><strong>CPM</strong> (Critical Path Method): the <strong>longest path</strong> through the task network sets the shortest project duration; tasks on it have <strong>zero slack (float)</strong>. Delaying any critical task delays the project.</li>
+<li><strong>Work breakdown structure (WBS):</strong> the project split into deliverables and work packages.</li>
+</ul>
+</section>
+<section class="sec" data-id="9-3-risk-and-process-maturity" data-rank="3"><h3 id="9-3-risk-and-process-maturity" data-label="9.3 Risk and process maturity">9.3 Risk and process maturity</h3><ul>
+<li><strong>Risk management:</strong> identify → analyse (probability × impact) → plan (avoid, transfer, mitigate, accept) → monitor. <strong>RMMM</strong> = risk mitigation, monitoring and management.</li>
+<li><strong>CMMI</strong> (Capability Maturity Model Integration, SEI, Carnegie Mellon) — <strong>5 maturity levels</strong>: <strong>1 Initial</strong> (ad hoc) → <strong>2 Managed</strong> → <strong>3 Defined</strong> → <strong>4 Quantitatively Managed</strong> → <strong>5 Optimizing</strong>.</li>
+<li><strong>ISO 9001</strong>: quality management systems (general); <strong>ISO/IEC 12207</strong>: software life-cycle processes.</li>
+<li><strong>Configuration management:</strong> version control (<strong>Git</strong>, branches, merges, tags), change control board, baselines, release management.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="10-maintenance-quality-and-reliability" data-rank="2"><h2 id="10-maintenance-quality-and-reliability" data-label="10. Maintenance, Quality and Reliability">10. Maintenance, Quality and Reliability <span class="badge imp">★★ Important</span></h2><ul>
+<li><strong>Types of maintenance</strong><ul>
+<li><strong>Corrective</strong> — fixing bugs found after release.</li>
+<li><strong>Adaptive</strong> — keeping it working in a changed environment (new OS, new tax rule, new hardware).</li>
+<li><strong>Perfective</strong> — improving performance or adding requested features (the <strong>largest share</strong>, about half of maintenance effort in classic studies).</li>
+<li><strong>Preventive</strong> — restructuring to prevent future problems (refactoring, updating documentation).</li>
+</ul>
+</li>
+<li><strong>Reverse engineering:</strong> recovering design from existing code. <strong>Re-engineering:</strong> reverse engineering + restructuring + forward engineering of a legacy system. <strong>Refactoring:</strong> improving internal structure <strong>without changing behaviour</strong>. <strong>Technical debt:</strong> future rework caused by quick, poor choices now.</li>
+<li><strong>Software quality models:</strong> McCall&#39;s (product operation, revision, transition), Boehm&#39;s, <strong>ISO/IEC 25010</strong> (functional suitability, performance efficiency, compatibility, usability, reliability, security, maintainability, portability) — successor of ISO 9126.</li>
+<li><strong>Reliability metrics:</strong> <strong>MTTF</strong> (mean time to failure), <strong>MTTR</strong> (mean time to repair), <strong>MTBF = MTTF + MTTR</strong>; <strong>Availability = MTTF / (MTTF + MTTR)</strong>. <em>Worked example:</em> MTTF = 990 h and MTTR = 10 h → availability = 990/1000 = <strong>99%</strong>; MTBF = 1,000 h.</li>
+<li><strong>CASE tools</strong> (computer-aided software engineering): upper CASE (analysis/design), lower CASE (coding/testing).</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="11-key-differences" data-rank="3"><h2 id="11-key-differences" data-label="11. Key Differences">11. Key Differences <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>A</th>
+<th>B</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Waterfall vs Agile</td>
+<td>Sequential phases, heavy documentation, change is costly</td>
+<td>Short iterations, working software early, embraces change</td>
+</tr>
+<tr>
+<td>Spiral vs prototyping</td>
+<td>Risk-driven loops for large projects</td>
+<td>Quick model to clarify unclear requirements</td>
+</tr>
+<tr>
+<td>Incremental vs iterative</td>
+<td>Adds new working parts each release</td>
+<td>Refines the whole system each cycle</td>
+</tr>
+<tr>
+<td>Verification vs validation</td>
+<td>Building it right; reviews; against the spec</td>
+<td>Building the right thing; testing; against user needs</td>
+</tr>
+<tr>
+<td>Black-box vs white-box</td>
+<td>Inputs/outputs only; EP, BVA</td>
+<td>Internal logic; statement/branch/path coverage</td>
+</tr>
+<tr>
+<td>Alpha vs beta testing</td>
+<td>At the developer&#39;s site, by in-house/selected users</td>
+<td>At users&#39; sites, by real users before full release</td>
+</tr>
+<tr>
+<td>Load vs stress testing</td>
+<td>Expected peak load</td>
+<td>Beyond the limit, to find the breaking point</td>
+</tr>
+<tr>
+<td>Stub vs driver</td>
+<td>Stands in for a <strong>called</strong> lower module (top-down integration)</td>
+<td><strong>Calls</strong> the module under test (bottom-up integration)</td>
+</tr>
+<tr>
+<td>Cohesion vs coupling</td>
+<td>Inside one module — want <strong>high</strong> (functional best)</td>
+<td>Between modules — want <strong>low</strong> (data coupling best)</td>
+</tr>
+<tr>
+<td>Aggregation vs composition</td>
+<td>Hollow diamond; parts can exist alone</td>
+<td>Filled diamond; parts die with the whole</td>
+</tr>
+<tr>
+<td>«include» vs «extend»</td>
+<td>Always performed</td>
+<td>Optional/conditional behaviour</td>
+</tr>
+<tr>
+<td>Functional vs non-functional</td>
+<td>What the system does</td>
+<td>How well (performance, security, usability)</td>
+</tr>
+<tr>
+<td>Error vs fault vs failure</td>
+<td>Error = a human mistake</td>
+<td>Fault (defect) = the resulting flaw in the code; failure = wrong behaviour when it runs</td>
+</tr>
+<tr>
+<td>Corrective vs adaptive/perfective maintenance</td>
+<td>Corrective = fix bugs</td>
+<td>Adaptive = fit a new environment; perfective = improve or add features</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="12-quick-revision" data-rank="3"><h2 id="12-quick-revision" data-label="12. Quick Revision">12. Quick Revision <span class="badge must">★★★ Must-know</span></h2><ol>
+<li>&quot;Software engineering&quot; popularised at the NATO conference 1968 (software crisis). Software doesn&#39;t wear out; it deteriorates with change.</li>
+<li>SDLC: feasibility → requirements (SRS) → design → coding → testing → deployment → maintenance; maintenance costs the most.</li>
+<li>Waterfall = linear (Royce 1970); V-model pairs each phase with a test level; spiral = risk-driven (Boehm); prototype = unclear requirements; RAD = 60–90-day time-boxes.</li>
+<li>Agile Manifesto 2001: 4 values, 12 principles. Scrum: Product Owner, Scrum Master, Developers; sprint ≤ 1 month; daily scrum 15 min; review and retrospective.</li>
+<li>XP: pair programming, TDD, CI. Kanban: WIP limits. DevOps: CI/CD.</li>
+<li>Functional = what; non-functional = how well. Good SRS: correct, unambiguous, complete, consistent, verifiable, traceable. MoSCoW.</li>
+<li>Cohesion best = functional, worst = coincidental. Coupling best = data (or none), worst = content.</li>
+<li>UML: 14 diagrams, 7 structural + 7 behavioural; created by Booch, Rumbaugh, Jacobson; managed by OMG. Use-case «include» = always, «extend» = optional.</li>
+<li>Error → fault/defect → failure. Verification = right product build (static); validation = right product (dynamic).</li>
+<li>Unit → integration (stubs top-down, drivers bottom-up) → system → acceptance (alpha, beta).</li>
+<li>Black-box: EP, BVA; white-box: statement &lt; branch &lt; path coverage. Regression after changes; smoke = build check.</li>
+<li>Cyclomatic complexity V(G) = E − N + 2 = decisions + 1 = regions.</li>
+<li>FP = UFP × (0.65 + 0.01 ΣFᵢ); COCOMO organic E = 2.4 KLOC^1.05, T = 2.5 E^0.38; Brooks&#39;s law.</li>
+<li>PERT tₑ = (O + 4M + P)/6; critical path = longest path, zero slack.</li>
+<li>CMMI levels: Initial, Managed, Defined, Quantitatively Managed, Optimizing.</li>
+<li>Maintenance: corrective, adaptive, perfective (largest), preventive. Availability = MTTF/(MTTF + MTTR); MTBF = MTTF + MTTR.</li>
+</ol>
+<hr>
+</section>
+<details class="guide guide-plan"><summary><span class="g-t">Study Plan</span><span class="g-h">click to show</span></summary><section class="sec" data-id="13-study-plan" data-rank="2"><h2 id="13-study-plan" data-label="13. Study Plan">13. Study Plan <span class="badge imp">★★ Important</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Session</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 (45 min)</td>
+<td>§2–§4: SDLC, the model table and Scrum — the most-asked block</td>
+</tr>
+<tr>
+<td>2 (45 min)</td>
+<td>§8 testing; work the BVA and cyclomatic examples yourself</td>
+</tr>
+<tr>
+<td>3 (30 min)</td>
+<td>§5–§7: requirements, cohesion/coupling orderings, UML list</td>
+</tr>
+<tr>
+<td>4 (30 min)</td>
+<td>§9–§10 formulas (FP, COCOMO, PERT, availability); §11 differences; then the MCQ practice below</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+</details>
+<section class="sec" data-id="sources-and-further-reading" data-rank="0"><h2 id="sources-and-further-reading" data-label="Sources and Further Reading">Sources and Further Reading</h2><ul>
+<li>Roger S. Pressman and Bruce Maxim, <em>Software Engineering: A Practitioner&#39;s Approach</em> (McGraw-Hill).</li>
+<li>Ian Sommerville, <em>Software Engineering</em> (10th ed., Pearson).</li>
+<li>Rajib Mall, <em>Fundamentals of Software Engineering</em> (PHI) — COCOMO, cohesion/coupling, testing, widely used in South Asian syllabi.</li>
+<li>The Agile Manifesto: <a href="https://agilemanifesto.org">https://agilemanifesto.org</a> · The Scrum Guide (2020): <a href="https://scrumguides.org">https://scrumguides.org</a></li>
+<li>OMG UML specification: <a href="https://www.omg.org/spec/UML">https://www.omg.org/spec/UML</a></li>
+<li>SEI CMMI overview: <a href="https://cmmiinstitute.com">https://cmmiinstitute.com</a></li>
+</ul>
+</section>
+<section class="sec" data-id="mcq-practice" data-rank="0"><h2 id="mcq-practice" data-label="MCQ practice">MCQ practice</h2>
+<p>30 multiple-choice questions on this chapter, grouped by topic. Tap an option to check it straight away; there is no timer and no negative marking here. For exam conditions, <a href="../mock-tests.html#c13">build a timed test on this chapter</a> (−0.25 per wrong answer).</p>
+<div class="mcq-bar" id="mcq-bar"><span id="mcq-score">0 answered</span><button class="btn" id="mcq-reset" type="button">Clear my answers</button></div><h3 id="mcq-basics-sdlc" data-label="Basics &amp; SDLC">Basics &amp; SDLC</h3><div class="mcq" data-a="2" data-n="1" data-s="Basics &amp; SDLC"><p class="mcq-q"><b>1.</b> The term 'software engineering' was popularised at the NATO conference held in:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>1978</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>1958</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>1968</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>1988</span></button></div><p class="mcq-e" hidden data-e="Called because of the 'software crisis'."><b>Answer C.</b> Called because of the 'software crisis'.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="2" data-s="Basics &amp; SDLC"><p class="mcq-q"><b>2.</b> Unlike hardware, software:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Does not wear out but deteriorates through changes</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Is manufactured, not developed</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Wears out with use</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Follows a bathtub failure curve</span></button></div><p class="mcq-e" hidden data-e="Hardware follows the bathtub curve."><b>Answer A.</b> Hardware follows the bathtub curve.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="3" data-s="Basics &amp; SDLC"><p class="mcq-q"><b>3.</b> Which feasibility study asks whether the cost of the system is justified by its benefits?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Schedule</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Operational</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Technical</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Economic</span></button></div><p class="mcq-e" hidden data-e="Cost–benefit analysis."><b>Answer D.</b> Cost–benefit analysis.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="4" data-s="Basics &amp; SDLC"><p class="mcq-q"><b>4.</b> The output of the requirements analysis phase is the:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>SRS document</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Deployment diagram</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Source code</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Test plan</span></button></div><p class="mcq-e" hidden data-e="Software Requirements Specification."><b>Answer A.</b> Software Requirements Specification.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-process-models-agile" data-label="Process models &amp; Agile">Process models &amp; Agile</h3><div class="mcq" data-a="2" data-n="5" data-s="Process models &amp; Agile"><p class="mcq-q"><b>5.</b> Which model is most suitable when requirements are well understood and unlikely to change?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Prototyping</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Agile</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Waterfall</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Spiral</span></button></div><p class="mcq-e" hidden data-e="Its strict phase-by-phase order works only when little will change later."><b>Answer C.</b> Its strict phase-by-phase order works only when little will change later.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="6" data-s="Process models &amp; Agile"><p class="mcq-q"><b>6.</b> The spiral model was proposed by:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>James Martin</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Winston Royce</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Barry Boehm</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Kent Beck</span></button></div><p class="mcq-e" hidden data-e="It is driven by risk analysis."><b>Answer C.</b> It is driven by risk analysis.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="7" data-s="Process models &amp; Agile"><p class="mcq-q"><b>7.</b> In the V-model, unit testing is paired with:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Module (detailed) design</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Requirements analysis</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>System design</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Deployment</span></button></div><p class="mcq-e" hidden data-e="Acceptance testing pairs with requirements."><b>Answer A.</b> Acceptance testing pairs with requirements.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="8" data-s="Process models &amp; Agile"><p class="mcq-q"><b>8.</b> A prototype that is discarded once the requirements are clear is a:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Increment</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Evolutionary prototype</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Baseline</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Throw-away prototype</span></button></div><p class="mcq-e" hidden data-e="An evolutionary prototype is refined into the final product instead."><b>Answer D.</b> An evolutionary prototype is refined into the final product instead.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="9" data-s="Process models &amp; Agile"><p class="mcq-q"><b>9.</b> Which is one of the four values of the Agile Manifesto?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Following a plan over responding to change</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Contract negotiation over collaboration</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Processes and tools over individuals</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Working software over comprehensive documentation</span></button></div><p class="mcq-e" hidden data-e="The other options reverse the manifesto's priorities."><b>Answer D.</b> The other options reverse the manifesto's priorities.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="10" data-s="Process models &amp; Agile"><p class="mcq-q"><b>10.</b> In Scrum, the meeting held at the end of a sprint to improve how the team works is the:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Sprint review</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Sprint retrospective</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Sprint planning</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Daily scrum</span></button></div><p class="mcq-e" hidden data-e="The review demonstrates the product to stakeholders."><b>Answer B.</b> The review demonstrates the product to stakeholders.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="11" data-s="Process models &amp; Agile"><p class="mcq-q"><b>11.</b> Pair programming is a practice of:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Spiral</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Waterfall</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Extreme Programming (XP)</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>RAD</span></button></div><p class="mcq-e" hidden data-e="Two programmers at one workstation — one writes, one reviews — an XP practice with TDD and CI."><b>Answer C.</b> Two programmers at one workstation — one writes, one reviews — an XP practice with TDD and CI.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-requirements" data-label="Requirements">Requirements</h3><div class="mcq" data-a="3" data-n="12" data-s="Requirements"><p class="mcq-q"><b>12.</b> 'The system shall generate a monthly account statement' is a:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Non-functional requirement</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Test case</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Design constraint only</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Functional requirement</span></button></div><p class="mcq-e" hidden data-e="It states what the system does."><b>Answer D.</b> It states what the system does.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="13" data-s="Requirements"><p class="mcq-q"><b>13.</b> A good SRS should state:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Only the user interface</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>What the system must do, not how</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>How the system will be coded</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>The project budget only</span></button></div><p class="mcq-e" hidden data-e="The SRS describes required behaviour and qualities; design decides how."><b>Answer B.</b> The SRS describes required behaviour and qualities; design decides how.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="14" data-s="Requirements"><p class="mcq-q"><b>14.</b> In MoSCoW prioritisation, 'W' means:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Won't have (this time)</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Wish list</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Weighted</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Will have</span></button></div><p class="mcq-e" hidden data-e="Must, Should, Could, Won't."><b>Answer A.</b> Must, Should, Could, Won't.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-design-uml" data-label="Design &amp; UML">Design &amp; UML</h3><div class="mcq" data-a="3" data-n="15" data-s="Design &amp; UML"><p class="mcq-q"><b>15.</b> Which type of cohesion is the best?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Coincidental</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Temporal</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Logical</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Functional</span></button></div><p class="mcq-e" hidden data-e="Every element contributes to one task."><b>Answer D.</b> Every element contributes to one task.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="16" data-s="Design &amp; UML"><p class="mcq-q"><b>16.</b> Which type of coupling is the worst?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Data coupling</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Stamp coupling</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Control coupling</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Content coupling</span></button></div><p class="mcq-e" hidden data-e="One module modifies another's internals."><b>Answer D.</b> One module modifies another's internals.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="17" data-s="Design &amp; UML"><p class="mcq-q"><b>17.</b> Information hiding as a design principle was introduced by:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Grady Booch</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Edsger Dijkstra</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Fred Brooks</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>David Parnas</span></button></div><p class="mcq-e" hidden data-e="1972."><b>Answer D.</b> 1972.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="18" data-s="Design &amp; UML"><p class="mcq-q"><b>18.</b> How many diagram types does UML 2.x define?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>14</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>9</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>16</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>12</span></button></div><p class="mcq-e" hidden data-e="7 structural + 7 behavioural."><b>Answer A.</b> 7 structural + 7 behavioural.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="19" data-s="Design &amp; UML"><p class="mcq-q"><b>19.</b> In a UML class diagram, a filled (black) diamond shows:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Aggregation</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Dependency</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Composition</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Inheritance</span></button></div><p class="mcq-e" hidden data-e="Parts cannot exist without the whole."><b>Answer C.</b> Parts cannot exist without the whole.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="20" data-s="Design &amp; UML"><p class="mcq-q"><b>20.</b> The Singleton pattern belongs to which group of design patterns?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Creational</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Behavioural</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Structural</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Architectural</span></button></div><p class="mcq-e" hidden data-e="Creational patterns control object creation (Singleton, Factory, Builder…)."><b>Answer A.</b> Creational patterns control object creation (Singleton, Factory, Builder…).<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-testing" data-label="Testing">Testing</h3><div class="mcq" data-a="1" data-n="21" data-s="Testing"><p class="mcq-q"><b>21.</b> 'Are we building the product right?' describes:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Acceptance testing</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Verification</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Beta testing</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Validation</span></button></div><p class="mcq-e" hidden data-e="Validation asks whether it is the right product."><b>Answer B.</b> Validation asks whether it is the right product.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="22" data-s="Testing"><p class="mcq-q"><b>22.</b> Testing that requires knowledge of the program's internal code is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Black-box testing</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Acceptance testing</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>White-box testing</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Usability testing</span></button></div><p class="mcq-e" hidden data-e="Also called glass-box or structural testing; black-box testing uses only inputs and outputs."><b>Answer C.</b> Also called glass-box or structural testing; black-box testing uses only inputs and outputs.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="23" data-s="Testing"><p class="mcq-q"><b>23.</b> In bottom-up integration testing, the module under test is called by a temporary:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Mock user</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Driver</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Oracle</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Stub</span></button></div><p class="mcq-e" hidden data-e="Drivers call lower modules; stubs stand in for missing called modules in top-down testing."><b>Answer B.</b> Drivers call lower modules; stubs stand in for missing called modules in top-down testing.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="24" data-s="Testing"><p class="mcq-q"><b>24.</b> An input field accepts 18 to 60. Which set best applies boundary value analysis?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>0, 100</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>17, 18, 60, 61</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>30, 31, 32</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>18, 40, 60</span></button></div><p class="mcq-e" hidden data-e="Test on and just outside each boundary."><b>Answer B.</b> Test on and just outside each boundary.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="25" data-s="Testing"><p class="mcq-q"><b>25.</b> A flow graph has 11 edges and 9 nodes. Its cyclomatic complexity is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>2</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>4</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>20</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>9</span></button></div><p class="mcq-e" hidden data-e="V(G) = E − N + 2 = 11 − 9 + 2."><b>Answer B.</b> V(G) = E − N + 2 = 11 − 9 + 2.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="26" data-s="Testing"><p class="mcq-q"><b>26.</b> Testing done by real users in their own environment before the final release is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Beta testing</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Unit testing</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Smoke testing</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Alpha testing</span></button></div><p class="mcq-e" hidden data-e="Alpha testing happens at the developer's site."><b>Answer A.</b> Alpha testing happens at the developer's site.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-estimation-maintenance" data-label="Estimation &amp; maintenance">Estimation &amp; maintenance</h3><div class="mcq" data-a="1" data-n="27" data-s="Estimation &amp; maintenance"><p class="mcq-q"><b>27.</b> COCOMO was developed by:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Watts Humphrey</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Barry Boehm</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Allan Albrecht</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Tom DeMarco</span></button></div><p class="mcq-e" hidden data-e="1981. Albrecht developed function points."><b>Answer B.</b> 1981. Albrecht developed function points.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="28" data-s="Estimation &amp; maintenance"><p class="mcq-q"><b>28.</b> 'Adding manpower to a late software project makes it later' is known as:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Brooks's law</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Murphy's law</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Parkinson's law</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Conway's law</span></button></div><p class="mcq-e" hidden data-e="From The Mythical Man-Month (1975)."><b>Answer A.</b> From The Mythical Man-Month (1975).<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="29" data-s="Estimation &amp; maintenance"><p class="mcq-q"><b>29.</b> Changing software so it runs on a new operating system is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Preventive maintenance</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Adaptive maintenance</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Corrective maintenance</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Perfective maintenance</span></button></div><p class="mcq-e" hidden data-e="Adaptive = fitting a changed environment; corrective = bug fixes; perfective = improvements."><b>Answer B.</b> Adaptive = fitting a changed environment; corrective = bug fixes; perfective = improvements.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="30" data-s="Estimation &amp; maintenance"><p class="mcq-q"><b>30.</b> Availability when MTTF = 990 hours and MTTR = 10 hours is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>99.9%</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>98%</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>99%</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>90%</span></button></div><p class="mcq-e" hidden data-e="990 / (990 + 10)."><b>Answer C.</b> 990 / (990 + 10).<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div></section>
+
+    <nav class="pager" aria-label="Other chapters"><a class="prev" href="digital-logic.html"><small>← Chapter 11</small>Digital Logic Design</a><a class="next" href="cyber-security.html"><small>Chapter 17 →</small>Cyber Security</a></nav>
+    <p class="suggest">Missed an important topic in this chapter? <a id="suggest-link" href="#" target="_blank" rel="noopener">Suggest a topic</a> — it opens a short form on GitHub.</p>
+  </main>
+</div>
+<button class="totop" id="totop" aria-label="Back to top" hidden>↑</button>
+
+<script>
+// Shared mistake-notebook store. Inlined into chapter pages, the mock-test app, the quiz and the notebook.
+// Everything lives in this browser's localStorage under one key; nothing is sent anywhere.
+var QS = (function () {
+  var KEY = "bbad-mistakes";
+  var REPO = "https://github.com/rh-97/bb-ad-prep/issues/new";
+  // Stable id from the question text and its correct option (same function is used at build time).
+  function id(q) {
+    var s = q.q + "|" + q.o[q.a], h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  }
+  function all() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function save(m) { try { localStorage.setItem(KEY, JSON.stringify(m)); return true; } catch (e) { return false; } }
+  // Delete markers ("tombstones"): when something is removed on purpose, remember what and when,
+  // so merging a backup or syncing another device does not bring it back. Kind: mis (mistake), star (saved), att (test).
+  var DKEY = "bbad-deleted";
+  function deleted() { try { return JSON.parse(localStorage.getItem(DKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function forget(kind, k) { var d = deleted(); d[kind + ":" + k] = Date.now(); try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} }
+  function forgetMany(kind, ks) { var d = deleted(), now = Date.now(); ks.forEach(function (k) { d[kind + ":" + k] = now; }); try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} }
+  function unforget(kind, k) { var d = deleted(); if (d[kind + ":" + k]) { delete d[kind + ":" + k]; try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} } }
+  // A wrong answer adds (or re-opens) the question; two correct answers in a row clear it.
+  function wrong(q, subject, src) {
+    var m = all(), k = id(q);
+    var e = m[k] || { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", n: 0, ok: 0, first: Date.now() };
+    e.n = (e.n || 0) + 1; e.ok = 0; e.t = Date.now(); m[k] = e; save(m);
+  }
+  function right(q) {
+    var m = all(), k = id(q);
+    if (m[k]) { m[k].ok = (m[k].ok || 0) + 1; m[k].t = Date.now(); save(m); }
+  }
+  function open() { var m = all(), c = 0; for (var k in m) if ((m[k].ok || 0) < 2) c++; return c; }
+  function report(q, where) {
+    var L = "ABCD";
+    var title = "Mistake report: " + q.q.slice(0, 70);
+    var body = "Page: " + where + "\n\nQuestion: " + q.q + "\n" +
+      q.o.map(function (o, i) { return L[i] + ") " + o; }).join("\n") +
+      "\n\nAnswer given on the site: " + L[q.a] + ") " + q.o[q.a] +
+      "\n\nWhat is wrong (please add a source if you have one):\n";
+    return REPO + "?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body) + "&labels=content-error";
+  }
+  // Suggest a topic the book or question bank has missed: opens a pre-filled GitHub issue.
+  function suggest(where) {
+    var body = "Section or chapter: " + (where || "") + "\n\nTopic that seems to be missing:\n\n" +
+      "Why it matters for the BB AD exam (asked in a past paper? which exam and year?):\n\n" +
+      "Source or link (optional):\n";
+    return REPO + "?title=" + encodeURIComponent("Topic suggestion: ") + "&body=" + encodeURIComponent(body) + "&labels=topic-suggestion";
+  }
+  // ★ Saved questions: kept separately from mistakes, until the user removes them.
+  var SKEY = "bbad-saved";
+  function saved() { try { return JSON.parse(localStorage.getItem(SKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function isStar(q) { return !!saved()[id(q)]; }
+  function toggleStar(q, subject, src) {
+    var m = saved(), k = id(q);
+    if (m[k]) { delete m[k]; forget("star", k); } else { m[k] = { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", t: Date.now() }; unforget("star", k); }
+    try { localStorage.setItem(SKEY, JSON.stringify(m)); } catch (e) {}
+    return !!m[k];
+  }
+  // ---------- Trash: removed items wait here for 7 days, then they are deleted for good ----------
+  // Kept on this device only (not synced). Each entry: { id, kind: mis|star|att|old, key, item, label, sub, at }.
+  var TKEY = "bbad-trash", TDAYS = 7, DAY = 864e5;
+  function trash() {
+    var a; try { a = JSON.parse(localStorage.getItem(TKEY) || "[]") || []; } catch (e) { a = []; }
+    var cut = Date.now() - TDAYS * DAY, kept = a.filter(function (x) { return x && x.at > cut; });
+    if (kept.length !== a.length) saveTrash(kept);
+    return kept;
+  }
+  function saveTrash(a) {
+    try { localStorage.setItem(TKEY, JSON.stringify(a)); } catch (e) { return false; }
+    try { if (typeof window !== "undefined" && window.dispatchEvent && typeof CustomEvent === "function") window.dispatchEvent(new CustomEvent("bbad-trash-changed")); } catch (e) {}
+    return true;
+  }
+  function short(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+  // Move items to the trash. entries: [{ key, item }]. Returns the trash ids (for Undo).
+  function toTrash(kind, entries) {
+    var a = trash(), now = Date.now(), ids = [];
+    entries.forEach(function (e, i) {
+      var it = e.item || {}, label, sub;
+      if (kind === "mis") { label = short(it.q, 140); sub = "Mistake" + (it.subject ? " · " + it.subject : ""); }
+      else if (kind === "star") { label = short(it.q, 140); sub = "Saved question" + (it.subject ? " · " + it.subject : ""); }
+      else if (kind === "att") { label = (it.title || "Test") + " — " + (it.score != null ? (+it.score).toFixed(2) + " / " + ((it.qs || []).length || "?") : ""); sub = "Mock test · taken " + new Date(it.at || now).toLocaleDateString(undefined, { day: "numeric", month: "short" }); }
+      else { label = "Scores from the earlier fixed papers"; sub = "Old scores"; }
+      a = a.filter(function (x) { return !(x.kind === kind && x.key === e.key); });
+      var id = kind + ":" + e.key + ":" + now + ":" + i; ids.push(id);
+      a.push({ id: id, kind: kind, key: e.key, item: it, label: label, sub: sub, at: now });
+    });
+    if (!saveTrash(a)) {  // storage full: drop the oldest tests in the trash and try again
+      a.sort(function (x, y) { return x.at - y.at; });
+      while (a.length && !saveTrash(a)) { var j = a.findIndex(function (x) { return x.kind === "att"; }); a.splice(j < 0 ? 0 : j, 1); }
+    }
+    if (kind !== "old") forgetMany(kind, entries.map(function (e) { return e.key; }));
+    return ids;
+  }
+  // Put items back where they came from. A restored item is stamped "now", so it beats the deletion on synced devices.
+  function restoreTrash(ids) {
+    var a = trash(), want = {}, n = 0, now = Date.now();
+    ids.forEach(function (id) { want[id] = 1; });
+    var mis = all(), sv = saved(), atts; try { atts = JSON.parse(localStorage.getItem("bbad-attempts") || "[]") || []; } catch (e) { atts = []; }
+    var d = deleted(), left = [];
+    a.forEach(function (x) {
+      if (!want[x.id]) { left.push(x); return; }
+      n++;
+      if (x.kind === "mis") { x.item.t = now; mis[x.key] = x.item; }
+      else if (x.kind === "star") { x.item.t = now; sv[x.key] = x.item; }
+      else if (x.kind === "att") { x.item.ra = now; atts = atts.filter(function (t) { return t.id !== x.key; }); atts.push(x.item); }
+      else if (x.kind === "old") { try { localStorage.setItem("bbad-history", JSON.stringify(x.item)); } catch (e) {} }
+      delete d[x.kind + ":" + x.key];
+    });
+    atts.sort(function (p, q) { return q.at - p.at; });
+    save(mis); try { localStorage.setItem(SKEY, JSON.stringify(sv)); localStorage.setItem("bbad-attempts", JSON.stringify(atts.slice(0, 50))); localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {}
+    saveTrash(left);
+    return n;
+  }
+  function purgeTrash(ids) { var want = {}; ids.forEach(function (id) { want[id] = 1; }); saveTrash(trash().filter(function (x) { return !want[x.id]; })); }
+  // Convenience removers used by the notebook.
+  function removeMistakes(keys) { var m = all(), es = []; keys.forEach(function (k) { if (m[k]) { es.push({ key: k, item: m[k] }); delete m[k]; } }); save(m); return toTrash("mis", es); }
+  function removeSaved(keys) { var s = saved(), es = []; keys.forEach(function (k) { if (s[k]) { es.push({ key: k, item: s[k] }); delete s[k]; } }); try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch (e) {} return toTrash("star", es); }
+  // A small message at the bottom of the screen with Undo and a link to the trash.
+  function toast(msg, ids, onUndo) {
+    if (typeof document === "undefined") return;
+    var old = document.getElementById("bbad-toast"); if (old) old.remove();
+    var inCh = /\/chapters\//.test(location.pathname), el = document.createElement("div"); el.id = "bbad-toast";
+    el.setAttribute("role", "status");
+    el.style.cssText = "position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;max-width:calc(100% - 32px);display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--sheet);font:500 14px var(--f-body,system-ui);box-shadow:0 6px 24px rgba(0,0,0,.25)";
+    el.innerHTML = '<span></span><button type="button" style="font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline">Undo</button><a style="color:inherit;opacity:.8" href="' + (inCh ? "../" : "") + 'trash.html">Open trash</a>';
+    el.firstChild.textContent = msg;
+    el.querySelector("button").onclick = function () { restoreTrash(ids); el.remove(); if (onUndo) onUndo(); };
+    document.body.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.remove(); }, 7000);
+  }
+  // Backup: every key this site uses starts with "bbad-".
+  function backup() {
+    var data = {};
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf("bbad-") === 0) data[k] = localStorage.getItem(k); }
+    return { app: "bb-ad-prep", version: 1, saved: new Date().toISOString(), data: data };
+  }
+  // Restore merges: mistakes/saved by newest entry, tests by id, seen counts by max; other settings only fill gaps.
+  // Delete markers from either side win over entries that are not newer than the deletion.
+  // Returns the number of keys whose stored value actually changed.
+  function restore(obj) {
+    if (!obj || obj.app !== "bb-ad-prep" || !obj.data) throw new Error("not a backup");
+    var n = 0, parse = function (s, d) { try { return JSON.parse(s); } catch (e) { return d; } };
+    var inD = parse(obj.data[DKEY], {}) || {}, del = deleted();
+    for (var dk in inD) if (!del[dk] || inD[dk] > del[dk]) del[dk] = inD[dk];
+    var gone = function (kind, k, t) { var w = del[kind + ":" + k]; return w != null && (t || 0) <= w; };
+    var keys = {}; Object.keys(obj.data).forEach(function (k) { keys[k] = 1; }); [KEY, SKEY, "bbad-attempts"].forEach(function (k) { keys[k] = 1; });
+    Object.keys(keys).forEach(function (k) {
+      if (k.indexOf("bbad-") !== 0 || k === DKEY || k === TKEY) return;
+      var before = localStorage.getItem(k), inc = parse(obj.data[k], null), cur = parse(before, null), out;
+      if (k === KEY || k === SKEY) {
+        var kind = k === KEY ? "mis" : "star"; out = {};
+        [cur || {}, inc || {}].forEach(function (src) { for (var x in src) if (!gone(kind, x, src[x].t) && (!out[x] || (src[x].t || 0) > (out[x].t || 0))) out[x] = src[x]; });
+      } else if (k === "bbad-attempts") {
+        var seen = {}; out = [];
+        (cur || []).concat(inc || []).forEach(function (a) { if (a && !seen[a.id] && !gone("att", a.id, a.ra || 0)) { seen[a.id] = 1; out.push(a); } });
+        out.sort(function (a, b) { return b.at - a.at; }); out = out.slice(0, 50);
+      } else if (k === "bbad-seen") { out = cur || {}; inc = inc || {}; for (var y in inc) out[y] = Math.max(out[y] || 0, inc[y]); }
+      else {  // any other setting (some are plain strings, e.g. the theme): copy only if this device has none
+        if (before == null && obj.data[k] != null) { try { localStorage.setItem(k, obj.data[k]); n++; } catch (e) {} }
+        return;
+      }
+      if (out == null) return;
+      var str = JSON.stringify(out);
+      if (str !== before) { try { localStorage.setItem(k, str); n++; } catch (e) {} }
+    });
+    var dstr = JSON.stringify(del);
+    if (dstr !== (localStorage.getItem(DKEY) || "{}")) { try { localStorage.setItem(DKEY, dstr); } catch (e) {} }
+    return n;
+  }
+  return { KEY: KEY, id: id, all: all, save: save, wrong: wrong, right: right, open: open, report: report, suggest: suggest, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore, forget: forget, forgetMany: forgetMany, deleted: deleted,
+    trash: trash, toTrash: toTrash, restoreTrash: restoreTrash, purgeTrash: purgeTrash, removeMistakes: removeMistakes, removeSaved: removeSaved, toast: toast, TRASH_DAYS: TDAYS };
+})();
+
+</script>
+<script>
+(function () {
+  const KEY = "bbad-ch-13";
+  const SUBJECT = "ICT";
+  const SRC = "Software Engineering · practice";
+  { const sg = document.getElementById("suggest-link"); if (sg && window.QS) sg.href = QS.suggest(SRC.replace(" · practice", "")); else if (sg) sg.closest(".suggest").hidden = true; }
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const secs = [...document.querySelectorAll(".sec")];
+  const links = new Map([...document.querySelectorAll(".toc a")].map(a => [a.getAttribute("href").slice(1), a]));
+  const note = document.getElementById("filter-note");
+
+  // Keep sticky offsets equal to the real header height (it wraps to two rows on phones)
+  const header = document.querySelector(".bar");
+  function setBarH() { document.documentElement.style.setProperty("--bar-h", header.offsetHeight + "px"); }
+  setBarH(); window.addEventListener("resize", setBarH);
+
+  // Open folded guides when something inside them is targeted (contents link, #hash, resume)
+  function openTo(el) { for (let d = el && el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true; }
+  function openHash() { const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) { openTo(t); t.scrollIntoView(); } }
+  window.addEventListener("hashchange", openHash);
+  document.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const t = document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1))); if (t) openTo(t); });
+  if (location.hash) setTimeout(openHash, 0);
+
+  // Priority filter
+  function applyFilter(f) {
+    let shown = 0;
+    secs.forEach(s => { const r = +s.dataset.rank; const hide = r > 0 && r < f; s.hidden = hide; if (!hide) shown++;
+      const a = links.get(s.dataset.id); if (a) a.closest("li").classList.toggle("hide", hide); });
+    document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.f === f)));
+    note.hidden = f === 1;
+    note.textContent = f === 3 ? "Showing only ★★★ Must-know sections. Badges on individual questions inside a section are not filtered." :
+      "Showing ★★★ and ★★ sections; ★ Optional sections are hidden.";
+    const st = store.get(KEY) || {}; st.f = f; store.set(KEY, st);
+  }
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => applyFilter(+b.dataset.f)));
+
+  // Contents drawer (phones)
+  const toc = document.getElementById("toc"), scrim = document.getElementById("scrim"), tb = document.getElementById("tocbtn");
+  const layout = document.querySelector(".layout");
+  const narrow = window.matchMedia("(max-width: 980px)");
+  function drawer(open) { toc.classList.toggle("open", open); scrim.classList.toggle("open", open); document.body.classList.toggle("drawer-open", open); tb.setAttribute("aria-expanded", String(open)); }
+  function rail(show) { layout.classList.toggle("toc-off", !show); tb.setAttribute("aria-expanded", String(show)); store.set("bbad-toc-rail", show); }
+  tb.addEventListener("click", () => { if (narrow.matches) drawer(!toc.classList.contains("open")); else rail(layout.classList.contains("toc-off")); });
+  narrow.addEventListener("change", () => { drawer(false); tb.setAttribute("aria-expanded", String(!narrow.matches && !layout.classList.contains("toc-off"))); });
+  { const show = store.get("bbad-toc-rail"); if (show === false) layout.classList.add("toc-off"); tb.setAttribute("aria-expanded", String(!narrow.matches && show !== false)); }
+
+  // Collapsible sub-topics in the contents
+  function setGroup(btn, open) { btn.setAttribute("aria-expanded", String(open)); document.getElementById(btn.getAttribute("aria-controls")).hidden = !open; btn.setAttribute("aria-label", open ? "Hide sub-topics" : "Show sub-topics"); }
+  const twists = [...toc.querySelectorAll(".tw")];
+  twists.forEach(b => b.addEventListener("click", () => setGroup(b, b.getAttribute("aria-expanded") !== "true")));
+  document.getElementById("exp-all").addEventListener("click", () => twists.forEach(b => setGroup(b, true)));
+  document.getElementById("col-all").addEventListener("click", () => twists.forEach(b => setGroup(b, false)));
+  function revealInToc(a) { const sub = a.closest(".sub"); if (sub && sub.hidden) { const b = toc.querySelector(`.tw[aria-controls="${sub.id}"]`); if (b) setGroup(b, true); } }
+
+  const totop = document.getElementById("totop");
+  totop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+  scrim.addEventListener("click", () => drawer(false));
+  toc.addEventListener("click", e => { if (e.target.closest("a")) drawer(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") drawer(false); });
+
+  // Scroll spy, progress bar, remembered position
+  const heads = secs.map(s => s.querySelector("h2,h3,h4")).filter(Boolean);
+  const bar = document.getElementById("progress");
+  let current = null, saveT = null;
+  function onScroll() {
+    const y = window.scrollY, h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (h > 0 ? Math.min(100, y / h * 100) : 0) + "%";
+    totop.hidden = y < 800;
+    let cur = null;
+    for (const el of heads) { if (el.offsetParent === null || el.closest("details:not([open])")) continue; if (el.getBoundingClientRect().top < 120) cur = el; else break; }
+    if (cur !== current) {
+      if (current && links.get(current.id)) links.get(current.id).classList.remove("on");
+      current = cur;
+      if (cur && links.get(cur.id)) { const a = links.get(cur.id); a.classList.add("on"); revealInToc(a); if (!narrow.matches && !layout.classList.contains("toc-off")) { const tr = toc.getBoundingClientRect(), ar = a.getBoundingClientRect(); if (ar.top < tr.top || ar.bottom > tr.bottom) toc.scrollTop += ar.top - tr.top - tr.height / 3; } }
+      clearTimeout(saveT);
+      saveT = setTimeout(() => { if (current) { const st = store.get(KEY) || {}; st.at = current.id; st.t = Date.now(); st.label = current.dataset.label || current.textContent; store.set(KEY, st); } }, 800);
+    }
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  const st = store.get(KEY) || {};
+  applyFilter(st.f || 1);
+  if (st.at && document.getElementById(st.at)) {
+    const r = document.getElementById("resume");
+    document.getElementById("resume-text").textContent = "You were last reading: " + st.label;
+    r.classList.add("show");
+    document.getElementById("resume-go").addEventListener("click", () => { const el = document.getElementById(st.at); openTo(el); const s = el.closest(".sec"); if (s && s.hidden) applyFilter(1); el.scrollIntoView(); r.classList.remove("show"); });
+  }
+
+  // MCQ practice: instant checking, answers remembered per chapter
+  const PKEY = KEY + "-mcq";
+  const mcqs = [...document.querySelectorAll(".mcq")];
+  if (mcqs.length) {
+    const saved = store.get(PKEY) || {};
+    const scoreEl = document.getElementById("mcq-score");
+    function showScore() { const done = Object.keys(saved).length; const right = mcqs.filter(m => saved[m.dataset.n] === +m.dataset.a).length;
+      scoreEl.textContent = done ? `${right} correct out of ${done} answered (of ${mcqs.length})` : `${mcqs.length} questions · none answered yet`; }
+    function mark(m, pick) {
+      const a = +m.dataset.a;
+      m.querySelectorAll(".mcq-o").forEach(b => { const i = +b.dataset.i; b.disabled = true; b.classList.toggle("right", i === a); b.classList.toggle("wrong", i === pick && pick !== a); });
+      m.querySelector(".mcq-e").hidden = false;
+    }
+    function clear(m) { m.querySelectorAll(".mcq-o").forEach(b => { b.disabled = false; b.classList.remove("right", "wrong"); }); m.querySelector(".mcq-e").hidden = true; }
+    mcqs.forEach(m => {
+      if (saved[m.dataset.n] !== undefined) mark(m, saved[m.dataset.n]);
+      const qobj = () => ({ q: m.querySelector(".mcq-q").textContent.replace(/^\d+\.\s*/, ""), o: [...m.querySelectorAll(".mcq-o > span:last-child")].map(x => x.textContent), a: +m.dataset.a, e: m.querySelector(".mcq-e").dataset.e || "", s: m.dataset.s || "" });
+      const rep = m.querySelector(".mcq-report"); if (rep && window.QS) rep.href = QS.report(qobj(), SRC);
+      m.querySelectorAll(".mcq-o").forEach(b => b.addEventListener("click", () => { const pick = +b.dataset.i; saved[m.dataset.n] = pick; store.set(PKEY, saved); mark(m, pick); showScore();
+        if (window.QS) { const q = qobj(); if (pick === q.a) QS.right(q); else QS.wrong(q, SUBJECT, SRC); } }));
+    });
+    document.getElementById("mcq-reset").addEventListener("click", () => { for (const k in saved) delete saved[k]; store.set(PKEY, saved); mcqs.forEach(clear); showScore(); });
+    showScore();
+  }
+  onScroll();
+})();
+</script>
+
+<script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("../sw.js").catch(() => {}));</script>
+<script src="../sync.js" defer></script>
+</body>
+</html>
