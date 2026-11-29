@@ -60,6 +60,21 @@ h1, h2, h3 { font-family: var(--f-head); line-height: 1.15; text-wrap: balance; 
 .count .digits small { font-size: 12px; color: var(--muted); }
 .count .note { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 10px; }
 
+.presets .paper small { font-size: 12.5px; }
+.recent { display: grid; gap: 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 4px 14px; }
+.recent .r { display: flex; gap: 6px 12px; flex-wrap: wrap; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--rule); font-size: 14px; }
+.recent .r:last-child { border-bottom: 0; }
+.recent .r b { flex: 1 1 200px; } .recent .r span { color: var(--muted); font-variant-numeric: tabular-nums; } .recent .r em { font-style: normal; font-family: var(--f-mono); font-weight: 600; }
+.card-plan { display: grid; gap: 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 4px 14px; }
+.card-plan .d { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--rule); font-size: 14.5px; }
+.card-plan .d:last-child { border-bottom: 0; }
+.card-plan .d.today { background: var(--accent-soft); margin: 0 -14px; padding: 9px 14px; }
+.card-plan .d time { font-family: var(--f-mono); font-size: 13px; color: var(--muted); }
+.card-plan .d b { font-weight: 600; }
+.plan-foot { font-size: 13.5px; color: var(--muted); margin: 10px 0 0; }
+.backup { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; }
+.backup p { margin: 0 0 12px; color: var(--muted); max-width: 70ch; }
+.row-b { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; } .row-b label.btn { cursor: pointer; } .bk-msg { font-size: 13.5px; color: var(--muted); }
 .tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
 .tool { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--sheet); color: var(--ink); text-decoration: none; }
 .tool:hover { border-color: var(--accent); }
@@ -121,7 +136,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
 <header class="top">
   <div class="wrap">
     <a class="brand" href="index.html">BB AD <span>(ICT)</span> Prep</a>
-    <nav aria-label="Sections"><a href="quiz.html">Quick quiz</a><a href="notebook.html">Mistakes <span id="nb-count"></span></a><a href="#tests">Mock tests</a><a href="#general">General</a><a href="#chapters">ICT chapters</a><a href="#syllabus">Syllabus</a></nav>
+    <nav aria-label="Sections"><a href="quiz.html">Quick quiz</a><a href="notebook.html">Mistakes <span id="nb-count"></span></a><a href="mock-tests.html">Mock tests</a><a href="revision.html">Revision</a><a href="#general">General</a><a href="#chapters">ICT chapters</a><a href="#syllabus">Syllabus</a></nav>
   </div>
 </header>
 
@@ -130,9 +145,9 @@ footer p { margin: 4px 0; max-width: 80ch; }
     <div>
       <div class="eyebrow">Bangladesh Bank · Assistant Director (ICT)</div>
       <h1>Study book and mock tests</h1>
-      <p>9 ICT chapters, plus English, Bangla, GK, Analytical and Maths chapters with priority badges, worked examples and practice questions, and 6 timed 100-question mock papers for the preliminary MCQ.</p>
+      <p>9 ICT chapters, plus English, Bangla, GK, Analytical and Maths chapters with priority badges, worked examples and practice questions, and a mock-test builder that draws fresh timed or untimed tests from 1,498 questions.</p>
       <div class="actions">
-        <a class="btn primary" href="mock-tests.html">Take a mock test</a>
+        <a class="btn primary" href="mock-tests.html#full">Take a full mock</a><a class="btn" href="mock-tests.html">Build a test</a>
         <a class="btn" href="#chapters">Browse chapters</a>
       </div>
     </div>
@@ -152,12 +167,22 @@ footer p { margin: 4px 0; max-width: 80ch; }
   <div class="resume" id="resume" hidden><span id="resume-text"></span><a class="btn" id="resume-link" href="#">Continue reading</a></div>
 
   <section class="shelf" id="tests">
-    <div class="shelf-head"><h2>Mock tests</h2><p>100 questions · 60 minutes · −0.25 per wrong answer</p></div>
-    <div class="papers"><a class="paper" href="mock-tests.html#t1" data-paper="t1"><b>Paper 1</b><small>Not attempted</small></a><a class="paper" href="mock-tests.html#t2" data-paper="t2"><b>Paper 2</b><small>Not attempted</small></a><a class="paper" href="mock-tests.html#t3" data-paper="t3"><b>Paper 3</b><small>Not attempted</small></a><a class="paper" href="mock-tests.html#t4" data-paper="t4"><b>Paper 4</b><small>Not attempted</small></a><a class="paper" href="mock-tests.html#t5" data-paper="t5"><b>Paper 5</b><small>Not attempted</small></a><a class="paper" href="mock-tests.html#t6" data-paper="t6"><b>Paper 6</b><small>Not attempted</small></a></div>
-    <h3 class="sub-h">Mathematics <span>30 questions · 30 minutes each</span></h3>
-    <div class="papers"><a class="paper" href="mock-tests.html#m1" data-paper="m1"><b>Maths 1</b><small>Not attempted</small></a><a class="paper" href="mock-tests.html#m2" data-paper="m2"><b>Maths 2</b><small>Not attempted</small></a><a class="paper" href="mock-tests.html#m3" data-paper="m3"><b>Maths 3</b><small>Not attempted</small></a></div>
-    <h3 class="sub-h">Chapter tests <span>30 questions · 20 minutes each</span></h3>
-    <div class="papers"><a class="paper" href="mock-tests.html#c01" data-paper="c01"><b>Ch 01</b><span class="sub">Computer Fundamentals</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#c03" data-paper="c03"><b>Ch 03</b><span class="sub">Programming in C</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#c05" data-paper="c05"><b>Ch 05</b><span class="sub">Data Structures &amp; Algorithms</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#c06" data-paper="c06"><b>Ch 06</b><span class="sub">Database Management Systems</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#c07" data-paper="c07"><b>Ch 07</b><span class="sub">Data Communication &amp; Networking</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#c09" data-paper="c09"><b>Ch 09</b><span class="sub">Operating Systems</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#c11" data-paper="c11"><b>Ch 11</b><span class="sub">Digital Logic Design</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#c17" data-paper="c17"><b>Ch 17</b><span class="sub">Cyber Security</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#c29" data-paper="c29"><b>Ch 29</b><span class="sub">ICT in Banking</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#cEN" data-paper="cEN"><b>English</b><span class="sub">English Grammar &amp; Vocabulary</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#cBN" data-paper="cBN"><b>বাংলা</b><span class="sub">বাংলা ব্যাকরণ ও সাহিত্য</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#cGK" data-paper="cGK"><b>GK</b><span class="sub">General Knowledge &amp; Current Affairs</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#cAN" data-paper="cAN"><b>Analytical</b><span class="sub">Analytical Ability</span><small>Not attempted</small></a></div>
+    <div class="shelf-head"><h2>Mock tests</h2><p>Every test is drawn fresh from the question bank, shuffled each time. Timed or untimed; −0.25 per wrong answer</p></div>
+    <div class="papers presets">
+      <a class="paper" href="mock-tests.html#full"><b>Full mock</b><small>100 questions · 60 min · exam split</small></a>
+      <a class="paper" href="mock-tests.html#half"><b>Half mock</b><small>50 questions · 30 min</small></a>
+      <a class="paper" href="mock-tests.html#ict"><b>ICT only</b><small>35 questions · pick chapters</small></a>
+      <a class="paper" href="mock-tests.html#lang"><b>English + Bangla</b><small>25 questions</small></a>
+      <a class="paper" href="mock-tests.html#maths"><b>Maths + Analytical</b><small>25 questions</small></a>
+      <a class="paper" href="mock-tests.html"><b>Build your own</b><small>Choose sections, chapters, size, mode</small></a>
+    </div>
+    <div id="recent" hidden><h3 class="sub-h">Your recent tests <span><a href="mock-tests.html">all tests and reviews</a></span></h3><div class="recent" id="recent-list"></div></div>
+  </section>
+
+  <section class="shelf" id="plan">
+    <div class="shelf-head"><h2>Plan to exam day</h2><p>A simple rhythm counted back from 11 December — adjust it to your own weak areas</p></div>
+    <div class="card-plan" id="plan-list"></div>
+    <p class="plan-foot">Every day: 15 minutes on your <a href="notebook.html">mistake notebook</a>. In the last two days, read the <a href="revision.html">last-days revision sheet</a>.</p>
   </section>
 
   <section class="shelf" id="general">
@@ -230,6 +255,14 @@ footer p { margin: 4px 0; max-width: 80ch; }
   </section>
 </main>
 
+<section class="wrap shelf" id="backup">
+  <div class="shelf-head"><h2>Your data on this device</h2><p>Tests, mistakes, saved questions and reading positions are stored only in this browser</p></div>
+  <div class="backup">
+    <p>Save a backup file to keep your progress safe or to move it to another phone or computer. Loading a backup merges it with what is already here — nothing is overwritten.</p>
+    <div class="row-b"><button class="btn primary" id="bk-save">Save backup file</button><label class="btn" for="bk-file">Load backup file</label><input type="file" id="bk-file" accept=".json,application/json" hidden><span id="bk-msg" class="bk-msg"></span></div>
+  </div>
+</section>
+
 <footer>
   <div class="wrap">
     <p>Chapter structure follows the contents of <i>COMPACT IT Written</i> (5th ed.). Numerical answers and C program outputs were checked by computation.</p>
@@ -237,6 +270,76 @@ footer p { margin: 4px 0; max-width: 80ch; }
   </div>
 </footer>
 
+<script>
+// Shared mistake-notebook store. Inlined into chapter pages, the mock-test app, the quiz and the notebook.
+// Everything lives in this browser's localStorage under one key; nothing is sent anywhere.
+var QS = (function () {
+  var KEY = "bbad-mistakes";
+  var REPO = "https://github.com/rh-97/bb-ad-prep/issues/new";
+  // Stable id from the question text and its correct option (same function is used at build time).
+  function id(q) {
+    var s = q.q + "|" + q.o[q.a], h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  }
+  function all() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function save(m) { try { localStorage.setItem(KEY, JSON.stringify(m)); return true; } catch (e) { return false; } }
+  // A wrong answer adds (or re-opens) the question; two correct answers in a row clear it.
+  function wrong(q, subject, src) {
+    var m = all(), k = id(q);
+    var e = m[k] || { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", n: 0, ok: 0, first: Date.now() };
+    e.n = (e.n || 0) + 1; e.ok = 0; e.t = Date.now(); m[k] = e; save(m);
+  }
+  function right(q) {
+    var m = all(), k = id(q);
+    if (m[k]) { m[k].ok = (m[k].ok || 0) + 1; m[k].t = Date.now(); save(m); }
+  }
+  function open() { var m = all(), c = 0; for (var k in m) if ((m[k].ok || 0) < 2) c++; return c; }
+  function report(q, where) {
+    var L = "ABCD";
+    var title = "Mistake report: " + q.q.slice(0, 70);
+    var body = "Page: " + where + "\n\nQuestion: " + q.q + "\n" +
+      q.o.map(function (o, i) { return L[i] + ") " + o; }).join("\n") +
+      "\n\nAnswer given on the site: " + L[q.a] + ") " + q.o[q.a] +
+      "\n\nWhat is wrong (please add a source if you have one):\n";
+    return REPO + "?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body) + "&labels=content-error";
+  }
+  // ★ Saved questions: kept separately from mistakes, until the user removes them.
+  var SKEY = "bbad-saved";
+  function saved() { try { return JSON.parse(localStorage.getItem(SKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function isStar(q) { return !!saved()[id(q)]; }
+  function toggleStar(q, subject, src) {
+    var m = saved(), k = id(q);
+    if (m[k]) delete m[k]; else m[k] = { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", t: Date.now() };
+    try { localStorage.setItem(SKEY, JSON.stringify(m)); } catch (e) {}
+    return !!m[k];
+  }
+  // Backup: every key this site uses starts with "bbad-".
+  function backup() {
+    var data = {};
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf("bbad-") === 0) data[k] = localStorage.getItem(k); }
+    return { app: "bb-ad-prep", version: 1, saved: new Date().toISOString(), data: data };
+  }
+  // Restore merges: mistakes/saved by newest entry, tests by id, seen counts by max; other settings only fill gaps.
+  function restore(obj) {
+    if (!obj || obj.app !== "bb-ad-prep" || !obj.data) throw new Error("not a backup");
+    var n = 0, parse = function (s, d) { try { return JSON.parse(s); } catch (e) { return d; } };
+    Object.keys(obj.data).forEach(function (k) {
+      if (k.indexOf("bbad-") !== 0) return;
+      var inc = parse(obj.data[k], null), cur = parse(localStorage.getItem(k), null), out;
+      if (cur == null) out = inc;
+      else if (k === KEY || k === SKEY) { out = cur; for (var x in inc) if (!cur[x] || (inc[x].t || 0) > (cur[x].t || 0)) out[x] = inc[x]; }
+      else if (k === "bbad-attempts") { var ids = {}; cur.forEach(function (a) { ids[a.id] = 1; }); out = cur.concat(inc.filter(function (a) { return !ids[a.id]; })).sort(function (a, b) { return b.at - a.at; }).slice(0, 50); }
+      else if (k === "bbad-seen") { out = cur; for (var y in inc) out[y] = Math.max(out[y] || 0, inc[y]); }
+      else out = cur;
+      try { localStorage.setItem(k, JSON.stringify(out)); n++; } catch (e) {}
+    });
+    return n;
+  }
+  return { KEY: KEY, id: id, all: all, save: save, wrong: wrong, right: right, open: open, report: report, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore };
+})();
+
+</script>
 <script>
 (function () {
   const get = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
@@ -255,12 +358,50 @@ footer p { margin: 4px 0; max-width: 80ch; }
   try { const m = JSON.parse(localStorage.getItem("bbad-mistakes") || "{}") || {}; const n = Object.values(m).filter(e => (e.ok || 0) < 2).length;
     if (n) { document.getElementById("nb-count").textContent = "(" + n + ")"; document.getElementById("nb-count2").textContent = n + " to review"; } } catch (e) {}
 
-  // Mock test history
-  const hist = get("bbad-history") || {};
-  document.querySelectorAll("[data-paper]").forEach(a => {
-    const h = hist[a.dataset.paper] || [];
-    if (h.length) { const l = h[h.length - 1]; a.querySelector("small").textContent = "Last " + l.score.toFixed(2) + " / " + l.max + " · " + h.length + " tr" + (h.length > 1 ? "ies" : "y"); }
-  });
+  // Recent tests from the builder
+  const atts = get("bbad-attempts") || [];
+  if (atts.length) {
+    document.getElementById("recent-list").innerHTML = atts.slice(0, 4).map(a => {
+      const d = new Date(a.at).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+      const e = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      return `<div class="r"><b>${e(a.title)}</b><span>${d} · ${a.qs.length} Q · ${a.cfg.timed ? "timed" : "untimed"}</span><em>${a.score.toFixed(2)} / ${a.qs.length}</em></div>`;
+    }).join("");
+    document.getElementById("recent").hidden = false;
+  }
+
+  // Plan to exam day (counted back from the exam date, so it suits anyone who starts later)
+  (function () {
+    const day = 864e5, examDay = Date.UTC(2026, 11, 11), now = new Date();
+    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const left = Math.round((examDay - today) / day), el = document.getElementById("plan-list");
+    if (left < 0) { el.innerHTML = '<div class="d"><time>—</time><span>The preliminary is over. Good luck with the result!</span></div>'; return; }
+    const rows = [];
+    for (let k = 0; k <= left; k++) {
+      const d = new Date(today + k * day), toGo = left - k;
+      let what;
+      if (toGo === 0) what = "<b>Exam day.</b> Preliminary MCQ 10:00–11:00. Carry the admit card; arrive early. Skip a question unless you can rule out two options.";
+      else if (toGo === 1) what = "<b>Revision only.</b> Read the revision sheet and your saved questions; recheck the ⟳ current-affairs items in GK §7. No new topics. Sleep early.";
+      else if (toGo === 2) what = "<b>Final full mock at 10:00</b> (60 min), then review every wrong answer.";
+      else if ((left - k) % 2 === 0) what = "<b>Full mock at 10:00</b> (60 min, like the real exam), then review the wrong answers.";
+      else what = "<b>Fix weak areas:</b> ★★★ sections of 1–2 weak chapters, then a 30-question test on just those chapters.";
+      rows.push(`<div class="d${k === 0 ? " today" : ""}"><time>${k === 0 ? "Today" : d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })}</time><span>${what}</span></div>`);
+    }
+    el.innerHTML = rows.join("");
+  })();
+
+  // Backup file: save and load everything this site stores (keys starting with "bbad-")
+  document.getElementById("bk-save").onclick = () => {
+    const data = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("bbad-")) data[k] = localStorage.getItem(k); }
+    const blob = new Blob([JSON.stringify({ app: "bb-ad-prep", version: 1, saved: new Date().toISOString(), data })], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "bb-ad-prep-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    document.getElementById("bk-msg").textContent = "Backup saved to your downloads (" + Object.keys(data).length + " items).";
+  };
+  document.getElementById("bk-file").onchange = ev => {
+    const f = ev.target.files[0], msg = document.getElementById("bk-msg"); if (!f) return;
+    f.text().then(t => { const n = QS.restore(JSON.parse(t)); msg.textContent = "Backup loaded: " + n + " items merged. Reloading…"; setTimeout(() => location.reload(), 900); })
+      .catch(() => { msg.textContent = "That file is not a BB AD Prep backup."; });
+  };
 
   // Last reading position per chapter
   let latest = null;

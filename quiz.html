@@ -118,7 +118,39 @@ var QS = (function () {
       "\n\nWhat is wrong (please add a source if you have one):\n";
     return REPO + "?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body) + "&labels=content-error";
   }
-  return { KEY: KEY, id: id, all: all, save: save, wrong: wrong, right: right, open: open, report: report };
+  // ★ Saved questions: kept separately from mistakes, until the user removes them.
+  var SKEY = "bbad-saved";
+  function saved() { try { return JSON.parse(localStorage.getItem(SKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function isStar(q) { return !!saved()[id(q)]; }
+  function toggleStar(q, subject, src) {
+    var m = saved(), k = id(q);
+    if (m[k]) delete m[k]; else m[k] = { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", t: Date.now() };
+    try { localStorage.setItem(SKEY, JSON.stringify(m)); } catch (e) {}
+    return !!m[k];
+  }
+  // Backup: every key this site uses starts with "bbad-".
+  function backup() {
+    var data = {};
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf("bbad-") === 0) data[k] = localStorage.getItem(k); }
+    return { app: "bb-ad-prep", version: 1, saved: new Date().toISOString(), data: data };
+  }
+  // Restore merges: mistakes/saved by newest entry, tests by id, seen counts by max; other settings only fill gaps.
+  function restore(obj) {
+    if (!obj || obj.app !== "bb-ad-prep" || !obj.data) throw new Error("not a backup");
+    var n = 0, parse = function (s, d) { try { return JSON.parse(s); } catch (e) { return d; } };
+    Object.keys(obj.data).forEach(function (k) {
+      if (k.indexOf("bbad-") !== 0) return;
+      var inc = parse(obj.data[k], null), cur = parse(localStorage.getItem(k), null), out;
+      if (cur == null) out = inc;
+      else if (k === KEY || k === SKEY) { out = cur; for (var x in inc) if (!cur[x] || (inc[x].t || 0) > (cur[x].t || 0)) out[x] = inc[x]; }
+      else if (k === "bbad-attempts") { var ids = {}; cur.forEach(function (a) { ids[a.id] = 1; }); out = cur.concat(inc.filter(function (a) { return !ids[a.id]; })).sort(function (a, b) { return b.at - a.at; }).slice(0, 50); }
+      else if (k === "bbad-seen") { out = cur; for (var y in inc) out[y] = Math.max(out[y] || 0, inc[y]); }
+      else out = cur;
+      try { localStorage.setItem(k, JSON.stringify(out)); n++; } catch (e) {}
+    });
+    return n;
+  }
+  return { KEY: KEY, id: id, all: all, save: save, wrong: wrong, right: right, open: open, report: report, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore };
 })();
 
 </script>
@@ -138,7 +170,7 @@ var QS = (function () {
     var p = get(PREF, { subjects: SUBJECTS.slice(), n: 20, source: "all" }), c = counts(), open = QS.open();
     if (location.hash === "#mistakes") { p.source = "mistakes"; p.subjects = SUBJECTS.slice(); }
     app.innerHTML =
-      '<h1>Quick quiz</h1><p class="lede">A short mixed set drawn at random from every question on the site: the full papers, chapter tests, chapter practice and maths papers (' + bank.length.toLocaleString() + ' questions). Each answer is checked straight away, and wrong answers go to your mistake notebook.</p>' +
+      '<h1>Quick quiz</h1><p class="lede">A short mixed set drawn at random from every question on the site (' + bank.length.toLocaleString() + ' questions). Each answer is checked straight away, and wrong answers go to your mistake notebook.</p>' +
       '<div class="card stack">' +
       '<div><div class="label">Subjects</div><div class="row" style="margin-top:8px">' + SUBJECTS.map(function (s) {
         return '<label class="chip"><input type="checkbox" name="subj" value="' + s + '"' + (p.subjects.indexOf(s) >= 0 ? " checked" : "") + '> ' + s + ' <small>' + (c[s] || 0) + '</small></label>';

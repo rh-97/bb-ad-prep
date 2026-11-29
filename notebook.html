@@ -96,7 +96,7 @@ details summary { cursor: pointer; font-weight: 600; }
 <header class="top"><div class="in"><a class="home" href="index.html">← BB AD (ICT) Prep</a><a href="quiz.html">Quick quiz</a><a href="mock-tests.html">Mock tests</a></div></header>
 <main>
   <h1>Mistake notebook</h1>
-  <p class="lede">Every question you get wrong — in chapter practice, mock tests, chapter tests, maths papers or the quick quiz — is saved here. Answer it correctly twice in a row and it moves to <em>Cleared</em>. Your notebook is stored only in this browser on this device.</p>
+  <p class="lede">Every question you get wrong — in chapter practice, mock tests or the quick quiz — is saved here. Answer it correctly twice in a row and it moves to <em>Cleared</em>. Questions you star in a test are kept under <em>★ Saved</em>. Everything is stored only in this browser on this device.</p>
   <div id="app"></div>
 </main>
 <script>
@@ -133,7 +133,39 @@ var QS = (function () {
       "\n\nWhat is wrong (please add a source if you have one):\n";
     return REPO + "?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body) + "&labels=content-error";
   }
-  return { KEY: KEY, id: id, all: all, save: save, wrong: wrong, right: right, open: open, report: report };
+  // ★ Saved questions: kept separately from mistakes, until the user removes them.
+  var SKEY = "bbad-saved";
+  function saved() { try { return JSON.parse(localStorage.getItem(SKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function isStar(q) { return !!saved()[id(q)]; }
+  function toggleStar(q, subject, src) {
+    var m = saved(), k = id(q);
+    if (m[k]) delete m[k]; else m[k] = { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", t: Date.now() };
+    try { localStorage.setItem(SKEY, JSON.stringify(m)); } catch (e) {}
+    return !!m[k];
+  }
+  // Backup: every key this site uses starts with "bbad-".
+  function backup() {
+    var data = {};
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf("bbad-") === 0) data[k] = localStorage.getItem(k); }
+    return { app: "bb-ad-prep", version: 1, saved: new Date().toISOString(), data: data };
+  }
+  // Restore merges: mistakes/saved by newest entry, tests by id, seen counts by max; other settings only fill gaps.
+  function restore(obj) {
+    if (!obj || obj.app !== "bb-ad-prep" || !obj.data) throw new Error("not a backup");
+    var n = 0, parse = function (s, d) { try { return JSON.parse(s); } catch (e) { return d; } };
+    Object.keys(obj.data).forEach(function (k) {
+      if (k.indexOf("bbad-") !== 0) return;
+      var inc = parse(obj.data[k], null), cur = parse(localStorage.getItem(k), null), out;
+      if (cur == null) out = inc;
+      else if (k === KEY || k === SKEY) { out = cur; for (var x in inc) if (!cur[x] || (inc[x].t || 0) > (cur[x].t || 0)) out[x] = inc[x]; }
+      else if (k === "bbad-attempts") { var ids = {}; cur.forEach(function (a) { ids[a.id] = 1; }); out = cur.concat(inc.filter(function (a) { return !ids[a.id]; })).sort(function (a, b) { return b.at - a.at; }).slice(0, 50); }
+      else if (k === "bbad-seen") { out = cur; for (var y in inc) out[y] = Math.max(out[y] || 0, inc[y]); }
+      else out = cur;
+      try { localStorage.setItem(k, JSON.stringify(out)); n++; } catch (e) {}
+    });
+    return n;
+  }
+  return { KEY: KEY, id: id, all: all, save: save, wrong: wrong, right: right, open: open, report: report, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore };
 })();
 
 </script>
@@ -145,6 +177,8 @@ var QS = (function () {
   function when(t) { if (!t) return ""; var d = new Date(t); return d.toLocaleDateString(undefined, { day: "numeric", month: "short" }); }
 
   function render() {
+    var sv = QS.saved();
+    if (view.status === "saved") return renderSaved(sv);
     var m = QS.all(), keys = Object.keys(m);
     var open = keys.filter(function (k) { return (m[k].ok || 0) < 2; }), cleared = keys.filter(function (k) { return (m[k].ok || 0) >= 2; });
     var subjects = ["All"].concat(keys.map(function (k) { return m[k].subject || "Other"; }).filter(function (s, i, a) { return a.indexOf(s) === i; }).sort());
@@ -154,7 +188,7 @@ var QS = (function () {
       .sort(function (a, b) { return (m[b].t || 0) - (m[a].t || 0); });
 
     var html = '<div class="card stack"><div class="stats"><div><b>' + open.length + '</b><small>to review</small></div><div><b>' + cleared.length + '</b><small>cleared</small></div><div><b>' + keys.length + '</b><small>saved in total</small></div></div>' +
-      '<div class="row"><div class="seg" role="group" aria-label="Show">' + [["open", "To review"], ["cleared", "Cleared"], ["all", "All"]].map(function (x) {
+      '<div class="row"><div class="seg" role="group" aria-label="Show">' + [["open", "To review"], ["cleared", "Cleared"], ["all", "All"], ["saved", "★ Saved (" + Object.keys(sv).length + ")"]].map(function (x) {
         return '<button type="button" data-status="' + x[0] + '" aria-pressed="' + (view.status === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>' +
       '<label class="note" for="subj">Subject</label><select id="subj">' + subjects.map(function (s) { return '<option' + (s === view.subject ? " selected" : "") + '>' + esc(s) + '</option>'; }).join("") + '</select>' +
       (open.length ? '<a class="btn primary" href="quiz.html#mistakes">Quiz me on these</a>' : '') + '</div></div>';
@@ -173,11 +207,7 @@ var QS = (function () {
         '<div class="tools">' + (done ? '<button data-again="' + k + '">Try again</button>' : '') + '<button data-del="' + k + '">Remove from notebook</button><a class="report" target="_blank" rel="noopener" href="' + QS.report(e, "Mistake notebook") + '">Report a problem</a></div></div>';
     }).join("") + '</div>';
 
-    html += '<details class="card" style="margin-top:18px"><summary>Move your notebook to another device or browser</summary><div class="stack" style="margin-top:12px">' +
-      '<p class="note">Your notebook lives only in this browser. To move it, copy this code here and paste it on the other device. Importing adds to what is already there.</p>' +
-      '<textarea id="out" readonly aria-label="Notebook backup code"></textarea><div class="row"><button class="btn" id="copy">Copy code</button><span class="note" id="cmsg"></span></div>' +
-      '<textarea id="in" placeholder="Paste a backup code here" aria-label="Paste backup code"></textarea><div class="row"><button class="btn" id="imp">Import</button><span class="note" id="imsg"></span></div>' +
-      (cleared.length ? '<div class="row"><button class="btn" id="purge">Delete all cleared questions</button></div>' : '') + '</div></details>';
+    html += '<p class="note" style="margin-top:18px">To keep your notebook safe or move it to another device, use <a href="index.html#backup">Save backup file</a> on the home page.</p>';
     app.innerHTML = html;
     bind(m);
   }
@@ -194,22 +224,28 @@ var QS = (function () {
     });
     app.querySelectorAll("[data-again]").forEach(function (b) { b.onclick = function () { delete tried[b.dataset.again]; var y = window.scrollY; render(); window.scrollTo(0, y); }; });
     app.querySelectorAll("[data-del]").forEach(function (b) { b.onclick = function () { var all = QS.all(); delete all[b.dataset.del]; QS.save(all); var y = window.scrollY; render(); window.scrollTo(0, y); }; });
-    var out = document.getElementById("out");
-    try { out.value = btoa(unescape(encodeURIComponent(JSON.stringify(QS.all())))); } catch (e) { out.value = ""; }
-    document.getElementById("copy").onclick = function () {
-      var msg = document.getElementById("cmsg");
-      (navigator.clipboard ? navigator.clipboard.writeText(out.value) : Promise.reject()).then(function () { msg.textContent = "Copied."; })
-        .catch(function () { out.select(); msg.textContent = "Select-all is done; copy it with your keyboard or menu."; });
-    };
-    document.getElementById("imp").onclick = function () {
-      var msg = document.getElementById("imsg");
-      try { var add = JSON.parse(decodeURIComponent(escape(atob(document.getElementById("in").value.trim())))), cur = QS.all(), n = 0;
-        for (var k in add) if (add[k] && add[k].q && add[k].o) { if (!cur[k] || (add[k].t || 0) > (cur[k].t || 0)) { cur[k] = add[k]; n++; } }
-        QS.save(cur); render(); document.getElementById("imsg").textContent = n + " question" + (n === 1 ? "" : "s") + " imported.";
-      } catch (e) { msg.textContent = "That code could not be read. Copy the whole code and try again."; }
-    };
-    var purge = document.getElementById("purge");
-    if (purge) purge.onclick = function () { var all = QS.all(); for (var k in all) if ((all[k].ok || 0) >= 2) delete all[k]; QS.save(all); render(); };
+  }
+
+  function renderSaved(sv) {
+    var keys = Object.keys(sv).sort(function (a, b) { return (sv[b].t || 0) - (sv[a].t || 0); });
+    var html = '<div class="card stack"><div class="row"><div class="seg" role="group" aria-label="Show">' + [["open", "To review"], ["cleared", "Cleared"], ["all", "All"], ["saved", "★ Saved (" + keys.length + ")"]].map(function (x) {
+      return '<button type="button" data-status="' + x[0] + '" aria-pressed="' + (view.status === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div><p class="note" style="margin:0">Questions you starred with ☆ Save in a test. They stay here until you remove them.</p></div>';
+    if (!keys.length) html += '<div class="card empty" style="margin-top:14px">No saved questions yet. In any test or review, tap <b>☆ Save</b> on a question you want to come back to.</div>';
+    html += '<div class="stack" style="margin-top:14px">' + keys.map(function (k) {
+      var e = sv[k], t = tried["s" + k], done = t !== undefined;
+      return '<div class="card entry" data-sk="' + k + '"><div class="meta"><span>' + esc(e.subject || "") + '</span><span>' + esc(e.src || "") + '</span><span>saved ' + when(e.t) + '</span></div>' +
+        '<p class="q">' + esc(e.q) + '</p><div class="opts">' + e.o.map(function (o, i) {
+          var cls = done ? (i === e.a ? " right" : (i === t ? " wrong" : "")) : "";
+          return '<button class="opt' + cls + '" data-i="' + i + '"' + (done ? " disabled" : "") + '><span class="l">' + L[i] + '</span><span>' + esc(o) + '</span></button>'; }).join("") + '</div>' +
+        (done ? '<p class="expl"><b>' + (t === e.a ? "Correct." : "Wrong.") + ' Answer ' + L[e.a] + '.</b> ' + esc(e.e || "") + '</p>' : '') +
+        '<div class="tools">' + (done ? '<button data-sagain="' + k + '">Try again</button>' : '') + '<button data-unsave="' + k + '">Remove from saved</button><a class="report" target="_blank" rel="noopener" href="' + QS.report(e, "Saved questions") + '">Report a problem</a></div></div>';
+    }).join("") + '</div>';
+    app.innerHTML = html;
+    app.querySelectorAll("[data-status]").forEach(function (b) { b.onclick = function () { view.status = b.dataset.status; tried = {}; render(); }; });
+    app.querySelectorAll("[data-sk]").forEach(function (card) { var k = card.dataset.sk;
+      card.querySelectorAll(".opt").forEach(function (b) { b.onclick = function () { var e = sv[k], i = +b.dataset.i; tried["s" + k] = i; if (i !== e.a) QS.wrong(e, e.subject, e.src); var y = window.scrollY; render(); window.scrollTo(0, y); }; }); });
+    app.querySelectorAll("[data-sagain]").forEach(function (b) { b.onclick = function () { delete tried["s" + b.dataset.sagain]; render(); }; });
+    app.querySelectorAll("[data-unsave]").forEach(function (b) { b.onclick = function () { var e = sv[b.dataset.unsave]; QS.toggleStar(e); render(); }; });
   }
 
   render();

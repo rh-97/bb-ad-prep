@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Last-Days Revision · BB AD Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;600&display=swap">
+<style>
+/* Layout: one narrow working column for practice tools (quiz, notebook); same tokens as the home page. */
+:root {
+  --paper: #f7f9f8; --sheet: #ffffff; --ink: #18211d; --muted: #5a6761; --rule: #d9e1dc; --soft: #eef3f0;
+  --accent: #0b6b4f; --accent-ink: #ffffff; --accent-soft: #dcefe7;
+  --bad: #b4232c; --bad-soft: #fbe4e5;
+  --f-body: "IBM Plex Sans", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-head: "IBM Plex Sans Condensed", "IBM Plex Sans", "Noto Sans Bengali", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-ink: #0d1a15; --accent-soft: #173a2e; --bad: #ff8a8f; --bad-soft: #3d1c1f; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-ink: #0d1a15; --accent-soft: #173a2e; --bad: #ff8a8f; --bad-soft: #3d1c1f; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; } [hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.55; }
+a { color: var(--accent); overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.top { border-bottom: 1px solid var(--rule); background: var(--sheet); padding-top: env(safe-area-inset-top, 0px); }
+.top .in { max-width: 760px; margin: 0 auto; display: flex; gap: 8px 16px; align-items: center; flex-wrap: wrap; padding-block: 12px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top a { text-decoration: none; font-weight: 600; font-size: 14px; color: var(--muted); }
+.top a.home { color: var(--ink); flex: 1; }
+.top a:hover { color: var(--ink); }
+main { max-width: 760px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px calc(env(safe-area-inset-bottom, 0px) + 48px); }
+h1, h2, h3 { font-family: var(--f-head); line-height: 1.2; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(26px, 5vw, 34px); }
+.lede { color: var(--muted); margin: 8px 0 20px; max-width: 62ch; }
+.card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; }
+.stack { display: grid; gap: 14px; }
+.row { display: flex; gap: 8px 10px; flex-wrap: wrap; align-items: center; }
+.btn { font: 600 14px var(--f-body); padding: 10px 16px; border-radius: 8px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn:hover { border-color: var(--accent); }
+.btn:disabled { opacity: .5; cursor: default; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--rule); border-radius: 99px; padding: 6px 12px; font-size: 14px; cursor: pointer; user-select: none; background: var(--sheet); }
+.chip input { accent-color: var(--accent); margin: 0; }
+.chip small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.seg button { font: 600 13.5px var(--f-body); border: 0; background: var(--sheet); color: var(--muted); padding: 8px 14px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.label { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.meta { font-size: 13px; color: var(--muted); display: flex; gap: 4px 10px; flex-wrap: wrap; }
+.q { font-size: 17px; margin: 6px 0 12px; }
+.opts { display: grid; gap: 8px; }
+.opt { display: flex; gap: 10px; align-items: baseline; text-align: left; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt:disabled { cursor: default; }
+.opt .l { font: 600 12px var(--f-mono); width: 24px; height: 24px; flex: none; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 50%; }
+.opt.right { border-color: var(--accent); background: var(--accent-soft); }
+.opt.right .l { background: var(--accent); color: var(--sheet); border-color: var(--accent); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.wrong .l { background: var(--bad); color: var(--sheet); border-color: var(--bad); }
+.expl { margin-top: 12px; font-size: 14.5px; color: var(--muted); }
+.expl b { color: var(--ink); }
+.report { font-size: 12.5px; color: var(--muted); }
+.big { font-family: var(--f-mono); font-size: 40px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
+.bar { height: 6px; background: var(--soft); border-radius: 99px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; color: var(--muted); font-size: 12.5px; }
+textarea { width: 100%; min-height: 90px; font: 13px var(--f-mono); background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: 8px; padding: 8px; }
+.empty { text-align: center; color: var(--muted); padding: 28px 12px; }
+.note { font-size: 13px; color: var(--muted); }
+
+.rev { margin-bottom: 12px; } .rev summary { cursor: pointer; font-family: var(--f-head); font-weight: 700; font-size: 18px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.rev .k { font: 600 12px var(--f-mono); color: var(--accent); } .rev .go { margin-left: auto; font: 500 13px var(--f-body); }
+.prose { font-size: 15px; } .prose ol, .prose ul { padding-left: 1.3em; } .prose li { margin: 3px 0; } .prose code { font-family: var(--f-mono); font-size: .9em; background: var(--soft); padding: 1px 4px; border-radius: 4px; }
+.prose table { font-size: 13.5px; } .tbl { overflow-x: auto; margin: 10px 0; } .bar2 { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; }
+@media print { .top, .bar2, .go { display: none !important; } body { background: #fff; color: #000; } .card { border: 0; padding: 0; } details { page-break-inside: auto; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><a class="home" href="index.html">← BB AD (ICT) Prep</a><a href="mock-tests.html">Mock tests</a><a href="notebook.html">Mistake notebook</a></div></header>
+<main><h1>Last-days revision sheet</h1><p class="lede">Every chapter's quick-revision list on one page: one-line facts, formulas and the current-affairs summary. Read it in the last two days; for anything unclear, open the chapter.</p>
+<div class="bar2"><button class="btn" onclick="document.querySelectorAll('details').forEach(d=>d.open=true)">Expand all</button><button class="btn" onclick="document.querySelectorAll('details').forEach(d=>d.open=false)">Collapse all</button><button class="btn" onclick="window.print()">Print</button></div>
+<details class="card rev" open><summary><span class="k">Chapter 01</span> Computer Fundamentals <a class="go" href="chapters/computer-fundamentals.html">open chapter</a></summary><div class="prose"><ol>
+<li>Generations: vacuum tube → transistor → IC → microprocessor → AI.</li>
+<li>Babbage = father of the computer; Ada Lovelace = first programmer; von Neumann = stored program.</li>
+<li>RAM volatile; ROM, PROM, EPROM (UV), EEPROM (electric) non-volatile; SRAM for cache, DRAM for main memory.</li>
+<li>1 KB = 1,024 bytes; nibble = 4 bits; ASCII 7-bit, Unicode for all scripts.</li>
+<li>MICR = cheques; OMR = answer sheets; OCR = printed text.</li>
+<li>45 = 101101₂; FF = 255; −5 = 11111011 (8-bit 2&#39;s complement); 8-bit range −128 to 127.</li>
+<li>Compiler = whole program; interpreter = line by line; assembler = assembly → machine.</li>
+<li>First computer in Bangladesh: IBM 1620 (1964).</li>
+</ol>
+<hr>
+</div></details>
+<details class="card rev" open><summary><span class="k">Chapter 03</span> Programming in C <a class="go" href="chapters/c-programming.html">open chapter</a></summary><div class="prose"><ol>
+<li>C was developed by <strong>Dennis Ritchie</strong> at <strong>Bell Labs</strong> in <strong>1972</strong>, to write <strong>UNIX</strong>; its predecessor was <strong>B</strong> (Ken Thompson).</li>
+<li>C is a <strong>middle-level, procedural (structured)</strong> language.</li>
+<li>Execution of every C program starts at <strong><code>main()</code></strong>.</li>
+<li>C89 has <strong>32 keywords</strong>; all keywords are lowercase. <code>printf</code>, <code>main</code> and <code>NULL</code> are not keywords.</li>
+<li>An identifier may contain letters, digits and <code>_</code>, must not start with a digit, and is case-sensitive.</li>
+<li>Compilation stages: <strong>preprocessing → compiling → assembling → linking</strong>; then the loader runs the program.</li>
+<li><code>#include</code> and <code>#define</code> are handled by the <strong>preprocessor</strong>.</li>
+<li>Typical 64-bit sizes: char <strong>1</strong>, short <strong>2</strong>, int <strong>4</strong>, long <strong>8</strong> (4 on Windows), float <strong>4</strong>, double <strong>8</strong>, pointer <strong>8</strong>.</li>
+<li>A signed n-bit integer ranges from <strong>−2ⁿ⁻¹ to 2ⁿ⁻¹ − 1</strong>; a 4-byte int: −2,147,483,648 to 2,147,483,647.</li>
+<li>Format specifiers: <code>%d</code> int, <code>%u</code> unsigned, <code>%ld</code> long, <code>%lld</code> long long, <code>%f</code> float/double, <code>%lf</code> double in scanf, <code>%c</code> char, <code>%s</code> string, <code>%p</code> pointer, <code>%x</code> hex, <code>%o</code> octal, <code>%zu</code> size_t, <code>%%</code> percent.</li>
+<li>ASCII: <code>&#39;0&#39;</code> = <strong>48</strong>, <code>&#39;A&#39;</code> = <strong>65</strong>, <code>&#39;a&#39;</code> = <strong>97</strong>, space = 32.</li>
+<li>A leading <strong>0</strong> makes an <strong>octal</strong> literal (<code>010</code> = 8); <strong>0x</strong> makes a hex literal.</li>
+<li><code>&quot;Bank&quot;</code> occupies <strong>5</strong> bytes (4 characters + <code>&#39;\0&#39;</code>).</li>
+<li><code>sizeof(&#39;A&#39;)</code> is <strong>4</strong> in C (a character constant is an <code>int</code>) but 1 in C++.</li>
+<li>Integer division truncates toward zero: <code>7 / 2</code> = 3, <code>-7 / 2</code> = −3; <code>%</code> takes the sign of the dividend: <code>-7 % 2</code> = −1.</li>
+<li><code>%</code> cannot be used with <code>float</code> or <code>double</code> — use <code>fmod()</code>.</li>
+<li><code>i++</code> uses the old value; <code>++i</code> uses the new value.</li>
+<li><code>&amp;&amp;</code> and <code>||</code> <strong>short-circuit</strong>; relational and logical operators give <strong>1 or 0</strong>.</li>
+<li><code>sizeof</code> is an operator and <strong>does not evaluate</strong> its operand.</li>
+<li>The comma operator returns its <strong>last</strong> operand.</li>
+<li>Unary, ternary and assignment operators are <strong>right-associative</strong>; most others are left-associative.</li>
+<li>Modifying a variable twice without a sequence point (<code>i = i++ + ++i</code>) is <strong>undefined behaviour</strong>.</li>
+<li><code>if (x = 5)</code> is always true — it assigns.</li>
+<li>Floating-point values should not be compared with <code>==</code>; <code>0.1 + 0.2 != 0.3</code>.</li>
+<li><code>switch</code> works only with <strong>integer</strong> types (int, char, enum); <code>case</code> labels must be <strong>constants</strong> and unique.</li>
+<li>Without <code>break</code>, <code>switch</code> cases <strong>fall through</strong>.</li>
+<li><code>do-while</code> is <strong>exit-controlled</strong> and runs at least <strong>once</strong>; <code>for</code> and <code>while</code> are entry-controlled.</li>
+<li><code>break</code> exits the innermost loop/switch; <code>continue</code> skips to the next iteration.</li>
+<li><code>for (i = 0; i &lt; 5; i++);</code> — the semicolon makes an empty body.</li>
+<li>Storage classes: <strong>auto, register, static, extern</strong>. auto/register start with garbage; static/extern start with <strong>0</strong>.</li>
+<li>A <code>static</code> local variable keeps its value between calls.</li>
+<li>You cannot take the address of a <code>register</code> variable.</li>
+<li>C passes arguments <strong>by value</strong>; call by reference is done by passing <strong>pointers</strong>.</li>
+<li>An array argument decays to a <strong>pointer</strong>, so the function can change the array.</li>
+<li>A recursive function needs a <strong>base case</strong>; each call uses stack space.</li>
+<li>Array indices start at <strong>0</strong>; C does <strong>no bounds checking</strong>.</li>
+<li><code>a[i]</code> is the same as <code>*(a + i)</code> and <code>i[a]</code>.</li>
+<li>The array name is a constant pointer — <code>a++</code> is illegal.</li>
+<li>A string ends with <strong><code>&#39;\0&#39;</code></strong>; <code>strlen</code> does not count it, <code>sizeof</code> does.</li>
+<li>Strings are compared with <strong><code>strcmp</code></strong> (0 = equal), copied with <code>strcpy</code>, joined with <code>strcat</code>.</li>
+<li><strong><code>gets()</code></strong> was removed in C11; use <code>fgets()</code>.</li>
+<li>A pointer stores an <strong>address</strong>; <code>&amp;</code> gives an address, <code>*</code> dereferences.</li>
+<li><code>p + 1</code> advances by *<em>sizeof(<em>p)</em></em> bytes; subtracting pointers gives a count of elements.</li>
+<li><strong>NULL pointer</strong> points nowhere; <strong>wild pointer</strong> is uninitialised; <strong>dangling pointer</strong> points to freed memory; <strong>void pointer</strong> can point to any type.</li>
+<li><code>malloc</code> leaves memory uninitialised; <strong><code>calloc</code> zero-fills</strong> it; <code>realloc</code> resizes; <code>free</code> releases.</li>
+<li>Dynamic memory comes from the <strong>heap</strong>; local variables live on the <strong>stack</strong>.</li>
+<li>Forgetting <code>free</code> causes a <strong>memory leak</strong>.</li>
+<li>A structure&#39;s size is the sum of its members <strong>plus padding</strong>; a union&#39;s size is that of its <strong>largest</strong> member.</li>
+<li>Structure members are accessed with <code>.</code>; through a pointer with <code>-&gt;</code>.</li>
+<li><code>enum</code> constants start at <strong>0</strong> by default.</li>
+<li>Macro parameters need brackets: <code>#define SQ(x) ((x)*(x))</code>.</li>
+<li>File modes: <code>&quot;r&quot;</code> read, <code>&quot;w&quot;</code> write (erases), <code>&quot;a&quot;</code> append; <code>fopen</code> returns NULL on failure.</li>
+<li><code>argc</code> counts the program name; <code>argv[0]</code> is the program name.</li>
+<li><code>main</code> should be <code>int main(void)</code> and return <strong>0</strong> on success.</li>
+<li><code>printf</code> returns the number of characters printed; <code>scanf</code> returns the number of items read.</li>
+<li><code>&lt;stdio.h&gt;</code> I/O, <code>&lt;stdlib.h&gt;</code> malloc/atoi/exit, <code>&lt;string.h&gt;</code> strings, <code>&lt;math.h&gt;</code> sqrt/pow, <code>&lt;ctype.h&gt;</code> character tests.</li>
+<li><code>&lt;math.h&gt;</code> results (verified): <code>ceil(2.3)</code> = 3, <code>floor(2.7)</code> = 2, <code>round(2.5)</code> = 3, <code>round(-2.5)</code> = −3, <code>sqrt(16)</code> = 4, <code>pow(2, 10)</code> = 1024; <code>abs(-5)</code> = 5 is in <code>&lt;stdlib.h&gt;</code>. Link with <strong><code>-lm</code></strong> on Linux.</li>
+<li><strong>Endianness:</strong> little-endian machines (x86, most ARM) store the <strong>least significant byte first</strong> — which is why a <code>char</code> member of a union overlapping an <code>int</code> reads its low byte.</li>
+</ol>
+<hr>
+</div></details>
+<details class="card rev" open><summary><span class="k">Chapter 05</span> Data Structures &amp; Algorithms <a class="go" href="chapters/data-structures-algorithms.html">open chapter</a></summary><div class="prose"><ol>
+<li><strong>Stack</strong> = LIFO; <strong>queue</strong> = FIFO.</li>
+<li>Array access by index is <strong>O(1)</strong>; linked-list access is <strong>O(n)</strong>.</li>
+<li>Address of A[i][j] (row-major) = <strong>Base + [(i − LR) × N + (j − LC)] × w</strong>.</li>
+<li>C stores 2-D arrays in <strong>row-major</strong> order; Fortran in <strong>column-major</strong>.</li>
+<li>An <strong>ADT</strong> specifies operations, not implementation.</li>
+<li>O(1) &lt; O(log n) &lt; O(n) &lt; O(n log n) &lt; O(n²) &lt; O(2ⁿ) &lt; O(n!).</li>
+<li>A loop that halves or doubles its variable runs <strong>O(log n)</strong> times.</li>
+<li>Master theorem: <strong>T(n) = 2T(n/2) + n → Θ(n log n)</strong>; <strong>T(n) = T(n/2) + 1 → Θ(log n)</strong>.</li>
+<li>Reversing a singly linked list needs <strong>three pointers</strong> (prev, current, next).</li>
+<li>Floyd&#39;s cycle detection uses <strong>slow and fast pointers</strong>.</li>
+<li>A circular queue is full when <strong>(rear + 1) % N == front</strong>.</li>
+<li>Stack overflow = push on a full stack; underflow = pop on an empty stack.</li>
+<li>Recursion uses the <strong>call stack</strong>; BFS uses a <strong>queue</strong>; DFS uses a <strong>stack</strong>.</li>
+<li>Checking balanced parentheses uses a <strong>stack</strong>.</li>
+<li>A tree with n nodes has <strong>n − 1</strong> edges.</li>
+<li>Maximum nodes in a binary tree of height h = <strong>2ʰ⁺¹ − 1</strong>; at level l = <strong>2ˡ</strong>.</li>
+<li><strong>n₀ = n₂ + 1</strong> (leaves = nodes with two children + 1).</li>
+<li>Number of binary trees with n unlabelled nodes = <strong>Catalan number</strong> (n = 3 → 5).</li>
+<li>Array-based binary tree (0-based): children <strong>2i + 1, 2i + 2</strong>; parent <strong>⌊(i − 1)/2⌋</strong>.</li>
+<li><strong>Inorder</strong> traversal of a BST gives <strong>sorted</strong> order.</li>
+<li>Inorder + preorder (or postorder) uniquely determines a binary tree.</li>
+<li>Deleting a BST node with two children uses the <strong>inorder successor</strong> (or predecessor).</li>
+<li>BST operations are O(h): <strong>O(log n)</strong> balanced, <strong>O(n)</strong> skewed.</li>
+<li>AVL balance factor ∈ {<strong>−1, 0, +1</strong>}; four rotation cases <strong>LL, RR, LR, RL</strong>.</li>
+<li>A heap is a <strong>complete</strong> binary tree; building a heap takes <strong>O(n)</strong>.</li>
+<li>Priority queues are implemented with <strong>heaps</strong>.</li>
+<li><strong>Huffman coding</strong> is greedy and produces <strong>prefix-free</strong> codes.</li>
+<li>Complete graph Kₙ has <strong>n(n − 1)/2</strong> edges; sum of degrees = <strong>2E</strong>.</li>
+<li>Adjacency matrix space <strong>O(V²)</strong>; adjacency list <strong>O(V + E)</strong>.</li>
+<li>BFS finds shortest paths in <strong>unweighted</strong> graphs.</li>
+<li>Topological sort exists only for a <strong>DAG</strong>.</li>
+<li>An MST has <strong>V − 1</strong> edges; <strong>Kruskal</strong> uses union–find; <strong>Prim</strong> grows one tree.</li>
+<li><strong>Dijkstra</strong> fails with negative edges; <strong>Bellman–Ford</strong> handles them and detects negative cycles.</li>
+<li>Bellman–Ford relaxes all edges <strong>V − 1</strong> times; Floyd–Warshall is <strong>O(V³)</strong>.</li>
+<li>Euler circuit exists if every vertex has <strong>even degree</strong>.</li>
+<li>Binary search requires a <strong>sorted</strong> array; worst case <strong>⌊log₂ n⌋ + 1</strong> comparisons.</li>
+<li>Hash table search is <strong>O(1)</strong> average; linear probing causes <strong>primary clustering</strong>.</li>
+<li>Load factor <strong>α = n/m</strong>.</li>
+<li>Bubble sort best case is <strong>O(n)</strong> (with a swap flag); selection sort is always <strong>O(n²)</strong>.</li>
+<li>Selection sort makes at most <strong>n − 1 swaps</strong>.</li>
+<li>Insertion sort is best for <strong>nearly sorted</strong> data.</li>
+<li>Merge sort is <strong>stable</strong>, always O(n log n), needs <strong>O(n)</strong> extra space.</li>
+<li>Quick sort worst case <strong>O(n²)</strong> — already sorted input with the first/last element as pivot.</li>
+<li>Heap sort: <strong>O(n log n)</strong> always, <strong>O(1)</strong> extra space, not stable.</li>
+<li>Comparison sorting needs <strong>Ω(n log n)</strong> comparisons; counting/radix sorts avoid comparisons.</li>
+<li>Postfix = <strong>Reverse Polish</strong> notation; prefix = Polish notation.</li>
+<li><strong>^</strong> is right-associative: A ^ B ^ C → <strong>A B C ^ ^</strong>.</li>
+<li>Postfix evaluation: on an operator, the <strong>second popped</strong> value is the left operand.</li>
+<li>Tower of Hanoi with n disks needs <strong>2ⁿ − 1</strong> moves.</li>
+<li>Euclid&#39;s algorithm: <strong>gcd(a, b) = gcd(b, a mod b)</strong>.</li>
+<li>DP needs <strong>optimal substructure</strong> and <strong>overlapping subproblems</strong>.</li>
+<li><strong>0/1 knapsack</strong> → DP O(nW); <strong>fractional knapsack</strong> → greedy.</li>
+<li>LCS of &quot;ABCBDAB&quot; and &quot;BDCABA&quot; has length <strong>4</strong>.</li>
+<li>8-queens has <strong>92</strong> solutions.</li>
+<li><strong>SAT</strong> was the first NP-complete problem (Cook, 1971).</li>
+<li>KMP string matching runs in <strong>O(n + m)</strong>.</li>
+<li>A <strong>threaded binary tree</strong> allows inorder traversal without a stack.</li>
+<li><strong>Union–find</strong> detects cycles in Kruskal&#39;s algorithm.</li>
+</ol>
+<hr>
+</div></details>
+<details class="card rev" open><summary><span class="k">Chapter 06</span> Database Management Systems <a class="go" href="chapters/dbms.html">open chapter</a></summary><div class="prose"><ol>
+<li>The relational model was proposed by <strong>E. F. Codd</strong> (IBM, 1970); the ER model by <strong>Peter Chen</strong> (1976).</li>
+<li>SQL began as <strong>SEQUEL</strong> at IBM; ANSI standardised it in <strong>1986</strong>.</li>
+<li><strong>Degree</strong> of a table = number of <strong>columns</strong>; <strong>cardinality</strong> = number of <strong>rows</strong>.</li>
+<li>Degree of a relationship: <strong>unary 1, binary 2, ternary 3</strong>.</li>
+<li><strong>Entity integrity:</strong> a primary key can never be NULL. <strong>Referential integrity:</strong> a foreign key must match a primary key or be NULL.</li>
+<li>A table can have <strong>one primary key</strong> but <strong>many unique keys</strong> and <strong>many foreign keys</strong>.</li>
+<li>A weak entity is drawn as a <strong>double rectangle</strong>; its identifying relationship as a <strong>double diamond</strong>; a multivalued attribute as a <strong>double ellipse</strong>; a derived attribute as a <strong>dashed ellipse</strong>.</li>
+<li>An M:N relationship always needs a <strong>separate table</strong>.</li>
+<li><strong>DDL:</strong> CREATE, ALTER, DROP, TRUNCATE, RENAME. <strong>DML:</strong> SELECT, INSERT, UPDATE, DELETE, MERGE. <strong>DCL:</strong> GRANT, REVOKE. <strong>TCL:</strong> COMMIT, ROLLBACK, SAVEPOINT.</li>
+<li><strong>TRUNCATE</strong> is DDL — fast, no WHERE, resets identity, cannot be rolled back in Oracle.</li>
+<li>Logical order of SELECT: <strong>FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY</strong>.</li>
+<li>Aggregate functions cannot be used in <strong>WHERE</strong>; use <strong>HAVING</strong>.</li>
+<li><code>BETWEEN</code> is <strong>inclusive</strong>; <code>LIKE &#39;_a%&#39;</code> = second letter <em>a</em>; <code>%</code> = any string, <code>_</code> = one character.</li>
+<li><code>= NULL</code> is never true — use <strong>IS NULL</strong>. All aggregates except <strong>COUNT(*)</strong> ignore NULL.</li>
+<li><strong>NOT IN</strong> returns no rows if the subquery contains a NULL; <strong>NOT EXISTS</strong> does not have this problem.</li>
+<li><strong>UNION</strong> removes duplicates; <strong>UNION ALL</strong> keeps them; <strong>MINUS</strong> is Oracle&#39;s EXCEPT.</li>
+<li><strong>DENSE_RANK</strong> leaves no gaps after ties; <strong>RANK</strong> leaves gaps; <strong>ROW_NUMBER</strong> is always unique.</li>
+<li>A <strong>view</strong> stores no data; a <strong>materialized view</strong> stores the result and must be refreshed.</li>
+<li>A <strong>trigger</strong> runs automatically on INSERT/UPDATE/DELETE; a <strong>procedure</strong> must be called; a <strong>function</strong> must return a value and can be used in SELECT.</li>
+<li>Cursor steps: <strong>DECLARE → OPEN → FETCH → CLOSE</strong>.</li>
+<li>The Cartesian product of tables with m and n rows has <strong>m × n</strong> rows.</li>
+<li><strong>Natural join</strong> joins on all columns with the same name.</li>
+<li><strong>Armstrong&#39;s axioms:</strong> reflexivity, augmentation, transitivity.</li>
+<li>An attribute that appears on <strong>no right-hand side</strong> of the FDs belongs to <strong>every candidate key</strong>.</li>
+<li><strong>1NF</strong> atomic values; <strong>2NF</strong> no partial dependency; <strong>3NF</strong> no transitive dependency; <strong>BCNF</strong> every determinant is a super key.</li>
+<li>Partial dependency is possible only with a <strong>composite</strong> key.</li>
+<li>A two-attribute relation is always in <strong>BCNF</strong>.</li>
+<li><strong>4NF</strong> removes multivalued dependencies; <strong>5NF</strong> removes join dependencies.</li>
+<li>A decomposition R → R1, R2 is <strong>lossless</strong> if R1 ∩ R2 is a key of R1 or R2.</li>
+<li>3NF decomposition can always be <strong>lossless and dependency-preserving</strong>; BCNF may lose dependency preservation.</li>
+<li><strong>ACID</strong> = Atomicity, Consistency, Isolation, Durability. Atomicity and durability → recovery manager; isolation → concurrency control.</li>
+<li>Transaction states: <strong>Active → Partially committed → Committed / Failed → Aborted → Terminated</strong>.</li>
+<li>Two operations <strong>conflict</strong> if they are from different transactions, on the same item, and at least one is a <strong>write</strong>.</li>
+<li>A schedule is conflict-serializable if its <strong>precedence graph has no cycle</strong>.</li>
+<li><em>n</em> transactions have <strong>n!</strong> serial schedules.</li>
+<li><strong>Dirty read</strong> — reading uncommitted data. <strong>Phantom</strong> — new rows appear on re-query.</li>
+<li><strong>READ COMMITTED</strong> is the default in Oracle, SQL Server and PostgreSQL; <strong>REPEATABLE READ</strong> in MySQL InnoDB.</li>
+<li><strong>2PL</strong>: growing phase then shrinking phase; guarantees serializability but <strong>not</strong> freedom from deadlock.</li>
+<li><strong>Strict 2PL</strong> holds exclusive locks until commit → cascadeless; <strong>conservative 2PL</strong> is deadlock-free.</li>
+<li><strong>Wait-Die:</strong> old waits, young dies. <strong>Wound-Wait:</strong> old wounds young, young waits.</li>
+<li><strong>Thomas&#39;s write rule</strong> ignores obsolete writes.</li>
+<li><strong>WAL:</strong> write the log record before the data page, and the commit record before acknowledging commit.</li>
+<li>Deferred update needs only <strong>REDO</strong>; immediate update needs <strong>UNDO and REDO</strong>.</li>
+<li>After a crash: committed after the last checkpoint → <strong>redo</strong>; not committed → <strong>undo</strong>.</li>
+<li><strong>Incremental</strong> backup = changes since the last backup of any kind; <strong>differential</strong> = since the last full.</li>
+<li><strong>RPO</strong> = acceptable data loss; <strong>RTO</strong> = acceptable downtime.</li>
+<li><strong>Blocking factor</strong> = ⌊block size ÷ record size⌋.</li>
+<li>A <strong>primary index</strong> is sparse; a <strong>secondary index</strong> is dense.</li>
+<li>Only <strong>one clustered index</strong> per table.</li>
+<li><strong>B+ tree</strong> leaves are linked and hold all data pointers — best for range queries; used by almost all DBMS indexes.</li>
+<li><strong>Bitmap indexes</strong> suit low-cardinality columns in data warehouses.</li>
+<li><strong>Extendible hashing</strong> uses a directory of 2ᵈ pointers (d = global depth).</li>
+<li><strong>SQL injection</strong> is prevented mainly by <strong>parameterized queries (prepared statements)</strong>.</li>
+<li><strong>Bell–LaPadula:</strong> no read up, no write down (confidentiality).</li>
+<li>DFD <strong>context diagram</strong> = level 0 = the whole system as one process, no data stores.</li>
+<li>In a DFD, data cannot flow directly between two <strong>data stores</strong> or two <strong>external entities</strong>.</li>
+<li><strong>CAP:</strong> Consistency, Availability, Partition tolerance — during a partition choose C or A.</li>
+<li><strong>BASE</strong> = Basically Available, Soft state, Eventual consistency.</li>
+<li>Data warehouse (Inmon): <strong>subject-oriented, integrated, time-variant, non-volatile</strong>.</li>
+<li><strong>ETL</strong> = Extract, Transform, Load. <strong>Star schema</strong> = fact table + dimension tables.</li>
+<li>OLAP operations: <strong>roll-up, drill-down, slice, dice, pivot</strong>.</li>
+<li><strong>2PC</strong> phases: <strong>prepare (voting)</strong> and <strong>commit (decision)</strong>; it blocks if the coordinator fails.</li>
+<li><strong>MongoDB</strong> — document; <strong>Redis</strong> — key–value; <strong>Cassandra</strong> — wide-column; <strong>Neo4j</strong> — graph.</li>
+<li><strong>Oracle Data Guard</strong> maintains a standby database; <strong>Oracle RAC</strong> runs one database on several servers.</li>
+<li><strong>Codd&#39;s rules</strong> are numbered 0 to 12 (13 rules).</li>
+<li>Number of schedules of T1 (a operations) and T2 (b operations) = <strong>(a + b)! ÷ (a! b!)</strong>.</li>
+<li>A join on a NOT NULL foreign key returns exactly as many rows as the <strong>referencing</strong> table.</li>
+<li>Oracle helpers: <strong>DUAL</strong> (one-row dummy table), <strong>NVL</strong> (replace NULL), <strong>DECODE</strong> (if-then-else), <strong>SYSDATE</strong> (current date and time), <strong>ROWNUM</strong> (row number of a result), <strong>%TYPE</strong> (copy a column&#39;s type).</li>
+<li>PL/SQL block sections: <strong>DECLARE, BEGIN, EXCEPTION, END</strong> — only BEGIN and END are mandatory.</li>
+<li><strong>Partition pruning</strong> lets a query read only the partitions that can contain matching rows.</li>
+<li><strong>Crow&#39;s-foot notation:</strong> two bars = exactly one; circle + crow&#39;s foot = zero or many.</li>
+</ol>
+<hr>
+</div></details>
+<details class="card rev" open><summary><span class="k">Chapter 07</span> Data Communication &amp; Networking <a class="go" href="chapters/networking.html">open chapter</a></summary><div class="prose"><ol>
+<li>The five components of data communication: <strong>message, sender, receiver, medium, protocol</strong>.</li>
+<li>Elements of a protocol: <strong>syntax, semantics, timing</strong>.</li>
+<li>Keyboard → simplex; walkie-talkie → <strong>half-duplex</strong>; telephone → <strong>full-duplex</strong>.</li>
+<li><strong>IEEE 802.3</strong> = Ethernet; <strong>802.11</strong> = Wi-Fi; <strong>802.15.1</strong> = Bluetooth; <strong>802.1Q</strong> = VLAN tagging; <strong>802.1D</strong> = STP; <strong>802.1X</strong> = port-based authentication.</li>
+<li>Nyquist: <strong>C = 2B log₂L</strong>; Shannon: <strong>C = B log₂(1 + SNR)</strong>.</li>
+<li>SNR_dB = <strong>10 log₁₀ SNR</strong>; 30 dB = a ratio of 1,000.</li>
+<li>Bit rate = <strong>baud × log₂L</strong>.</li>
+<li>Sampling rate ≥ <strong>2 × highest frequency</strong> (Nyquist); PCM voice = <strong>64 kbps</strong>.</li>
+<li><strong>Manchester</strong> encoding — 10 Mbps Ethernet; <strong>Differential Manchester</strong> — Token Ring.</li>
+<li><strong>E1 = 2.048 Mbps</strong> (32 × 64 kbps); <strong>T1 = 1.544 Mbps</strong> (24 channels).</li>
+<li><strong>WDM</strong> is FDM for light; <strong>DWDM</strong> carries 80+ wavelengths per fibre.</li>
+<li>UTP segment maximum = <strong>100 m</strong>; connector <strong>RJ-45</strong>; fibre is immune to <strong>EMI</strong>.</li>
+<li>Light stays in a fibre by <strong>total internal reflection</strong>.</li>
+<li>GEO satellites orbit at ≈ <strong>35,786 km</strong>; one-way delay ≈ <strong>250 ms</strong>.</li>
+<li>The Internet uses <strong>packet switching</strong>; the classic telephone network uses <strong>circuit switching</strong>.</li>
+<li>Full mesh of <em>n</em> devices needs <strong>n(n − 1)/2</strong> links.</li>
+<li>A <strong>hub</strong> is one collision domain; each <strong>switch port</strong> is a collision domain; each <strong>router interface</strong> is a broadcast domain.</li>
+<li>MAC address = <strong>48 bits</strong>; first 24 bits = <strong>OUI</strong>; broadcast MAC = <strong>FF:FF:FF:FF:FF:FF</strong>.</li>
+<li>OSI layers top-down: <strong>Application, Presentation, Session, Transport, Network, Data link, Physical</strong>.</li>
+<li>PDUs: <strong>data → segment → packet → frame → bits</strong>.</li>
+<li>Encryption and compression belong to the <strong>presentation</strong> layer; dialog control to the <strong>session</strong> layer.</li>
+<li>Router = layer <strong>3</strong>; switch = layer <strong>2</strong>; hub/repeater = layer <strong>1</strong>.</li>
+<li>TCP/IP model layers: <strong>Application, Transport, Internet, Network access</strong>.</li>
+<li>TCP sends at most <strong>min(rwnd, cwnd)</strong>.</li>
+<li>Slow start doubles cwnd each RTT until <strong>ssthresh</strong>; then <strong>+1 MSS per RTT</strong>.</li>
+<li>Token bucket allows <strong>bursts</strong>; leaky bucket outputs a <strong>constant</strong> rate.</li>
+<li>IPv4 = <strong>32 bits</strong>; IPv6 = <strong>128 bits</strong>; MAC = <strong>48 bits</strong>; port = <strong>16 bits</strong>.</li>
+<li>Class A <strong>1–126</strong>, B <strong>128–191</strong>, C <strong>192–223</strong>, D (multicast) <strong>224–239</strong>, E <strong>240–255</strong>.</li>
+<li>Private ranges: <strong>10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16</strong>.</li>
+<li>Loopback <strong>127.0.0.1</strong>; APIPA <strong>169.254.x.x</strong> (DHCP failed).</li>
+<li>Usable hosts = <strong>2ʰ − 2</strong>; /30 gives <strong>2</strong> hosts (point-to-point links).</li>
+<li>Block size = <strong>256 − mask octet</strong>.</li>
+<li>/26 = <strong>255.255.255.192</strong>; /27 = <strong>.224</strong>; /28 = <strong>.240</strong>; /20 = <strong>255.255.240.0</strong>.</li>
+<li>Wildcard mask = <strong>255.255.255.255 − subnet mask</strong>.</li>
+<li><strong>PAT/NAT overload</strong> maps many private addresses to one public address using ports.</li>
+<li>IPv6: <strong>no broadcast</strong>; link-local <strong>fe80::/10</strong>; loopback <strong>::1</strong>; header fixed at <strong>40 bytes</strong>.</li>
+<li><strong>Hamming distance</strong>: detect s errors → d_min = s + 1; correct t errors → d_min = 2t + 1.</li>
+<li>Simple parity detects <strong>odd</strong> numbers of bit errors only.</li>
+<li><strong>CRC</strong> appends r zeros (r = generator degree) and uses <strong>XOR (modulo-2) division</strong>.</li>
+<li>Hamming redundant bits: <strong>2ʳ ≥ m + r + 1</strong>; 7 data bits need <strong>4</strong>.</li>
+<li>In Hamming code, parity bits are at positions <strong>1, 2, 4, 8, …</strong></li>
+<li>Stop-and-wait efficiency = <strong>1/(1 + 2a)</strong>, a = Tp/Tt.</li>
+<li>Go-Back-N window ≤ <strong>2ᵐ − 1</strong>; Selective Repeat window ≤ <strong>2ᵐ⁻¹</strong>.</li>
+<li>Pure ALOHA max <strong>18.4%</strong> (G = 0.5); slotted ALOHA max <strong>36.8%</strong> (G = 1).</li>
+<li>CSMA/CD minimum frame: <strong>L = 2 × Tp × bandwidth</strong>; Ethernet minimum frame = <strong>64 bytes</strong>.</li>
+<li>Wi-Fi uses <strong>CSMA/CA</strong> (RTS/CTS for hidden stations).</li>
+<li>Ethernet payload <strong>46–1,500 bytes</strong>; MTU <strong>1,500</strong>; FCS = <strong>CRC-32</strong>.</li>
+<li>HDLC flag = <strong>01111110</strong>; bit stuffing inserts a 0 after <strong>five</strong> 1s.</li>
+<li><strong>CHAP</strong> is more secure than <strong>PAP</strong> (challenge–response, no clear-text password).</li>
+<li><strong>ARP</strong> maps IP → MAC using a <strong>broadcast</strong> request and a <strong>unicast</strong> reply.</li>
+<li><strong>DHCP</strong> = <strong>DORA</strong> (Discover, Offer, Request, Acknowledge), UDP 67/68.</li>
+<li><strong>ping</strong> uses ICMP Echo; <strong>traceroute</strong> uses TTL expiry (ICMP Time Exceeded).</li>
+<li>TTL is decremented by <strong>1</strong> at each router; the packet is dropped at <strong>0</strong>.</li>
+<li>IP protocol numbers: <strong>ICMP 1, TCP 6, UDP 17</strong>, OSPF 89, ESP 50, AH 51.</li>
+<li>TCP handshake: <strong>SYN → SYN-ACK → ACK</strong>; termination uses <strong>FIN/ACK</strong> in each direction.</li>
+<li>TCP header ≥ <strong>20 bytes</strong>; UDP header = <strong>8 bytes</strong>.</li>
+<li>Ports: FTP <strong>20/21</strong>, SSH <strong>22</strong>, Telnet <strong>23</strong>, SMTP <strong>25</strong>, DNS <strong>53</strong>, DHCP <strong>67/68</strong>, HTTP <strong>80</strong>, POP3 <strong>110</strong>, NTP <strong>123</strong>, IMAP <strong>143</strong>, SNMP <strong>161/162</strong>, HTTPS <strong>443</strong>, RDP <strong>3389</strong>, Oracle <strong>1521</strong>.</li>
+<li>DNS mainly uses <strong>UDP 53</strong>; zone transfers use <strong>TCP 53</strong>.</li>
+<li>DNS records: <strong>A</strong> (IPv4), <strong>AAAA</strong> (IPv6), <strong>MX</strong> (mail), <strong>CNAME</strong> (alias), <strong>PTR</strong> (reverse), <strong>NS</strong>.</li>
+<li>HTTP <strong>404</strong> = not found; <strong>403</strong> = forbidden; <strong>500</strong> = server error; <strong>301</strong> = moved permanently.</li>
+<li>HTTP/3 runs over <strong>QUIC (UDP)</strong>.</li>
+<li>RIP: hop count, max <strong>15</strong>, updates every <strong>30 s</strong>, AD <strong>120</strong>.</li>
+<li>OSPF: Dijkstra, cost, <strong>area 0</strong> backbone, AD <strong>110</strong>, multicast <strong>224.0.0.5</strong>.</li>
+<li>EIGRP: <strong>DUAL</strong>, AD <strong>90</strong>; BGP: <strong>path vector</strong>, <strong>TCP 179</strong>, the Internet&#39;s routing protocol.</li>
+<li>Administrative distance: connected <strong>0</strong>, static <strong>1</strong>.</li>
+<li>Routers use the <strong>longest prefix match</strong>.</li>
+<li><strong>802.1Q</strong> VLAN ID = <strong>12 bits</strong> → 4,094 usable VLANs.</li>
+<li>STP elects the root bridge by the <strong>lowest bridge ID</strong> (default priority <strong>32768</strong>).</li>
+<li><strong>HSRP/VRRP</strong> provide a redundant default gateway.</li>
+<li><strong>IPsec ESP</strong> = protocol <strong>50</strong> (encryption); <strong>AH</strong> = <strong>51</strong> (no encryption); IKE = <strong>UDP 500</strong>.</li>
+<li>A <strong>DMZ</strong> hosts public-facing servers between two firewalls.</li>
+<li><strong>IDS</strong> detects and alerts; <strong>IPS</strong> sits inline and blocks.</li>
+<li>Every Cisco ACL ends with an implicit <strong>deny any</strong>; standard ACL → near the destination, extended → near the source.</li>
+<li><code>copy running-config startup-config</code> saves the configuration to <strong>NVRAM</strong>.</li>
+<li>Wi-Fi 6 = <strong>802.11ax</strong>; WPA3 uses <strong>SAE</strong>.</li>
+<li>2G = <strong>GSM/TDMA</strong>; 3G = <strong>WCDMA</strong>; 4G = <strong>LTE/OFDMA</strong>; 5G = <strong>NR</strong>.</li>
+<li><strong>BEFTN</strong> and <strong>BACPS</strong> form BACH; <strong>NPSB</strong> switches ATM/POS/online transactions; <strong>RTGS</strong> settles high-value payments in real time.</li>
+<li><strong>ATM</strong> uses fixed <strong>53-byte cells</strong> (5-byte header + 48-byte payload).</li>
+<li>ISDN <strong>BRI = 2B + D = 144 kbps</strong>; <strong>STM-1/OC-3 = 155.52 Mbps</strong>.</li>
+<li><strong>IGMP</strong> manages multicast group membership; <strong>ADSL</strong> is asymmetric.</li>
+<li>Packet-switching delay for N packets over Q store-and-forward links = <strong>(N + Q − 1) × L/R</strong>.</li>
+<li>Bangladesh&#39;s submarine cables: <strong>SEA-ME-WE 4</strong> and <strong>SEA-ME-WE 5</strong>.</li>
+</ol>
+<hr>
+</div></details>
+<details class="card rev" open><summary><span class="k">Chapter 09</span> Operating Systems <a class="go" href="chapters/operating-systems.html">open chapter</a></summary><div class="prose"><ol>
+<li>The first program that runs at power-on is the <strong>bootstrap loader</strong> (in ROM/firmware).</li>
+<li><strong>PID 1</strong> in Linux is <code>init</code>/<code>systemd</code>; in Windows the first user-mode process is <code>smss.exe</code>.</li>
+<li>A <strong>zombie</strong> has finished but not been reaped; an <strong>orphan</strong>&#39;s parent has died.</li>
+<li><strong>SJF</strong> gives the minimum average waiting time; <strong>SRTF</strong> is its preemptive form.</li>
+<li><strong>Convoy effect</strong> occurs in <strong>FCFS</strong>.</li>
+<li><strong>Aging</strong> solves <strong>starvation</strong>.</li>
+<li><strong>Round Robin</strong> with a very large quantum behaves like <strong>FCFS</strong>.</li>
+<li><strong>Belady&#39;s anomaly</strong> occurs in <strong>FIFO</strong> page replacement, never in LRU or Optimal (stack algorithms).</li>
+<li><strong>Optimal</strong> page replacement gives the fewest faults but needs future knowledge.</li>
+<li><strong>Thrashing</strong> is solved using the <strong>working-set model</strong> or <strong>page-fault frequency</strong>.</li>
+<li><strong>Paging</strong> causes <strong>internal</strong> fragmentation; <strong>segmentation</strong> causes <strong>external</strong> fragmentation.</li>
+<li><strong>Compaction</strong> removes external fragmentation.</li>
+<li>The <strong>TLB</strong> is an associative cache of page-table entries.</li>
+<li><strong>Inverted page table</strong> has one entry per <strong>physical frame</strong>.</li>
+<li><strong>Banker&#39;s algorithm</strong> is used for deadlock <strong>avoidance</strong>; it was proposed by <strong>Dijkstra</strong>.</li>
+<li>Four deadlock conditions: <strong>mutual exclusion, hold &amp; wait, no preemption, circular wait</strong>.</li>
+<li>Resource ordering prevents <strong>circular wait</strong>.</li>
+<li>Most OSes (Windows, Linux) <strong>ignore</strong> deadlocks (ostrich approach).</li>
+<li>A <strong>semaphore</strong>&#39;s operations are <code>wait (P)</code> and <code>signal (V)</code>; <em>P</em> and <em>V</em> come from Dutch <em>proberen</em> and <em>verhogen</em>.</li>
+<li><strong>Peterson&#39;s solution</strong> works for <strong>two</strong> processes.</li>
+<li><strong>Critical-section requirements:</strong> mutual exclusion, progress, bounded waiting.</li>
+<li><strong>RAID 0</strong> = striping, no redundancy; <strong>RAID 1</strong> = mirroring.</li>
+<li><strong>RAID 5</strong> = distributed parity, min <strong>3</strong> disks, tolerates <strong>1</strong> failure.</li>
+<li><strong>RAID 6</strong> = double parity, min <strong>4</strong> disks, tolerates <strong>2</strong> failures.</li>
+<li><strong>RAID 10</strong> = stripe of mirrors, min <strong>4</strong> disks — best for databases.</li>
+<li><strong>RAID 4</strong> has a dedicated parity disk (bottleneck); <strong>RAID 3</strong> is byte-level with dedicated parity; <strong>RAID 2</strong> uses Hamming code.</li>
+<li><strong>MS-DOS</strong> (1981) is single-user, single-tasking, 16-bit, CLI.</li>
+<li>DOS command interpreter: <strong>COMMAND.COM</strong>; startup batch file: <strong>AUTOEXEC.BAT</strong>; config file: <strong>CONFIG.SYS</strong>.</li>
+<li><code>DIR</code>, <code>COPY</code>, <code>DEL</code>, <code>CLS</code> are <strong>internal</strong>; <code>FORMAT</code>, <code>CHKDSK</code>, <code>XCOPY</code>, <code>TREE</code> are <strong>external</strong> commands.</li>
+<li><strong>SSTF</strong> may cause starvation; <strong>SCAN</strong> is also called the <strong>elevator</strong> algorithm.</li>
+<li><strong>Seek time</strong> is the largest component of disk access time.</li>
+<li>Average rotational latency = <strong>½ × time for one rotation</strong>.</li>
+<li><strong>DMA</strong> transfers data between I/O devices and memory without CPU involvement per byte.</li>
+<li><strong>Spooling</strong> is used for printers.</li>
+<li><strong>Linux</strong> is a monolithic (modular) kernel; <strong>Windows NT</strong> and <strong>macOS</strong> are hybrid; <strong>QNX/MINIX</strong> are microkernels.</li>
+<li><strong>Android</strong> uses the Linux kernel; <strong>iOS</strong> derives from Darwin (XNU kernel).</li>
+<li>The <strong>shell</strong> is the interface between user and kernel.</li>
+<li>A <strong>system call</strong> is how a user program requests a kernel service; it causes a switch to kernel mode via a <strong>trap</strong>.</li>
+<li><strong>Context switch</strong> time is pure overhead.</li>
+<li><strong>Copy-on-write</strong> makes <code>fork()</code> efficient.</li>
+<li><strong>Inode</strong> stores all file metadata except the name.</li>
+<li><strong>NTFS</strong> and <strong>ext4</strong> are journaling file systems.</li>
+<li>A <strong>Type 1 hypervisor</strong> runs on bare metal (ESXi, Hyper-V, KVM).</li>
+<li>Containers share the <strong>host kernel</strong>; isolation via <strong>namespaces</strong> and <strong>cgroups</strong>.</li>
+<li><code>fork()</code> called <em>n</em> times creates <strong>2ⁿ</strong> processes in total (2ⁿ − 1 children).</li>
+<li>Deadlock is impossible if resources <strong>R ≥ n(k − 1) + 1</strong> (n processes, each needing at most k).</li>
+<li>In a blocking semaphore, a <strong>negative value&#39;s magnitude = number of waiting processes</strong>.</li>
+<li>HRRN response ratio = <strong>(W + S) / S</strong>; HRRN prevents starvation.</li>
+<li>Burst prediction: <strong>τₙ₊₁ = α·tₙ + (1 − α)·τₙ</strong>.</li>
+<li>Round-robin CPU efficiency = <strong>q / (q + s)</strong>.</li>
+<li><strong>Rate-Monotonic</strong>: shorter period = higher priority; guaranteed up to n(2^(1/n) − 1), tending to ln 2 ≈ <strong>69.3%</strong>.</li>
+<li><strong>EDF</strong> is optimal and can reach <strong>100%</strong> utilisation.</li>
+<li>x86-64 uses <strong>4-level</strong> paging (5-level with 57-bit addresses).</li>
+<li>Disk capacity = <strong>surfaces × tracks × sectors × bytes per sector</strong>; cylinders = tracks per surface.</li>
+<li>UNIX maximum file size = <strong>(D + N + N² + N³) × block size</strong>, N = block size ÷ pointer size.</li>
+<li>A <strong>trap</strong> is synchronous (caused by the program); an <strong>interrupt</strong> is asynchronous (from hardware).</li>
+<li>Android isolates every app with its <strong>own Linux UID</strong>; iOS relies on mandatory code signing and the <strong>Secure Enclave</strong>.</li>
+<li>A Windows domain controller authenticates with <strong>Kerberos</strong>; event <strong>4625</strong> = failed logon.</li>
+<li><strong>DSM</strong> = Distributed Shared Memory — a shared-memory abstraction spread across the machines of a distributed system.</li>
+<li><strong>FAT</strong> = File Allocation Table; <strong>NTFS</strong> = New Technology File System.</li>
+<li>In an <strong>SSD</strong>, the page is the unit of read/write and the block is the unit of erase.</li>
+<li><strong>NRU</strong> evicts a random page from the lowest non-empty (R, M) class; class 0 = (0, 0).</li>
+<li><strong>Wait-Die:</strong> the old wait, the young die. <strong>Wound-Wait:</strong> the old wound the young, the young wait.</li>
+<li>Average access time with a cache: <strong>H·Tc + (1 − H)·Tm</strong> (simultaneous) or <strong>Tc + (1 − H)·Tm</strong> (hierarchical).</li>
+<li>A direct-mapped cache splits the address into <strong>Tag | Index | Offset</strong>.</li>
+<li>x86 <strong>port-mapped I/O</strong> uses <code>IN</code>/<code>OUT</code>; <strong>memory-mapped I/O</strong> uses ordinary load/store instructions.</li>
+<li>Windows NT I/O requests travel as <strong>IRPs</strong> (I/O Request Packets) through layered drivers.</li>
+<li><strong>Blocking factor</strong> = ⌊block size ÷ record size⌋.</li>
+<li>Page number not in the TLB → <strong>TLB miss</strong>; page not in RAM → <strong>page fault</strong>.</li>
+</ol>
+<hr>
+</div></details>
+<details class="card rev" open><summary><span class="k">Chapter 11</span> Digital Logic Design <a class="go" href="chapters/digital-logic.html">open chapter</a></summary><div class="prose"><ol>
+<li>NAND and NOR are universal; XOR = 1 when inputs differ; XNOR = equality.</li>
+<li>De Morgan: (AB)&#39; = A&#39; + B&#39;, (A + B)&#39; = A&#39;B&#39;.</li>
+<li>A + AB = A; A + A&#39;B = A + B; AB + AB&#39; = A.</li>
+<li>Half adder: Sum = A ⊕ B, Carry = AB; full adder = 2 half adders + OR.</li>
+<li>2ⁿ:1 MUX needs n select lines; n-to-2ⁿ decoder.</li>
+<li>SR invalid when S = R = 1; JK toggles when J = K = 1; D copies input; T toggles.</li>
+<li>Mod-N counter needs ⌈log₂ N⌉ flip-flops; Johnson counter 2n states.</li>
+<li>Gray code: one-bit change; binary 1011 → Gray 1110.</li>
+</ol>
+<hr>
+</div></details>
+<details class="card rev" open><summary><span class="k">Chapter 17</span> Cyber Security <a class="go" href="chapters/cyber-security.html">open chapter</a></summary><div class="prose"><ol>
+<li><strong>CIA triad</strong> = Confidentiality, Integrity, Availability; <strong>AAA</strong> = Authentication, Authorization, Accounting.</li>
+<li><strong>Non-repudiation</strong> is provided by <strong>digital signatures</strong>.</li>
+<li>Encryption → confidentiality; hashing → integrity; redundancy/backups → availability.</li>
+<li><strong>Risk = likelihood × impact</strong>; <strong>SLE = AV × EF</strong>; <strong>ALE = SLE × ARO</strong>.</li>
+<li>Four risk treatments: <strong>mitigate, transfer, avoid, accept</strong>.</li>
+<li>Control types: <strong>preventive, detective, corrective, deterrent</strong> (and compensating, recovery); <strong>administrative, technical, physical</strong>.</li>
+<li><strong>Defence in depth</strong> = layered security; <strong>least privilege</strong> = minimum necessary access; <strong>zero trust</strong> = never trust, always verify.</li>
+<li>Authentication factors: something you <strong>know, have, are</strong>.</li>
+<li>ATM card + PIN = <strong>two-factor</strong> authentication.</li>
+<li><strong>FAR</strong> = impostor accepted; <strong>FRR</strong> = genuine user rejected; lower <strong>CER/EER</strong> = better biometric.</li>
+<li>Passwords should be stored as <strong>salted hashes</strong> (bcrypt, Argon2); a salt defeats <strong>rainbow tables</strong>.</li>
+<li><strong>Kerberos</strong> uses tickets from a <strong>KDC</strong>, port <strong>88</strong>.</li>
+<li>A <strong>virus</strong> needs a host file and user action; a <strong>worm</strong> spreads by itself; a <strong>Trojan</strong> disguises itself and does not replicate.</li>
+<li><strong>Ransomware</strong> encrypts data for payment; <strong>WannaCry</strong> (2017) used the <strong>EternalBlue</strong> exploit.</li>
+<li>A <strong>botnet</strong> is a network of <strong>zombies</strong> controlled through <strong>C2</strong> servers.</li>
+<li>A <strong>logic bomb</strong> triggers on a condition; a <strong>rootkit</strong> hides malware; a <strong>keylogger</strong> records keystrokes.</li>
+<li><strong>Phishing</strong> = e-mail; <strong>vishing</strong> = voice; <strong>smishing</strong> = SMS; <strong>whaling</strong> = executives; <strong>pharming</strong> = DNS redirection.</li>
+<li><strong>Social engineering</strong> attacks people, not technology.</li>
+<li><strong>DDoS</strong> uses many sources; <strong>SYN flood</strong> abuses the TCP handshake; <strong>Smurf</strong> uses ICMP broadcast with a spoofed source.</li>
+<li><strong>MITM</strong> is prevented by TLS with certificate validation; <strong>replay</strong> by nonces and timestamps.</li>
+<li><strong>SQL injection</strong> is prevented by <strong>prepared statements</strong>; <strong>XSS</strong> by output encoding and CSP; <strong>CSRF</strong> by anti-CSRF tokens.</li>
+<li><strong>OWASP Top 10</strong> lists the main web-application risks; A01 (2021) = <strong>Broken Access Control</strong>.</li>
+<li>A <strong>zero-day</strong> has no patch; an <strong>APT</strong> is a long-term, stealthy, well-resourced attack.</li>
+<li><strong>Salami attack</strong> = stealing tiny amounts from many accounts.</li>
+<li>Cyber kill chain: <strong>reconnaissance, weaponization, delivery, exploitation, installation, C2, actions on objectives</strong>.</li>
+<li><strong>White hat</strong> = ethical; <strong>black hat</strong> = malicious; <strong>grey hat</strong> = in between.</li>
+<li>Hacking phases: <strong>reconnaissance, scanning, gaining access, maintaining access, covering tracks</strong>.</li>
+<li><strong>Nmap</strong> scans ports; <strong>Wireshark</strong> captures packets; <strong>Metasploit</strong> exploits; <strong>Kali Linux</strong> bundles security tools.</li>
+<li><strong>Kerckhoffs&#39;s principle:</strong> only the key needs to be secret.</li>
+<li><strong>Caesar cipher:</strong> C = (P + k) mod 26; only 25 keys.</li>
+<li>The <strong>one-time pad</strong> is the only provably unbreakable cipher.</li>
+<li><strong>DES:</strong> 64-bit block, <strong>56-bit key</strong>, 16 rounds. <strong>AES:</strong> 128-bit block, keys <strong>128/192/256</strong>, rounds <strong>10/12/14</strong>.</li>
+<li><strong>Symmetric:</strong> AES, DES, 3DES, Blowfish, RC4, ChaCha20. <strong>Asymmetric:</strong> RSA, ECC, DH, DSA, ElGamal.</li>
+<li>Keys for n users: symmetric <strong>n(n − 1)/2</strong>; asymmetric <strong>2n</strong>.</li>
+<li><strong>RSA</strong> security = factoring; <strong>Diffie–Hellman</strong> and <strong>ECC</strong> = discrete logarithm.</li>
+<li>RSA: n = pq, φ = (p − 1)(q − 1), e·d ≡ 1 mod φ, <strong>C = Mᵉ mod n</strong>, <strong>M = Cᵈ mod n</strong>.</li>
+<li><strong>Diffie–Hellman</strong> is for key exchange and is vulnerable to MITM without authentication.</li>
+<li><strong>ECC-256</strong> gives security similar to <strong>RSA-3072</strong>.</li>
+<li>Hash sizes: <strong>MD5 128 bits</strong>, <strong>SHA-1 160 bits</strong>, <strong>SHA-256 256 bits</strong>; MD5 and SHA-1 are broken.</li>
+<li>Hash properties: one-way, second pre-image resistant, collision resistant; <strong>avalanche effect</strong>.</li>
+<li>Birthday attack needs about <strong>2 to the power n/2</strong> tries for an n-bit hash.</li>
+<li><strong>HMAC</strong> = hash + secret key → integrity and authentication.</li>
+<li>Digital signature: <strong>sign with the sender&#39;s private key, verify with the sender&#39;s public key</strong>.</li>
+<li>Encryption for confidentiality: <strong>encrypt with the receiver&#39;s public key, decrypt with the receiver&#39;s private key</strong>.</li>
+<li>A digital signature gives <strong>authentication, integrity, non-repudiation</strong> — not confidentiality.</li>
+<li>A <strong>digital certificate (X.509)</strong> binds a public key to an identity and is signed by a <strong>CA</strong>.</li>
+<li>Revocation is checked by <strong>CRL</strong> or <strong>OCSP</strong>.</li>
+<li><strong>TLS</strong> uses asymmetric crypto for key exchange and symmetric crypto for data; HTTPS = port <strong>443</strong>.</li>
+<li><strong>Steganography</strong> hides the existence of a message.</li>
+<li><strong>IDS</strong> alerts; <strong>IPS</strong> blocks; a <strong>honeypot</strong> is a decoy.</li>
+<li><strong>SIEM</strong> correlates logs; the <strong>SOC</strong> is the team that monitors 24×7.</li>
+<li><strong>SPF, DKIM, DMARC</strong> authenticate e-mail.</li>
+<li><strong>3-2-1 backup rule:</strong> 3 copies, 2 media, 1 off-site.</li>
+<li>Incident response (NIST): <strong>Preparation → Detection and Analysis → Containment, Eradication, Recovery → Post-incident activity</strong>.</li>
+<li>Forensics: keep the <strong>chain of custody</strong>; image with a <strong>write blocker</strong>; verify with <strong>hashes</strong>; collect the most <strong>volatile</strong> evidence first.</li>
+<li><strong>RPO</strong> = data loss; <strong>RTO</strong> = downtime; <strong>hot site</strong> = fastest and costliest.</li>
+<li>99.9% availability = <strong>8.76 h</strong> downtime a year; 99.999% = <strong>5.26 min</strong>.</li>
+<li><strong>ISO/IEC 27001</strong> = ISMS (93 controls in the 2022 edition); <strong>PCI DSS</strong> = card data (12 requirements); <strong>NIST CSF</strong> = Identify, Protect, Detect, Respond, Recover (+ Govern).</li>
+<li><strong>EMV</strong> chip cards create a unique cryptogram per transaction; <strong>CVV</strong> must never be stored.</li>
+<li><strong>HSM</strong> = tamper-resistant hardware that protects cryptographic keys and PINs.</li>
+<li>Bangladesh: <strong>ICT Act 2006</strong> recognised digital signatures and created the <strong>CCA</strong>; the national CIRT is <strong>BGD e-GOV CIRT</strong>.</li>
+<li>Bangladesh Bank heist: <strong>February 2016</strong>, SWIFT, <strong>US$ 81 million</strong> lost (US$ 951 million attempted), <strong>Lazarus Group</strong>.</li>
+<li><strong>Stuxnet</strong> (2010) attacked industrial control systems; <strong>Mirai</strong> (2016) was an IoT botnet.</li>
+<li><strong>Shor&#39;s algorithm</strong> threatens RSA and ECC; NIST published post-quantum standards in <strong>2024</strong>.</li>
+<li><strong>Bell–LaPadula</strong> protects confidentiality (no read up, no write down); <strong>Biba</strong> protects integrity.</li>
+</ol>
+<hr>
+</div></details>
+<details class="card rev" open><summary><span class="k">Chapter 29</span> ICT in Banking <a class="go" href="chapters/ict-in-banking.html">open chapter</a></summary><div class="prose"><ol>
+<li>CBS = one central database, real-time, anywhere banking; e.g. Temenos T24, FLEXCUBE, Finacle.</li>
+<li>ATM, CDM, CRM, POS, IVR — know the full forms.</li>
+<li>EMV chip stops cloning; CVV for online payments; 3-D Secure adds OTP; PCI DSS protects card data.</li>
+<li>Visa starts with 4, Mastercard 5, Amex 34/37; last digit is the Luhn check digit.</li>
+<li>BACPS (cheques, MICR) and BEFTN (bulk/batch) = BACH; NPSB = interbank cards/ATM; RTGS = real-time high-value; Binimoy = interoperable; Bangla QR = one QR for all.</li>
+<li>SWIFT is messaging only; MT103 customer transfer, MT202 bank transfer; ISO 20022 = MX; ISO 8583 = card messages.</li>
+<li>DC + DRS in different seismic zones; RTO = downtime, RPO = data loss.</li>
+</ol>
+<hr>
+</div></details>
+<details class="card rev" open><summary><span class="k">English</span> English Grammar &amp; Vocabulary <a class="go" href="chapters/english-grammar.html">open chapter</a></summary><div class="prose"><ol>
+<li><em>Each, every, either, neither, everyone, many a</em> → singular verb.</li>
+<li><em>As well as, along with, together with</em> → verb follows the first subject.</li>
+<li><em>Either…or / neither…nor</em> → verb follows the nearer subject.</li>
+<li><em>The number of</em> → singular; <em>a number of</em> → plural.</li>
+<li><em>Police, cattle, people</em> → plural; <em>news, furniture, information, advice</em> → singular.</li>
+<li>Finished past time → past simple, not present perfect.</li>
+<li><em>No sooner…than; hardly/scarcely…when</em>.</li>
+<li><em>If I were…; If I had known…; Had I known…</em> — no <em>would</em> in the if-clause.</li>
+<li><em>Senior/junior/prefer/superior/inferior</em> → <em>to</em>.</li>
+<li><em>Look forward to / be used to / object to</em> → -ing.</li>
+<li><em>Discuss, reach, resemble, enter (a place)</em> → no preposition.</li>
+<li><em>The same as</em>, <em>similar to</em>, <em>different from</em>.</li>
+<li><em>Despite</em> without <em>of</em>; <em>in spite of</em> with <em>of</em>.</li>
+<li><em>Although</em> never with <em>but</em>; <em>though…yet</em> is fine.</li>
+<li><em>Lest…should</em>, never <em>lest…not</em>.</li>
+<li><em>I am…, aren&#39;t I? Let&#39;s…, shall we? Nobody…, did they?</em></li>
+<li>Imperative passive: <em>Let it be done.</em></li>
+<li><em>Must</em> (obligation) → <em>had to</em> in indirect speech.</li>
+<li><em>An hour, an honest man, a university, a one-taka note</em> — sound, not letter.</li>
+<li><em>One of the + plural noun + singular verb</em>.</li>
+</ol>
+<hr>
+</div></details>
+<details class="card rev" open><summary><span class="k">বাংলা</span> বাংলা ব্যাকরণ ও সাহিত্য <a class="go" href="chapters/bangla.html">open chapter</a></summary><div class="prose"><p>১. সমাস ভাষাকে সংক্ষেপ করে; কারক ৬টি; বাংলা উপসর্গ ২১টি, তৎসম ২০টি।
+২. মৌলিক স্বর ৭টি; মোট বর্ণ ৫০টি (স্বর ১১, ব্যঞ্জন ৩৯)।
+৩. মহাপ্রাণ = বর্গের ২য় ও ৪র্থ বর্ণ; ঘোষ = ৩য়, ৪র্থ, ৫ম।
+৪. রত্ন → রতন = স্বরভক্তি; আজি → আইজ = অপিনিহিতি; করিয়া → করে = অভিশ্রুতি।
+৫. নিত্য সমাস: কালান্তর, গ্রামান্তর — ব্যাসবাক্যে অন্য পদ লাগে।
+৬. সম্প্রদান = স্বত্ব ত্যাগ করে দান (ভিক্ষুককে ভিক্ষা দাও)।
+৭. বৃহস্পতি, বনস্পতি, আশ্চর্য, ষোড়শ, একাদশ — নিপাতনে সিদ্ধ সন্ধি।
+৮. নমস্কার, পুরস্কার (বিসর্গ → স); দুর্নীতি, আশীর্বাদ (বিসর্গ → র); মনোরম (বিসর্গ → ও)।
+৯. সাধু-চলিত মিশ্রণ = গুরুচণ্ডালী দোষ।
+১০. প্রথম উপন্যাস আলালের ঘরের দুলাল; প্রথম সার্থক উপন্যাস দুর্গেশনন্দিনী।
+১১. চর্যাপদ: হরপ্রসাদ শাস্ত্রী, ১৯০৭, নেপাল।
+১২. শ্রীকৃষ্ণকীর্তন: বড়ু চণ্ডীদাস; আবিষ্কারক বসন্তরঞ্জন রায়, ১৯০৯।
+১৩. প্রমথ চৌধুরী = বীরবল = সবুজপত্র = চলিত রীতি।
+১৪. কবর = মুনীর চৌধুরী; আরেক ফাল্গুন = জহির রায়হান।</p>
+<hr>
+</div></details>
+<details class="card rev" open><summary><span class="k">GK</span> General Knowledge &amp; Current Affairs <a class="go" href="chapters/general-knowledge.html">open chapter</a></summary><div class="prose"><ol>
+<li>BB Order 1972, effective 16 December 1971; head office Motijheel; first governor A. N. M. Hamidullah; current (14th) Md Mostaqur Rahman.</li>
+<li>To cut inflation: raise the policy rate, raise CRR, sell securities.</li>
+<li>Policy rate 9.50%, SDF 7.50%, SLF 11% (cut on 30 July 2026, effective 2 August); monetary policy is now quarterly — first quarterly MPS announced 30 September 2026.</li>
+<li>BACPS 2010, BEFTN 2011, NPSB 2012, RTGS 2015, Binimoy 2022.</li>
+<li>CRAR minimum under Basel III in Bangladesh: 12.5% including the conservation buffer.</li>
+<li>Money Laundering Prevention Act 2012; Anti-Terrorism Act 2009; BFIU sits in Bangladesh Bank.</li>
+<li>IMF/World Bank: Washington; WTO, WHO, ILO: Geneva; UNESCO: Paris; FAO: Rome; ADB: Manila; IsDB: Jeddah; AIIB: Beijing; NDB: Shanghai; BIS: Basel; SAARC: Kathmandu; BIMSTEC: Dhaka.</li>
+<li>Fiscal year 1 July – 30 June; ADP by the Planning Commission; VAT standard rate 15%.</li>
+<li>Constitution effective 16 December 1972; UN membership 17 September 1974 (136th).</li>
+<li>Per capita income $3,020 and growth 4.14% (FY26); remittances $35.56 billion (FY26 record).</li>
+<li>FY27 budget Tk 9.38 lakh crore; growth target 6.5%; inflation target 7.5%; deficit 3.6% of GDP.</li>
+<li>President Mirza Fakhrul (23rd); Speaker Hafiz Uddin Ahmed; Chief Justice Zubayer Rahman Chowdhury (26th); Foreign Minister Khalilur Rahman = 81st UNGA President.</li>
+</ol>
+<hr>
+</div></details>
+<details class="card rev" open><summary><span class="k">Analytical</span> Analytical Ability <a class="go" href="chapters/analytical-ability.html">open chapter</a></summary><div class="prose"><ol>
+<li>Series: check difference, ratio, ×+ mix, squares/cubes, primes, Fibonacci, alternating.</li>
+<li>EJOTY = 5, 10, 15, 20, 25; opposite letter = 27 − n.</li>
+<li>Venn diagrams for syllogisms; &quot;some + some&quot; gives nothing definite.</li>
+<li>Right turn = clockwise; morning shadow points west.</li>
+<li>Odd days: normal year 1, leap year 2; century leap only if ÷ 400.</li>
+<li>Clock angle |30H − 5.5M|; mirror time = 11:60 − shown time.</li>
+<li>Total in a row = left + right − 1.</li>
+<li>Painted cube: corners 8, edges 12(n − 2), faces 6(n − 2)², inside (n − 2)³.</li>
+</ol>
+<hr>
+</div></details>
+<details class="card rev" open><summary><span class="k">Maths</span> Mathematics <a class="go" href="chapters/mathematics.html">open chapter</a></summary><div class="prose"><ol>
+<li>Successive % change: a + b + ab/100.</li>
+<li>Same SP, ±x% → loss x²/100 %.</li>
+<li>CI − SI (2 years) = P(r/100)².</li>
+<li>Together time = ab/(a + b); average speed = 2uv/(u + v).</li>
+<li>km/h × 5/18 = m/s; trains: add lengths, use relative speed.</li>
+<li>HCF × LCM = product (two numbers).</li>
+<li>x + 1/x = k → x² + 1/x² = k² − 2.</li>
+<li>Sum/product of roots = −b/a, c/a.</li>
+<li>AP sum = n/2 (first + last); GP term = arⁿ⁻¹.</li>
+<li>Interior angle sum (n − 2)180°; diagonals n(n − 3)/2.</li>
+<li>Circle area πr², sector (θ/360)πr²; cylinder πr²h; sphere (4/3)πr³.</li>
+<li>ⁿCᵣ = n!/[r!(n − r)!]; arrangements with repeats n!/(p!q!).</li>
+</ol>
+<hr>
+</div></details></main>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>
