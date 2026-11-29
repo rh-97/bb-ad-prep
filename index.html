@@ -111,8 +111,10 @@ h1, h2, h3 { font-family: var(--f-head); line-height: 1.15; text-wrap: balance; 
 .plan-box .card-plan { margin-top: 10px; }
 .sync-box h3 { margin: 0 0 6px; font-size: 17px; }
 .sync-box p { margin: 6px 0; max-width: 75ch; }
+footer .legal { margin-top: 14px; display: flex; gap: 10px; white-space: nowrap; }
 .bk-alt { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 4px 8px; font-size: 13px; color: var(--muted); }
 .bk-alt .linkbtn { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.bk-alt .bk-links { display: inline-flex; gap: 8px; white-space: nowrap; }
 .bk-alt .bk-msg { flex-basis: 100%; text-align: right; }
 .sync-note { color: var(--muted); font-size: 13.5px; }
 .sync-more summary { cursor: pointer; color: var(--muted); font-size: 14px; margin-top: 8px; }
@@ -308,14 +310,15 @@ footer p { margin: 4px 0; max-width: 80ch; }
   <div class="shelf-head"><h2>Your progress on every device</h2><p>Tests, mistakes, saved questions and reading positions</p></div>
   <div class="backup">
     <div class="sync-box" id="sync"><h3>Sync with Google Drive</h3><div id="sync-panel"><p class="sync-note">Loading…</p></div></div>
-    <div class="bk-alt"><span>Rather not use a Google account?</span><button type="button" class="linkbtn" id="bk-save">Save a backup file</button><span aria-hidden="true">·</span><label class="linkbtn" for="bk-file">Load a backup file</label><input type="file" id="bk-file" accept=".json,application/json" hidden><span id="bk-msg" class="bk-msg"></span></div>
+    <div class="bk-alt"><span>Rather not use a Google account?</span><span class="bk-links"><button type="button" class="linkbtn" id="bk-save">Save a backup file</button><span aria-hidden="true">·</span><label class="linkbtn" for="bk-file">Load a backup file</label></span><input type="file" id="bk-file" accept=".json,application/json" hidden><span id="bk-msg" class="bk-msg"></span></div>
   </div>
 </section>
 
 <footer>
   <div class="wrap">
     <p>Numerical answers and C program outputs were checked by computation.</p>
-    <p>Your progress is saved in this browser, and in your own Google Drive if you turn on sync. <a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of service</a></p>
+    <p>Your progress is saved in this browser, and in your own Google Drive if you turn on sync.</p>
+    <p class="legal"><a href="privacy.html">Privacy policy</a><span aria-hidden="true">·</span><a href="terms.html">Terms of service</a></p>
   </div>
 </footer>
 
