@@ -126,6 +126,7 @@ p > .badge:first-child, li > .badge:first-child { margin-left: 0; margin-right: 
 .pager a:hover { border-color: var(--accent); }
 .pager small { color: var(--muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
 .pager .next { text-align: right; grid-column: 2; }
+body.drawer-open { overflow: hidden; }
 @media (max-width: 600px) { .pager { grid-template-columns: 1fr; } .pager .next { grid-column: 1; } }
 .tocbtn { display: inline-flex; align-items: center; gap: 6px; }
 .tocbtn svg { width: 14px; height: 14px; }
@@ -135,7 +136,7 @@ p > .badge:first-child, li > .badge:first-child { margin-left: 0; margin-right: 
   .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 20px 70px; }
   .layout.toc-off .toc { display: block; }
   .toc a { padding-block: 7px; }
-  .toc { position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: min(86vw, 340px); max-height: none; background: var(--sheet); border-right: 1px solid var(--rule);
+  .toc { position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: min(86vw, 340px); align-self: stretch; height: 100vh; height: 100dvh; max-height: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--sheet); border-right: 1px solid var(--rule);
     padding: calc(env(safe-area-inset-top, 0px) + 16px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px) max(14px, env(safe-area-inset-left, 0px)); transform: translateX(-105%); transition: transform .2s ease; }
   .toc.open { transform: none; box-shadow: 0 0 40px rgba(0,0,0,.25); }
   .scrim.open { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.35); }
@@ -4663,7 +4664,7 @@ int main(void) {
   const toc = document.getElementById("toc"), scrim = document.getElementById("scrim"), tb = document.getElementById("tocbtn");
   const layout = document.querySelector(".layout");
   const narrow = window.matchMedia("(max-width: 980px)");
-  function drawer(open) { toc.classList.toggle("open", open); scrim.classList.toggle("open", open); tb.setAttribute("aria-expanded", String(open)); }
+  function drawer(open) { toc.classList.toggle("open", open); scrim.classList.toggle("open", open); document.body.classList.toggle("drawer-open", open); tb.setAttribute("aria-expanded", String(open)); }
   function rail(show) { layout.classList.toggle("toc-off", !show); tb.setAttribute("aria-expanded", String(show)); store.set("bbad-toc-rail", show); }
   tb.addEventListener("click", () => { if (narrow.matches) drawer(!toc.classList.contains("open")); else rail(layout.classList.contains("toc-off")); });
   narrow.addEventListener("change", () => { drawer(false); tb.setAttribute("aria-expanded", String(!narrow.matches && !layout.classList.contains("toc-off"))); });
