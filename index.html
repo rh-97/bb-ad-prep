@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BB AD ICT Prep</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Study book chapters and timed mock tests for the Bangladesh Bank Assistant Director (ICT) recruitment exam.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a study desk. Header strip, exam countdown beside the intro, then three shelves: mock tests, chapters, syllabus. */
+:root {
+  --paper: #f7f9f8; --sheet: #ffffff; --ink: #18211d; --muted: #5a6761; --rule: #d9e1dc; --soft: #eef3f0;
+  --accent: #0b6b4f; --accent-ink: #ffffff; --accent-soft: #dcefe7;
+  --must: #b4232c; --must-soft: #fbe4e5; --todo: #8a948f;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-head: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-ink: #0d1a15; --accent-soft: #173a2e; --must: #ff8a8f; --must-soft: #3d1c1f; --todo: #6f7b75; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-ink: #0d1a15; --accent-soft: #173a2e; --must: #ff8a8f; --must-soft: #3d1c1f; --todo: #6f7b75; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; } [hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.55; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--f-head); line-height: 1.15; text-wrap: balance; margin: 0; }
+
+.top { border-bottom: 1px solid var(--rule); background: var(--sheet); padding-top: env(safe-area-inset-top, 0px); }
+.top .wrap { display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap; padding-block: 12px; }
+.brand { font-family: var(--f-head); font-weight: 700; font-size: 18px; color: var(--ink); text-decoration: none; letter-spacing: .01em; flex: 1; }
+.brand span { color: var(--accent); }
+.top nav { display: flex; gap: 4px 16px; flex-wrap: wrap; font-size: 14px; font-weight: 500; }
+.top nav a { color: var(--muted); text-decoration: none; }
+.top nav a:hover { color: var(--ink); }
+
+.intro { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; padding-block: 40px 28px; align-items: start; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.intro h1 { font-size: clamp(32px, 5vw, 48px); margin: 8px 0 12px; }
+.intro p { color: var(--muted); max-width: 60ch; margin: 0; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+.btn { display: inline-flex; align-items: center; gap: 6px; font: 600 14px var(--f-body); padding: 10px 16px; border-radius: 8px; text-decoration: none; border: 1px solid var(--rule); color: var(--ink); background: var(--sheet); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn:hover { border-color: var(--accent); }
+
+.count { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 18px; display: grid; gap: 10px; }
+.count .label { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.count .when { font-weight: 600; }
+.count .digits { display: flex; gap: 14px; font-variant-numeric: tabular-nums; }
+.count .digits div { display: grid; }
+.count .digits b { font-family: var(--f-mono); font-size: 34px; line-height: 1; font-weight: 600; }
+.count .digits small { font-size: 12px; color: var(--muted); }
+.count .note { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 10px; }
+
+.resume { display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; background: var(--accent-soft); border-radius: 10px; padding: 12px 16px; margin-bottom: 8px; }
+.resume span { flex: 1 1 240px; min-width: 0; }
+
+section.shelf { padding-block: 32px 8px; }
+.shelf-head { display: flex; align-items: baseline; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.shelf-head h2 { font-size: 26px; flex: 1; }
+.shelf-head p { margin: 0; color: var(--muted); font-size: 14px; }
+
+.papers { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.paper { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 14px; text-decoration: none; color: var(--ink); display: grid; gap: 4px; }
+.paper:hover { border-color: var(--accent); }
+.paper b { font-family: var(--f-head); font-size: 17px; }
+.paper small { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+
+.chapters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.ch { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 18px; text-decoration: none; color: var(--ink); display: grid; gap: 8px; align-content: start; }
+.ch:hover { border-color: var(--accent); }
+.ch .num { font-family: var(--f-mono); font-size: 13px; color: var(--accent); font-weight: 600; }
+.ch h3 { font-size: 21px; }
+.ch .meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ch .meta .must { color: var(--must); font-weight: 600; }
+.ch .last { font-size: 13px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 8px; min-height: 1.5em; }
+
+.syl { columns: 2; column-gap: 32px; list-style: none; margin: 0; padding: 0; font-size: 14.5px; }
+.syl li { break-inside: avoid; display: flex; gap: 10px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--rule); }
+.syl .n { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); width: 22px; flex: none; }
+.syl .t { flex: 1; min-width: 0; }
+.syl .st { font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 99px; white-space: nowrap; }
+.syl .done { color: var(--accent); background: var(--accent-soft); }
+.syl .todo { color: var(--todo); background: var(--soft); }
+.syl li.isdone .t a { font-weight: 600; }
+
+footer { margin-top: 48px; border-top: 1px solid var(--rule); padding-block: 20px calc(env(safe-area-inset-bottom, 0px) + 28px); font-size: 13px; color: var(--muted); }
+footer p { margin: 4px 0; max-width: 80ch; }
+
+@media (max-width: 960px) { .papers { grid-template-columns: repeat(3, minmax(0, 1fr)); } .chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .intro { grid-template-columns: minmax(0, 1fr); padding-block: 28px 16px; } .syl { columns: 1; } }
+@media (max-width: 520px) {
+  .top nav { width: 100%; }
+  .papers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chapters { grid-template-columns: minmax(0, 1fr); }
+  .shelf-head h2 { font-size: 22px; }
+  .count .digits b { font-size: 28px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html">BB AD <span>(ICT)</span> Prep</a>
+    <nav aria-label="Sections"><a href="#tests">Mock tests</a><a href="#chapters">Chapters</a><a href="#syllabus">Syllabus</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <div>
+      <div class="eyebrow">Bangladesh Bank · Assistant Director (ICT)</div>
+      <h1>Study book and mock tests</h1>
+      <p>6 written chapters with priority badges, worked examples and practice questions, plus 6 timed 100-question mock papers for the preliminary MCQ.</p>
+      <div class="actions">
+        <a class="btn primary" href="mock-tests.html">Take a mock test</a>
+        <a class="btn" href="#chapters">Browse chapters</a>
+      </div>
+    </div>
+    <aside class="count" aria-label="Time left until the preliminary exam">
+      <div class="label">Preliminary MCQ</div>
+      <div class="when">Friday 11 December 2026, 10:00–11:00</div>
+      <div class="digits" id="digits"><div><b id="d-days">–</b><small>days</small></div><div><b id="d-hours">–</b><small>hours</small></div><div><b id="d-mins">–</b><small>minutes</small></div></div>
+      <div class="note">Admit cards can be downloaded until 08:30 on exam day from erecruitment.bb.org.bd.</div>
+    </aside>
+  </div>
+
+  <div class="resume" id="resume" hidden><span id="resume-text"></span><a class="btn" id="resume-link" href="#">Continue reading</a></div>
+
+  <section class="shelf" id="tests">
+    <div class="shelf-head"><h2>Mock tests</h2><p>100 questions · 60 minutes · −0.25 per wrong answer</p></div>
+    <div class="papers"><a class="paper" href="mock-tests.html" data-paper="t1"><b>Paper 1</b><small>Not attempted</small></a><a class="paper" href="mock-tests.html" data-paper="t2"><b>Paper 2</b><small>Not attempted</small></a><a class="paper" href="mock-tests.html" data-paper="t3"><b>Paper 3</b><small>Not attempted</small></a><a class="paper" href="mock-tests.html" data-paper="t4"><b>Paper 4</b><small>Not attempted</small></a><a class="paper" href="mock-tests.html" data-paper="t5"><b>Paper 5</b><small>Not attempted</small></a><a class="paper" href="mock-tests.html" data-paper="t6"><b>Paper 6</b><small>Not attempted</small></a></div>
+  </section>
+
+  <section class="shelf" id="chapters">
+    <div class="shelf-head"><h2>Chapters</h2><p>Every topic has a priority badge: ★★★ Must-know, ★★ Important, ★ Optional</p></div>
+    <div class="chapters"><a class="ch" href="chapters/c-programming.html" data-ch="03">
+  <span class="num">Chapter 03</span><h3>Programming in C</h3>
+  <span class="meta"><span>77 sections</span><span class="must">60 ★★★</span><span>13 ★★</span><span>~115 min</span></span>
+  <span class="last">Not started</span></a>
+<a class="ch" href="chapters/data-structures-algorithms.html" data-ch="05">
+  <span class="num">Chapter 05</span><h3>Data Structures &amp; Algorithms</h3>
+  <span class="meta"><span>57 sections</span><span class="must">43 ★★★</span><span>9 ★★</span><span>~80 min</span></span>
+  <span class="last">Not started</span></a>
+<a class="ch" href="chapters/dbms.html" data-ch="06">
+  <span class="num">Chapter 06</span><h3>Database Management Systems</h3>
+  <span class="meta"><span>99 sections</span><span class="must">57 ★★★</span><span>36 ★★</span><span>~120 min</span></span>
+  <span class="last">Not started</span></a>
+<a class="ch" href="chapters/networking.html" data-ch="07">
+  <span class="num">Chapter 07</span><h3>Data Communication &amp; Networking</h3>
+  <span class="meta"><span>95 sections</span><span class="must">49 ★★★</span><span>37 ★★</span><span>~110 min</span></span>
+  <span class="last">Not started</span></a>
+<a class="ch" href="chapters/operating-systems.html" data-ch="09">
+  <span class="num">Chapter 09</span><h3>Operating Systems</h3>
+  <span class="meta"><span>114 sections</span><span class="must">49 ★★★</span><span>49 ★★</span><span>~135 min</span></span>
+  <span class="last">Not started</span></a>
+<a class="ch" href="chapters/cyber-security.html" data-ch="17">
+  <span class="num">Chapter 17</span><h3>Cyber Security</h3>
+  <span class="meta"><span>58 sections</span><span class="must">39 ★★★</span><span>16 ★★</span><span>~95 min</span></span>
+  <span class="last">Not started</span></a></div>
+  </section>
+
+  <section class="shelf" id="syllabus">
+    <div class="shelf-head"><h2>Syllabus</h2><p>6 of 31 chapters written, following the reference book's contents</p></div>
+    <ul class="syl"><li class=""><span class="n">01</span><span class="t">Computer Fundamentals</span><span class="st todo">Not yet</span></li><li class=""><span class="n">02</span><span class="t">Computer Organization &amp; Architecture</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">03</span><span class="t"><a href="chapters/c-programming.html">Programming in C</a></span><span class="st done">Ready</span></li><li class=""><span class="n">04</span><span class="t">Object-Oriented Programming — C++/Java</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">05</span><span class="t"><a href="chapters/data-structures-algorithms.html">Data Structure and Algorithm</a></span><span class="st done">Ready</span></li><li class="isdone"><span class="n">06</span><span class="t"><a href="chapters/dbms.html">Database Management System</a></span><span class="st done">Ready</span></li><li class="isdone"><span class="n">07</span><span class="t"><a href="chapters/networking.html">Data Communication &amp; Computer Networking</a></span><span class="st done">Ready</span></li><li class=""><span class="n">08</span><span class="t">Telecommunication</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">09</span><span class="t"><a href="chapters/operating-systems.html">Operating System</a></span><span class="st done">Ready</span></li><li class=""><span class="n">10</span><span class="t">Basic Linux</span><span class="st todo">Not yet</span></li><li class=""><span class="n">11</span><span class="t">Digital Logic Design</span><span class="st todo">Not yet</span></li><li class=""><span class="n">12</span><span class="t">Microprocessor &amp; Assembly Language</span><span class="st todo">Not yet</span></li><li class=""><span class="n">13</span><span class="t">Software Engineering</span><span class="st todo">Not yet</span></li><li class=""><span class="n">14</span><span class="t">Discrete Mathematics</span><span class="st todo">Not yet</span></li><li class=""><span class="n">15</span><span class="t">Web Technology</span><span class="st todo">Not yet</span></li><li class=""><span class="n">16</span><span class="t">Internet of Things</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">17</span><span class="t"><a href="chapters/cyber-security.html">Cyber Security</a></span><span class="st done">Ready</span></li><li class=""><span class="n">18</span><span class="t">Cloud Computing</span><span class="st todo">Not yet</span></li><li class=""><span class="n">19</span><span class="t">Information Security</span><span class="st todo">Not yet</span></li><li class=""><span class="n">20</span><span class="t">Big Data</span><span class="st todo">Not yet</span></li><li class=""><span class="n">21</span><span class="t">Data Center</span><span class="st todo">Not yet</span></li><li class=""><span class="n">22</span><span class="t">Compiler Design</span><span class="st todo">Not yet</span></li><li class=""><span class="n">23</span><span class="t">Automata Theory</span><span class="st todo">Not yet</span></li><li class=""><span class="n">24</span><span class="t">VLSI</span><span class="st todo">Not yet</span></li><li class=""><span class="n">25</span><span class="t">Artificial Intelligence</span><span class="st todo">Not yet</span></li><li class=""><span class="n">26</span><span class="t">E-Commerce &amp; Digital Marketing</span><span class="st todo">Not yet</span></li><li class=""><span class="n">27</span><span class="t">Circuit Analysis</span><span class="st todo">Not yet</span></li><li class=""><span class="n">28</span><span class="t">Miscellaneous — Data Science, Blockchain</span><span class="st todo">Not yet</span></li><li class=""><span class="n">29</span><span class="t">ICT in Banking Sector</span><span class="st todo">Not yet</span></li><li class=""><span class="n">30</span><span class="t">Numerical Analysis</span><span class="st todo">Not yet</span></li><li class=""><span class="n">31</span><span class="t">Previous-year questions — Bank pattern</span><span class="st todo">Not yet</span></li></ul>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Chapter structure follows the contents of <i>COMPACT IT Written</i> (5th ed.). Numerical answers and C program outputs were checked by computation.</p>
+    <p>Mock test scores and your reading position are saved in this browser only.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  const get = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+  // Countdown to 11 Dec 2026 10:00 Dhaka time (UTC+6)
+  const exam = Date.UTC(2026, 11, 11, 4, 0, 0);
+  function tick() {
+    let ms = exam - Date.now();
+    const dg = document.getElementById("digits");
+    if (ms <= 0) { dg.innerHTML = "<div><b>Exam day</b><small>has arrived</small></div>"; return; }
+    const d = Math.floor(ms / 864e5); ms -= d * 864e5; const h = Math.floor(ms / 36e5); ms -= h * 36e5; const m = Math.floor(ms / 6e4);
+    document.getElementById("d-days").textContent = d; document.getElementById("d-hours").textContent = h; document.getElementById("d-mins").textContent = m;
+  }
+  tick(); setInterval(tick, 30000);
+
+  // Mock test history
+  const hist = get("bbad-history") || {};
+  document.querySelectorAll("[data-paper]").forEach(a => {
+    const h = hist[a.dataset.paper] || [];
+    if (h.length) { const l = h[h.length - 1]; a.querySelector("small").textContent = "Last " + l.score.toFixed(2) + " / " + l.max + " · " + h.length + " tr" + (h.length > 1 ? "ies" : "y"); }
+  });
+
+  // Last reading position per chapter
+  let latest = null;
+  document.querySelectorAll("[data-ch]").forEach(a => {
+    const st = get("bbad-ch-" + a.dataset.ch);
+    if (st && st.at) {
+      a.querySelector(".last").textContent = "Last read: " + st.label;
+      a.href = a.getAttribute("href").split("#")[0] + "#" + st.at;
+      if (!latest || (st.t || 0) > (latest.t || 0)) latest = { ...st, href: a.href, title: a.querySelector("h3").textContent };
+    }
+  });
+  if (latest) {
+    document.getElementById("resume-text").textContent = latest.title + ": " + latest.label;
+    document.getElementById("resume-link").href = latest.href;
+    document.getElementById("resume").hidden = false;
+  }
+})();
+</script>
+</body>
+</html>
