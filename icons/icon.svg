@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Full-bleed background so the icon also works as a "maskable" (circle/squircle) Android icon -->
+  <rect width="512" height="512" fill="#0b6b4f"/>
+  <!-- Open book, kept inside the central safe zone -->
+  <g fill="none" stroke="#ffffff" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M256 176 C214 150 166 144 120 152 V340 C166 332 214 338 256 364 Z" fill="#ffffff" fill-opacity="0.14"/>
+    <path d="M256 176 C298 150 346 144 392 152 V340 C346 332 298 338 256 364 Z" fill="#ffffff" fill-opacity="0.14"/>
+    <path d="M256 176 V364"/>
+  </g>
+  <!-- Tick: "checked / ready" -->
+  <path d="M290 262 l26 26 l52 -60" fill="none" stroke="#5fc9a2" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
