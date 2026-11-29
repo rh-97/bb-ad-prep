@@ -143,8 +143,19 @@ footer .legal { margin-top: 14px; display: flex; gap: 10px; white-space: nowrap;
 .tool em:empty { display: none; }
 .tool span { color: var(--muted); font-size: 14px; }
 @media (max-width: 520px) { .tools { grid-template-columns: minmax(0, 1fr); } }
-.resume { display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; background: var(--accent-soft); border-radius: 10px; padding: 12px 16px; margin-bottom: 8px; }
-.resume span { flex: 1 1 240px; min-width: 0; }
+.resume { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; margin-bottom: 8px; }
+.resume summary { list-style: none; cursor: pointer; display: flex; gap: 10px; align-items: baseline; padding: 12px 16px; font-weight: 600; }
+.resume summary::-webkit-details-marker { display: none; }
+.resume summary::before { content: "▸"; color: var(--muted); transition: transform .15s; display: inline-block; }
+.resume[open] summary::before { transform: rotate(90deg); }
+.resume .r-n { color: var(--muted); font-weight: 500; font-size: 14px; }
+.r-list { list-style: none; margin: 0; padding: 0 8px 8px; }
+.r-list li a { display: flex; gap: 4px 12px; flex-wrap: wrap; align-items: baseline; padding: 9px 10px; border-radius: 8px; text-decoration: none; color: var(--ink); border-top: 1px solid var(--rule); }
+.r-list li:first-child a { border-top: 0; }
+.r-list li a:hover { background: var(--accent-soft); }
+.r-list .c { font-weight: 600; flex: 0 0 auto; }
+.r-list .s { color: var(--muted); flex: 1 1 200px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.r-list .w { color: var(--muted); font-size: 13px; flex: none; }
 
 section.shelf { padding-block: 32px 8px; }
 .shelf-head { display: flex; align-items: baseline; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 16px; }
@@ -228,7 +239,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
     <a class="tool" href="notebook.html"><b>Mistake notebook <em id="nb-count2"></em></b><span>Every question you got wrong, ready to retry until you get it right twice</span></a>
   </div>
 
-  <div class="resume" id="resume" hidden><span id="resume-text"></span><a class="btn" id="resume-link" href="#">Continue reading</a></div>
+  <details class="resume" id="resume" hidden><summary><span class="r-t">Continue reading</span><span class="r-n" id="resume-n"></span></summary><ul class="r-list" id="resume-list"></ul></details>
 
   <section class="shelf" id="tests">
     <div class="shelf-head"><h2>Mock tests</h2><p>Every test is drawn fresh from the question bank, shuffled each time. Timed or untimed; −0.25 per wrong answer</p></div>
@@ -574,19 +585,22 @@ var QS = (function () {
       .catch(() => { msg.textContent = "That file is not a BB AD Prep backup."; });
   };
 
-  // Last reading position per chapter
-  let latest = null;
+  // Last reading position per chapter: shown on each chapter card, and listed (newest first) in a folded "Continue reading" box.
+  const spots = [];
   document.querySelectorAll("[data-ch]").forEach(a => {
     const st = get("bbad-ch-" + a.dataset.ch);
     if (st && st.at) {
       a.querySelector(".last").textContent = "Last read: " + st.label;
       a.href = a.getAttribute("href").split("#")[0] + "#" + st.at;
-      if (!latest || (st.t || 0) > (latest.t || 0)) latest = { ...st, href: a.href, title: a.querySelector("h3").textContent };
+      spots.push({ ...st, href: a.href, title: a.querySelector("h3").textContent });
     }
   });
-  if (latest) {
-    document.getElementById("resume-text").textContent = latest.title + ": " + latest.label;
-    document.getElementById("resume-link").href = latest.href;
+  if (spots.length) {
+    const ago = t => { if (!t) return ""; const m = Math.round((Date.now() - t) / 60000); return m < 60 ? (m <= 1 ? "just now" : m + " min ago") : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago"; };
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    spots.sort((x, y) => (y.t || 0) - (x.t || 0));
+    document.getElementById("resume-n").textContent = spots.length + (spots.length > 1 ? " chapters" : " chapter") + " · last: " + spots[0].title;
+    document.getElementById("resume-list").innerHTML = spots.map(s => `<li><a href="${esc(s.href)}"><span class="c">${esc(s.title)}</span><span class="s">${esc(s.label)}</span><span class="w">${ago(s.t)}</span></a></li>`).join("");
     document.getElementById("resume").hidden = false;
   }
 })();
