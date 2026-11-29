@@ -9,7 +9,7 @@
   var API = "https://www.googleapis.com/drive/v3/files", UP = "https://www.googleapis.com/upload/drive/v3/files";
   var K_ON = "bbad-sync-on", K_TOK = "bbad-sync-token", K_FILE = "bbad-sync-fileid", K_LAST = "bbad-sync-last";
   // Keys that stay on this device: sync's own state and an unfinished test.
-  var LOCAL_ONLY = /^bbad-(sync-|inprogress$)/;
+  var LOCAL_ONLY = /^bbad-(sync-|inprogress$|trash$)/;
   var W = typeof window !== "undefined" ? window : this;
   var LS = W.localStorage;
   var configured = CLIENT_ID && CLIENT_ID.indexOf("__") !== 0;

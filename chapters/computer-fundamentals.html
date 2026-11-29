@@ -24,6 +24,20 @@
     b.onclick = function () { var t = NEXT[saved()]; try { localStorage.setItem(KEY, t); } catch (e) {} apply(t); show(); };
     b.onmouseenter = function () { b.style.color = "var(--ink)"; }; b.onmouseleave = function () { b.style.color = "var(--muted)"; };
     show(); host.appendChild(b);
+    // Trash button: opens the trash page; a small number shows how many items are waiting there.
+    if (!document.getElementById("trash-btn")) {
+      var t = document.createElement("a"); t.id = "trash-btn"; t.href = (/\/chapters\//.test(location.pathname) ? "../" : "") + "trash.html";
+      t.style.cssText = b.style.cssText + ";position:relative;text-decoration:none";
+      var ICON_T = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 4h11M6 4V2.6h4V4M4 4l.7 9.4h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      var paint = function () {
+        var n = 0; try { var cut = Date.now() - 7 * 864e5; n = (JSON.parse(localStorage.getItem("bbad-trash") || "[]") || []).filter(function (x) { return x && x.at > cut; }).length; } catch (e) {}
+        t.title = n ? "Trash: " + n + " item" + (n > 1 ? "s" : "") + " (kept for 7 days)" : "Trash"; t.setAttribute("aria-label", t.title);
+        t.innerHTML = ICON_T + (n ? '<span style="position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--accent);color:var(--sheet);font:700 10px/16px system-ui;text-align:center">' + (n > 99 ? "99+" : n) + '</span>' : '');
+      };
+      paint(); window.addEventListener("bbad-trash-changed", paint); window.addEventListener("storage", function (e) { if (e.key === "bbad-trash") paint(); });
+      t.onmouseenter = function () { t.style.color = "var(--ink)"; }; t.onmouseleave = function () { t.style.color = "var(--muted)"; };
+      host.insertBefore(t, b);
+    }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
 })();
@@ -765,6 +779,78 @@ var QS = (function () {
     try { localStorage.setItem(SKEY, JSON.stringify(m)); } catch (e) {}
     return !!m[k];
   }
+  // ---------- Trash: removed items wait here for 7 days, then they are deleted for good ----------
+  // Kept on this device only (not synced). Each entry: { id, kind: mis|star|att|old, key, item, label, sub, at }.
+  var TKEY = "bbad-trash", TDAYS = 7, DAY = 864e5;
+  function trash() {
+    var a; try { a = JSON.parse(localStorage.getItem(TKEY) || "[]") || []; } catch (e) { a = []; }
+    var cut = Date.now() - TDAYS * DAY, kept = a.filter(function (x) { return x && x.at > cut; });
+    if (kept.length !== a.length) saveTrash(kept);
+    return kept;
+  }
+  function saveTrash(a) {
+    try { localStorage.setItem(TKEY, JSON.stringify(a)); } catch (e) { return false; }
+    try { if (typeof window !== "undefined" && window.dispatchEvent && typeof CustomEvent === "function") window.dispatchEvent(new CustomEvent("bbad-trash-changed")); } catch (e) {}
+    return true;
+  }
+  function short(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+  // Move items to the trash. entries: [{ key, item }]. Returns the trash ids (for Undo).
+  function toTrash(kind, entries) {
+    var a = trash(), now = Date.now(), ids = [];
+    entries.forEach(function (e, i) {
+      var it = e.item || {}, label, sub;
+      if (kind === "mis") { label = short(it.q, 140); sub = "Mistake" + (it.subject ? " · " + it.subject : ""); }
+      else if (kind === "star") { label = short(it.q, 140); sub = "Saved question" + (it.subject ? " · " + it.subject : ""); }
+      else if (kind === "att") { label = (it.title || "Test") + " — " + (it.score != null ? (+it.score).toFixed(2) + " / " + ((it.qs || []).length || "?") : ""); sub = "Mock test · taken " + new Date(it.at || now).toLocaleDateString(undefined, { day: "numeric", month: "short" }); }
+      else { label = "Scores from the earlier fixed papers"; sub = "Old scores"; }
+      a = a.filter(function (x) { return !(x.kind === kind && x.key === e.key); });
+      var id = kind + ":" + e.key + ":" + now + ":" + i; ids.push(id);
+      a.push({ id: id, kind: kind, key: e.key, item: it, label: label, sub: sub, at: now });
+    });
+    if (!saveTrash(a)) {  // storage full: drop the oldest tests in the trash and try again
+      a.sort(function (x, y) { return x.at - y.at; });
+      while (a.length && !saveTrash(a)) { var j = a.findIndex(function (x) { return x.kind === "att"; }); a.splice(j < 0 ? 0 : j, 1); }
+    }
+    if (kind !== "old") forgetMany(kind, entries.map(function (e) { return e.key; }));
+    return ids;
+  }
+  // Put items back where they came from. A restored item is stamped "now", so it beats the deletion on synced devices.
+  function restoreTrash(ids) {
+    var a = trash(), want = {}, n = 0, now = Date.now();
+    ids.forEach(function (id) { want[id] = 1; });
+    var mis = all(), sv = saved(), atts; try { atts = JSON.parse(localStorage.getItem("bbad-attempts") || "[]") || []; } catch (e) { atts = []; }
+    var d = deleted(), left = [];
+    a.forEach(function (x) {
+      if (!want[x.id]) { left.push(x); return; }
+      n++;
+      if (x.kind === "mis") { x.item.t = now; mis[x.key] = x.item; }
+      else if (x.kind === "star") { x.item.t = now; sv[x.key] = x.item; }
+      else if (x.kind === "att") { x.item.ra = now; atts = atts.filter(function (t) { return t.id !== x.key; }); atts.push(x.item); }
+      else if (x.kind === "old") { try { localStorage.setItem("bbad-history", JSON.stringify(x.item)); } catch (e) {} }
+      delete d[x.kind + ":" + x.key];
+    });
+    atts.sort(function (p, q) { return q.at - p.at; });
+    save(mis); try { localStorage.setItem(SKEY, JSON.stringify(sv)); localStorage.setItem("bbad-attempts", JSON.stringify(atts.slice(0, 50))); localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {}
+    saveTrash(left);
+    return n;
+  }
+  function purgeTrash(ids) { var want = {}; ids.forEach(function (id) { want[id] = 1; }); saveTrash(trash().filter(function (x) { return !want[x.id]; })); }
+  // Convenience removers used by the notebook.
+  function removeMistakes(keys) { var m = all(), es = []; keys.forEach(function (k) { if (m[k]) { es.push({ key: k, item: m[k] }); delete m[k]; } }); save(m); return toTrash("mis", es); }
+  function removeSaved(keys) { var s = saved(), es = []; keys.forEach(function (k) { if (s[k]) { es.push({ key: k, item: s[k] }); delete s[k]; } }); try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch (e) {} return toTrash("star", es); }
+  // A small message at the bottom of the screen with Undo and a link to the trash.
+  function toast(msg, ids, onUndo) {
+    if (typeof document === "undefined") return;
+    var old = document.getElementById("bbad-toast"); if (old) old.remove();
+    var inCh = /\/chapters\//.test(location.pathname), el = document.createElement("div"); el.id = "bbad-toast";
+    el.setAttribute("role", "status");
+    el.style.cssText = "position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;max-width:calc(100% - 32px);display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--sheet);font:500 14px var(--f-body,system-ui);box-shadow:0 6px 24px rgba(0,0,0,.25)";
+    el.innerHTML = '<span></span><button type="button" style="font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline">Undo</button><a style="color:inherit;opacity:.8" href="' + (inCh ? "../" : "") + 'trash.html">Open trash</a>';
+    el.firstChild.textContent = msg;
+    el.querySelector("button").onclick = function () { restoreTrash(ids); el.remove(); if (onUndo) onUndo(); };
+    document.body.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.remove(); }, 7000);
+  }
   // Backup: every key this site uses starts with "bbad-".
   function backup() {
     var data = {};
@@ -782,14 +868,14 @@ var QS = (function () {
     var gone = function (kind, k, t) { var w = del[kind + ":" + k]; return w != null && (t || 0) <= w; };
     var keys = {}; Object.keys(obj.data).forEach(function (k) { keys[k] = 1; }); [KEY, SKEY, "bbad-attempts"].forEach(function (k) { keys[k] = 1; });
     Object.keys(keys).forEach(function (k) {
-      if (k.indexOf("bbad-") !== 0 || k === DKEY) return;
+      if (k.indexOf("bbad-") !== 0 || k === DKEY || k === TKEY) return;
       var before = localStorage.getItem(k), inc = parse(obj.data[k], null), cur = parse(before, null), out;
       if (k === KEY || k === SKEY) {
         var kind = k === KEY ? "mis" : "star"; out = {};
         [cur || {}, inc || {}].forEach(function (src) { for (var x in src) if (!gone(kind, x, src[x].t) && (!out[x] || (src[x].t || 0) > (out[x].t || 0))) out[x] = src[x]; });
       } else if (k === "bbad-attempts") {
         var seen = {}; out = [];
-        (cur || []).concat(inc || []).forEach(function (a) { if (a && !seen[a.id] && !gone("att", a.id, 0)) { seen[a.id] = 1; out.push(a); } });
+        (cur || []).concat(inc || []).forEach(function (a) { if (a && !seen[a.id] && !gone("att", a.id, a.ra || 0)) { seen[a.id] = 1; out.push(a); } });
         out.sort(function (a, b) { return b.at - a.at; }); out = out.slice(0, 50);
       } else if (k === "bbad-seen") { out = cur || {}; inc = inc || {}; for (var y in inc) out[y] = Math.max(out[y] || 0, inc[y]); }
       else {  // any other setting (some are plain strings, e.g. the theme): copy only if this device has none
@@ -804,7 +890,8 @@ var QS = (function () {
     if (dstr !== (localStorage.getItem(DKEY) || "{}")) { try { localStorage.setItem(DKEY, dstr); } catch (e) {} }
     return n;
   }
-  return { KEY: KEY, id: id, all: all, save: save, wrong: wrong, right: right, open: open, report: report, suggest: suggest, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore, forget: forget, forgetMany: forgetMany, deleted: deleted };
+  return { KEY: KEY, id: id, all: all, save: save, wrong: wrong, right: right, open: open, report: report, suggest: suggest, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore, forget: forget, forgetMany: forgetMany, deleted: deleted,
+    trash: trash, toTrash: toTrash, restoreTrash: restoreTrash, purgeTrash: purgeTrash, removeMistakes: removeMistakes, removeSaved: removeSaved, toast: toast, TRASH_DAYS: TDAYS };
 })();
 
 </script>

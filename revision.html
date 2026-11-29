@@ -24,6 +24,20 @@
     b.onclick = function () { var t = NEXT[saved()]; try { localStorage.setItem(KEY, t); } catch (e) {} apply(t); show(); };
     b.onmouseenter = function () { b.style.color = "var(--ink)"; }; b.onmouseleave = function () { b.style.color = "var(--muted)"; };
     show(); host.appendChild(b);
+    // Trash button: opens the trash page; a small number shows how many items are waiting there.
+    if (!document.getElementById("trash-btn")) {
+      var t = document.createElement("a"); t.id = "trash-btn"; t.href = (/\/chapters\//.test(location.pathname) ? "../" : "") + "trash.html";
+      t.style.cssText = b.style.cssText + ";position:relative;text-decoration:none";
+      var ICON_T = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 4h11M6 4V2.6h4V4M4 4l.7 9.4h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      var paint = function () {
+        var n = 0; try { var cut = Date.now() - 7 * 864e5; n = (JSON.parse(localStorage.getItem("bbad-trash") || "[]") || []).filter(function (x) { return x && x.at > cut; }).length; } catch (e) {}
+        t.title = n ? "Trash: " + n + " item" + (n > 1 ? "s" : "") + " (kept for 7 days)" : "Trash"; t.setAttribute("aria-label", t.title);
+        t.innerHTML = ICON_T + (n ? '<span style="position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--accent);color:var(--sheet);font:700 10px/16px system-ui;text-align:center">' + (n > 99 ? "99+" : n) + '</span>' : '');
+      };
+      paint(); window.addEventListener("bbad-trash-changed", paint); window.addEventListener("storage", function (e) { if (e.key === "bbad-trash") paint(); });
+      t.onmouseenter = function () { t.style.color = "var(--ink)"; }; t.onmouseleave = function () { t.style.color = "var(--muted)"; };
+      host.insertBefore(t, b);
+    }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
 })();
@@ -60,7 +74,8 @@ a { color: var(--accent); overflow-wrap: anywhere; }
 .top .in { max-width: 2400px; margin: 0 auto; display: flex; gap: 8px 16px; align-items: center; flex-wrap: wrap; padding-block: 12px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .top a { text-decoration: none; font-weight: 600; font-size: 14px; color: var(--muted); }
-.top a.home { color: var(--ink); flex: 1; }
+.top a.home { color: var(--ink); flex: 1 0 auto; white-space: nowrap; }
+@media (max-width: 560px) { .top .in > a:not(.home):not(#trash-btn) { display: none; } }
 .top a:hover { color: var(--ink); }
 main { max-width: 2400px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px calc(env(safe-area-inset-bottom, 0px) + 48px); }
 h1, h2, h3 { font-family: var(--f-head); line-height: 1.2; margin: 0; text-wrap: balance; }
