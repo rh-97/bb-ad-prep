@@ -73,6 +73,14 @@ h1, h2, h3 { font-family: var(--f-head); line-height: 1.15; text-wrap: balance; 
 .card-plan .d time { font-family: var(--f-mono); font-size: 13px; color: var(--muted); }
 .card-plan .d b { font-weight: 600; }
 .plan-foot { font-size: 13.5px; color: var(--muted); margin: 10px 0 0; }
+.plan-box { margin-top: 28px; }
+.plan-box summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--sheet); font-family: var(--f-head); font-weight: 700; font-size: 17px; }
+.plan-box summary::-webkit-details-marker { display: none; }
+.plan-box summary::before { content: "▸"; font-size: 13px; color: var(--muted); transition: transform .15s; }
+.plan-box[open] summary::before { transform: rotate(90deg); }
+.plan-box summary span { font: 400 13.5px var(--f-body); color: var(--muted); }
+.plan-box summary:hover { border-color: var(--accent); }
+.plan-box .card-plan { margin-top: 10px; }
 .backup { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; }
 .backup p { margin: 0 0 12px; color: var(--muted); max-width: 70ch; }
 .row-b { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; } .row-b label.btn { cursor: pointer; } .bk-msg { font-size: 13.5px; color: var(--muted); }
@@ -180,11 +188,11 @@ footer p { margin: 4px 0; max-width: 80ch; }
     <div id="recent" hidden><h3 class="sub-h">Your recent tests <span><a href="mock-tests.html">all tests and reviews</a></span></h3><div class="recent" id="recent-list"></div></div>
   </section>
 
-  <section class="shelf" id="plan">
-    <div class="shelf-head"><h2>Plan to exam day</h2><p>A simple rhythm counted back from 11 December — adjust it to your own weak areas</p></div>
+  <details class="plan-box" id="plan">
+    <summary>Plan to exam day <span>a suggested day-by-day rhythm — open if you want it</span></summary>
     <div class="card-plan" id="plan-list"></div>
-    <p class="plan-foot">Every day: 15 minutes on your <a href="notebook.html">mistake notebook</a>. In the last two days, read the <a href="revision.html">last-days revision sheet</a>.</p>
-  </section>
+    <p class="plan-foot">Every day: 15 minutes on your <a href="notebook.html">mistake notebook</a>. In the last two days, read the <a href="revision.html">last-days revision sheet</a>. Adjust it to your own weak areas.</p>
+  </details>
 
   <section class="shelf" id="general">
     <div class="shelf-head"><h2>English, Bangla, GK, Analytical &amp; Maths</h2><p>The non-ICT sections of the MCQ, each with practice questions and sources</p></div>
