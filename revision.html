@@ -69,6 +69,8 @@ h1 { font-size: clamp(26px, 5vw, 34px); }
 .card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; }
 .stack { display: grid; gap: 14px; }
 .row { display: flex; gap: 8px 10px; flex-wrap: wrap; align-items: center; }
+.btn.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--rule)); margin-left: auto; }
+.btn.danger:hover { background: var(--bad-soft); }
 .btn { font: 600 14px var(--f-body); padding: 10px 16px; border-radius: 8px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .btn:hover { border-color: var(--accent); }

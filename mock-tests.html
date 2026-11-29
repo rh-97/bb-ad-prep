@@ -71,6 +71,8 @@ h1 { font-size: clamp(26px, 5vw, 34px); }
 .card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; }
 .stack { display: grid; gap: 14px; }
 .row { display: flex; gap: 8px 10px; flex-wrap: wrap; align-items: center; }
+.btn.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--rule)); margin-left: auto; }
+.btn.danger:hover { background: var(--bad-soft); }
 .btn { font: 600 14px var(--f-body); padding: 10px 16px; border-radius: 8px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .btn:hover { border-color: var(--accent); }
@@ -201,6 +203,7 @@ var QS = (function () {
   var DKEY = "bbad-deleted";
   function deleted() { try { return JSON.parse(localStorage.getItem(DKEY) || "{}") || {}; } catch (e) { return {}; } }
   function forget(kind, k) { var d = deleted(); d[kind + ":" + k] = Date.now(); try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} }
+  function forgetMany(kind, ks) { var d = deleted(), now = Date.now(); ks.forEach(function (k) { d[kind + ":" + k] = now; }); try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} }
   function unforget(kind, k) { var d = deleted(); if (d[kind + ":" + k]) { delete d[kind + ":" + k]; try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} } }
   // A wrong answer adds (or re-opens) the question; two correct answers in a row clear it.
   function wrong(q, subject, src) {
@@ -278,7 +281,7 @@ var QS = (function () {
     if (dstr !== (localStorage.getItem(DKEY) || "{}")) { try { localStorage.setItem(DKEY, dstr); } catch (e) {} }
     return n;
   }
-  return { KEY: KEY, id: id, all: all, save: save, wrong: wrong, right: right, open: open, report: report, suggest: suggest, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore, forget: forget, deleted: deleted };
+  return { KEY: KEY, id: id, all: all, save: save, wrong: wrong, right: right, open: open, report: report, suggest: suggest, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore, forget: forget, forgetMany: forgetMany, deleted: deleted };
 })();
 
 </script>
@@ -413,7 +416,7 @@ var QS = (function () {
         '<label><input type="checkbox" id="o-conf"' + (cfg.conf ? " checked" : "") + '> Tag each answer Sure / 50-50 / Guess</label>' +
         '<label><input type="checkbox" id="o-unseen"' + (cfg.unseen ? " checked" : "") + '> Prefer questions I haven\'t seen yet</label></div>' +
       '<div class="row"><button class="btn primary" id="start">Start test</button><span class="note" id="msg"></span></div></div>' +
-      '<h2 style="margin-top:28px">Your past tests</h2>' +
+      '<div class="row" style="margin-top:28px;align-items:baseline"><h2 style="margin:0">Your past tests</h2>' + (atts.length > 1 ? '<button type="button" class="btn danger" id="del-all-tests">Delete all ' + atts.length + '</button>' : '') + '</div>' +
       (atts.length ? '<div class="card hist">' + atts.map(function (a, i) {
         return '<div class="hrow"><div class="what"><b>' + esc(a.title) + '</b><small>' + new Date(a.at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + ' · ' + a.qs.length + ' questions · ' + (a.cfg.timed ? "timed" : "untimed") + '</small></div>' +
           '<span class="sc">' + a.score.toFixed(2) + ' / ' + a.qs.length + '</span><button class="linkbtn" data-review="' + i + '">Review</button><button class="linkbtn" data-retake="' + i + '">Retake</button><button class="linkbtn" data-del="' + i + '">Delete</button></div>'; }).join("") + '</div>'
@@ -433,7 +436,7 @@ var QS = (function () {
     rows.sort(function (a, b) { return b.r.at - a.r.at; });
     return '<details class="card oldsc"><summary>Scores from the earlier fixed papers (' + rows.length + ')</summary>' + rows.map(function (x) {
       return '<div class="hrow"><div class="what"><b>' + esc(x.name) + '</b><small>' + new Date(x.r.at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + '</small></div><span class="sc">' + (+x.r.score).toFixed(2) + ' / ' + x.r.max + '</span></div>'; }).join("") +
-      '<p class="note">Those papers were replaced by the test builder, so these scores have no question review.</p></details>';
+      '<p class="note">Those papers were replaced by the test builder, so these scores have no question review. <button type="button" class="linkbtn" id="del-old">Remove these scores</button></p></details>';
   }
   function preview(cfg) {
     var p = plan(cfg), el = document.getElementById("preview");
@@ -471,11 +474,20 @@ var QS = (function () {
       set(K_PREF, cfg);
       start(cfg, draw(cfg));
     };
+    var da = document.getElementById("del-all-tests");
+    if (da) da.onclick = function () {
+      var all = get(K_ATT, []);
+      if (!all.length || !confirm("Delete ALL " + all.length + " saved tests and their reviews?\n\nThis cannot be undone" + (window.BBADSync && BBADSync.isOn() ? ", and it also removes them from your synced devices." : "."))) return;
+      if (window.QS && QS.forgetMany) QS.forgetMany("att", all.map(function (a) { return a.id; }));
+      set(K_ATT, []); setup(cfg);
+    };
+    var dold = document.getElementById("del-old");
+    if (dold) dold.onclick = function () { if (confirm("Remove the scores from the earlier fixed papers? This cannot be undone.")) { del("bbad-history"); setup(cfg); } };
     var rs = document.getElementById("resume"); if (rs) rs.onclick = function () { resume(get(K_LIVE, null)); };
     var dc = document.getElementById("discard"); if (dc) dc.onclick = function () { del(K_LIVE); setup(cfg); };
     app.querySelectorAll("[data-review]").forEach(function (b) { b.onclick = function () { review(get(K_ATT, [])[+b.dataset.review]); }; });
     app.querySelectorAll("[data-retake]").forEach(function (b) { b.onclick = function () { var a = get(K_ATT, [])[+b.dataset.retake]; start(a.cfg, a.qs.map(function (q) { return q.id; }), a.title); }; });
-    app.querySelectorAll("[data-del]").forEach(function (b) { b.onclick = function () { var all = get(K_ATT, []), gone = all.splice(+b.dataset.del, 1)[0]; set(K_ATT, all); if (gone && window.QS && QS.forget) QS.forget("att", gone.id); setup(cfg); }; });
+    app.querySelectorAll("[data-del]").forEach(function (b) { b.onclick = function () { var all = get(K_ATT, []), one = all[+b.dataset.del]; if (!one || !confirm("Delete this test (" + one.title + ", " + new Date(one.at).toLocaleDateString(undefined, { day: "numeric", month: "short" }) + ")? Its review will be gone.")) return; var gone = all.splice(+b.dataset.del, 1)[0]; set(K_ATT, all); if (gone && window.QS && QS.forget) QS.forget("att", gone.id); setup(cfg); }; });
   }
 
   function titleFor(cfg, n) {

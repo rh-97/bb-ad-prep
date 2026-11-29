@@ -71,6 +71,8 @@ h1 { font-size: clamp(26px, 5vw, 34px); }
 .card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; }
 .stack { display: grid; gap: 14px; }
 .row { display: flex; gap: 8px 10px; flex-wrap: wrap; align-items: center; }
+.btn.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--rule)); margin-left: auto; }
+.btn.danger:hover { background: var(--bad-soft); }
 .btn { font: 600 14px var(--f-body); padding: 10px 16px; border-radius: 8px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .btn:hover { border-color: var(--accent); }
@@ -138,6 +140,7 @@ var QS = (function () {
   var DKEY = "bbad-deleted";
   function deleted() { try { return JSON.parse(localStorage.getItem(DKEY) || "{}") || {}; } catch (e) { return {}; } }
   function forget(kind, k) { var d = deleted(); d[kind + ":" + k] = Date.now(); try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} }
+  function forgetMany(kind, ks) { var d = deleted(), now = Date.now(); ks.forEach(function (k) { d[kind + ":" + k] = now; }); try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} }
   function unforget(kind, k) { var d = deleted(); if (d[kind + ":" + k]) { delete d[kind + ":" + k]; try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} } }
   // A wrong answer adds (or re-opens) the question; two correct answers in a row clear it.
   function wrong(q, subject, src) {
@@ -215,7 +218,7 @@ var QS = (function () {
     if (dstr !== (localStorage.getItem(DKEY) || "{}")) { try { localStorage.setItem(DKEY, dstr); } catch (e) {} }
     return n;
   }
-  return { KEY: KEY, id: id, all: all, save: save, wrong: wrong, right: right, open: open, report: report, suggest: suggest, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore, forget: forget, deleted: deleted };
+  return { KEY: KEY, id: id, all: all, save: save, wrong: wrong, right: right, open: open, report: report, suggest: suggest, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore, forget: forget, forgetMany: forgetMany, deleted: deleted };
 })();
 
 </script>

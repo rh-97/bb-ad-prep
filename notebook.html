@@ -71,6 +71,8 @@ h1 { font-size: clamp(26px, 5vw, 34px); }
 .card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; }
 .stack { display: grid; gap: 14px; }
 .row { display: flex; gap: 8px 10px; flex-wrap: wrap; align-items: center; }
+.btn.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--rule)); margin-left: auto; }
+.btn.danger:hover { background: var(--bad-soft); }
 .btn { font: 600 14px var(--f-body); padding: 10px 16px; border-radius: 8px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .btn:hover { border-color: var(--accent); }
@@ -131,7 +133,7 @@ details summary { cursor: pointer; font-weight: 600; }
 <header class="top"><div class="in"><a class="home" href="index.html">← BB AD (ICT) Prep</a><a href="quiz.html">Quick quiz</a><a href="mock-tests.html">Mock tests</a></div></header>
 <main>
   <h1>Mistake notebook</h1>
-  <p class="lede">Every question you get wrong — in chapter practice, mock tests or the quick quiz — is saved here. Answer it correctly twice in a row and it moves to <em>Cleared</em>. Questions you star in a test are kept under <em>★ Saved</em>. Everything is stored only in this browser on this device.</p>
+  <p class="lede">Every question you get wrong — in chapter practice, mock tests or the quick quiz — is saved here. Answer it correctly twice in a row and it moves to <em>Cleared</em>. Questions you star in a test are kept under <em>★ Saved</em>. Everything is stored in this browser, and on your other devices if you turn on Google Drive sync on the home page.</p>
   <div id="app"></div>
 </main>
 <script>
@@ -153,6 +155,7 @@ var QS = (function () {
   var DKEY = "bbad-deleted";
   function deleted() { try { return JSON.parse(localStorage.getItem(DKEY) || "{}") || {}; } catch (e) { return {}; } }
   function forget(kind, k) { var d = deleted(); d[kind + ":" + k] = Date.now(); try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} }
+  function forgetMany(kind, ks) { var d = deleted(), now = Date.now(); ks.forEach(function (k) { d[kind + ":" + k] = now; }); try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} }
   function unforget(kind, k) { var d = deleted(); if (d[kind + ":" + k]) { delete d[kind + ":" + k]; try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} } }
   // A wrong answer adds (or re-opens) the question; two correct answers in a row clear it.
   function wrong(q, subject, src) {
@@ -230,7 +233,7 @@ var QS = (function () {
     if (dstr !== (localStorage.getItem(DKEY) || "{}")) { try { localStorage.setItem(DKEY, dstr); } catch (e) {} }
     return n;
   }
-  return { KEY: KEY, id: id, all: all, save: save, wrong: wrong, right: right, open: open, report: report, suggest: suggest, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore, forget: forget, deleted: deleted };
+  return { KEY: KEY, id: id, all: all, save: save, wrong: wrong, right: right, open: open, report: report, suggest: suggest, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore, forget: forget, forgetMany: forgetMany, deleted: deleted };
 })();
 
 </script>
@@ -256,7 +259,8 @@ var QS = (function () {
       '<div class="row"><div class="seg" role="group" aria-label="Show">' + [["open", "To review"], ["cleared", "Cleared"], ["all", "All"], ["saved", "★ Saved (" + Object.keys(sv).length + ")"]].map(function (x) {
         return '<button type="button" data-status="' + x[0] + '" aria-pressed="' + (view.status === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>' +
       '<label class="note" for="subj">Subject</label><select id="subj">' + subjects.map(function (s) { return '<option' + (s === view.subject ? " selected" : "") + '>' + esc(s) + '</option>'; }).join("") + '</select>' +
-      (open.length ? '<a class="btn primary" href="quiz.html#mistakes">Quiz me on these</a>' : '') + '</div></div>';
+      (open.length ? '<a class="btn primary" href="quiz.html#mistakes">Quiz me on these</a>' : '') +
+      (list.length ? '<button type="button" class="btn danger" id="del-shown">Remove ' + (list.length === keys.length ? "all " + list.length : "these " + list.length) + '</button>' : '') + '</div></div>';
 
     if (!keys.length) html += '<div class="card empty" style="margin-top:14px">No mistakes saved yet. Wrong answers from chapter practice, tests and the quick quiz will appear here.<br><br><a class="btn primary" href="quiz.html">Take a quick quiz</a></div>';
     else if (!list.length) html += '<div class="card empty" style="margin-top:14px">Nothing in this view. ' + (view.status === "open" ? "Every saved question in this subject is cleared." : "") + '</div>';
@@ -272,9 +276,14 @@ var QS = (function () {
         '<div class="tools">' + (done ? '<button data-again="' + k + '">Try again</button>' : '') + '<button data-del="' + k + '">Remove from notebook</button><a class="report" target="_blank" rel="noopener" href="' + QS.report(e, "Mistake notebook") + '">Report a problem</a></div></div>';
     }).join("") + '</div>';
 
-    html += '<p class="note" style="margin-top:18px">To keep your notebook safe or move it to another device, use <a href="index.html#backup">Save backup file</a> on the home page.</p>';
     app.innerHTML = html;
     bind(m);
+    var ds = document.getElementById("del-shown");
+    if (ds) ds.onclick = function () {
+      var what = (view.status === "open" ? "to-review " : view.status === "cleared" ? "cleared " : "") + (view.subject !== "All" ? view.subject + " " : "");
+      if (!confirm("Remove " + (list.length === keys.length ? "ALL " : "") + list.length + " " + what + "mistake" + (list.length > 1 ? "s" : "") + " from your notebook?\n\nThis cannot be undone" + (window.BBADSync && BBADSync.isOn() ? ", and it also removes them from your synced devices." : "."))) return;
+      var all = QS.all(); list.forEach(function (k) { delete all[k]; }); QS.save(all); QS.forgetMany("mis", list); tried = {}; render();
+    };
   }
 
   function bind(m) {
@@ -294,7 +303,8 @@ var QS = (function () {
   function renderSaved(sv) {
     var keys = Object.keys(sv).sort(function (a, b) { return (sv[b].t || 0) - (sv[a].t || 0); });
     var html = '<div class="card stack"><div class="row"><div class="seg" role="group" aria-label="Show">' + [["open", "To review"], ["cleared", "Cleared"], ["all", "All"], ["saved", "★ Saved (" + keys.length + ")"]].map(function (x) {
-      return '<button type="button" data-status="' + x[0] + '" aria-pressed="' + (view.status === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div></div><p class="note" style="margin:0">Questions you starred with ☆ Save in a test. They stay here until you remove them.</p></div>';
+      return '<button type="button" data-status="' + x[0] + '" aria-pressed="' + (view.status === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>' +
+      (keys.length ? '<button type="button" class="btn danger" id="del-saved">Remove all ' + keys.length + '</button>' : '') + '</div><p class="note" style="margin:0">Questions you starred with ☆ Save in a test. They stay here until you remove them.</p></div>';
     if (!keys.length) html += '<div class="card empty" style="margin-top:14px">No saved questions yet. In any test or review, tap <b>☆ Save</b> on a question you want to come back to.</div>';
     html += '<div class="stack" style="margin-top:14px">' + keys.map(function (k) {
       var e = sv[k], t = tried["s" + k], done = t !== undefined;
@@ -307,6 +317,11 @@ var QS = (function () {
     }).join("") + '</div>';
     app.innerHTML = html;
     app.querySelectorAll("[data-status]").forEach(function (b) { b.onclick = function () { view.status = b.dataset.status; tried = {}; render(); }; });
+    var dsv = document.getElementById("del-saved");
+    if (dsv) dsv.onclick = function () {
+      if (!confirm("Remove ALL " + keys.length + " saved question" + (keys.length > 1 ? "s" : "") + "?\n\nThis cannot be undone" + (window.BBADSync && BBADSync.isOn() ? ", and it also removes them from your synced devices." : "."))) return;
+      try { localStorage.setItem("bbad-saved", "{}"); } catch (e) {} QS.forgetMany("star", keys); tried = {}; render();
+    };
     app.querySelectorAll("[data-sk]").forEach(function (card) { var k = card.dataset.sk;
       card.querySelectorAll(".opt").forEach(function (b) { b.onclick = function () { var e = sv[k], i = +b.dataset.i; tried["s" + k] = i; if (i !== e.a) QS.wrong(e, e.subject, e.src); var y = window.scrollY; render(); window.scrollTo(0, y); }; }); });
     app.querySelectorAll("[data-sagain]").forEach(function (b) { b.onclick = function () { delete tried["s" + b.dataset.sagain]; render(); }; });
