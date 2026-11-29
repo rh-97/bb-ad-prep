@@ -308,7 +308,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
     <p>Save a backup file to keep your progress safe or to move it to another phone or computer. Loading a backup merges it with what is already here — nothing is overwritten.</p>
     <div class="row-b"><button class="btn primary" id="bk-save">Save backup file</button><label class="btn" for="bk-file">Load backup file</label><input type="file" id="bk-file" accept=".json,application/json" hidden><span id="bk-msg" class="bk-msg"></span></div>
   </div>
-  <!--__SYNC_PANEL__-->
+  <div class="sync-box" id="sync"><h3>Sync with Google Drive</h3><div id="sync-panel"><p class="sync-note">Loading…</p></div></div>
 </section>
 
 <footer>
@@ -500,5 +500,6 @@ var QS = (function () {
 })();
 </script>
 <script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+<script src="sync.js" defer></script>
 </body>
 </html>
