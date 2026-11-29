@@ -109,9 +109,11 @@ h1, h2, h3 { font-family: var(--f-head); line-height: 1.15; text-wrap: balance; 
 .plan-box summary span { font: 400 13.5px var(--f-body); color: var(--muted); }
 .plan-box summary:hover { border-color: var(--accent); }
 .plan-box .card-plan { margin-top: 10px; }
-.sync-box { margin-top: 14px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; }
-.sync-box h3 { margin: 0 0 6px; font-size: 16px; }
-.sync-box p { margin: 6px 0; }
+.sync-box h3 { margin: 0 0 6px; font-size: 17px; }
+.sync-box p { margin: 6px 0; max-width: 75ch; }
+.bk-alt { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 4px 8px; font-size: 13px; color: var(--muted); }
+.bk-alt .linkbtn { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.bk-alt .bk-msg { flex-basis: 100%; text-align: right; }
 .sync-note { color: var(--muted); font-size: 13.5px; }
 .sync-more summary { cursor: pointer; color: var(--muted); font-size: 14px; margin-top: 8px; }
 .backup { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; }
@@ -303,18 +305,17 @@ footer p { margin: 4px 0; max-width: 80ch; }
 </main>
 
 <section class="wrap shelf" id="backup">
-  <div class="shelf-head"><h2>Your data on this device</h2><p>Tests, mistakes, saved questions and reading positions are stored only in this browser</p></div>
+  <div class="shelf-head"><h2>Your progress on every device</h2><p>Tests, mistakes, saved questions and reading positions</p></div>
   <div class="backup">
-    <p>Save a backup file to keep your progress safe or to move it to another phone or computer. Loading a backup merges it with what is already here — nothing is overwritten.</p>
-    <div class="row-b"><button class="btn primary" id="bk-save">Save backup file</button><label class="btn" for="bk-file">Load backup file</label><input type="file" id="bk-file" accept=".json,application/json" hidden><span id="bk-msg" class="bk-msg"></span></div>
+    <div class="sync-box" id="sync"><h3>Sync with Google Drive</h3><div id="sync-panel"><p class="sync-note">Loading…</p></div></div>
+    <div class="bk-alt"><span>Rather not use a Google account?</span><button type="button" class="linkbtn" id="bk-save">Save a backup file</button><span aria-hidden="true">·</span><label class="linkbtn" for="bk-file">Load a backup file</label><input type="file" id="bk-file" accept=".json,application/json" hidden><span id="bk-msg" class="bk-msg"></span></div>
   </div>
-  <div class="sync-box" id="sync"><h3>Sync with Google Drive</h3><div id="sync-panel"><p class="sync-note">Loading…</p></div></div>
 </section>
 
 <footer>
   <div class="wrap">
     <p>Chapter structure follows the contents of <i>COMPACT IT Written</i> (5th ed.). Numerical answers and C program outputs were checked by computation.</p>
-    <p>Mock test scores and your reading position are saved in this browser only. <a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of service</a></p>
+    <p>Your progress is saved in this browser, and in your own Google Drive if you turn on sync. <a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of service</a></p>
   </div>
 </footer>
 
