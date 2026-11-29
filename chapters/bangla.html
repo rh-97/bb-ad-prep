@@ -1,6 +1,34 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>
+// Theme switch: Auto (follow the device) → Light → Dark. Runs in <head> so the saved theme applies before the page draws.
+(function () {
+  var KEY = "bbad-theme", root = document.documentElement;
+  function saved() { try { return localStorage.getItem(KEY) || "auto"; } catch (e) { return "auto"; } }
+  function apply(t) { if (t === "light" || t === "dark") root.setAttribute("data-theme", t); else root.removeAttribute("data-theme"); }
+  apply(saved());
+  var ICON = {
+    auto: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg>',
+    light: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></g></svg>',
+    dark: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z" fill="currentColor"/></svg>'
+  };
+  var NEXT = { auto: "light", light: "dark", dark: "auto" }, NAME = { auto: "Auto (device)", light: "Light", dark: "Dark" };
+  function mount() {
+    var host = document.querySelector(".bar-in, .top .wrap, .top .in");
+    if (!host || document.getElementById("theme-btn")) return;
+    var b = document.createElement("button");
+    b.id = "theme-btn"; b.type = "button";
+    b.style.cssText = "flex:none;display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid var(--rule);background:var(--sheet);color:var(--muted);cursor:pointer;margin-left:4px";
+    function show() { var t = saved(); b.innerHTML = ICON[t]; b.title = "Theme: " + NAME[t] + " — click to change"; b.setAttribute("aria-label", "Theme: " + NAME[t] + ". Change theme"); }
+    b.onclick = function () { var t = NEXT[saved()]; try { localStorage.setItem(KEY, t); } catch (e) {} apply(t); show(); };
+    b.onmouseenter = function () { b.style.color = "var(--ink)"; }; b.onmouseleave = function () { b.style.color = "var(--muted)"; };
+    show(); host.appendChild(b);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+})();
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bangla Study Notes</title>
@@ -40,7 +68,7 @@ a { color: var(--accent); }
 
 .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--sheet); border-bottom: 1px solid var(--rule);
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px; }
-.bar-in { max-width: 1240px; margin: 0 auto; display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
+.bar-in { max-width: 2400px; margin: 0 auto; display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
 .bar .crumb { font-family: var(--f-head); font-weight: 600; font-size: 15px; letter-spacing: .01em; flex: 1 1 200px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bar .crumb small { color: var(--muted); font-weight: 500; margin-right: 6px; letter-spacing: .06em; text-transform: uppercase; font-size: 11.5px; }
 .btn { font: 600 13px var(--f-body); border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 6px; padding: 6px 11px; cursor: pointer; }
@@ -51,7 +79,7 @@ a { color: var(--accent); }
 .seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
 .progress { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--accent); width: 0; }
 
-.layout { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 40px;
+.layout { max-width: 2400px; margin: 0 auto; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 80px; }
 .toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 70px); align-self: start; max-height: calc(100vh - 90px); overflow: auto; font-size: 13.5px; line-height: 1.4; padding-right: 6px; }
 .toc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
@@ -84,7 +112,7 @@ a { color: var(--accent); }
 .dot.must { background: var(--must); } .dot.imp { background: var(--imp); } .dot.opt { background: var(--opt); opacity: .6; }
 .toc li.hide { display: none; }
 
-main { min-width: 0; max-width: 78ch; }
+main { min-width: 0; }
 .hero { border-bottom: 1px solid var(--rule); padding-bottom: 20px; margin-bottom: 8px; }
 .hero .eyebrow { font: 600 12px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
 .hero h1 { font-family: var(--f-head); font-weight: 700; font-size: clamp(30px, 5vw, 44px); line-height: 1.08; margin: 6px 0 14px; text-wrap: balance; }
@@ -98,7 +126,10 @@ main { min-width: 0; max-width: 78ch; }
 .prose h2 { font-size: 27px; font-weight: 700; margin: 52px 0 14px; padding-top: 18px; border-top: 2px solid var(--ink); }
 .prose h3 { font-size: 21px; font-weight: 600; margin: 36px 0 10px; }
 .prose h4 { font-size: 17.5px; font-weight: 600; margin: 26px 0 8px; }
-.prose p, .prose li { max-width: 72ch; }
+.prose p, .prose li { max-width: 125ch; }
+@media (min-width: 1100px) { .mcq-opts { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1700px) { body { font-size: 17px; } .prose h2 { font-size: 30px; } }
+@media (min-width: 1000px) { .bar, .layout { padding-left: max(16px, env(safe-area-inset-left, 0px), 4vw); padding-right: max(16px, env(safe-area-inset-right, 0px), 4vw); } }
 .prose ul, .prose ol { padding-left: 1.4em; }
 .prose li + li { margin-top: 3px; }
 .prose blockquote { margin: 18px 0; padding: 12px 16px; background: var(--soft); border-radius: 8px; color: var(--ink); }
@@ -135,6 +166,16 @@ p > .badge:first-child, li > .badge:first-child { margin-left: 0; margin-right: 
 .mcq-report { display: inline-block; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
 .mcq-report:hover { color: var(--accent); }
 .mcq-bar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px)); z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--soft); border-radius: 8px; padding: 8px 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.guide { border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); margin: 18px 0; }
+.guide > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 10px 14px; font-weight: 600; }
+.guide > summary::-webkit-details-marker { display: none; }
+.guide > summary::before { content: "▸"; font-size: 12px; color: var(--muted); transition: transform .15s; }
+.guide[open] > summary::before { transform: rotate(90deg); }
+.guide > summary .g-h { font-weight: 400; font-size: 13px; color: var(--muted); }
+.guide[open] > summary .g-h { display: none; }
+.guide > summary:hover { color: var(--accent); }
+.guide > .sec { padding: 0 16px 6px; }
+.guide > .sec:first-of-type > h2 { margin-top: 8px; border-top: 0; padding-top: 0; }
 .filter-note { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
 .homelink { font: 600 13px var(--f-body); color: var(--accent); text-decoration: none; padding: 6px 4px; white-space: nowrap; }
 .homelink:hover { text-decoration: underline; }
@@ -200,7 +241,7 @@ body.drawer-open { overflow: hidden; }
 <div class="layout">
   <nav class="toc" id="toc" aria-label="Chapter contents">
     <div class="toc-head"><h2>Contents</h2><button class="linkbtn" id="exp-all">Expand all</button><button class="linkbtn" id="col-all">Collapse all</button></div>
-    <ol><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg1" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#কীভাবে-পড়বেন"><span class="dot" style="background:transparent"></span><span>কীভাবে পড়বেন</span></a></div><ol class="sub" id="tg1" hidden><li class="l3"><a href="#priority-badges"><span class="dot" style="background:transparent"></span><span>Priority badges</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#১-বাংলা-ভাষা-ও-ব্যাকরণ-মৌলিক-তথ্য"><span class="dot must"></span><span>১. বাংলা ভাষা ও ব্যাকরণ: মৌলিক তথ্য</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#২-ধ্বনি-ও-বর্ণ"><span class="dot imp"></span><span>২. ধ্বনি ও বর্ণ</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#৩-ধ্বনি-পরিবর্তন"><span class="dot imp"></span><span>৩. ধ্বনি পরিবর্তন</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg5" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#৪-সন্ধি"><span class="dot must"></span><span>৪. সন্ধি</span></a></div><ol class="sub" id="tg5" hidden><li class="l3"><a href="#৪-১-স্বরসন্ধি"><span class="dot" style="background:transparent"></span><span>৪.১ স্বরসন্ধি</span></a></li><li class="l3"><a href="#৪-২-ব্যঞ্জনসন্ধি"><span class="dot" style="background:transparent"></span><span>৪.২ ব্যঞ্জনসন্ধি</span></a></li><li class="l3"><a href="#৪-৩-বিসর্গসন্ধি"><span class="dot" style="background:transparent"></span><span>৪.৩ বিসর্গসন্ধি</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#৫-সমাস"><span class="dot must"></span><span>৫. সমাস</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#৬-কারক-ও-বিভক্তি"><span class="dot must"></span><span>৬. কারক ও বিভক্তি</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#৭-উপসর্গ-ও-শব্দের-শ্রেণি"><span class="dot imp"></span><span>৭. উপসর্গ ও শব্দের শ্রেণি</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#৮-সাধু-ও-চলিত-রীতি"><span class="dot imp"></span><span>৮. সাধু ও চলিত রীতি</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#৯-শুদ্ধ-বানান-ও-বাক্যশুদ্ধি"><span class="dot must"></span><span>৯. শুদ্ধ বানান ও বাক্যশুদ্ধি</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#১০-সমার্থক-শব্দ-প্রতিশব্দ"><span class="dot must"></span><span>১০. সমার্থক শব্দ (প্রতিশব্দ)</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#১১-বিপরীত-শব্দ"><span class="dot must"></span><span>১১. বিপরীত শব্দ</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#১২-বাগধারা"><span class="dot must"></span><span>১২. বাগধারা</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#১৩-এক-কথায়-প্রকাশ-বাক্য-সংকোচন"><span class="dot must"></span><span>১৩. এক কথায় প্রকাশ (বাক্য সংকোচন)</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#১৪-শব্দের-বিশিষ্ট-অর্থ-ও-প্রয়োগ"><span class="dot imp"></span><span>১৪. শব্দের বিশিষ্ট অর্থ ও প্রয়োগ</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg16" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#১৫-বাংলা-সাহিত্য-গুরুত্বপূর্ণ-তথ্য"><span class="dot must"></span><span>১৫. বাংলা সাহিত্য: গুরুত্বপূর্ণ তথ্য</span></a></div><ol class="sub" id="tg16" hidden><li class="l3"><a href="#১৫-১-প্রাচীন-ও-মধ্যযুগ"><span class="dot" style="background:transparent"></span><span>১৫.১ প্রাচীন ও মধ্যযুগ</span></a></li><li class="l3"><a href="#১৫-২-আধুনিক-যুগ-প্রথম-ও-উপাধি"><span class="dot" style="background:transparent"></span><span>১৫.২ আধুনিক যুগ — &quot;প্রথম&quot; ও উপাধি</span></a></li><li class="l3"><a href="#১৫-৩-ভাষা-আন্দোলনভিত্তিক-সাহিত্য"><span class="dot" style="background:transparent"></span><span>১৫.৩ ভাষা আন্দোলনভিত্তিক সাহিত্য</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#১৬-এক-নজরে-মনে-রাখুন"><span class="dot must"></span><span>১৬. এক নজরে মনে রাখুন</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#১৭-পড়ার-পরিকল্পনা"><span class="dot imp"></span><span>১৭. পড়ার পরিকল্পনা</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#sources-and-further-reading-তথ্যসূত্র"><span class="dot" style="background:transparent"></span><span>Sources and Further Reading / তথ্যসূত্র</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg20" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#mcq-practice"><span class="dot" style="background:transparent"></span><span>MCQ practice (30)</span></a></div><ol class="sub" id="tg20" hidden><li class="l3"><a href="#mcq-ভাষা-ও-ধ্বনি"><span class="dot" style="background:transparent"></span><span>ভাষা ও ধ্বনি</span></a></li><li class="l3"><a href="#mcq-সন্ধি-ও-সমাস"><span class="dot" style="background:transparent"></span><span>সন্ধি ও সমাস</span></a></li><li class="l3"><a href="#mcq-কারক-উপসর্গ-ও-শব্দ"><span class="dot" style="background:transparent"></span><span>কারক, উপসর্গ ও শব্দ</span></a></li><li class="l3"><a href="#mcq-বানান-ও-শব্দার্থ"><span class="dot" style="background:transparent"></span><span>বানান ও শব্দার্থ</span></a></li><li class="l3"><a href="#mcq-বাগধারা-ও-এক-কথায়"><span class="dot" style="background:transparent"></span><span>বাগধারা ও এক কথায়</span></a></li><li class="l3"><a href="#mcq-সাহিত্য"><span class="dot" style="background:transparent"></span><span>সাহিত্য</span></a></li></ol></li></ol>
+    <ol><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#১-বাংলা-ভাষা-ও-ব্যাকরণ-মৌলিক-তথ্য"><span class="dot must"></span><span>১. বাংলা ভাষা ও ব্যাকরণ: মৌলিক তথ্য</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#২-ধ্বনি-ও-বর্ণ"><span class="dot imp"></span><span>২. ধ্বনি ও বর্ণ</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#৩-ধ্বনি-পরিবর্তন"><span class="dot imp"></span><span>৩. ধ্বনি পরিবর্তন</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg4" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#৪-সন্ধি"><span class="dot must"></span><span>৪. সন্ধি</span></a></div><ol class="sub" id="tg4" hidden><li class="l3"><a href="#৪-১-স্বরসন্ধি"><span class="dot" style="background:transparent"></span><span>৪.১ স্বরসন্ধি</span></a></li><li class="l3"><a href="#৪-২-ব্যঞ্জনসন্ধি"><span class="dot" style="background:transparent"></span><span>৪.২ ব্যঞ্জনসন্ধি</span></a></li><li class="l3"><a href="#৪-৩-বিসর্গসন্ধি"><span class="dot" style="background:transparent"></span><span>৪.৩ বিসর্গসন্ধি</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#৫-সমাস"><span class="dot must"></span><span>৫. সমাস</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#৬-কারক-ও-বিভক্তি"><span class="dot must"></span><span>৬. কারক ও বিভক্তি</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#৭-উপসর্গ-ও-শব্দের-শ্রেণি"><span class="dot imp"></span><span>৭. উপসর্গ ও শব্দের শ্রেণি</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#৮-সাধু-ও-চলিত-রীতি"><span class="dot imp"></span><span>৮. সাধু ও চলিত রীতি</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#৯-শুদ্ধ-বানান-ও-বাক্যশুদ্ধি"><span class="dot must"></span><span>৯. শুদ্ধ বানান ও বাক্যশুদ্ধি</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#১০-সমার্থক-শব্দ-প্রতিশব্দ"><span class="dot must"></span><span>১০. সমার্থক শব্দ (প্রতিশব্দ)</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#১১-বিপরীত-শব্দ"><span class="dot must"></span><span>১১. বিপরীত শব্দ</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#১২-বাগধারা"><span class="dot must"></span><span>১২. বাগধারা</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#১৩-এক-কথায়-প্রকাশ-বাক্য-সংকোচন"><span class="dot must"></span><span>১৩. এক কথায় প্রকাশ (বাক্য সংকোচন)</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#১৪-শব্দের-বিশিষ্ট-অর্থ-ও-প্রয়োগ"><span class="dot imp"></span><span>১৪. শব্দের বিশিষ্ট অর্থ ও প্রয়োগ</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg15" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#১৫-বাংলা-সাহিত্য-গুরুত্বপূর্ণ-তথ্য"><span class="dot must"></span><span>১৫. বাংলা সাহিত্য: গুরুত্বপূর্ণ তথ্য</span></a></div><ol class="sub" id="tg15" hidden><li class="l3"><a href="#১৫-১-প্রাচীন-ও-মধ্যযুগ"><span class="dot" style="background:transparent"></span><span>১৫.১ প্রাচীন ও মধ্যযুগ</span></a></li><li class="l3"><a href="#১৫-২-আধুনিক-যুগ-প্রথম-ও-উপাধি"><span class="dot" style="background:transparent"></span><span>১৫.২ আধুনিক যুগ — &quot;প্রথম&quot; ও উপাধি</span></a></li><li class="l3"><a href="#১৫-৩-ভাষা-আন্দোলনভিত্তিক-সাহিত্য"><span class="dot" style="background:transparent"></span><span>১৫.৩ ভাষা আন্দোলনভিত্তিক সাহিত্য</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#১৬-এক-নজরে-মনে-রাখুন"><span class="dot must"></span><span>১৬. এক নজরে মনে রাখুন</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#১৭-পড়ার-পরিকল্পনা"><span class="dot imp"></span><span>১৭. পড়ার পরিকল্পনা</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#sources-and-further-reading-তথ্যসূত্র"><span class="dot" style="background:transparent"></span><span>Sources and Further Reading / তথ্যসূত্র</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg19" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#mcq-practice"><span class="dot" style="background:transparent"></span><span>MCQ practice (30)</span></a></div><ol class="sub" id="tg19" hidden><li class="l3"><a href="#mcq-ভাষা-ও-ধ্বনি"><span class="dot" style="background:transparent"></span><span>ভাষা ও ধ্বনি</span></a></li><li class="l3"><a href="#mcq-সন্ধি-ও-সমাস"><span class="dot" style="background:transparent"></span><span>সন্ধি ও সমাস</span></a></li><li class="l3"><a href="#mcq-কারক-উপসর্গ-ও-শব্দ"><span class="dot" style="background:transparent"></span><span>কারক, উপসর্গ ও শব্দ</span></a></li><li class="l3"><a href="#mcq-বানান-ও-শব্দার্থ"><span class="dot" style="background:transparent"></span><span>বানান ও শব্দার্থ</span></a></li><li class="l3"><a href="#mcq-বাগধারা-ও-এক-কথায়"><span class="dot" style="background:transparent"></span><span>বাগধারা ও এক কথায়</span></a></li><li class="l3"><a href="#mcq-সাহিত্য"><span class="dot" style="background:transparent"></span><span>সাহিত্য</span></a></li></ol></li></ol>
   </nav>
   <main class="prose" id="main">
     <div class="hero">
@@ -210,7 +251,7 @@ body.drawer-open { overflow: hidden; }
       <div class="resume" id="resume"><span id="resume-text"></span><button class="btn" id="resume-go">Continue</button></div>
       <p class="filter-note" id="filter-note" hidden></p>
     </div>
-    <section class="sec" data-id="intro" data-rank="0"><blockquote>
+    <details class="guide guide-top"><summary><span class="g-t">এই অধ্যায় সম্পর্কে ও কীভাবে পড়বেন</span><span class="g-h">দেখতে ক্লিক করুন</span></summary><section class="sec" data-id="intro" data-rank="0"><blockquote>
 <p><strong>Bangladesh Bank AD (ICT) — Study Book · বাংলা অংশ</strong></p>
 <p>প্রিলিমিনারি MCQ-তে বাংলা থেকে সাধারণত ১০–২৫ নম্বরের প্রশ্ন আসে (বিজ্ঞপ্তিভেদে আলাদা)। এই অধ্যায় শুধু MCQ-এর জন্য; লিখিত পরীক্ষার রচনা, অনুবাদ ইত্যাদি এখানে নেই।</p>
 <p>বিষয়গুলো বেছে নেওয়া হয়েছে বাংলাদেশ ব্যাংকের সাম্প্রতিক প্রশ্ন দেখে। ২০২২ ও ২০২৩ সালের প্রশ্নে এসেছিল: বাগধারা, ভাষার ইতিহাস, ব্যাকরণের আলোচ্য বিষয়, মৌলিক স্বর ও মহাপ্রাণ ধ্বনি, স্বরভক্তি, সন্ধি (বিসর্গ), সমাস (নিত্য সমাস), কারক (করণ, সম্প্রদান), উপসর্গ, সাধু-চলিত, বানান, সমার্থক ও বিপরীত শব্দ, এক কথায় প্রকাশ, শব্দের বিশিষ্ট অর্থ, এবং সাহিত্য (শরৎচন্দ্র, দীনেশচন্দ্র সেন, প্রমথ চৌধুরী, শনিবারের চিঠি, ভাষা আন্দোলনের সাহিত্য, প্রথম উপন্যাস)।</p>
@@ -291,6 +332,7 @@ body.drawer-open { overflow: hidden; }
 <p><strong>MCQ কৌশল:</strong> বাংলার বেশিরভাগ প্রশ্ন মুখস্থনির্ভর, যুক্তি দিয়ে বের করা কঠিন। অন্তত দুটি অপশন বাদ দিতে না পারলে উত্তর না দেওয়াই ভালো (ভুলে −০.২৫)।</p>
 <hr>
 </section>
+</details>
 <section class="sec" data-id="১-বাংলা-ভাষা-ও-ব্যাকরণ-মৌলিক-তথ্য" data-rank="3"><h2 id="১-বাংলা-ভাষা-ও-ব্যাকরণ-মৌলিক-তথ্য" data-label="১. বাংলা ভাষা ও ব্যাকরণ: মৌলিক তথ্য">১. বাংলা ভাষা ও ব্যাকরণ: মৌলিক তথ্য <span class="badge must">★★★ Must-know</span></h2><p><strong>বাংলা ভাষার উৎপত্তি</strong></p>
 <ul>
 <li>বাংলা ইন্দো-ইউরোপীয় ভাষাবংশের সদস্য।</li>
@@ -1370,7 +1412,7 @@ body.drawer-open { overflow: hidden; }
 ১৪. কবর = মুনীর চৌধুরী; আরেক ফাল্গুন = জহির রায়হান।</p>
 <hr>
 </section>
-<section class="sec" data-id="১৭-পড়ার-পরিকল্পনা" data-rank="2"><h2 id="১৭-পড়ার-পরিকল্পনা" data-label="১৭. পড়ার পরিকল্পনা">১৭. পড়ার পরিকল্পনা <span class="badge imp">★★ Important</span></h2><div class="tbl"><table>
+<details class="guide guide-plan"><summary><span class="g-t">পড়ার পরিকল্পনা</span><span class="g-h">দেখতে ক্লিক করুন</span></summary><section class="sec" data-id="১৭-পড়ার-পরিকল্পনা" data-rank="2"><h2 id="১৭-পড়ার-পরিকল্পনা" data-label="১৭. পড়ার পরিকল্পনা">১৭. পড়ার পরিকল্পনা <span class="badge imp">★★ Important</span></h2><div class="tbl"><table>
 <thead>
 <tr>
 <th>দিন</th>
@@ -1400,6 +1442,7 @@ body.drawer-open { overflow: hidden; }
 </tbody></table></div>
 <hr>
 </section>
+</details>
 <section class="sec" data-id="sources-and-further-reading-তথ্যসূত্র" data-rank="0"><h2 id="sources-and-further-reading-তথ্যসূত্র" data-label="Sources and Further Reading / তথ্যসূত্র">Sources and Further Reading / তথ্যসূত্র</h2><p><strong>বাংলাদেশ ব্যাংকের বিগত প্রশ্ন (বিষয় তালিকার জন্য)</strong></p>
 <ul>
 <li>Satt Academy — Bangladesh Bank বাংলা MCQ, 2022 ও 2023: <a href="https://sattacademy.com/question-bank/bangladesh-bank/%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE/2022/mcq">https://sattacademy.com/question-bank/bangladesh-bank/বাংলা/2022/mcq</a> এবং <a href="https://sattacademy.com/question-bank/bangladesh-bank/%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE/2023/mcq">https://sattacademy.com/question-bank/bangladesh-bank/বাংলা/2023/mcq</a></li>
@@ -1514,6 +1557,13 @@ var QS = (function () {
   function setBarH() { document.documentElement.style.setProperty("--bar-h", header.offsetHeight + "px"); }
   setBarH(); window.addEventListener("resize", setBarH);
 
+  // Open folded guides when something inside them is targeted (contents link, #hash, resume)
+  function openTo(el) { for (let d = el && el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true; }
+  function openHash() { const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) { openTo(t); t.scrollIntoView(); } }
+  window.addEventListener("hashchange", openHash);
+  document.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const t = document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1))); if (t) openTo(t); });
+  if (location.hash) setTimeout(openHash, 0);
+
   // Priority filter
   function applyFilter(f) {
     let shown = 0;
@@ -1560,7 +1610,7 @@ var QS = (function () {
     bar.style.width = (h > 0 ? Math.min(100, y / h * 100) : 0) + "%";
     totop.hidden = y < 800;
     let cur = null;
-    for (const el of heads) { if (el.offsetParent === null) continue; if (el.getBoundingClientRect().top < 120) cur = el; else break; }
+    for (const el of heads) { if (el.offsetParent === null || el.closest("details:not([open])")) continue; if (el.getBoundingClientRect().top < 120) cur = el; else break; }
     if (cur !== current) {
       if (current && links.get(current.id)) links.get(current.id).classList.remove("on");
       current = cur;
@@ -1577,7 +1627,7 @@ var QS = (function () {
     const r = document.getElementById("resume");
     document.getElementById("resume-text").textContent = "You were last reading: " + st.label;
     r.classList.add("show");
-    document.getElementById("resume-go").addEventListener("click", () => { const el = document.getElementById(st.at); const s = el.closest(".sec"); if (s && s.hidden) applyFilter(1); el.scrollIntoView(); r.classList.remove("show"); });
+    document.getElementById("resume-go").addEventListener("click", () => { const el = document.getElementById(st.at); openTo(el); const s = el.closest(".sec"); if (s && s.hidden) applyFilter(1); el.scrollIntoView(); r.classList.remove("show"); });
   }
 
   // MCQ practice: instant checking, answers remembered per chapter

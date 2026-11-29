@@ -1,6 +1,34 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>
+// Theme switch: Auto (follow the device) → Light → Dark. Runs in <head> so the saved theme applies before the page draws.
+(function () {
+  var KEY = "bbad-theme", root = document.documentElement;
+  function saved() { try { return localStorage.getItem(KEY) || "auto"; } catch (e) { return "auto"; } }
+  function apply(t) { if (t === "light" || t === "dark") root.setAttribute("data-theme", t); else root.removeAttribute("data-theme"); }
+  apply(saved());
+  var ICON = {
+    auto: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg>',
+    light: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></g></svg>',
+    dark: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z" fill="currentColor"/></svg>'
+  };
+  var NEXT = { auto: "light", light: "dark", dark: "auto" }, NAME = { auto: "Auto (device)", light: "Light", dark: "Dark" };
+  function mount() {
+    var host = document.querySelector(".bar-in, .top .wrap, .top .in");
+    if (!host || document.getElementById("theme-btn")) return;
+    var b = document.createElement("button");
+    b.id = "theme-btn"; b.type = "button";
+    b.style.cssText = "flex:none;display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid var(--rule);background:var(--sheet);color:var(--muted);cursor:pointer;margin-left:4px";
+    function show() { var t = saved(); b.innerHTML = ICON[t]; b.title = "Theme: " + NAME[t] + " — click to change"; b.setAttribute("aria-label", "Theme: " + NAME[t] + ". Change theme"); }
+    b.onclick = function () { var t = NEXT[saved()]; try { localStorage.setItem(KEY, t); } catch (e) {} apply(t); show(); };
+    b.onmouseenter = function () { b.style.color = "var(--ink)"; }; b.onmouseleave = function () { b.style.color = "var(--muted)"; };
+    show(); host.appendChild(b);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+})();
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>General Knowledge Study Notes</title>
@@ -40,7 +68,7 @@ a { color: var(--accent); }
 
 .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--sheet); border-bottom: 1px solid var(--rule);
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px; }
-.bar-in { max-width: 1240px; margin: 0 auto; display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
+.bar-in { max-width: 2400px; margin: 0 auto; display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
 .bar .crumb { font-family: var(--f-head); font-weight: 600; font-size: 15px; letter-spacing: .01em; flex: 1 1 200px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bar .crumb small { color: var(--muted); font-weight: 500; margin-right: 6px; letter-spacing: .06em; text-transform: uppercase; font-size: 11.5px; }
 .btn { font: 600 13px var(--f-body); border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 6px; padding: 6px 11px; cursor: pointer; }
@@ -51,7 +79,7 @@ a { color: var(--accent); }
 .seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
 .progress { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--accent); width: 0; }
 
-.layout { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 40px;
+.layout { max-width: 2400px; margin: 0 auto; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 80px; }
 .toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 70px); align-self: start; max-height: calc(100vh - 90px); overflow: auto; font-size: 13.5px; line-height: 1.4; padding-right: 6px; }
 .toc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
@@ -84,7 +112,7 @@ a { color: var(--accent); }
 .dot.must { background: var(--must); } .dot.imp { background: var(--imp); } .dot.opt { background: var(--opt); opacity: .6; }
 .toc li.hide { display: none; }
 
-main { min-width: 0; max-width: 78ch; }
+main { min-width: 0; }
 .hero { border-bottom: 1px solid var(--rule); padding-bottom: 20px; margin-bottom: 8px; }
 .hero .eyebrow { font: 600 12px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
 .hero h1 { font-family: var(--f-head); font-weight: 700; font-size: clamp(30px, 5vw, 44px); line-height: 1.08; margin: 6px 0 14px; text-wrap: balance; }
@@ -98,7 +126,10 @@ main { min-width: 0; max-width: 78ch; }
 .prose h2 { font-size: 27px; font-weight: 700; margin: 52px 0 14px; padding-top: 18px; border-top: 2px solid var(--ink); }
 .prose h3 { font-size: 21px; font-weight: 600; margin: 36px 0 10px; }
 .prose h4 { font-size: 17.5px; font-weight: 600; margin: 26px 0 8px; }
-.prose p, .prose li { max-width: 72ch; }
+.prose p, .prose li { max-width: 125ch; }
+@media (min-width: 1100px) { .mcq-opts { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1700px) { body { font-size: 17px; } .prose h2 { font-size: 30px; } }
+@media (min-width: 1000px) { .bar, .layout { padding-left: max(16px, env(safe-area-inset-left, 0px), 4vw); padding-right: max(16px, env(safe-area-inset-right, 0px), 4vw); } }
 .prose ul, .prose ol { padding-left: 1.4em; }
 .prose li + li { margin-top: 3px; }
 .prose blockquote { margin: 18px 0; padding: 12px 16px; background: var(--soft); border-radius: 8px; color: var(--ink); }
@@ -135,6 +166,16 @@ p > .badge:first-child, li > .badge:first-child { margin-left: 0; margin-right: 
 .mcq-report { display: inline-block; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
 .mcq-report:hover { color: var(--accent); }
 .mcq-bar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px)); z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--soft); border-radius: 8px; padding: 8px 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.guide { border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); margin: 18px 0; }
+.guide > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 10px 14px; font-weight: 600; }
+.guide > summary::-webkit-details-marker { display: none; }
+.guide > summary::before { content: "▸"; font-size: 12px; color: var(--muted); transition: transform .15s; }
+.guide[open] > summary::before { transform: rotate(90deg); }
+.guide > summary .g-h { font-weight: 400; font-size: 13px; color: var(--muted); }
+.guide[open] > summary .g-h { display: none; }
+.guide > summary:hover { color: var(--accent); }
+.guide > .sec { padding: 0 16px 6px; }
+.guide > .sec:first-of-type > h2 { margin-top: 8px; border-top: 0; padding-top: 0; }
 .filter-note { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
 .homelink { font: 600 13px var(--f-body); color: var(--accent); text-decoration: none; padding: 6px 4px; white-space: nowrap; }
 .homelink:hover { text-decoration: underline; }
@@ -200,7 +241,7 @@ body.drawer-open { overflow: hidden; }
 <div class="layout">
   <nav class="toc" id="toc" aria-label="Chapter contents">
     <div class="toc-head"><h2>Contents</h2><button class="linkbtn" id="exp-all">Expand all</button><button class="linkbtn" id="col-all">Collapse all</button></div>
-    <ol><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg1" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#how-to-use-this-chapter"><span class="dot" style="background:transparent"></span><span>How to use this chapter</span></a></div><ol class="sub" id="tg1" hidden><li class="l3"><a href="#priority-badges"><span class="dot" style="background:transparent"></span><span>Priority badges</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#1-bangladesh-land-people-and-national-symbols"><span class="dot imp"></span><span>1. Bangladesh: Land, People and National Symbols</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg3" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#2-history-liberation-war-and-constitution"><span class="dot must"></span><span>2. History, Liberation War and Constitution</span></a></div><ol class="sub" id="tg3" hidden><li class="l3"><a href="#2-1-key-dates"><span class="dot" style="background:transparent"></span><span>2.1 Key dates</span></a></li><li class="l3"><a href="#2-2-constitution"><span class="dot" style="background:transparent"></span><span>2.2 Constitution</span></a></li><li class="l3"><a href="#2-3-bangladesh-in-the-world"><span class="dot" style="background:transparent"></span><span>2.3 Bangladesh in the world</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#3-economy-and-public-finance-concepts"><span class="dot must"></span><span>3. Economy and Public Finance Concepts</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg5" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#4-bangladesh-bank-and-monetary-policy"><span class="dot must"></span><span>4. Bangladesh Bank and Monetary Policy</span></a></div><ol class="sub" id="tg5" hidden><li class="l3"><a href="#4-1-basic-facts"><span class="dot" style="background:transparent"></span><span>4.1 Basic facts</span></a></li><li class="l3"><a href="#4-2-functions-of-a-central-bank"><span class="dot" style="background:transparent"></span><span>4.2 Functions of a central bank</span></a></li><li class="l3"><a href="#4-3-monetary-policy-tools"><span class="dot" style="background:transparent"></span><span>4.3 Monetary policy tools</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg6" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#5-banking-system-payments-and-laws"><span class="dot must"></span><span>5. Banking System, Payments and Laws</span></a></div><ol class="sub" id="tg6" hidden><li class="l3"><a href="#5-1-types-of-banks"><span class="dot" style="background:transparent"></span><span>5.1 Types of banks</span></a></li><li class="l3"><a href="#5-2-payment-systems"><span class="dot" style="background:transparent"></span><span>5.2 Payment systems</span></a></li><li class="l3"><a href="#5-3-laws-and-regulations"><span class="dot" style="background:transparent"></span><span>5.3 Laws and regulations</span></a></li><li class="l3"><a href="#5-4-banking-terms"><span class="dot" style="background:transparent"></span><span>5.4 Banking terms</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg7" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#6-international-organisations-and-the-world"><span class="dot must"></span><span>6. International Organisations and the World</span></a></div><ol class="sub" id="tg7" hidden><li class="l3"><a href="#6-1-headquarters"><span class="dot" style="background:transparent"></span><span>6.1 Headquarters</span></a></li><li class="l3"><a href="#6-2-world-bank-group"><span class="dot" style="background:transparent"></span><span>6.2 World Bank Group</span></a></li><li class="l3"><a href="#6-3-who-publishes-what"><span class="dot" style="background:transparent"></span><span>6.3 Who publishes what</span></a></li><li class="l3"><a href="#6-4-currencies-of-neighbours-and-partners"><span class="dot" style="background:transparent"></span><span>6.4 Currencies of neighbours and partners</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg8" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#7-current-affairs-checked-29-november-2026"><span class="dot must"></span><span>7. Current Affairs — checked 29 November 2026</span></a></div><ol class="sub" id="tg8" hidden><li class="l3"><a href="#7-1-people-in-office"><span class="dot" style="background:transparent"></span><span>7.1 People in office</span></a></li><li class="l3"><a href="#7-2-monetary-policy-and-the-economy"><span class="dot" style="background:transparent"></span><span>7.2 Monetary policy and the economy</span></a></li><li class="l3"><a href="#7-3-budget-fy2026-27-the-bnp-governments-first-budget"><span class="dot" style="background:transparent"></span><span>7.3 Budget FY2026-27 (the BNP government&#39;s first budget)</span></a></li><li class="l3"><a href="#7-4-other-dated-items"><span class="dot" style="background:transparent"></span><span>7.4 Other dated items</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#8-quick-revision-one-liners"><span class="dot must"></span><span>8. Quick Revision One-Liners</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#9-study-plan"><span class="dot imp"></span><span>9. Study Plan</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#sources-and-further-reading"><span class="dot" style="background:transparent"></span><span>Sources and Further Reading</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg12" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#mcq-practice"><span class="dot" style="background:transparent"></span><span>MCQ practice (30)</span></a></div><ol class="sub" id="tg12" hidden><li class="l3"><a href="#mcq-bangladesh"><span class="dot" style="background:transparent"></span><span>Bangladesh</span></a></li><li class="l3"><a href="#mcq-history-constitution"><span class="dot" style="background:transparent"></span><span>History &amp; constitution</span></a></li><li class="l3"><a href="#mcq-economy-budget"><span class="dot" style="background:transparent"></span><span>Economy &amp; budget</span></a></li><li class="l3"><a href="#mcq-banking-bangladesh-bank"><span class="dot" style="background:transparent"></span><span>Banking &amp; Bangladesh Bank</span></a></li><li class="l3"><a href="#mcq-international"><span class="dot" style="background:transparent"></span><span>International</span></a></li><li class="l3"><a href="#mcq-current-affairs-2026"><span class="dot" style="background:transparent"></span><span>Current affairs 2026</span></a></li></ol></li></ol>
+    <ol><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#1-bangladesh-land-people-and-national-symbols"><span class="dot imp"></span><span>1. Bangladesh: Land, People and National Symbols</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg2" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#2-history-liberation-war-and-constitution"><span class="dot must"></span><span>2. History, Liberation War and Constitution</span></a></div><ol class="sub" id="tg2" hidden><li class="l3"><a href="#2-1-key-dates"><span class="dot" style="background:transparent"></span><span>2.1 Key dates</span></a></li><li class="l3"><a href="#2-2-constitution"><span class="dot" style="background:transparent"></span><span>2.2 Constitution</span></a></li><li class="l3"><a href="#2-3-bangladesh-in-the-world"><span class="dot" style="background:transparent"></span><span>2.3 Bangladesh in the world</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#3-economy-and-public-finance-concepts"><span class="dot must"></span><span>3. Economy and Public Finance Concepts</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg4" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#4-bangladesh-bank-and-monetary-policy"><span class="dot must"></span><span>4. Bangladesh Bank and Monetary Policy</span></a></div><ol class="sub" id="tg4" hidden><li class="l3"><a href="#4-1-basic-facts"><span class="dot" style="background:transparent"></span><span>4.1 Basic facts</span></a></li><li class="l3"><a href="#4-2-functions-of-a-central-bank"><span class="dot" style="background:transparent"></span><span>4.2 Functions of a central bank</span></a></li><li class="l3"><a href="#4-3-monetary-policy-tools"><span class="dot" style="background:transparent"></span><span>4.3 Monetary policy tools</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg5" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#5-banking-system-payments-and-laws"><span class="dot must"></span><span>5. Banking System, Payments and Laws</span></a></div><ol class="sub" id="tg5" hidden><li class="l3"><a href="#5-1-types-of-banks"><span class="dot" style="background:transparent"></span><span>5.1 Types of banks</span></a></li><li class="l3"><a href="#5-2-payment-systems"><span class="dot" style="background:transparent"></span><span>5.2 Payment systems</span></a></li><li class="l3"><a href="#5-3-laws-and-regulations"><span class="dot" style="background:transparent"></span><span>5.3 Laws and regulations</span></a></li><li class="l3"><a href="#5-4-banking-terms"><span class="dot" style="background:transparent"></span><span>5.4 Banking terms</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg6" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#6-international-organisations-and-the-world"><span class="dot must"></span><span>6. International Organisations and the World</span></a></div><ol class="sub" id="tg6" hidden><li class="l3"><a href="#6-1-headquarters"><span class="dot" style="background:transparent"></span><span>6.1 Headquarters</span></a></li><li class="l3"><a href="#6-2-world-bank-group"><span class="dot" style="background:transparent"></span><span>6.2 World Bank Group</span></a></li><li class="l3"><a href="#6-3-who-publishes-what"><span class="dot" style="background:transparent"></span><span>6.3 Who publishes what</span></a></li><li class="l3"><a href="#6-4-currencies-of-neighbours-and-partners"><span class="dot" style="background:transparent"></span><span>6.4 Currencies of neighbours and partners</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg7" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#7-current-affairs-checked-29-november-2026"><span class="dot must"></span><span>7. Current Affairs — checked 29 November 2026</span></a></div><ol class="sub" id="tg7" hidden><li class="l3"><a href="#7-1-people-in-office"><span class="dot" style="background:transparent"></span><span>7.1 People in office</span></a></li><li class="l3"><a href="#7-2-monetary-policy-and-the-economy"><span class="dot" style="background:transparent"></span><span>7.2 Monetary policy and the economy</span></a></li><li class="l3"><a href="#7-3-budget-fy2026-27-the-bnp-governments-first-budget"><span class="dot" style="background:transparent"></span><span>7.3 Budget FY2026-27 (the BNP government&#39;s first budget)</span></a></li><li class="l3"><a href="#7-4-other-dated-items"><span class="dot" style="background:transparent"></span><span>7.4 Other dated items</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#8-quick-revision-one-liners"><span class="dot must"></span><span>8. Quick Revision One-Liners</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#9-study-plan"><span class="dot imp"></span><span>9. Study Plan</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#sources-and-further-reading"><span class="dot" style="background:transparent"></span><span>Sources and Further Reading</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg11" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#mcq-practice"><span class="dot" style="background:transparent"></span><span>MCQ practice (30)</span></a></div><ol class="sub" id="tg11" hidden><li class="l3"><a href="#mcq-bangladesh"><span class="dot" style="background:transparent"></span><span>Bangladesh</span></a></li><li class="l3"><a href="#mcq-history-constitution"><span class="dot" style="background:transparent"></span><span>History &amp; constitution</span></a></li><li class="l3"><a href="#mcq-economy-budget"><span class="dot" style="background:transparent"></span><span>Economy &amp; budget</span></a></li><li class="l3"><a href="#mcq-banking-bangladesh-bank"><span class="dot" style="background:transparent"></span><span>Banking &amp; Bangladesh Bank</span></a></li><li class="l3"><a href="#mcq-international"><span class="dot" style="background:transparent"></span><span>International</span></a></li><li class="l3"><a href="#mcq-current-affairs-2026"><span class="dot" style="background:transparent"></span><span>Current affairs 2026</span></a></li></ol></li></ol>
   </nav>
   <main class="prose" id="main">
     <div class="hero">
@@ -210,7 +251,7 @@ body.drawer-open { overflow: hidden; }
       <div class="resume" id="resume"><span id="resume-text"></span><button class="btn" id="resume-go">Continue</button></div>
       <p class="filter-note" id="filter-note" hidden></p>
     </div>
-    <section class="sec" data-id="intro" data-rank="0"><blockquote>
+    <details class="guide guide-top"><summary><span class="g-t">About this chapter and how to use it</span><span class="g-h">click to show</span></summary><section class="sec" data-id="intro" data-rank="0"><blockquote>
 <p><strong>Bangladesh Bank AD (ICT) — Study Book · General knowledge</strong></p>
 <p>GK in the Bangladesh Bank preliminary is weighted towards <strong>banking and the economy</strong>. In past BB papers the most frequent GK tags were Bangladesh Bank itself, other banks and the banking system, international organisations (NATO, SAARC, World Bank), foreign trade and investment, Bangladesh&#39;s area and borders, and tax and revenue.</p>
 <p>This chapter has two kinds of content:</p>
@@ -287,6 +328,7 @@ body.drawer-open { overflow: hidden; }
 <p><strong>GK technique:</strong> GK cannot be reasoned out. With −0.25 per wrong answer, answer only when you can rule out at least two options. Spend your GK time on §4 and §7 first: they give the most marks per hour.</p>
 <hr>
 </section>
+</details>
 <section class="sec" data-id="1-bangladesh-land-people-and-national-symbols" data-rank="2"><h2 id="1-bangladesh-land-people-and-national-symbols" data-label="1. Bangladesh: Land, People and National Symbols">1. Bangladesh: Land, People and National Symbols <span class="badge imp">★★ Important</span></h2><div class="tbl"><table>
 <thead>
 <tr>
@@ -1243,7 +1285,7 @@ body.drawer-open { overflow: hidden; }
 </ol>
 <hr>
 </section>
-<section class="sec" data-id="9-study-plan" data-rank="2"><h2 id="9-study-plan" data-label="9. Study Plan">9. Study Plan <span class="badge imp">★★ Important</span></h2><div class="tbl"><table>
+<details class="guide guide-plan"><summary><span class="g-t">Study Plan</span><span class="g-h">click to show</span></summary><section class="sec" data-id="9-study-plan" data-rank="2"><h2 id="9-study-plan" data-label="9. Study Plan">9. Study Plan <span class="badge imp">★★ Important</span></h2><div class="tbl"><table>
 <thead>
 <tr>
 <th>Day</th>
@@ -1273,6 +1315,7 @@ body.drawer-open { overflow: hidden; }
 </tbody></table></div>
 <hr>
 </section>
+</details>
 <section class="sec" data-id="sources-and-further-reading" data-rank="0"><h2 id="sources-and-further-reading" data-label="Sources and Further Reading">Sources and Further Reading</h2><p><strong>Official</strong></p>
 <ul>
 <li>Bangladesh Bank — monetary policy statements, press releases, Bangladesh Bank Order, history and governors: <a href="https://www.bb.org.bd">https://www.bb.org.bd</a></li>
@@ -1403,6 +1446,13 @@ var QS = (function () {
   function setBarH() { document.documentElement.style.setProperty("--bar-h", header.offsetHeight + "px"); }
   setBarH(); window.addEventListener("resize", setBarH);
 
+  // Open folded guides when something inside them is targeted (contents link, #hash, resume)
+  function openTo(el) { for (let d = el && el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true; }
+  function openHash() { const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) { openTo(t); t.scrollIntoView(); } }
+  window.addEventListener("hashchange", openHash);
+  document.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const t = document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1))); if (t) openTo(t); });
+  if (location.hash) setTimeout(openHash, 0);
+
   // Priority filter
   function applyFilter(f) {
     let shown = 0;
@@ -1449,7 +1499,7 @@ var QS = (function () {
     bar.style.width = (h > 0 ? Math.min(100, y / h * 100) : 0) + "%";
     totop.hidden = y < 800;
     let cur = null;
-    for (const el of heads) { if (el.offsetParent === null) continue; if (el.getBoundingClientRect().top < 120) cur = el; else break; }
+    for (const el of heads) { if (el.offsetParent === null || el.closest("details:not([open])")) continue; if (el.getBoundingClientRect().top < 120) cur = el; else break; }
     if (cur !== current) {
       if (current && links.get(current.id)) links.get(current.id).classList.remove("on");
       current = cur;
@@ -1466,7 +1516,7 @@ var QS = (function () {
     const r = document.getElementById("resume");
     document.getElementById("resume-text").textContent = "You were last reading: " + st.label;
     r.classList.add("show");
-    document.getElementById("resume-go").addEventListener("click", () => { const el = document.getElementById(st.at); const s = el.closest(".sec"); if (s && s.hidden) applyFilter(1); el.scrollIntoView(); r.classList.remove("show"); });
+    document.getElementById("resume-go").addEventListener("click", () => { const el = document.getElementById(st.at); openTo(el); const s = el.closest(".sec"); if (s && s.hidden) applyFilter(1); el.scrollIntoView(); r.classList.remove("show"); });
   }
 
   // MCQ practice: instant checking, answers remembered per chapter

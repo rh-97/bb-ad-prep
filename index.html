@@ -1,6 +1,34 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>
+// Theme switch: Auto (follow the device) → Light → Dark. Runs in <head> so the saved theme applies before the page draws.
+(function () {
+  var KEY = "bbad-theme", root = document.documentElement;
+  function saved() { try { return localStorage.getItem(KEY) || "auto"; } catch (e) { return "auto"; } }
+  function apply(t) { if (t === "light" || t === "dark") root.setAttribute("data-theme", t); else root.removeAttribute("data-theme"); }
+  apply(saved());
+  var ICON = {
+    auto: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg>',
+    light: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></g></svg>',
+    dark: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z" fill="currentColor"/></svg>'
+  };
+  var NEXT = { auto: "light", light: "dark", dark: "auto" }, NAME = { auto: "Auto (device)", light: "Light", dark: "Dark" };
+  function mount() {
+    var host = document.querySelector(".bar-in, .top .wrap, .top .in");
+    if (!host || document.getElementById("theme-btn")) return;
+    var b = document.createElement("button");
+    b.id = "theme-btn"; b.type = "button";
+    b.style.cssText = "flex:none;display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid var(--rule);background:var(--sheet);color:var(--muted);cursor:pointer;margin-left:4px";
+    function show() { var t = saved(); b.innerHTML = ICON[t]; b.title = "Theme: " + NAME[t] + " — click to change"; b.setAttribute("aria-label", "Theme: " + NAME[t] + ". Change theme"); }
+    b.onclick = function () { var t = NEXT[saved()]; try { localStorage.setItem(KEY, t); } catch (e) {} apply(t); show(); };
+    b.onmouseenter = function () { b.style.color = "var(--ink)"; }; b.onmouseleave = function () { b.style.color = "var(--muted)"; };
+    show(); host.appendChild(b);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+})();
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BB AD ICT Prep</title>
@@ -31,7 +59,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.55; }
 a { color: var(--accent); overflow-wrap: anywhere; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 2400px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 h1, h2, h3 { font-family: var(--f-head); line-height: 1.15; text-wrap: balance; margin: 0; }
 
 .top { border-bottom: 1px solid var(--rule); background: var(--sheet); padding-top: env(safe-area-inset-top, 0px); }
@@ -109,7 +137,7 @@ section.shelf { padding-block: 32px 8px; }
 .sub-h span { font: 400 13px var(--f-body); color: var(--muted); }
 .paper small { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
 
-.chapters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.chapters { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
 .ch { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 18px; text-decoration: none; color: var(--ink); display: grid; gap: 8px; align-content: start; }
 .ch:hover { border-color: var(--accent); }
 .ch .num { font-family: var(--f-mono); font-size: 13px; color: var(--accent); font-weight: 600; }
@@ -130,7 +158,9 @@ section.shelf { padding-block: 32px 8px; }
 footer { margin-top: 48px; border-top: 1px solid var(--rule); padding-block: 20px calc(env(safe-area-inset-bottom, 0px) + 28px); font-size: 13px; color: var(--muted); }
 footer p { margin: 4px 0; max-width: 80ch; }
 
-@media (max-width: 960px) { .papers { grid-template-columns: repeat(3, minmax(0, 1fr)); } .chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 960px) { .papers { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .wrap { padding-left: max(16px, env(safe-area-inset-left, 0px), 5vw); padding-right: max(16px, env(safe-area-inset-right, 0px), 5vw); } }
+@media (min-width: 1500px) { .syl { columns: 3; } .intro { grid-template-columns: minmax(0, 1fr) 380px; } }
 @media (max-width: 760px) { .intro { grid-template-columns: minmax(0, 1fr); padding-block: 28px 16px; } .syl { columns: 1; } }
 @media (max-width: 520px) {
   .top nav { width: 100%; }

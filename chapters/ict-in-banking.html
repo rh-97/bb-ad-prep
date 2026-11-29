@@ -1,6 +1,34 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>
+// Theme switch: Auto (follow the device) → Light → Dark. Runs in <head> so the saved theme applies before the page draws.
+(function () {
+  var KEY = "bbad-theme", root = document.documentElement;
+  function saved() { try { return localStorage.getItem(KEY) || "auto"; } catch (e) { return "auto"; } }
+  function apply(t) { if (t === "light" || t === "dark") root.setAttribute("data-theme", t); else root.removeAttribute("data-theme"); }
+  apply(saved());
+  var ICON = {
+    auto: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg>',
+    light: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></g></svg>',
+    dark: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z" fill="currentColor"/></svg>'
+  };
+  var NEXT = { auto: "light", light: "dark", dark: "auto" }, NAME = { auto: "Auto (device)", light: "Light", dark: "Dark" };
+  function mount() {
+    var host = document.querySelector(".bar-in, .top .wrap, .top .in");
+    if (!host || document.getElementById("theme-btn")) return;
+    var b = document.createElement("button");
+    b.id = "theme-btn"; b.type = "button";
+    b.style.cssText = "flex:none;display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid var(--rule);background:var(--sheet);color:var(--muted);cursor:pointer;margin-left:4px";
+    function show() { var t = saved(); b.innerHTML = ICON[t]; b.title = "Theme: " + NAME[t] + " — click to change"; b.setAttribute("aria-label", "Theme: " + NAME[t] + ". Change theme"); }
+    b.onclick = function () { var t = NEXT[saved()]; try { localStorage.setItem(KEY, t); } catch (e) {} apply(t); show(); };
+    b.onmouseenter = function () { b.style.color = "var(--ink)"; }; b.onmouseleave = function () { b.style.color = "var(--muted)"; };
+    show(); host.appendChild(b);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+})();
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ICT in Banking Study Notes</title>
@@ -40,7 +68,7 @@ a { color: var(--accent); }
 
 .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--sheet); border-bottom: 1px solid var(--rule);
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px; }
-.bar-in { max-width: 1240px; margin: 0 auto; display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
+.bar-in { max-width: 2400px; margin: 0 auto; display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
 .bar .crumb { font-family: var(--f-head); font-weight: 600; font-size: 15px; letter-spacing: .01em; flex: 1 1 200px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bar .crumb small { color: var(--muted); font-weight: 500; margin-right: 6px; letter-spacing: .06em; text-transform: uppercase; font-size: 11.5px; }
 .btn { font: 600 13px var(--f-body); border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 6px; padding: 6px 11px; cursor: pointer; }
@@ -51,7 +79,7 @@ a { color: var(--accent); }
 .seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
 .progress { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--accent); width: 0; }
 
-.layout { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 40px;
+.layout { max-width: 2400px; margin: 0 auto; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 80px; }
 .toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 70px); align-self: start; max-height: calc(100vh - 90px); overflow: auto; font-size: 13.5px; line-height: 1.4; padding-right: 6px; }
 .toc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
@@ -84,7 +112,7 @@ a { color: var(--accent); }
 .dot.must { background: var(--must); } .dot.imp { background: var(--imp); } .dot.opt { background: var(--opt); opacity: .6; }
 .toc li.hide { display: none; }
 
-main { min-width: 0; max-width: 78ch; }
+main { min-width: 0; }
 .hero { border-bottom: 1px solid var(--rule); padding-bottom: 20px; margin-bottom: 8px; }
 .hero .eyebrow { font: 600 12px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
 .hero h1 { font-family: var(--f-head); font-weight: 700; font-size: clamp(30px, 5vw, 44px); line-height: 1.08; margin: 6px 0 14px; text-wrap: balance; }
@@ -98,7 +126,10 @@ main { min-width: 0; max-width: 78ch; }
 .prose h2 { font-size: 27px; font-weight: 700; margin: 52px 0 14px; padding-top: 18px; border-top: 2px solid var(--ink); }
 .prose h3 { font-size: 21px; font-weight: 600; margin: 36px 0 10px; }
 .prose h4 { font-size: 17.5px; font-weight: 600; margin: 26px 0 8px; }
-.prose p, .prose li { max-width: 72ch; }
+.prose p, .prose li { max-width: 125ch; }
+@media (min-width: 1100px) { .mcq-opts { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1700px) { body { font-size: 17px; } .prose h2 { font-size: 30px; } }
+@media (min-width: 1000px) { .bar, .layout { padding-left: max(16px, env(safe-area-inset-left, 0px), 4vw); padding-right: max(16px, env(safe-area-inset-right, 0px), 4vw); } }
 .prose ul, .prose ol { padding-left: 1.4em; }
 .prose li + li { margin-top: 3px; }
 .prose blockquote { margin: 18px 0; padding: 12px 16px; background: var(--soft); border-radius: 8px; color: var(--ink); }
@@ -135,6 +166,16 @@ p > .badge:first-child, li > .badge:first-child { margin-left: 0; margin-right: 
 .mcq-report { display: inline-block; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
 .mcq-report:hover { color: var(--accent); }
 .mcq-bar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px)); z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--soft); border-radius: 8px; padding: 8px 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.guide { border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); margin: 18px 0; }
+.guide > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 10px 14px; font-weight: 600; }
+.guide > summary::-webkit-details-marker { display: none; }
+.guide > summary::before { content: "▸"; font-size: 12px; color: var(--muted); transition: transform .15s; }
+.guide[open] > summary::before { transform: rotate(90deg); }
+.guide > summary .g-h { font-weight: 400; font-size: 13px; color: var(--muted); }
+.guide[open] > summary .g-h { display: none; }
+.guide > summary:hover { color: var(--accent); }
+.guide > .sec { padding: 0 16px 6px; }
+.guide > .sec:first-of-type > h2 { margin-top: 8px; border-top: 0; padding-top: 0; }
 .filter-note { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
 .homelink { font: 600 13px var(--f-body); color: var(--accent); text-decoration: none; padding: 6px 4px; white-space: nowrap; }
 .homelink:hover { text-decoration: underline; }
@@ -200,7 +241,7 @@ body.drawer-open { overflow: hidden; }
 <div class="layout">
   <nav class="toc" id="toc" aria-label="Chapter contents">
     <div class="toc-head"><h2>Contents</h2><button class="linkbtn" id="exp-all">Expand all</button><button class="linkbtn" id="col-all">Collapse all</button></div>
-    <ol><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg1" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#how-to-use-this-chapter"><span class="dot" style="background:transparent"></span><span>How to use this chapter</span></a></div><ol class="sub" id="tg1" hidden><li class="l3"><a href="#priority-badges"><span class="dot" style="background:transparent"></span><span>Priority badges</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#1-core-banking-system"><span class="dot must"></span><span>1. Core Banking System</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#2-delivery-channels"><span class="dot must"></span><span>2. Delivery Channels</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#3-cards"><span class="dot must"></span><span>3. Cards</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#4-payment-and-settlement-systems-in-bangladesh"><span class="dot must"></span><span>4. Payment and Settlement Systems in Bangladesh</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#5-messaging-standards-swift-iso-20022-iso-8583"><span class="dot imp"></span><span>5. Messaging Standards: SWIFT, ISO 20022, ISO 8583</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#6-digital-banking-and-fintech"><span class="dot imp"></span><span>6. Digital Banking and Fintech</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#7-data-centre-disaster-recovery-and-it-governance"><span class="dot imp"></span><span>7. Data Centre, Disaster Recovery and IT Governance</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#8-quick-revision"><span class="dot must"></span><span>8. Quick Revision</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#sources-and-further-reading"><span class="dot" style="background:transparent"></span><span>Sources and Further Reading</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg11" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#mcq-practice"><span class="dot" style="background:transparent"></span><span>MCQ practice (30)</span></a></div><ol class="sub" id="tg11" hidden><li class="l3"><a href="#mcq-core-banking-channels"><span class="dot" style="background:transparent"></span><span>Core banking &amp; channels</span></a></li><li class="l3"><a href="#mcq-cards"><span class="dot" style="background:transparent"></span><span>Cards</span></a></li><li class="l3"><a href="#mcq-card-security"><span class="dot" style="background:transparent"></span><span>Card security</span></a></li><li class="l3"><a href="#mcq-payment-systems"><span class="dot" style="background:transparent"></span><span>Payment systems</span></a></li><li class="l3"><a href="#mcq-messaging-digital-banking"><span class="dot" style="background:transparent"></span><span>Messaging &amp; digital banking</span></a></li><li class="l3"><a href="#mcq-dc-dr-governance"><span class="dot" style="background:transparent"></span><span>DC, DR &amp; governance</span></a></li></ol></li></ol>
+    <ol><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#1-core-banking-system"><span class="dot must"></span><span>1. Core Banking System</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#2-delivery-channels"><span class="dot must"></span><span>2. Delivery Channels</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#3-cards"><span class="dot must"></span><span>3. Cards</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#4-payment-and-settlement-systems-in-bangladesh"><span class="dot must"></span><span>4. Payment and Settlement Systems in Bangladesh</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#5-messaging-standards-swift-iso-20022-iso-8583"><span class="dot imp"></span><span>5. Messaging Standards: SWIFT, ISO 20022, ISO 8583</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#6-digital-banking-and-fintech"><span class="dot imp"></span><span>6. Digital Banking and Fintech</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#7-data-centre-disaster-recovery-and-it-governance"><span class="dot imp"></span><span>7. Data Centre, Disaster Recovery and IT Governance</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#8-quick-revision"><span class="dot must"></span><span>8. Quick Revision</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#sources-and-further-reading"><span class="dot" style="background:transparent"></span><span>Sources and Further Reading</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg10" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#mcq-practice"><span class="dot" style="background:transparent"></span><span>MCQ practice (30)</span></a></div><ol class="sub" id="tg10" hidden><li class="l3"><a href="#mcq-core-banking-channels"><span class="dot" style="background:transparent"></span><span>Core banking &amp; channels</span></a></li><li class="l3"><a href="#mcq-cards"><span class="dot" style="background:transparent"></span><span>Cards</span></a></li><li class="l3"><a href="#mcq-card-security"><span class="dot" style="background:transparent"></span><span>Card security</span></a></li><li class="l3"><a href="#mcq-payment-systems"><span class="dot" style="background:transparent"></span><span>Payment systems</span></a></li><li class="l3"><a href="#mcq-messaging-digital-banking"><span class="dot" style="background:transparent"></span><span>Messaging &amp; digital banking</span></a></li><li class="l3"><a href="#mcq-dc-dr-governance"><span class="dot" style="background:transparent"></span><span>DC, DR &amp; governance</span></a></li></ol></li></ol>
   </nav>
   <main class="prose" id="main">
     <div class="hero">
@@ -210,7 +251,7 @@ body.drawer-open { overflow: hidden; }
       <div class="resume" id="resume"><span id="resume-text"></span><button class="btn" id="resume-go">Continue</button></div>
       <p class="filter-note" id="filter-note" hidden></p>
     </div>
-    <section class="sec" data-id="intro" data-rank="0"><blockquote>
+    <details class="guide guide-top"><summary><span class="g-t">About this chapter and how to use it</span><span class="g-h">click to show</span></summary><section class="sec" data-id="intro" data-rank="0"><blockquote>
 <p><strong>Bangladesh Bank AD (ICT) Written Preparation — Study Book</strong></p>
 <p>Reference syllabus: <em>COMPACT IT Written</em> (5th ed.), Chapter 29 &quot;ICT in Banking Sector&quot; (pp. 786–801).</p>
 <p>This chapter is <strong>MCQ-focused</strong>: core banking, delivery channels, cards, payment systems and messaging standards, digital banking and IT governance in banks. It links to Chapter 17 (cyber security) and the GK chapter (§4–§5 on Bangladesh Bank and payment systems).</p>
@@ -280,6 +321,7 @@ body.drawer-open { overflow: hidden; }
 </tbody></table></div>
 <hr>
 </section>
+</details>
 <section class="sec" data-id="1-core-banking-system" data-rank="3"><h2 id="1-core-banking-system" data-label="1. Core Banking System">1. Core Banking System <span class="badge must">★★★ Must-know</span></h2><ul>
 <li><strong>CBS (Core Banking Solution/System):</strong> centralised software where all branches share one database, so a customer can bank at <strong>any branch</strong> (&quot;anywhere banking&quot;). Transactions update accounts in <strong>real time</strong>.</li>
 <li><strong>CORE</strong> is often expanded as <strong>Centralised Online Real-time Exchange</strong>.</li>
@@ -645,6 +687,13 @@ var QS = (function () {
   function setBarH() { document.documentElement.style.setProperty("--bar-h", header.offsetHeight + "px"); }
   setBarH(); window.addEventListener("resize", setBarH);
 
+  // Open folded guides when something inside them is targeted (contents link, #hash, resume)
+  function openTo(el) { for (let d = el && el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true; }
+  function openHash() { const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) { openTo(t); t.scrollIntoView(); } }
+  window.addEventListener("hashchange", openHash);
+  document.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const t = document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1))); if (t) openTo(t); });
+  if (location.hash) setTimeout(openHash, 0);
+
   // Priority filter
   function applyFilter(f) {
     let shown = 0;
@@ -691,7 +740,7 @@ var QS = (function () {
     bar.style.width = (h > 0 ? Math.min(100, y / h * 100) : 0) + "%";
     totop.hidden = y < 800;
     let cur = null;
-    for (const el of heads) { if (el.offsetParent === null) continue; if (el.getBoundingClientRect().top < 120) cur = el; else break; }
+    for (const el of heads) { if (el.offsetParent === null || el.closest("details:not([open])")) continue; if (el.getBoundingClientRect().top < 120) cur = el; else break; }
     if (cur !== current) {
       if (current && links.get(current.id)) links.get(current.id).classList.remove("on");
       current = cur;
@@ -708,7 +757,7 @@ var QS = (function () {
     const r = document.getElementById("resume");
     document.getElementById("resume-text").textContent = "You were last reading: " + st.label;
     r.classList.add("show");
-    document.getElementById("resume-go").addEventListener("click", () => { const el = document.getElementById(st.at); const s = el.closest(".sec"); if (s && s.hidden) applyFilter(1); el.scrollIntoView(); r.classList.remove("show"); });
+    document.getElementById("resume-go").addEventListener("click", () => { const el = document.getElementById(st.at); openTo(el); const s = el.closest(".sec"); if (s && s.hidden) applyFilter(1); el.scrollIntoView(); r.classList.remove("show"); });
   }
 
   // MCQ practice: instant checking, answers remembered per chapter
