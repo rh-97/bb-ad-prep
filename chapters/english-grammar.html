@@ -1,0 +1,2190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>English Grammar Study Notes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+html, body { margin: 0; } [hidden] { display: none !important; } html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Layout: a study-book reader. Sticky bar, contents rail on wide screens (drawer on phones), one readable column. */
+:root {
+  --paper: #fbfcfb; --sheet: #ffffff; --ink: #18211d; --muted: #5a6761; --rule: #d9e1dc; --soft: #eef3f0;
+  --accent: #0b6b4f; --accent-soft: #dcefe7;
+  --must: #b4232c; --must-soft: #fbe4e5; --imp: #9a5b00; --imp-soft: #fbedd4; --opt: #5a6761; --opt-soft: #eceff0;
+  --code-bg: #f2f5f3; --mark: #fff2a8;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-head: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px) + 10px); }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.62; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--sheet); }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--sheet); border-bottom: 1px solid var(--rule);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px; }
+.bar-in { max-width: 1240px; margin: 0 auto; display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
+.bar .crumb { font-family: var(--f-head); font-weight: 600; font-size: 15px; letter-spacing: .01em; flex: 1 1 200px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .crumb small { color: var(--muted); font-weight: 500; margin-right: 6px; letter-spacing: .06em; text-transform: uppercase; font-size: 11.5px; }
+.btn { font: 600 13px var(--f-body); border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 6px; padding: 6px 11px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.seg button { font: 600 12.5px var(--f-body); border: 0; background: transparent; color: var(--muted); padding: 6px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.progress { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--accent); width: 0; }
+
+.layout { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 80px; }
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 70px); align-self: start; max-height: calc(100vh - 90px); overflow: auto; font-size: 13.5px; line-height: 1.4; padding-right: 6px; }
+.toc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.toc h2 { font: 600 11.5px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; flex: 1; }
+.linkbtn { font: 600 12px var(--f-body); color: var(--accent); background: none; border: 0; padding: 4px 2px; cursor: pointer; }
+.linkbtn:hover { text-decoration: underline; }
+.gh { display: flex; align-items: flex-start; }
+.gh a { flex: 1; min-width: 0; }
+.tw, .tw-gap { flex: none; width: 24px; height: 26px; }
+.tw { border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 5px; display: grid; place-items: center; padding: 0; }
+.tw:hover { background: var(--soft); color: var(--ink); }
+.tw svg { width: 10px; height: 10px; transition: transform .15s ease; }
+.tw[aria-expanded="true"] svg { transform: rotate(90deg); }
+.layout.toc-off { grid-template-columns: minmax(0, 1fr); }
+.layout.toc-off .toc { display: none; }
+.layout.toc-off main { margin: 0 auto; }
+.totop { position: fixed; z-index: 15; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,.12); display: grid; place-items: center; font-size: 18px; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; }
+.toc a { display: flex; gap: 6px; align-items: baseline; text-decoration: none; color: var(--ink); padding: 4px 8px; border-radius: 5px; border-left: 2px solid transparent; }
+.toc a:hover { background: var(--soft); }
+.toc a.on { background: var(--accent-soft); border-left-color: var(--accent); }
+.toc .l3 a { padding-left: 32px; color: var(--muted); font-size: 12.5px; }
+.toc .l3.top a { padding-left: 8px; }
+.toc .sub { margin: 1px 0 4px; }
+.toc .l3 a.on { color: var(--ink); }
+.toc .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; transform: translateY(-1px); }
+.dot.must { background: var(--must); } .dot.imp { background: var(--imp); } .dot.opt { background: var(--opt); opacity: .6; }
+.toc li.hide { display: none; }
+
+main { min-width: 0; max-width: 78ch; }
+.hero { border-bottom: 1px solid var(--rule); padding-bottom: 20px; margin-bottom: 8px; }
+.hero .eyebrow { font: 600 12px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.hero h1 { font-family: var(--f-head); font-weight: 700; font-size: clamp(30px, 5vw, 44px); line-height: 1.08; margin: 6px 0 14px; text-wrap: balance; }
+.hero .stats { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hero .stats b { color: var(--ink); }
+.resume { margin-top: 14px; display: none; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; background: var(--soft); border-radius: 8px; padding: 10px 12px; }
+.resume.show { display: flex; }
+
+.sec[hidden] { display: none !important; }
+.prose h2, .prose h3, .prose h4 { font-family: var(--f-head); line-height: 1.2; text-wrap: balance; }
+.prose h2 { font-size: 27px; font-weight: 700; margin: 52px 0 14px; padding-top: 18px; border-top: 2px solid var(--ink); }
+.prose h3 { font-size: 21px; font-weight: 600; margin: 36px 0 10px; }
+.prose h4 { font-size: 17.5px; font-weight: 600; margin: 26px 0 8px; }
+.prose p, .prose li { max-width: 72ch; }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose li + li { margin-top: 3px; }
+.prose blockquote { margin: 18px 0; padding: 12px 16px; background: var(--soft); border-radius: 8px; color: var(--ink); }
+.prose blockquote p { margin: 6px 0; }
+.prose hr { border: 0; border-top: 1px solid var(--rule); margin: 30px 0; }
+.prose code { font-family: var(--f-mono); font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.prose pre { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+.prose pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.tbl { overflow-x: auto; margin: 16px 0; border: 1px solid var(--rule); border-radius: 8px; }
+.prose table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+.prose th { background: var(--soft); font-weight: 600; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose td { font-variant-numeric: tabular-nums; }
+
+.badge { display: inline-block; font: 600 11.5px/1.5 var(--f-body); letter-spacing: .02em; padding: 1px 8px; border-radius: 99px; vertical-align: 3px; white-space: nowrap; margin-left: 4px; }
+p > .badge:first-child, li > .badge:first-child { margin-left: 0; margin-right: 4px; vertical-align: 1px; }
+.badge.must { color: var(--must); background: var(--must-soft); }
+.badge.imp { color: var(--imp); background: var(--imp-soft); }
+.badge.opt { color: var(--opt); background: var(--opt-soft); }
+.mcq { border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; margin: 12px 0; background: var(--sheet); }
+.mcq-q { margin: 0 0 10px; }
+.mcq-opts { display: grid; gap: 6px; }
+.mcq-o { display: flex; gap: 10px; align-items: baseline; text-align: left; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+.mcq-o:hover { border-color: var(--accent); }
+.mcq-o:disabled { cursor: default; }
+.mcq-l { font: 600 12px var(--f-mono); width: 22px; height: 22px; flex: none; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 50%; }
+.mcq-o.right { border-color: var(--accent); background: var(--accent-soft); }
+.mcq-o.right .mcq-l { background: var(--accent); color: var(--sheet); border-color: var(--accent); }
+.mcq-o.wrong { border-color: var(--must); background: var(--must-soft); }
+.mcq-o.wrong .mcq-l { background: var(--must); color: var(--sheet); border-color: var(--must); }
+.mcq-e { margin: 10px 0 0; font-size: 14.5px; color: var(--muted); }
+.mcq-e b { color: var(--ink); }
+.mcq-bar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px)); z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--soft); border-radius: 8px; padding: 8px 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.filter-note { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+.homelink { font: 600 13px var(--f-body); color: var(--accent); text-decoration: none; padding: 6px 4px; white-space: nowrap; }
+.homelink:hover { text-decoration: underline; }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.pager a { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 8px; text-decoration: none; color: var(--ink); min-width: 0; }
+.pager a:hover { border-color: var(--accent); }
+.pager small { color: var(--muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.pager .next { text-align: right; grid-column: 2; }
+body.drawer-open { overflow: hidden; }
+@media (max-width: 600px) { .pager { grid-template-columns: 1fr; } .pager .next { grid-column: 1; } }
+.tocbtn { display: inline-flex; align-items: center; gap: 6px; }
+.tocbtn svg { width: 14px; height: 14px; }
+.scrim { display: none; }
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 20px 70px; }
+  .layout.toc-off .toc { display: block; }
+  .toc a { padding-block: 7px; }
+  .toc { position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: min(86vw, 340px); align-self: stretch; height: 100vh; height: 100dvh; max-height: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--sheet); border-right: 1px solid var(--rule);
+    padding: calc(env(safe-area-inset-top, 0px) + 16px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px) max(14px, env(safe-area-inset-left, 0px)); transform: translateX(-105%); transition: transform .2s ease; }
+  .toc.open { transform: none; box-shadow: 0 0 40px rgba(0,0,0,.25); }
+  .scrim.open { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.35); }
+  .prose h2 { font-size: 23px; } .prose h3 { font-size: 19px; }
+  body { font-size: 15.5px; }
+}
+@media (max-width: 600px) {
+  .bar { padding-block: 8px; }
+  .bar-in { gap: 8px; }
+  .bar .crumb { flex: 1 1 0; font-size: 14px; }
+  .seg { order: 3; width: 100%; }
+  .seg button { flex: 1; padding: 8px 4px; font-size: 12.5px; }
+  .layout { padding-block: 16px 90px; }
+  .hero h1 { font-size: 28px; }
+  .hero .stats { font-size: 12.5px; gap: 4px 12px; }
+  .prose h2 { font-size: 21px; margin-top: 40px; }
+  .prose h3 { font-size: 18px; margin-top: 28px; }
+  .prose h4 { font-size: 16px; }
+  .prose ul, .prose ol { padding-left: 1.15em; }
+  .prose blockquote { padding: 10px 12px; }
+  .prose pre { font-size: 12.5px; padding: 10px; margin-inline: -4px; }
+  .prose table { font-size: 13px; }
+  .prose th, .prose td { padding: 6px 8px; }
+  .badge { font-size: 11px; padding: 1px 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .toc, .tw svg { transition: none; } html { scroll-behavior: auto; } }
+</style>
+
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="homelink" href="../index.html" title="Back to the home page">← Home</a><button class="btn tocbtn" id="tocbtn" aria-controls="toc" aria-expanded="false" title="Show or hide the contents"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 3.5h10M2 7h10M2 10.5h10" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>Contents</button>
+    <div class="crumb"><small>English</small>English Grammar &amp; Vocabulary</div>
+    <div class="seg" role="group" aria-label="Show sections by priority">
+      <button id="f3" data-f="3" aria-pressed="false">★★★ only</button>
+      <button id="f2" data-f="2" aria-pressed="false">★★★ + ★★</button>
+      <button id="f1" data-f="1" aria-pressed="true">All</button>
+    </div>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+  <nav class="toc" id="toc" aria-label="Chapter contents">
+    <div class="toc-head"><h2>Contents</h2><button class="linkbtn" id="exp-all">Expand all</button><button class="linkbtn" id="col-all">Collapse all</button></div>
+    <ol><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg1" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#how-to-use-this-chapter"><span class="dot" style="background:transparent"></span><span>How to use this chapter</span></a></div><ol class="sub" id="tg1" hidden><li class="l3"><a href="#priority-badges"><span class="dot" style="background:transparent"></span><span>Priority badges</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#1-parts-of-speech-and-sentence-basics"><span class="dot imp"></span><span>1. Parts of Speech and Sentence Basics</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#2-subjectverb-agreement"><span class="dot must"></span><span>2. Subject–Verb Agreement</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#3-tenses"><span class="dot must"></span><span>3. Tenses</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#4-articles"><span class="dot must"></span><span>4. Articles</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg6" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#5-prepositions"><span class="dot must"></span><span>5. Prepositions</span></a></div><ol class="sub" id="tg6" hidden><li class="l3"><a href="#5-1-time-and-place"><span class="dot" style="background:transparent"></span><span>5.1 Time and place</span></a></li><li class="l3"><a href="#5-2-fixed-prepositions-appropriate-prepositions"><span class="dot" style="background:transparent"></span><span>5.2 Fixed prepositions (appropriate prepositions)</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg7" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#6-common-errors-and-sentence-correction"><span class="dot must"></span><span>6. Common Errors and Sentence Correction</span></a></div><ol class="sub" id="tg7" hidden><li class="l3"><a href="#parallelism"><span class="dot" style="background:transparent"></span><span>Parallelism</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#7-voice-active-and-passive"><span class="dot must"></span><span>7. Voice: Active and Passive</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#8-narration-direct-and-indirect-speech"><span class="dot must"></span><span>8. Narration: Direct and Indirect Speech</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#9-conditionals-wishes-and-the-subjunctive"><span class="dot must"></span><span>9. Conditionals, Wishes and the Subjunctive</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#10-modals"><span class="dot imp"></span><span>10. Modals</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#11-gerunds-infinitives-and-participles"><span class="dot imp"></span><span>11. Gerunds, Infinitives and Participles</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg13" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#12-pronouns-and-clauses"><span class="dot imp"></span><span>12. Pronouns and Clauses</span></a></div><ol class="sub" id="tg13" hidden><li class="l3"><a href="#12-1-case-and-pronoun-rules"><span class="dot" style="background:transparent"></span><span>12.1 Case and pronoun rules</span></a></li><li class="l3"><a href="#12-2-relative-adjective-clauses"><span class="dot" style="background:transparent"></span><span>12.2 Relative (adjective) clauses</span></a></li><li class="l3"><a href="#12-3-noun-clauses"><span class="dot" style="background:transparent"></span><span>12.3 Noun clauses</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#13-question-tags"><span class="dot imp"></span><span>13. Question Tags</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#14-conjunctions-correlatives-and-special-structures"><span class="dot must"></span><span>14. Conjunctions, Correlatives and Special Structures</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#15-vocabulary-synonyms-antonyms-and-analogies"><span class="dot must"></span><span>15. Vocabulary: Synonyms, Antonyms and Analogies</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#16-idioms-phrases-and-phrasal-verbs"><span class="dot must"></span><span>16. Idioms, Phrases and Phrasal Verbs</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#17-one-word-substitution"><span class="dot must"></span><span>17. One-Word Substitution</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#18-spelling-and-confusable-words"><span class="dot imp"></span><span>18. Spelling and Confusable Words</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#19-quick-revision-one-liners"><span class="dot must"></span><span>19. Quick Revision One-Liners</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#20-study-plan"><span class="dot imp"></span><span>20. Study Plan</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#sources-and-further-reading"><span class="dot" style="background:transparent"></span><span>Sources and Further Reading</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg23" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#mcq-practice"><span class="dot" style="background:transparent"></span><span>MCQ practice (30)</span></a></div><ol class="sub" id="tg23" hidden><li class="l3"><a href="#mcq-agreement-number"><span class="dot" style="background:transparent"></span><span>Agreement &amp; number</span></a></li><li class="l3"><a href="#mcq-tenses-conditionals"><span class="dot" style="background:transparent"></span><span>Tenses &amp; conditionals</span></a></li><li class="l3"><a href="#mcq-prepositions-articles"><span class="dot" style="background:transparent"></span><span>Prepositions &amp; articles</span></a></li><li class="l3"><a href="#mcq-voice-narration"><span class="dot" style="background:transparent"></span><span>Voice &amp; narration</span></a></li><li class="l3"><a href="#mcq-vocabulary"><span class="dot" style="background:transparent"></span><span>Vocabulary</span></a></li><li class="l3"><a href="#mcq-idioms-one-word"><span class="dot" style="background:transparent"></span><span>Idioms &amp; one-word</span></a></li><li class="l3"><a href="#mcq-spelling-errors"><span class="dot" style="background:transparent"></span><span>Spelling &amp; errors</span></a></li></ol></li></ol>
+  </nav>
+  <main class="prose" id="main">
+    <div class="hero">
+      <div class="eyebrow">Bangladesh Bank AD (ICT) · Study book</div>
+      <h1>English Grammar and Vocabulary</h1>
+      <div class="stats"><span><b>29</b> sections</span><span><b>13</b> ★★★ Must-know</span><span><b>7</b> ★★ Important</span><span><b>0</b> ★ Optional</span><span>about <b>35</b> min to read</span></div>
+      <div class="resume" id="resume"><span id="resume-text"></span><button class="btn" id="resume-go">Continue</button></div>
+      <p class="filter-note" id="filter-note" hidden></p>
+    </div>
+    <section class="sec" data-id="intro" data-rank="0"><blockquote>
+<p><strong>Bangladesh Bank AD (ICT) — Study Book · English section</strong></p>
+<p>The preliminary MCQ has an English section (roughly 15–25 marks, depending on the circular). The written exam later has a separate English paper (essay, letter, comprehension, translation), which this chapter does not cover.</p>
+<p>Topics are chosen from what recent Bangladesh Bank papers actually asked. The 2022 and 2023 papers had questions on narration, idioms, subject–verb agreement, number (singular/plural), passive voice, spelling, one-word substitution, parallelism, prepositions, conditionals, analogy, synonyms and antonyms, phrasal verbs, relative and noun clauses, and question tags.</p>
+<p>Every section carries a <strong>priority badge</strong>. All examples are written for this book; they are not copied from question banks.</p>
+</blockquote>
+<hr>
+</section>
+<section class="sec" data-id="how-to-use-this-chapter" data-rank="0"><h2 id="how-to-use-this-chapter" data-label="How to use this chapter">How to use this chapter</h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Question type in the MCQ</th>
+<th>How often</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Choose the correct sentence / find the error</td>
+<td>Every paper</td>
+<td>§1–§6, §14</td>
+</tr>
+<tr>
+<td>Fill in the preposition</td>
+<td>Every paper</td>
+<td>§5</td>
+</tr>
+<tr>
+<td>Synonym / antonym / analogy</td>
+<td>Almost every paper</td>
+<td>§15</td>
+</tr>
+<tr>
+<td>Idiom or phrase meaning</td>
+<td>Almost every paper</td>
+<td>§16</td>
+</tr>
+<tr>
+<td>One-word substitution</td>
+<td>Very often</td>
+<td>§17</td>
+</tr>
+<tr>
+<td>Correct spelling</td>
+<td>Very often</td>
+<td>§18</td>
+</tr>
+<tr>
+<td>Voice or narration change</td>
+<td>Often</td>
+<td>§7, §8</td>
+</tr>
+<tr>
+<td>Conditionals, wish, &quot;had I known&quot;</td>
+<td>Often</td>
+<td>§9</td>
+</tr>
+<tr>
+<td>Question tag, clauses, phrasal verbs</td>
+<td>Sometimes</td>
+<td>§10–§13, §16</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="priority-badges" data-rank="0"><h3 id="priority-badges" data-label="Priority badges">Priority badges</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Badge</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong><span class="badge must">★★★ Must-know</span></strong></td>
+<td>Comes up in nearly every paper. Learn the rules and the lists.</td>
+</tr>
+<tr>
+<td><strong><span class="badge imp">★★ Important</span></strong></td>
+<td>Asked regularly. Know the main rule and one example.</td>
+</tr>
+<tr>
+<td><strong><span class="badge opt">★ Optional</span></strong></td>
+<td>Asked rarely. Read once if time allows.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Exam technique for English MCQs</strong></p>
+<ol>
+<li>Read the whole sentence before looking at the options; most errors are about agreement or a fixed preposition.</li>
+<li>For &quot;correct sentence&quot; questions, check in this order: subject–verb agreement → tense → preposition → article → word order.</li>
+<li>Vocabulary questions cannot be reasoned out. If you do not know the word and cannot rule out two options, skip it (−0.25 for a wrong answer).</li>
+</ol>
+<hr>
+</section>
+<section class="sec" data-id="1-parts-of-speech-and-sentence-basics" data-rank="2"><h2 id="1-parts-of-speech-and-sentence-basics" data-label="1. Parts of Speech and Sentence Basics">1. Parts of Speech and Sentence Basics <span class="badge imp">★★ Important</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Part of speech</th>
+<th>Job</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Noun</td>
+<td>Names a person, place, thing or idea</td>
+<td>bank, Dhaka, honesty</td>
+</tr>
+<tr>
+<td>Pronoun</td>
+<td>Stands for a noun</td>
+<td>he, it, who, themselves</td>
+</tr>
+<tr>
+<td>Verb</td>
+<td>Shows action or state</td>
+<td>lend, is, seem</td>
+</tr>
+<tr>
+<td>Adjective</td>
+<td>Describes a noun</td>
+<td>prudent, annual</td>
+</tr>
+<tr>
+<td>Adverb</td>
+<td>Describes a verb, adjective or adverb</td>
+<td>quickly, very, almost</td>
+</tr>
+<tr>
+<td>Preposition</td>
+<td>Shows relation of a noun to another word</td>
+<td>in, on, at, of, by</td>
+</tr>
+<tr>
+<td>Conjunction</td>
+<td>Joins words or clauses</td>
+<td>and, but, although, because</td>
+</tr>
+<tr>
+<td>Interjection</td>
+<td>Expresses emotion</td>
+<td>alas, hurrah</td>
+</tr>
+</tbody></table></div>
+<p>The same word can change its part of speech: <em>He <strong>runs</strong> the branch</em> (verb) / <em>The bank had a <strong>run</strong> on deposits</em> (noun). Questions like &quot;Which word is an adverb?&quot; test endings: <strong>-ly</strong> usually marks an adverb (<em>quickly</em>), <strong>-ness, -ment, -tion, -ity</strong> mark nouns (<em>kindness, payment</em>), <strong>-ous, -ful, -ive, -able</strong> mark adjectives (<em>famous, careful, active, reliable</em>). Exceptions: <em>friendly, lovely, costly</em> are adjectives.</p>
+<p><strong>Kinds of sentence by structure</strong></p>
+<ul>
+<li><strong>Simple:</strong> one independent clause. <em>The bank raised its rate.</em></li>
+<li><strong>Compound:</strong> two independent clauses joined by <em>and, but, or, so</em>. <em>The bank raised its rate, but lending did not fall.</em></li>
+<li><strong>Complex:</strong> one independent clause + at least one dependent clause. <em>Although the bank raised its rate, lending did not fall.</em></li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="2-subjectverb-agreement" data-rank="3"><h2 id="2-subjectverb-agreement" data-label="2. Subject–Verb Agreement">2. Subject–Verb Agreement <span class="badge must">★★★ Must-know</span></h2><p>The verb agrees with its <strong>real subject</strong> in number. Most error-spotting questions are built on these rules.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Correct example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Words between subject and verb do not change the subject</td>
+<td>The <strong>list</strong> of defaulters <strong>is</strong> long.</td>
+</tr>
+<tr>
+<td><em>Each, every, either, neither, everyone, somebody, nobody</em> → singular</td>
+<td><strong>Each</strong> of the officers <strong>has</strong> a laptop.</td>
+</tr>
+<tr>
+<td><em>Along with, as well as, together with, with, besides, in addition to</em> do not join subjects</td>
+<td>The manager, along with his staff, <strong>was</strong> present.</td>
+</tr>
+<tr>
+<td><em>Either…or / neither…nor / not only…but also</em>: verb agrees with the <strong>nearer</strong> subject</td>
+<td>Neither the clerk nor the <strong>officers were</strong> late. / Neither the officers nor the <strong>clerk was</strong> late.</td>
+</tr>
+<tr>
+<td>Two subjects joined by <em>and</em> → plural</td>
+<td>Rahim and Karim <strong>are</strong> cashiers.</td>
+</tr>
+<tr>
+<td>…but one idea or one person → singular</td>
+<td><strong>Bread and butter is</strong> my breakfast. The secretary and treasurer <strong>has</strong> resigned (one person).</td>
+</tr>
+<tr>
+<td>Time, money, distance, weight as one amount → singular</td>
+<td><strong>Ten thousand taka is</strong> a lot. <strong>Twenty miles is</strong> a long walk.</td>
+</tr>
+<tr>
+<td><em>The number of</em> → singular; <em>a number of</em> → plural</td>
+<td><strong>The number of</strong> accounts <strong>is</strong> rising. <strong>A number of</strong> accounts <strong>are</strong> dormant.</td>
+</tr>
+<tr>
+<td>Collective noun as one unit → singular; as individuals → plural</td>
+<td>The <strong>committee has</strong> decided. The <strong>committee are</strong> divided in their opinions.</td>
+</tr>
+<tr>
+<td>Always plural: <em>police, people, cattle, poultry, gentry, clergy</em></td>
+<td>The <strong>police have</strong> arrested him.</td>
+</tr>
+<tr>
+<td>Always singular (uncountable): <em>information, advice, furniture, luggage, baggage, equipment, machinery, scenery, news, mathematics, economics, physics</em></td>
+<td>The <strong>news is</strong> good. His <strong>advice was</strong> useful.</td>
+</tr>
+<tr>
+<td>Plural-form names of books, countries, subjects → singular</td>
+<td><em>The Arabian Nights</em> <strong>is</strong> a classic. The United States <strong>is</strong> large.</td>
+</tr>
+<tr>
+<td><em>One of + plural noun</em> → singular verb</td>
+<td><strong>One</strong> of my friends <strong>is</strong> a banker.</td>
+</tr>
+<tr>
+<td><em>One of those who…</em> → plural verb in the <em>who</em> clause</td>
+<td>He is one of those officers <strong>who work</strong> late.</td>
+</tr>
+<tr>
+<td><em>Many a + singular noun</em> → singular verb</td>
+<td><strong>Many a</strong> customer <strong>has</strong> complained.</td>
+</tr>
+<tr>
+<td><em>More than one</em> → singular</td>
+<td><strong>More than one</strong> loan <strong>was</strong> rejected.</td>
+</tr>
+<tr>
+<td><em>There is / there are</em> agree with the noun after them</td>
+<td>There <strong>are</strong> two branches here.</td>
+</tr>
+<tr>
+<td>Fractions and percentages agree with the noun after <em>of</em></td>
+<td>Half of the <strong>money is</strong> gone. Half of the <strong>notes are</strong> fake.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Number traps (singular vs plural forms)</strong></p>
+<ul>
+<li>Latin/Greek plurals: datum → <strong>data</strong>, criterion → <strong>criteria</strong>, phenomenon → <strong>phenomena</strong>, medium → <strong>media</strong>, curriculum → <strong>curricula</strong>, analysis → <strong>analyses</strong>, basis → <strong>bases</strong>, crisis → <strong>crises</strong>, thesis → <strong>theses</strong>, alumnus → <strong>alumni</strong>, stimulus → <strong>stimuli</strong>, formula → <strong>formulae/formulas</strong>, memorandum → <strong>memoranda</strong>, agendum → <strong>agenda</strong> (in modern use <em>agenda</em> is singular with plural <em>agendas</em>).</li>
+<li>Same in singular and plural: <em>sheep, deer, fish, series, species, aircraft</em>.</li>
+<li>Compound nouns: the main word takes -s: <em>sons-in-law, passers-by, commanders-in-chief</em>; but <em>spoonfuls, handfuls</em>.</li>
+<li>Never add -s: <em>furniture, information, advice, equipment, scenery</em>. Say <em>a piece of advice</em>, <em>items of furniture</em>.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="3-tenses" data-rank="3"><h2 id="3-tenses" data-label="3. Tenses">3. Tenses <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Tense</th>
+<th>Form</th>
+<th>Signal words</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Present simple</td>
+<td>V1 / V1+s</td>
+<td>every day, usually, always</td>
+<td>The bank <strong>opens</strong> at 10.</td>
+</tr>
+<tr>
+<td>Present continuous</td>
+<td>am/is/are + V-ing</td>
+<td>now, at the moment</td>
+<td>She <strong>is checking</strong> the vouchers.</td>
+</tr>
+<tr>
+<td>Present perfect</td>
+<td>has/have + V3</td>
+<td>already, yet, just, ever, never, since, for</td>
+<td>I <strong>have</strong> already <strong>submitted</strong> it.</td>
+</tr>
+<tr>
+<td>Present perfect continuous</td>
+<td>has/have been + V-ing</td>
+<td>since, for (ongoing)</td>
+<td>He <strong>has been working</strong> here since 2020.</td>
+</tr>
+<tr>
+<td>Past simple</td>
+<td>V2</td>
+<td>yesterday, ago, last year, in 2019</td>
+<td>They <strong>opened</strong> the branch <strong>last year</strong>.</td>
+</tr>
+<tr>
+<td>Past continuous</td>
+<td>was/were + V-ing</td>
+<td>while, when (background action)</td>
+<td>I <strong>was writing</strong> when the power failed.</td>
+</tr>
+<tr>
+<td>Past perfect</td>
+<td>had + V3</td>
+<td>before, after, by the time (earlier of two past actions)</td>
+<td>The train <strong>had left</strong> before we arrived.</td>
+</tr>
+<tr>
+<td>Past perfect continuous</td>
+<td>had been + V-ing</td>
+<td>for/since in the past</td>
+<td>She <strong>had been waiting</strong> for an hour.</td>
+</tr>
+<tr>
+<td>Future simple</td>
+<td>will + V1</td>
+<td>tomorrow, next week</td>
+<td>I <strong>will call</strong> you tomorrow.</td>
+</tr>
+<tr>
+<td>Future continuous</td>
+<td>will be + V-ing</td>
+<td>this time tomorrow</td>
+<td>We <strong>will be travelling</strong> at noon.</td>
+</tr>
+<tr>
+<td>Future perfect</td>
+<td>will have + V3</td>
+<td>by + future time</td>
+<td>By June he <strong>will have finished</strong>.</td>
+</tr>
+<tr>
+<td>Future perfect continuous</td>
+<td>will have been + V-ing</td>
+<td>by + time + for</td>
+<td>By May she <strong>will have been working</strong> for ten years.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Rules that create most errors</strong></p>
+<ul>
+<li>A <strong>finished past time</strong> (<em>yesterday, ago, last week, in 2015</em>) takes <strong>past simple</strong>, never present perfect. ✗ <em>I have seen him yesterday.</em> ✓ <em>I saw him yesterday.</em></li>
+<li><strong>Since</strong> + point of time (<em>since 2019, since Monday</em>); <strong>for</strong> + length of time (<em>for five years</em>). Both usually go with a perfect tense.</li>
+<li>In time and condition clauses (<em>when, before, after, until, as soon as, if, unless</em>) use the <strong>present</strong> for future meaning: ✓ <em>I will call you when he <strong>arrives</strong></em> (not <em>will arrive</em>).</li>
+<li><strong>No sooner had … than</strong>, <strong>Hardly/Scarcely had … when/before</strong>: past perfect + past simple. ✓ <em>No sooner <strong>had</strong> the bell <strong>rung than</strong> the students left.</em></li>
+<li><strong>Sequence of tenses:</strong> after a past reporting verb, the subordinate verb usually shifts to the past: <em>He said that he <strong>was</strong> ill.</em> A universal truth stays present: <em>The teacher said that the earth <strong>moves</strong> round the sun.</em></li>
+<li><strong>It is time / It is high time + past simple:</strong> <em>It is high time we <strong>left</strong>.</em></li>
+<li>Stative verbs (<em>know, believe, love, own, seem, contain</em>) are normally not used in continuous tenses: ✗ <em>I am knowing him.</em> ✓ <em>I know him.</em></li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="4-articles" data-rank="3"><h2 id="4-articles" data-label="4. Articles">4. Articles <span class="badge must">★★★ Must-know</span></h2><p><strong>A</strong> before a consonant <strong>sound</strong>, <strong>an</strong> before a vowel <strong>sound</strong> — it is the sound, not the letter:</p>
+<ul>
+<li><strong>an</strong> hour, <strong>an</strong> honest man, <strong>an</strong> heir, <strong>an</strong> MBA, <strong>an</strong> FIR, <strong>an</strong> X-ray, <strong>an</strong> SMS</li>
+<li><strong>a</strong> university, <strong>a</strong> European, <strong>a</strong> one-taka note, <strong>a</strong> useful tool, <strong>a</strong> unique case, <strong>a</strong> UN official</li>
+</ul>
+<p><strong>The</strong> is used:</p>
+<ul>
+<li>before something already mentioned or known to both: <em>I opened an account. <strong>The</strong> account is in Motijheel.</em></li>
+<li>before unique things: <em><strong>the</strong> sun, <strong>the</strong> earth, <strong>the</strong> sky</em></li>
+<li>before superlatives and ordinals: <em><strong>the</strong> best, <strong>the</strong> first, <strong>the</strong> last</em></li>
+<li>before rivers, seas, oceans, mountain ranges, groups of islands, deserts: <em><strong>the</strong> Padma, <strong>the</strong> Bay of Bengal, <strong>the</strong> Himalayas, <strong>the</strong> Maldives, <strong>the</strong> Sahara</em></li>
+<li>before newspapers, famous buildings, holy books: <em><strong>the</strong> Daily Star, <strong>the</strong> Taj Mahal, <strong>the</strong> Quran</em></li>
+<li>before country names with a common noun or plural: <em><strong>the</strong> United States, <strong>the</strong> United Kingdom, <strong>the</strong> Netherlands</em></li>
+<li>before a class as a whole: <em><strong>The</strong> cow is a useful animal.</em></li>
+<li>before musical instruments: <em>She plays <strong>the</strong> violin.</em></li>
+<li>comparative pattern: <em><strong>The</strong> more you save, <strong>the</strong> richer you become.</em></li>
+</ul>
+<p><strong>No article:</strong></p>
+<ul>
+<li>before proper names of people, cities, most countries, single mountains, lakes: <em>Dhaka, Bangladesh, Mount Everest</em></li>
+<li>before languages and subjects: <em>English, mathematics</em></li>
+<li>before meals, games, and <em>go to school/church/hospital/bed</em> when used for their main purpose: <em>He went to <strong>hospital</strong></em> (as a patient) vs <em>He went to <strong>the hospital</strong></em> (to visit).</li>
+<li>before uncountable or plural nouns used in a general sense: <em>Honesty is the best policy. Banks need deposits.</em></li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="5-prepositions" data-rank="3"><h2 id="5-prepositions" data-label="5. Prepositions">5. Prepositions <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="5-1-time-and-place" data-rank="3"><h3 id="5-1-time-and-place" data-label="5.1 Time and place">5.1 Time and place</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>Use</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>at</strong></td>
+<td>exact time, small point</td>
+<td>at 9 o&#39;clock, at noon, at night, at the counter</td>
+</tr>
+<tr>
+<td><strong>on</strong></td>
+<td>days and dates, surface</td>
+<td>on Monday, on 16 December, on the table</td>
+</tr>
+<tr>
+<td><strong>in</strong></td>
+<td>months, years, seasons, parts of day, enclosed space</td>
+<td>in June, in 2026, in the morning, in the vault</td>
+</tr>
+<tr>
+<td><strong>since / for</strong></td>
+<td>point of time / period</td>
+<td>since 2010, for ten years</td>
+</tr>
+<tr>
+<td><strong>by</strong></td>
+<td>not later than</td>
+<td>Submit it by Friday.</td>
+</tr>
+<tr>
+<td><strong>till / until</strong></td>
+<td>up to a time</td>
+<td>The bank is open till 4 p.m.</td>
+</tr>
+<tr>
+<td><strong>between / among</strong></td>
+<td>two / more than two</td>
+<td>between you and me; among the three brothers</td>
+</tr>
+<tr>
+<td><strong>beside / besides</strong></td>
+<td>next to / in addition to</td>
+<td>Sit beside me. Besides English, he knows French.</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="5-2-fixed-prepositions-appropriate-prepositions" data-rank="3"><h3 id="5-2-fixed-prepositions-appropriate-prepositions" data-label="5.2 Fixed prepositions (appropriate prepositions)">5.2 Fixed prepositions (appropriate prepositions)</h3><p>These are tested again and again. Learn them as phrases.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Phrase</th>
+<th>Phrase</th>
+<th>Phrase</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>abide <strong>by</strong> (a rule)</td>
+<td>accused <strong>of</strong></td>
+<td>charged <strong>with</strong></td>
+</tr>
+<tr>
+<td>according <strong>to</strong></td>
+<td>accustomed <strong>to</strong></td>
+<td>addicted <strong>to</strong></td>
+</tr>
+<tr>
+<td>afraid <strong>of</strong></td>
+<td>agree <strong>with</strong> (a person)</td>
+<td>agree <strong>to</strong> (a proposal)</td>
+</tr>
+<tr>
+<td>agree <strong>on</strong> (a point)</td>
+<td>angry <strong>with</strong> (a person)</td>
+<td>angry <strong>at</strong> (a thing)</td>
+</tr>
+<tr>
+<td>approve <strong>of</strong></td>
+<td>aware <strong>of</strong></td>
+<td>believe <strong>in</strong></td>
+</tr>
+<tr>
+<td>beware <strong>of</strong></td>
+<td>capable <strong>of</strong></td>
+<td>comply <strong>with</strong></td>
+</tr>
+<tr>
+<td>confident <strong>of</strong></td>
+<td>congratulate <strong>on</strong></td>
+<td>consist <strong>of</strong></td>
+</tr>
+<tr>
+<td>deal <strong>with</strong> (handle) / deal <strong>in</strong> (trade)</td>
+<td>depend <strong>on</strong></td>
+<td>deprived <strong>of</strong></td>
+</tr>
+<tr>
+<td>die <strong>of</strong> (disease) / die <strong>from</strong> (wound)</td>
+<td>different <strong>from</strong></td>
+<td>disgusted <strong>with</strong></td>
+</tr>
+<tr>
+<td>divide <strong>into</strong> (parts) / <strong>among</strong> (people)</td>
+<td>engaged <strong>in</strong> (work) / <strong>to</strong> (a person)</td>
+<td>entitled <strong>to</strong></td>
+</tr>
+<tr>
+<td>equal <strong>to</strong></td>
+<td>familiar <strong>with</strong> (a thing) / <strong>to</strong> (a person)</td>
+<td>fond <strong>of</strong></td>
+</tr>
+<tr>
+<td>full <strong>of</strong></td>
+<td>good <strong>at</strong></td>
+<td>guilty <strong>of</strong></td>
+</tr>
+<tr>
+<td>identical <strong>with/to</strong></td>
+<td>independent <strong>of</strong></td>
+<td>indifferent <strong>to</strong></td>
+</tr>
+<tr>
+<td>inferior / superior / senior / junior / prior / preferable <strong>to</strong></td>
+<td>insist <strong>on</strong></td>
+<td>interested <strong>in</strong></td>
+</tr>
+<tr>
+<td>jealous <strong>of</strong></td>
+<td>married <strong>to</strong></td>
+<td>negligent <strong>of</strong></td>
+</tr>
+<tr>
+<td>obliged <strong>to</strong> (a person) <strong>for</strong> (a favour)</td>
+<td>opposite <strong>to</strong></td>
+<td>part <strong>with</strong> (a thing) / <strong>from</strong> (a person)</td>
+</tr>
+<tr>
+<td>prevent <strong>from</strong></td>
+<td>proud <strong>of</strong></td>
+<td>refer <strong>to</strong></td>
+</tr>
+<tr>
+<td>rely <strong>on</strong></td>
+<td>responsible <strong>to</strong> (a person) <strong>for</strong> (a thing)</td>
+<td>satisfied <strong>with</strong></td>
+</tr>
+<tr>
+<td>suffer <strong>from</strong></td>
+<td>sure <strong>of</strong></td>
+<td>sympathy <strong>for/with</strong></td>
+</tr>
+<tr>
+<td>tired <strong>of</strong> (bored) / <strong>from</strong> (exhausted)</td>
+<td>wait <strong>for</strong></td>
+<td>worthy <strong>of</strong></td>
+</tr>
+</tbody></table></div>
+<p><strong>Verbs that take no preposition:</strong> <em>discuss</em> (✗ discuss about), <em>reach</em> (✗ reach at), <em>enter</em> a room (✗ enter into a room — but <em>enter into an agreement</em>), <em>resemble</em> (✗ resemble with), <em>attack</em> (✗ attack on — as a verb), <em>order</em> (✗ order for), <em>ask</em> him (✗ ask to him), <em>answer</em> the letter, <em>request</em> him to come (✗ request for him).</p>
+<p><strong>Similar to / same as:</strong> <em>His phone is <strong>the same as</strong> mine</em> (not <em>same like</em>). <em>Similar <strong>to</strong></em>, <em>different <strong>from</strong></em>.</p>
+<hr>
+</section>
+<section class="sec" data-id="6-common-errors-and-sentence-correction" data-rank="3"><h2 id="6-common-errors-and-sentence-correction" data-label="6. Common Errors and Sentence Correction">6. Common Errors and Sentence Correction <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>✗ Incorrect</th>
+<th>✓ Correct</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>He is senior <strong>than</strong> me.</td>
+<td>He is senior <strong>to</strong> me.</td>
+<td>Latin comparatives take <em>to</em></td>
+</tr>
+<tr>
+<td>I prefer tea <strong>than</strong> coffee.</td>
+<td>I prefer tea <strong>to</strong> coffee.</td>
+<td><em>prefer … to</em></td>
+</tr>
+<tr>
+<td>She is <strong>more cleverer</strong> than her sister.</td>
+<td>She is <strong>cleverer</strong> than her sister.</td>
+<td>No double comparative</td>
+</tr>
+<tr>
+<td>He is one of the <strong>best player</strong>.</td>
+<td>He is one of the best <strong>players</strong>.</td>
+<td><em>one of the</em> + plural noun</td>
+</tr>
+<tr>
+<td>I am <strong>used to work</strong> late.</td>
+<td>I am <strong>used to working</strong> late.</td>
+<td><em>used to</em> (= accustomed) + -ing</td>
+</tr>
+<tr>
+<td>I look forward <strong>to meet</strong> you.</td>
+<td>I look forward <strong>to meeting</strong> you.</td>
+<td><em>to</em> here is a preposition</td>
+</tr>
+<tr>
+<td>Neither of them <strong>were</strong> there.</td>
+<td>Neither of them <strong>was</strong> there.</td>
+<td><em>neither</em> is singular</td>
+</tr>
+<tr>
+<td>He <strong>didn&#39;t went</strong> home.</td>
+<td>He <strong>didn&#39;t go</strong> home.</td>
+<td><em>did</em> + base form</td>
+</tr>
+<tr>
+<td><strong>Despite of</strong> the rain, we went out.</td>
+<td><strong>Despite</strong> the rain / <strong>In spite of</strong> the rain</td>
+<td>no <em>of</em> after <em>despite</em></td>
+</tr>
+<tr>
+<td>Although he is rich, <strong>but</strong> he is unhappy.</td>
+<td>Although he is rich, he is unhappy.</td>
+<td>No <em>but</em> after <em>although</em></td>
+</tr>
+<tr>
+<td><strong>Though</strong> he is poor, <strong>yet</strong> he is honest.</td>
+<td>✓ is acceptable (<em>though … yet</em> is a correct pair)</td>
+<td><em>yet</em> is allowed with <em>though</em></td>
+</tr>
+<tr>
+<td>The <strong>furnitures</strong> are new.</td>
+<td>The <strong>furniture is</strong> new.</td>
+<td>uncountable</td>
+</tr>
+<tr>
+<td>He gave me <strong>an advice</strong>.</td>
+<td>He gave me <strong>a piece of advice</strong>.</td>
+<td>uncountable</td>
+</tr>
+<tr>
+<td><strong>Each</strong> of the boys <strong>have</strong> a pen.</td>
+<td>Each of the boys <strong>has</strong> a pen.</td>
+<td><em>each</em> singular</td>
+</tr>
+<tr>
+<td>My <strong>cousin brother</strong> came.</td>
+<td>My <strong>cousin</strong> came.</td>
+<td>Bangla-influenced error</td>
+</tr>
+<tr>
+<td>He returned <strong>back</strong> home.</td>
+<td>He returned home.</td>
+<td>redundancy</td>
+</tr>
+<tr>
+<td>Let us <strong>discuss about</strong> it.</td>
+<td>Let us <strong>discuss</strong> it.</td>
+<td>no preposition</td>
+</tr>
+<tr>
+<td>I have <strong>been to</strong> Cox&#39;s Bazar <strong>last year</strong>.</td>
+<td>I <strong>went</strong> to Cox&#39;s Bazar last year.</td>
+<td>finished time → past simple</td>
+</tr>
+<tr>
+<td><strong>Hardly</strong> had he arrived <strong>than</strong> it rained.</td>
+<td>Hardly had he arrived <strong>when</strong> it rained.</td>
+<td><em>hardly … when</em>, <em>no sooner … than</em></td>
+</tr>
+<tr>
+<td>He <strong>as well as</strong> his friends <strong>are</strong> guilty.</td>
+<td>He as well as his friends <strong>is</strong> guilty.</td>
+<td>first subject governs</td>
+</tr>
+<tr>
+<td>The <strong>cattle is</strong> grazing.</td>
+<td>The <strong>cattle are</strong> grazing.</td>
+<td>always plural</td>
+</tr>
+<tr>
+<td>Whom do you think <strong>is</strong> coming?</td>
+<td><strong>Who</strong> do you think is coming?</td>
+<td><em>who</em> is the subject of <em>is coming</em></td>
+</tr>
+<tr>
+<td><strong>Me and Rahim</strong> went to the bank.</td>
+<td><strong>Rahim and I</strong> went to the bank.</td>
+<td>subject case, others first</td>
+</tr>
+<tr>
+<td>Between you and <strong>I</strong>.</td>
+<td>Between you and <strong>me</strong>.</td>
+<td>object case after preposition</td>
+</tr>
+<tr>
+<td>It is <strong>I</strong> who <strong>is</strong> to blame.</td>
+<td>It is I who <strong>am</strong> to blame.</td>
+<td>verb agrees with <em>I</em></td>
+</tr>
+<tr>
+<td>The <strong>reason</strong> why he failed is <strong>because</strong> he was lazy.</td>
+<td>The reason he failed is <strong>that</strong> he was lazy.</td>
+<td><em>reason … that</em></td>
+</tr>
+<tr>
+<td>He is <strong>more taller</strong> / <strong>most tallest</strong>.</td>
+<td>He is <strong>taller</strong> / <strong>tallest</strong>.</td>
+<td>no double comparison</td>
+</tr>
+<tr>
+<td>One should do <strong>his</strong> duty.</td>
+<td>One should do <strong>one&#39;s</strong> duty.</td>
+<td><em>one … one&#39;s</em></td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="parallelism" data-rank="3"><h3 id="parallelism" data-label="Parallelism">Parallelism</h3><p>Items joined by <em>and, or, both…and, not only…but also, either…or</em> must have the <strong>same grammatical form</strong>.</p>
+<ul>
+<li>✗ <em>The hardest part is to bend and then lifting the weight.</em> ✓ <em>…is <strong>to bend</strong> and then <strong>to lift</strong> the weight.</em></li>
+<li>✗ <em>She likes reading, writing and to swim.</em> ✓ <em>She likes <strong>reading, writing and swimming</strong>.</em></li>
+<li>✗ <em>He is not only intelligent but also works hard.</em> ✓ <em>He is not only <strong>intelligent</strong> but also <strong>hard-working</strong>.</em></li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="7-voice-active-and-passive" data-rank="3"><h2 id="7-voice-active-and-passive" data-label="7. Voice: Active and Passive">7. Voice: Active and Passive <span class="badge must">★★★ Must-know</span></h2><p>Passive = <strong>object of the active sentence + correct form of <em>be</em> + past participle (V3) + by + agent</strong>.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Tense</th>
+<th>Active</th>
+<th>Passive</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Present simple</td>
+<td>He <strong>writes</strong> a letter.</td>
+<td>A letter <strong>is written</strong> by him.</td>
+</tr>
+<tr>
+<td>Present continuous</td>
+<td>He <strong>is writing</strong> a letter.</td>
+<td>A letter <strong>is being written</strong> by him.</td>
+</tr>
+<tr>
+<td>Present perfect</td>
+<td>He <strong>has written</strong> a letter.</td>
+<td>A letter <strong>has been written</strong> by him.</td>
+</tr>
+<tr>
+<td>Past simple</td>
+<td>He <strong>wrote</strong> a letter.</td>
+<td>A letter <strong>was written</strong> by him.</td>
+</tr>
+<tr>
+<td>Past continuous</td>
+<td>He <strong>was writing</strong> a letter.</td>
+<td>A letter <strong>was being written</strong> by him.</td>
+</tr>
+<tr>
+<td>Past perfect</td>
+<td>He <strong>had written</strong> a letter.</td>
+<td>A letter <strong>had been written</strong> by him.</td>
+</tr>
+<tr>
+<td>Future simple</td>
+<td>He <strong>will write</strong> a letter.</td>
+<td>A letter <strong>will be written</strong> by him.</td>
+</tr>
+<tr>
+<td>Modal</td>
+<td>You <strong>must sign</strong> the form.</td>
+<td>The form <strong>must be signed</strong> by you.</td>
+</tr>
+</tbody></table></div>
+<p>Perfect continuous tenses and the future continuous normally have <strong>no passive</strong>.</p>
+<p><strong>Special patterns</strong></p>
+<ul>
+<li>Two objects: <em>We <strong>teach</strong> him a lesson</em> → <em><strong>He is taught</strong> a lesson by us</em> or <em>A lesson <strong>is taught</strong> to him by us</em>.</li>
+<li>Imperative: <em>Open the door</em> → <em><strong>Let</strong> the door <strong>be opened</strong></em>. <em>Please help me</em> → <em>You <strong>are requested</strong> to help me</em>.</li>
+<li>Questions: <em>Who wrote this?</em> → <em><strong>By whom was</strong> this <strong>written</strong>?</em> <em>Did he sign it?</em> → <em><strong>Was</strong> it <strong>signed</strong> by him?</em></li>
+<li>Pronoun changes: I → me, we → us, he → him, she → her, they → them (and the reverse).</li>
+<li>Verbs with prepositions keep the preposition: <em>They laughed <strong>at</strong> him</em> → <em>He was laughed <strong>at</strong></em>.</li>
+<li><em>People say that he is honest</em> → <em>It <strong>is said</strong> that he is honest</em> / <em>He <strong>is said to be</strong> honest</em>.</li>
+<li>Some verbs take <em>with/at/to</em> instead of <em>by</em>: <em>known <strong>to</strong></em>, <em>pleased <strong>with</strong></em>, <em>surprised <strong>at</strong></em>, <em>filled <strong>with</strong></em>.</li>
+<li>Intransitive verbs (no object: <em>sleep, go, arrive, die</em>) have no passive.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="8-narration-direct-and-indirect-speech" data-rank="3"><h2 id="8-narration-direct-and-indirect-speech" data-label="8. Narration: Direct and Indirect Speech">8. Narration: Direct and Indirect Speech <span class="badge must">★★★ Must-know</span></h2><p>When the reporting verb is in the <strong>past</strong>, the reported speech moves one step back and pronouns and time words change.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Direct</th>
+<th>Indirect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>am / is →</td>
+<td>was</td>
+</tr>
+<tr>
+<td>are →</td>
+<td>were</td>
+</tr>
+<tr>
+<td>do / does →</td>
+<td>did</td>
+</tr>
+<tr>
+<td>did / has / have →</td>
+<td>had + V3</td>
+</tr>
+<tr>
+<td>will / shall →</td>
+<td>would / should</td>
+</tr>
+<tr>
+<td>can →</td>
+<td>could</td>
+</tr>
+<tr>
+<td>may →</td>
+<td>might</td>
+</tr>
+<tr>
+<td>must →</td>
+<td>had to (obligation) / must (unchanged, for necessity or deduction)</td>
+</tr>
+<tr>
+<td>now →</td>
+<td>then</td>
+</tr>
+<tr>
+<td>today →</td>
+<td>that day</td>
+</tr>
+<tr>
+<td>tomorrow →</td>
+<td>the next day / the following day</td>
+</tr>
+<tr>
+<td>yesterday →</td>
+<td>the previous day / the day before</td>
+</tr>
+<tr>
+<td>here →</td>
+<td>there</td>
+</tr>
+<tr>
+<td>this / these →</td>
+<td>that / those</td>
+</tr>
+<tr>
+<td>ago →</td>
+<td>before</td>
+</tr>
+</tbody></table></div>
+<p><strong>Statements:</strong> <em>He said, &quot;I am busy now.&quot;</em> → <em>He said <strong>that he was busy then</strong>.</em></p>
+<p><strong>Questions:</strong> use <em>asked</em>, no <em>that</em>, question becomes statement order.</p>
+<ul>
+<li><em>She said to me, &quot;Where do you live?&quot;</em> → <em>She asked me <strong>where I lived</strong>.</em></li>
+<li>Yes/no questions take <em>if/whether</em>: <em>He said, &quot;Are you ready?&quot;</em> → <em>He asked <strong>if/whether I was ready</strong>.</em></li>
+</ul>
+<p><strong>Commands and requests:</strong> <em>told/ordered/requested/advised</em> + <em>to</em> + verb.</p>
+<ul>
+<li><em>He said to me, &quot;Please help me.&quot;</em> → <em>He <strong>requested me to help him</strong>.</em></li>
+<li><em>The officer said, &quot;Don&#39;t be late.&quot;</em> → <em>The officer <strong>told</strong> us <strong>not to be</strong> late.</em></li>
+</ul>
+<p><strong>Suggestions with <em>let us</em>:</strong> <em>He said, &quot;Let us go.&quot;</em> → <em>He <strong>proposed/suggested that they should go</strong>.</em></p>
+<p><strong>Exclamations and wishes:</strong> <em>He said, &quot;What a beautiful day!&quot;</em> → <em>He <strong>exclaimed that it was</strong> a very beautiful day.</em> <em>She said, &quot;May you prosper!&quot;</em> → <em>She <strong>wished that I might prosper</strong>.</em></p>
+<p><strong>No change when:</strong> the reporting verb is present or future (<em>He says, &quot;I am busy&quot;</em> → <em>He says that he is busy</em>), or the statement is a universal truth or habitual fact.</p>
+<p><strong>Bank-exam favourite:</strong> <em>Rahim said, &quot;I must post the letter.&quot;</em> → <em>Rahim said that he <strong>had to</strong> post the letter</em> (obligation → <em>had to</em>).</p>
+<hr>
+</section>
+<section class="sec" data-id="9-conditionals-wishes-and-the-subjunctive" data-rank="3"><h2 id="9-conditionals-wishes-and-the-subjunctive" data-label="9. Conditionals, Wishes and the Subjunctive">9. Conditionals, Wishes and the Subjunctive <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Meaning</th>
+<th>If-clause</th>
+<th>Main clause</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Zero</td>
+<td>General truth</td>
+<td>present</td>
+<td>present</td>
+<td>If you heat ice, it melts.</td>
+</tr>
+<tr>
+<td>First</td>
+<td>Real/likely future</td>
+<td>present</td>
+<td>will + V1</td>
+<td>If it rains, we <strong>will stay</strong> home.</td>
+</tr>
+<tr>
+<td>Second</td>
+<td>Unreal present/future</td>
+<td>past (were for all persons)</td>
+<td>would + V1</td>
+<td>If I <strong>were</strong> you, I <strong>would accept</strong>.</td>
+</tr>
+<tr>
+<td>Third</td>
+<td>Unreal past</td>
+<td>had + V3</td>
+<td>would have + V3</td>
+<td>If I <strong>had known</strong>, I <strong>would have come</strong>.</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Never use <em>would</em> in the if-clause.</strong> ✗ <em>If I would have known…</em> ✓ <em>If I had known…</em> or the inverted form <em><strong>Had I known</strong>…</em></li>
+<li>Inversion without <em>if</em>: <em><strong>Were I</strong> you…</em>, <em><strong>Should you</strong> need help…</em>, <em><strong>Had he</strong> studied…</em></li>
+<li><strong>Unless = if not</strong>; it never takes another <em>not</em>: ✓ <em>Unless you work hard, you will fail.</em></li>
+<li><strong>Wish / If only / as if / as though:</strong> present unreal → past (<em>were</em>); past unreal → past perfect.<ul>
+<li><em>I wish I <strong>were</strong> rich.</em> <em>I wish I <strong>had seen</strong> him yesterday.</em> <em>He talks <strong>as if</strong> he <strong>were</strong> the manager.</em></li>
+</ul>
+</li>
+<li><strong>It is time + past:</strong> <em>It is time we <strong>went</strong> home.</em></li>
+<li><strong>Would rather + past (for another person):</strong> <em>I would rather you <strong>stayed</strong>.</em></li>
+<li><strong>Lest … should:</strong> <em>Walk carefully <strong>lest</strong> you <strong>should</strong> fall</em> (never <em>lest … not</em>).</li>
+<li><strong>Subjunctive after demand/insist/suggest/recommend:</strong> <em>The manager insisted that he <strong>be</strong> present.</em> <em>I suggest that she <strong>apply</strong> now.</em></li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="10-modals" data-rank="2"><h2 id="10-modals" data-label="10. Modals">10. Modals <span class="badge imp">★★ Important</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Modal</th>
+<th>Main uses</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>can / could</td>
+<td>ability, permission, possibility</td>
+<td>I <strong>can</strong> speak French. <strong>Could</strong> you help?</td>
+</tr>
+<tr>
+<td>may / might</td>
+<td>permission, possibility, wish</td>
+<td><strong>May</strong> I come in? It <strong>might</strong> rain. <strong>May</strong> you live long!</td>
+</tr>
+<tr>
+<td>must</td>
+<td>obligation, strong deduction</td>
+<td>You <strong>must</strong> carry ID. He <strong>must</strong> be tired.</td>
+</tr>
+<tr>
+<td>have to</td>
+<td>external obligation</td>
+<td>I <strong>have to</strong> submit it by Friday.</td>
+</tr>
+<tr>
+<td>should / ought to</td>
+<td>advice, duty</td>
+<td>You <strong>should</strong> save. We <strong>ought to</strong> respect elders.</td>
+</tr>
+<tr>
+<td>need / need not</td>
+<td>necessity / no necessity</td>
+<td>You <strong>need not</strong> come (modal); You <strong>don&#39;t need to</strong> come.</td>
+</tr>
+<tr>
+<td>used to</td>
+<td>past habit</td>
+<td>I <strong>used to</strong> live in Rajshahi.</td>
+</tr>
+<tr>
+<td>dare</td>
+<td>courage</td>
+<td>How <strong>dare</strong> you!</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>Modal + <strong>base verb</strong>, no <em>to</em> (except <em>ought to, have to, used to</em>): ✗ <em>He can to drive.</em></li>
+<li>Past deduction: <em>He <strong>must have</strong> left</em> (I am sure). <em>He <strong>can&#39;t have</strong> left</em> (impossible). <em>He <strong>should have</strong> told me</em> (he did not).</li>
+<li><em>Mustn&#39;t</em> = prohibited; <em>needn&#39;t</em> = not necessary.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="11-gerunds-infinitives-and-participles" data-rank="2"><h2 id="11-gerunds-infinitives-and-participles" data-label="11. Gerunds, Infinitives and Participles">11. Gerunds, Infinitives and Participles <span class="badge imp">★★ Important</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Verbs followed by <strong>-ing (gerund)</strong></th>
+<th>Verbs followed by <strong>to + verb (infinitive)</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>avoid, enjoy, finish, mind, deny, admit, consider, postpone, risk, suggest, practise, keep, can&#39;t help, give up, look forward to, be used to, object to, be worth</td>
+<td>want, decide, hope, plan, agree, refuse, promise, afford, expect, manage, offer, seem, tend, fail, learn, wish</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><em>I can&#39;t help <strong>laughing</strong>.</em> <em>It is no use <strong>crying</strong>.</em> <em>The book is worth <strong>reading</strong>.</em></li>
+<li><em>Stop + -ing</em> = quit the activity (<em>He stopped smoking</em>); <em>stop + to</em> = stop in order to do it (<em>He stopped to smoke</em>).</li>
+<li><em>Remember/forget + -ing</em> = the earlier action; <em>+ to</em> = a task to do. <em>I remember <strong>locking</strong> the vault</em> vs <em>Remember <strong>to lock</strong> the vault</em>.</li>
+<li>Bare infinitive (no <em>to</em>) after <em>make, let, help</em> (optional), <em>see, hear, watch, feel</em>, and after <em>had better, would rather</em>: <em>He made me <strong>sign</strong> it. You had better <strong>go</strong>.</em></li>
+<li><strong>Dangling participle</strong> error: ✗ <em>Walking along the road, a car hit him.</em> ✓ <em>While he was walking along the road, a car hit him.</em></li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="12-pronouns-and-clauses" data-rank="2"><h2 id="12-pronouns-and-clauses" data-label="12. Pronouns and Clauses">12. Pronouns and Clauses <span class="badge imp">★★ Important</span></h2></section>
+<section class="sec" data-id="12-1-case-and-pronoun-rules" data-rank="2"><h3 id="12-1-case-and-pronoun-rules" data-label="12.1 Case and pronoun rules">12.1 Case and pronoun rules</h3><ul>
+<li>After <em>than</em> and <em>as</em>, use the case the full clause would need: <em>He is taller than <strong>I</strong> (am).</em> <em>I like you more than <strong>him</strong></em> (= than I like him).</li>
+<li>After prepositions, use the object case: <em>between you and <strong>me</strong></em>, <em>for <strong>us</strong> officers</em>.</li>
+<li><em>Who</em> is a subject, <em>whom</em> an object: <em><strong>Who</strong> called?</em> <em>To <strong>whom</strong> did you speak?</em></li>
+<li>Reflexive pronouns cannot be subjects: ✗ <em>Myself and Rina attended.</em> ✓ <em>Rina and I attended.</em></li>
+<li>Order with <em>and</em>: second person, third person, then first: <em>You, he and I</em>. (For admitting a fault, <em>I</em> comes first: <em>I and Karim are to blame</em>.)</li>
+<li><em>Each other</em> for two, <em>one another</em> for more than two (traditional rule).</li>
+</ul>
+</section>
+<section class="sec" data-id="12-2-relative-adjective-clauses" data-rank="2"><h3 id="12-2-relative-adjective-clauses" data-label="12.2 Relative (adjective) clauses">12.2 Relative (adjective) clauses</h3><ul>
+<li><strong>who</strong> (people, subject), <strong>whom</strong> (people, object), <strong>whose</strong> (possession), <strong>which</strong> (things), <strong>that</strong> (people or things, defining only), <strong>where/when</strong> (place/time).</li>
+<li>Defining clause, no commas: <em>The officer <strong>who approved the loan</strong> has retired.</em></li>
+<li>Non-defining clause, with commas, never <em>that</em>: <em>My father, <strong>who is a doctor</strong>, lives in Sylhet.</em></li>
+<li>After superlatives and <em>all, everything, nothing, the only, the same</em>, prefer <strong>that</strong>: <em>This is the best book <strong>that</strong> I have read.</em></li>
+<li>The relative pronoun agrees with its antecedent: <em>I, who <strong>am</strong> your friend, will help.</em></li>
+</ul>
+</section>
+<section class="sec" data-id="12-3-noun-clauses" data-rank="2"><h3 id="12-3-noun-clauses" data-label="12.3 Noun clauses">12.3 Noun clauses</h3><p>A noun clause works as a subject, object or complement.</p>
+<ul>
+<li><em>I know <strong>that he is honest</strong>.</em> (object) <em><strong>What he said</strong> was true.</em> (subject) <em>The problem is <strong>that we have no time</strong>.</em> (complement)</li>
+<li>Embedded questions use statement order: ✗ <em>I don&#39;t know where is the bank.</em> ✓ <em>I don&#39;t know <strong>where the bank is</strong>.</em></li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="13-question-tags" data-rank="2"><h2 id="13-question-tags" data-label="13. Question Tags">13. Question Tags <span class="badge imp">★★ Important</span></h2><p>A positive statement takes a negative tag and vice versa, using the same auxiliary and a pronoun.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>Tag</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>He is a banker,</td>
+<td><strong>isn&#39;t he</strong>?</td>
+</tr>
+<tr>
+<td>They didn&#39;t come,</td>
+<td><strong>did they</strong>?</td>
+</tr>
+<tr>
+<td>You can swim,</td>
+<td><strong>can&#39;t you</strong>?</td>
+</tr>
+<tr>
+<td><strong>I am</strong> late,</td>
+<td><strong>aren&#39;t I</strong>?</td>
+</tr>
+<tr>
+<td><strong>Let&#39;s</strong> go,</td>
+<td><strong>shall we</strong>?</td>
+</tr>
+<tr>
+<td>Open the door (command),</td>
+<td><strong>will/won&#39;t you</strong>?</td>
+</tr>
+<tr>
+<td><strong>Nobody</strong> came,</td>
+<td><strong>did they</strong>? (<em>nobody</em> is negative)</td>
+</tr>
+<tr>
+<td>He <strong>hardly/seldom/rarely</strong> works,</td>
+<td><strong>does he</strong>? (negative meaning)</td>
+</tr>
+<tr>
+<td><strong>Everyone</strong> is here,</td>
+<td><strong>aren&#39;t they</strong>?</td>
+</tr>
+<tr>
+<td><strong>There is</strong> a bank nearby,</td>
+<td><strong>isn&#39;t there</strong>?</td>
+</tr>
+<tr>
+<td>He <strong>has</strong> a car (possession),</td>
+<td><strong>doesn&#39;t he</strong>? / hasn&#39;t he? (British)</td>
+</tr>
+<tr>
+<td>She <strong>used to</strong> live here,</td>
+<td><strong>didn&#39;t she</strong>?</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="14-conjunctions-correlatives-and-special-structures" data-rank="3"><h2 id="14-conjunctions-correlatives-and-special-structures" data-label="14. Conjunctions, Correlatives and Special Structures">14. Conjunctions, Correlatives and Special Structures <span class="badge must">★★★ Must-know</span></h2><p><strong>Correlative pairs (must be matched exactly)</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Pair</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>either … or</td>
+<td>Either pay now <strong>or</strong> pay later.</td>
+</tr>
+<tr>
+<td>neither … nor</td>
+<td>Neither he <strong>nor</strong> I was there.</td>
+</tr>
+<tr>
+<td>both … and (✗ both … as well as)</td>
+<td>Both Rahim <strong>and</strong> Karim passed.</td>
+</tr>
+<tr>
+<td>not only … but also</td>
+<td>He is not only honest <strong>but also</strong> capable.</td>
+</tr>
+<tr>
+<td>no sooner … than</td>
+<td>No sooner had he left <strong>than</strong> it rained.</td>
+</tr>
+<tr>
+<td>hardly / scarcely … when (or before)</td>
+<td>Hardly had I sat down <strong>when</strong> the phone rang.</td>
+</tr>
+<tr>
+<td>though … yet</td>
+<td>Though he is poor, <strong>yet</strong> he is honest.</td>
+</tr>
+<tr>
+<td>whether … or</td>
+<td>Whether you like it <strong>or</strong> not, you must sign.</td>
+</tr>
+<tr>
+<td>so … that</td>
+<td>He was <strong>so</strong> tired <strong>that</strong> he slept early.</td>
+</tr>
+<tr>
+<td>such … that</td>
+<td>It was <strong>such</strong> a hot day <strong>that</strong> we stayed in.</td>
+</tr>
+<tr>
+<td>as … as / not so … as</td>
+<td>He is <strong>as</strong> tall <strong>as</strong> I am.</td>
+</tr>
+<tr>
+<td>rather … than / would rather … than</td>
+<td>I would rather walk <strong>than</strong> wait.</td>
+</tr>
+<tr>
+<td>lest … should</td>
+<td>Work hard <strong>lest</strong> you <strong>should</strong> fail.</td>
+</tr>
+<tr>
+<td>the same … as</td>
+<td>This is <strong>the same</strong> pen <strong>as</strong> mine.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Inversion after negative adverbs at the start of a sentence</strong>
+<em>Never have I seen…, Seldom does he…, Not only did he…, Rarely do we…, Under no circumstances should you…, Only then did I realise…</em></p>
+<p><strong>Other tested structures</strong></p>
+<ul>
+<li><em>Too … to</em> (negative idea): <em>He is <strong>too</strong> weak <strong>to</strong> walk.</em> <em>Enough … to</em>: <em>He is old <strong>enough to</strong> vote.</em></li>
+<li><em>Would you mind <strong>opening</strong> the window?</em> (gerund)</li>
+<li><em>Had better + V1</em>: <em>You <strong>had better</strong> leave now.</em></li>
+<li><em>So do I / Neither do I</em>: agreement short forms.</li>
+<li><strong>Degrees of comparison:</strong> <em>Dhaka is the <strong>largest</strong> city in Bangladesh</em> = <em>Dhaka is <strong>larger than any other</strong> city in Bangladesh</em> = <em><strong>No other</strong> city in Bangladesh is <strong>as large as</strong> Dhaka.</em> Note <em>any other</em>, not <em>any</em>.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="15-vocabulary-synonyms-antonyms-and-analogies" data-rank="3"><h2 id="15-vocabulary-synonyms-antonyms-and-analogies" data-label="15. Vocabulary: Synonyms, Antonyms and Analogies">15. Vocabulary: Synonyms, Antonyms and Analogies <span class="badge must">★★★ Must-know</span></h2><p>Words frequently seen in bank and civil-service papers. Learn both directions.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Synonym</th>
+<th>Antonym</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>abundant</td>
+<td>plentiful, ample</td>
+<td>scarce</td>
+</tr>
+<tr>
+<td>adversity</td>
+<td>hardship, misfortune</td>
+<td>prosperity</td>
+</tr>
+<tr>
+<td>ambiguous</td>
+<td>unclear, equivocal</td>
+<td>explicit, clear</td>
+</tr>
+<tr>
+<td>amiable</td>
+<td>friendly</td>
+<td>hostile</td>
+</tr>
+<tr>
+<td>audacious</td>
+<td>bold, daring</td>
+<td>timid</td>
+</tr>
+<tr>
+<td>benevolent</td>
+<td>kind, charitable</td>
+<td>malevolent</td>
+</tr>
+<tr>
+<td>candid</td>
+<td>frank, open</td>
+<td>evasive</td>
+</tr>
+<tr>
+<td>cordial</td>
+<td>warm, friendly</td>
+<td>cold</td>
+</tr>
+<tr>
+<td>diligent</td>
+<td>hard-working, industrious</td>
+<td>lazy, indolent</td>
+</tr>
+<tr>
+<td>eminent</td>
+<td>distinguished</td>
+<td>obscure</td>
+</tr>
+<tr>
+<td>ephemeral</td>
+<td>short-lived, transient</td>
+<td>permanent, lasting</td>
+</tr>
+<tr>
+<td>frugal</td>
+<td>thrifty, economical</td>
+<td>extravagant, lavish</td>
+</tr>
+<tr>
+<td>gregarious</td>
+<td>sociable</td>
+<td>reserved</td>
+</tr>
+<tr>
+<td>hostile</td>
+<td>unfriendly</td>
+<td>friendly</td>
+</tr>
+<tr>
+<td>immense</td>
+<td>huge, vast</td>
+<td>tiny</td>
+</tr>
+<tr>
+<td>impartial</td>
+<td>unbiased, neutral</td>
+<td>biased, partial</td>
+</tr>
+<tr>
+<td>lucid</td>
+<td>clear</td>
+<td>obscure, confusing</td>
+</tr>
+<tr>
+<td>lethargic</td>
+<td>sluggish</td>
+<td>energetic</td>
+</tr>
+<tr>
+<td>meticulous</td>
+<td>very careful, thorough</td>
+<td>careless</td>
+</tr>
+<tr>
+<td>novice</td>
+<td>beginner</td>
+<td>expert, veteran</td>
+</tr>
+<tr>
+<td>obsolete</td>
+<td>outdated</td>
+<td>modern, current</td>
+</tr>
+<tr>
+<td>obstinate</td>
+<td>stubborn</td>
+<td>flexible, docile</td>
+</tr>
+<tr>
+<td>opaque</td>
+<td>not transparent</td>
+<td>transparent</td>
+</tr>
+<tr>
+<td>pragmatic</td>
+<td>practical</td>
+<td>idealistic</td>
+</tr>
+<tr>
+<td>prudent</td>
+<td>wise, careful</td>
+<td>rash, imprudent</td>
+</tr>
+<tr>
+<td>reluctant</td>
+<td>unwilling</td>
+<td>eager, willing</td>
+</tr>
+<tr>
+<td>scarcity</td>
+<td>shortage</td>
+<td>abundance</td>
+</tr>
+<tr>
+<td>tranquil</td>
+<td>calm, peaceful</td>
+<td>agitated</td>
+</tr>
+<tr>
+<td>vague</td>
+<td>unclear</td>
+<td>definite, precise</td>
+</tr>
+<tr>
+<td>verbose</td>
+<td>wordy</td>
+<td>concise</td>
+</tr>
+<tr>
+<td>vindicate</td>
+<td>clear of blame</td>
+<td>accuse</td>
+</tr>
+<tr>
+<td>zenith</td>
+<td>peak</td>
+<td>nadir</td>
+</tr>
+</tbody></table></div>
+<p><strong>Analogy questions</strong> test the relation between two words, then ask for a pair with the same relation. Name the relation in a sentence first.</p>
+<ul>
+<li><em>Doctor : Hospital :: Teacher : School</em> (works in)</li>
+<li><em>Pen : Write :: Knife : Cut</em> (used to)</li>
+<li><em>Bird : Flock :: Fish : Shoal</em> (group of)</li>
+<li><em>Cow : Calf :: Dog : Puppy</em> (young one)</li>
+<li><em>Bank : Money :: Library : Books</em> (place that keeps)</li>
+<li><em>Thermometer : Temperature :: Barometer : Pressure</em> (measures)</li>
+<li><em>Generous : Miser :: Brave : Coward</em> (opposite person)</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="16-idioms-phrases-and-phrasal-verbs" data-rank="3"><h2 id="16-idioms-phrases-and-phrasal-verbs" data-label="16. Idioms, Phrases and Phrasal Verbs">16. Idioms, Phrases and Phrasal Verbs <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Idiom / phrase</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>a bolt from the blue</td>
+<td>a sudden, unexpected event</td>
+</tr>
+<tr>
+<td>a white elephant</td>
+<td>costly possession of little use</td>
+</tr>
+<tr>
+<td>at arm&#39;s length</td>
+<td>at a distance; avoiding closeness</td>
+</tr>
+<tr>
+<td>at a stone&#39;s throw</td>
+<td>very near</td>
+</tr>
+<tr>
+<td>at sixes and sevens</td>
+<td>in confusion, disorder</td>
+</tr>
+<tr>
+<td>bad blood</td>
+<td>ill feeling, enmity</td>
+</tr>
+<tr>
+<td>break the ice</td>
+<td>start a conversation in a tense or new situation</td>
+</tr>
+<tr>
+<td>burn the midnight oil</td>
+<td>work or study late at night</td>
+</tr>
+<tr>
+<td>by fits and starts</td>
+<td>irregularly</td>
+</tr>
+<tr>
+<td>call a spade a spade</td>
+<td>speak plainly</td>
+</tr>
+<tr>
+<td>crocodile tears</td>
+<td>false sorrow</td>
+</tr>
+<tr>
+<td>down to earth</td>
+<td>realistic, practical</td>
+</tr>
+<tr>
+<td>hit the nail on the head</td>
+<td>be exactly right</td>
+</tr>
+<tr>
+<td>in a nutshell</td>
+<td>in brief</td>
+</tr>
+<tr>
+<td>in black and white</td>
+<td>in writing</td>
+</tr>
+<tr>
+<td>keep one&#39;s fingers crossed</td>
+<td>hope for a good outcome</td>
+</tr>
+<tr>
+<td>let the cat out of the bag</td>
+<td>reveal a secret</td>
+</tr>
+<tr>
+<td>null and void</td>
+<td>invalid, having no legal force</td>
+</tr>
+<tr>
+<td>once in a blue moon</td>
+<td>very rarely</td>
+</tr>
+<tr>
+<td>a red-letter day</td>
+<td>a memorable, important day</td>
+</tr>
+<tr>
+<td>red tape</td>
+<td>excessive official formality</td>
+</tr>
+<tr>
+<td>to the backbone</td>
+<td>thoroughly, completely</td>
+</tr>
+<tr>
+<td>turn a deaf ear</td>
+<td>ignore</td>
+</tr>
+<tr>
+<td>under the weather</td>
+<td>slightly ill</td>
+</tr>
+<tr>
+<td>up and doing</td>
+<td>active, busy</td>
+</tr>
+<tr>
+<td>with a high hand</td>
+<td>arrogantly, oppressively</td>
+</tr>
+<tr>
+<td>a man of letters</td>
+<td>a scholar, literary person</td>
+</tr>
+<tr>
+<td>apple of one&#39;s eye</td>
+<td>very dear person</td>
+</tr>
+<tr>
+<td>the lion&#39;s share</td>
+<td>the largest part</td>
+</tr>
+<tr>
+<td>a wild-goose chase</td>
+<td>a useless search</td>
+</tr>
+<tr>
+<td>hush money</td>
+<td>bribe paid for silence</td>
+</tr>
+<tr>
+<td>in the same boat</td>
+<td>in the same difficult situation</td>
+</tr>
+<tr>
+<td>beat about the bush</td>
+<td>avoid the main point</td>
+</tr>
+<tr>
+<td>make both ends meet</td>
+<td>live within one&#39;s income</td>
+</tr>
+<tr>
+<td>a blessing in disguise</td>
+<td>something good that first seemed bad</td>
+</tr>
+</tbody></table></div>
+<p><strong>Phrasal verbs</strong> (verb + particle with a new meaning)</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Phrasal verb</th>
+<th>Meaning</th>
+<th>Phrasal verb</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>call off</td>
+<td>cancel</td>
+<td>put off</td>
+<td>postpone</td>
+</tr>
+<tr>
+<td>carry out</td>
+<td>perform, execute</td>
+<td>put up with</td>
+<td>tolerate</td>
+</tr>
+<tr>
+<td>look after</td>
+<td>take care of</td>
+<td>look into</td>
+<td>investigate</td>
+</tr>
+<tr>
+<td>look up to</td>
+<td>respect</td>
+<td>look down on</td>
+<td>despise</td>
+</tr>
+<tr>
+<td>give up</td>
+<td>quit</td>
+<td>give in</td>
+<td>surrender</td>
+</tr>
+<tr>
+<td>break down</td>
+<td>stop working; collapse</td>
+<td>break into</td>
+<td>enter by force</td>
+</tr>
+<tr>
+<td>bring up</td>
+<td>raise (a child); mention</td>
+<td>turn down</td>
+<td>reject</td>
+</tr>
+<tr>
+<td>set up</td>
+<td>establish</td>
+<td>come across</td>
+<td>find by chance</td>
+</tr>
+<tr>
+<td>run out of</td>
+<td>exhaust a supply</td>
+<td>make out</td>
+<td>understand</td>
+</tr>
+<tr>
+<td>take after</td>
+<td>resemble (a parent)</td>
+<td>take over</td>
+<td>assume control</td>
+</tr>
+<tr>
+<td>get over</td>
+<td>recover from</td>
+<td>go through</td>
+<td>examine; experience</td>
+</tr>
+<tr>
+<td>back up</td>
+<td>support; copy data</td>
+<td>write off</td>
+<td>cancel a bad debt</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="17-one-word-substitution" data-rank="3"><h2 id="17-one-word-substitution" data-label="17. One-Word Substitution">17. One-Word Substitution <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Description</th>
+<th>One word</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>One who cannot be corrected</td>
+<td><strong>incorrigible</strong></td>
+</tr>
+<tr>
+<td>A decision that cannot be taken back</td>
+<td><strong>irrevocable</strong></td>
+</tr>
+<tr>
+<td>That which cannot be read</td>
+<td><strong>illegible</strong></td>
+</tr>
+<tr>
+<td>That which cannot be avoided</td>
+<td><strong>inevitable</strong></td>
+</tr>
+<tr>
+<td>That which cannot be seen</td>
+<td><strong>invisible</strong></td>
+</tr>
+<tr>
+<td>That which cannot be believed</td>
+<td><strong>incredible</strong></td>
+</tr>
+<tr>
+<td>One who does not believe in God</td>
+<td><strong>atheist</strong></td>
+</tr>
+<tr>
+<td>One who believes in God</td>
+<td><strong>theist</strong></td>
+</tr>
+<tr>
+<td>A person who can speak many languages</td>
+<td><strong>polyglot</strong></td>
+</tr>
+<tr>
+<td>A speech made without preparation</td>
+<td><strong>extempore</strong></td>
+</tr>
+<tr>
+<td>One who lends money at very high interest</td>
+<td><strong>usurer</strong></td>
+</tr>
+<tr>
+<td>A place where money is coined</td>
+<td><strong>mint</strong></td>
+</tr>
+<tr>
+<td>A place where records are kept</td>
+<td><strong>archives</strong></td>
+</tr>
+<tr>
+<td>One who spends extravagantly</td>
+<td><strong>spendthrift</strong></td>
+</tr>
+<tr>
+<td>One who hoards money and lives poorly</td>
+<td><strong>miser</strong></td>
+</tr>
+<tr>
+<td>Government by the people</td>
+<td><strong>democracy</strong></td>
+</tr>
+<tr>
+<td>Government by a few</td>
+<td><strong>oligarchy</strong></td>
+</tr>
+<tr>
+<td>Government by officials</td>
+<td><strong>bureaucracy</strong></td>
+</tr>
+<tr>
+<td>Rule by one person with absolute power</td>
+<td><strong>autocracy</strong></td>
+</tr>
+<tr>
+<td>A list of items to be discussed at a meeting</td>
+<td><strong>agenda</strong></td>
+</tr>
+<tr>
+<td>The minimum number of members needed for a meeting</td>
+<td><strong>quorum</strong></td>
+</tr>
+<tr>
+<td>A handwritten book or document</td>
+<td><strong>manuscript</strong></td>
+</tr>
+<tr>
+<td>Life history written by oneself</td>
+<td><strong>autobiography</strong></td>
+</tr>
+<tr>
+<td>Life history written by someone else</td>
+<td><strong>biography</strong></td>
+</tr>
+<tr>
+<td>Medicine that kills germs</td>
+<td><strong>antiseptic</strong></td>
+</tr>
+<tr>
+<td>Fear of heights</td>
+<td><strong>acrophobia</strong></td>
+</tr>
+<tr>
+<td>Fear of closed spaces</td>
+<td><strong>claustrophobia</strong></td>
+</tr>
+<tr>
+<td>Fear of water</td>
+<td><strong>hydrophobia</strong></td>
+</tr>
+<tr>
+<td>One who is new to a profession</td>
+<td><strong>novice</strong></td>
+</tr>
+<tr>
+<td>One who retires from the world to live alone</td>
+<td><strong>hermit</strong></td>
+</tr>
+<tr>
+<td>A person who is present at an event and sees it</td>
+<td><strong>eyewitness</strong></td>
+</tr>
+<tr>
+<td>Killing of a king</td>
+<td><strong>regicide</strong></td>
+</tr>
+<tr>
+<td>Killing of a human being</td>
+<td><strong>homicide</strong></td>
+</tr>
+<tr>
+<td>A word that means the opposite</td>
+<td><strong>antonym</strong></td>
+</tr>
+<tr>
+<td>Words with the same sound but different meaning</td>
+<td><strong>homophones</strong></td>
+</tr>
+<tr>
+<td>Something no longer in use</td>
+<td><strong>obsolete</strong></td>
+</tr>
+<tr>
+<td>A person who works without pay</td>
+<td><strong>volunteer</strong></td>
+</tr>
+<tr>
+<td>One who knows everything</td>
+<td><strong>omniscient</strong></td>
+</tr>
+<tr>
+<td>One who is present everywhere</td>
+<td><strong>omnipresent</strong></td>
+</tr>
+<tr>
+<td>One who is all-powerful</td>
+<td><strong>omnipotent</strong></td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="18-spelling-and-confusable-words" data-rank="2"><h2 id="18-spelling-and-confusable-words" data-label="18. Spelling and Confusable Words">18. Spelling and Confusable Words <span class="badge imp">★★ Important</span></h2><p><strong>Frequently misspelt words (correct forms)</strong></p>
+<p>accommodation · achievement · acquaintance · adulteration · aggressive · apparent · beginning · believe · bureaucracy · business · calendar · colleague · commission · committee · conscience · conscious · convenience · definitely · embarrass · entrepreneur · environment · exaggerate · existence · foreign · government · grievance · guarantee · harass · independent · irrelevant · liaison · lieutenant · maintenance · millennium · miniature · mischievous · necessary · noticeable · occasion · occurrence · parliament · perseverance · possession · privilege · questionnaire · receive · recommend · rebellious · referred · rhythm · separate · sergeant · successful · surprise · threshold · tomorrow · twelfth · unnecessary · vacuum · Wednesday</p>
+<p><strong>Confusable words</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Pair</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>accept / except</td>
+<td>receive / excluding</td>
+</tr>
+<tr>
+<td>affect / effect</td>
+<td>influence (verb) / result (noun)</td>
+</tr>
+<tr>
+<td>advice / advise</td>
+<td>noun / verb</td>
+</tr>
+<tr>
+<td>principal / principle</td>
+<td>main; capital sum / rule, belief</td>
+</tr>
+<tr>
+<td>stationary / stationery</td>
+<td>not moving / writing materials</td>
+</tr>
+<tr>
+<td>complement / compliment</td>
+<td>completes / praise</td>
+</tr>
+<tr>
+<td>council / counsel</td>
+<td>group / advice</td>
+</tr>
+<tr>
+<td>eminent / imminent</td>
+<td>famous / about to happen</td>
+</tr>
+<tr>
+<td>loose / lose</td>
+<td>not tight / misplace</td>
+</tr>
+<tr>
+<td>personal / personnel</td>
+<td>private / staff</td>
+</tr>
+<tr>
+<td>economic / economical</td>
+<td>of the economy / thrifty</td>
+</tr>
+<tr>
+<td>historic / historical</td>
+<td>important in history / relating to history</td>
+</tr>
+<tr>
+<td>continual / continuous</td>
+<td>repeated with breaks / without a break</td>
+</tr>
+<tr>
+<td>ensure / insure</td>
+<td>make sure / buy insurance</td>
+</tr>
+<tr>
+<td>canvas / canvass</td>
+<td>cloth / seek votes</td>
+</tr>
+<tr>
+<td>lie / lay</td>
+<td>rest (no object; lay, lain) / put (lay, laid)</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="19-quick-revision-one-liners" data-rank="3"><h2 id="19-quick-revision-one-liners" data-label="19. Quick Revision One-Liners">19. Quick Revision One-Liners <span class="badge must">★★★ Must-know</span></h2><ol>
+<li><em>Each, every, either, neither, everyone, many a</em> → singular verb.</li>
+<li><em>As well as, along with, together with</em> → verb follows the first subject.</li>
+<li><em>Either…or / neither…nor</em> → verb follows the nearer subject.</li>
+<li><em>The number of</em> → singular; <em>a number of</em> → plural.</li>
+<li><em>Police, cattle, people</em> → plural; <em>news, furniture, information, advice</em> → singular.</li>
+<li>Finished past time → past simple, not present perfect.</li>
+<li><em>No sooner…than; hardly/scarcely…when</em>.</li>
+<li><em>If I were…; If I had known…; Had I known…</em> — no <em>would</em> in the if-clause.</li>
+<li><em>Senior/junior/prefer/superior/inferior</em> → <em>to</em>.</li>
+<li><em>Look forward to / be used to / object to</em> → -ing.</li>
+<li><em>Discuss, reach, resemble, enter (a place)</em> → no preposition.</li>
+<li><em>The same as</em>, <em>similar to</em>, <em>different from</em>.</li>
+<li><em>Despite</em> without <em>of</em>; <em>in spite of</em> with <em>of</em>.</li>
+<li><em>Although</em> never with <em>but</em>; <em>though…yet</em> is fine.</li>
+<li><em>Lest…should</em>, never <em>lest…not</em>.</li>
+<li><em>I am…, aren&#39;t I? Let&#39;s…, shall we? Nobody…, did they?</em></li>
+<li>Imperative passive: <em>Let it be done.</em></li>
+<li><em>Must</em> (obligation) → <em>had to</em> in indirect speech.</li>
+<li><em>An hour, an honest man, a university, a one-taka note</em> — sound, not letter.</li>
+<li><em>One of the + plural noun + singular verb</em>.</li>
+</ol>
+<hr>
+</section>
+<section class="sec" data-id="20-study-plan" data-rank="2"><h2 id="20-study-plan" data-label="20. Study Plan">20. Study Plan <span class="badge imp">★★ Important</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Day</th>
+<th>Focus</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>§2 subject–verb agreement + §6 common errors; do the practice MCQs on these topics</td>
+</tr>
+<tr>
+<td>2</td>
+<td>§3 tenses, §9 conditionals, §14 correlatives</td>
+</tr>
+<tr>
+<td>3</td>
+<td>§5 prepositions (learn the table as phrases) + §4 articles</td>
+</tr>
+<tr>
+<td>4</td>
+<td>§7 voice + §8 narration</td>
+</tr>
+<tr>
+<td>5</td>
+<td>§15–§17 vocabulary lists (synonyms, idioms, one-word) — revise them daily until the exam</td>
+</tr>
+<tr>
+<td>6</td>
+<td>§10–§13, §18; then take the timed English test</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="sources-and-further-reading" data-rank="0"><h2 id="sources-and-further-reading" data-label="Sources and Further Reading">Sources and Further Reading</h2><p><strong>Past Bangladesh Bank papers (for the topic list)</strong></p>
+<ul>
+<li>Satt Academy question bank — Bangladesh Bank English MCQ, 2022 and 2023: <a href="https://sattacademy.com/question-bank/bangladesh-bank/english/2022/mcq">https://sattacademy.com/question-bank/bangladesh-bank/english/2022/mcq</a> and <a href="https://sattacademy.com/question-bank/bangladesh-bank/english/2023/mcq">https://sattacademy.com/question-bank/bangladesh-bank/english/2023/mcq</a></li>
+<li>Satt Academy — Bangladesh Bank AD past papers (English): <a href="https://sattacademy.com/bangladesh-bank-assistant-director-2011/english/mcq-questions">https://sattacademy.com/bangladesh-bank-assistant-director-2011/english/mcq-questions</a></li>
+</ul>
+<p><strong>Grammar references (free online)</strong></p>
+<ul>
+<li>British Council LearnEnglish — Grammar (explanations with exercises, A1–C1): <a href="https://learnenglish.britishcouncil.org/grammar">https://learnenglish.britishcouncil.org/grammar</a></li>
+<li>Cambridge Dictionary — English Grammar Today: <a href="https://dictionary.cambridge.org/grammar/british-grammar/">https://dictionary.cambridge.org/grammar/british-grammar/</a></li>
+<li>Purdue OWL — Grammar and mechanics (subject–verb agreement, articles, prepositions): <a href="https://owl.purdue.edu/owl/general_writing/grammar/index.html">https://owl.purdue.edu/owl/general_writing/grammar/index.html</a></li>
+<li>Merriam-Webster and Oxford Learner&#39;s Dictionaries — meanings, idioms and example sentences: <a href="https://www.merriam-webster.com">https://www.merriam-webster.com</a> and <a href="https://www.oxfordlearnersdictionaries.com">https://www.oxfordlearnersdictionaries.com</a></li>
+</ul>
+<p><strong>Books commonly used for Bangladeshi job exams</strong></p>
+<ul>
+<li>Wren &amp; Martin, <em>High School English Grammar and Composition</em> — the standard reference for rules in §2–§14.</li>
+<li>Michael Swan, <em>Practical English Usage</em> (Oxford) — the best book for &quot;which is correct?&quot; questions.</li>
+<li>Any recent &quot;Bank job English&quot; guide (e.g. Professor&#39;s, MP3 or Oracle series) for past-paper practice — check answers against a dictionary, as these guides contain mistakes.</li>
+</ul>
+</section>
+<section class="sec" data-id="mcq-practice" data-rank="0"><h2 id="mcq-practice" data-label="MCQ practice">MCQ practice</h2>
+<p>30 multiple-choice questions on this chapter, grouped by topic. Tap an option to check it straight away; there is no timer and no negative marking here. For exam conditions (30 questions in 20 minutes, −0.25 per wrong answer), take the <a href="../mock-tests.html#cEN">timed test</a>.</p>
+<div class="mcq-bar" id="mcq-bar"><span id="mcq-score">0 answered</span><button class="btn" id="mcq-reset" type="button">Clear my answers</button></div><h3 id="mcq-agreement-number" data-label="Agreement &amp; number">Agreement &amp; number</h3><div class="mcq" data-a="0" data-n="1"><p class="mcq-q"><b>1.</b> Choose the correct sentence.</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Each of the officers has a laptop.</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Each of the officers have a laptop.</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Each of the officers are having a laptop.</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Each of the officer has a laptop.</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> Each is singular, and 'of the + plural noun' does not change that: Each … has.</p></div><div class="mcq" data-a="3" data-n="2"><p class="mcq-q"><b>2.</b> The manager, along with his staff, ___ present at the meeting.</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>have been</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>were</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>are</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>was</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> 'Along with' does not join subjects; the verb follows 'the manager'.</p></div><div class="mcq" data-a="1" data-n="3"><p class="mcq-q"><b>3.</b> Twenty miles ___ a long distance to walk.</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>are</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>is</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>have been</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>were</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> A distance taken as one amount takes a singular verb.</p></div><div class="mcq" data-a="2" data-n="4"><p class="mcq-q"><b>4.</b> Which word is plural?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>analysis</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>datum</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>phenomena</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>criterion</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> phenomenon → phenomena; datum → data; criterion → criteria; analysis → analyses.</p></div><div class="mcq" data-a="1" data-n="5"><p class="mcq-q"><b>5.</b> Neither the clerk nor the officers ___ late.</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>is</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>were</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>was</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>has been</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> With neither…nor the verb agrees with the nearer subject, 'officers'.</p></div><h3 id="mcq-tenses-conditionals" data-label="Tenses &amp; conditionals">Tenses &amp; conditionals</h3><div class="mcq" data-a="0" data-n="6"><p class="mcq-q"><b>6.</b> I ___ him yesterday at the branch.</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>saw</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>have seen</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>have been seeing</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>had seen</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> A finished past time (yesterday) needs the past simple.</p></div><div class="mcq" data-a="3" data-n="7"><p class="mcq-q"><b>7.</b> No sooner had the bell rung ___ the students left.</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>when</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>before</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>then</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>than</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> The fixed pair is no sooner … than (hardly/scarcely … when).</p></div><div class="mcq" data-a="3" data-n="8"><p class="mcq-q"><b>8.</b> Choose the correct form: '___ about the strike, I would have taken another route.'</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>If I would have known</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>If I knew</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>If I have known</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Had I known</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> Third conditional: If I had known = Had I known. Never 'would' in the if-clause.</p></div><div class="mcq" data-a="1" data-n="9"><p class="mcq-q"><b>9.</b> If I ___ you, I would accept the offer.</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>am</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>were</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>was being</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>had</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> Unreal present takes 'were' for all persons.</p></div><div class="mcq" data-a="2" data-n="10"><p class="mcq-q"><b>10.</b> It is high time we ___ the work.</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>have finished</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>finish</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>finished</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>will finish</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> It is (high) time + past simple.</p></div><h3 id="mcq-prepositions-articles" data-label="Prepositions &amp; articles">Prepositions &amp; articles</h3><div class="mcq" data-a="1" data-n="11"><p class="mcq-q"><b>11.</b> He is senior ___ me by three years.</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>from</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>to</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>over</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>than</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> senior/junior/superior/inferior/prior take 'to'.</p></div><div class="mcq" data-a="1" data-n="12"><p class="mcq-q"><b>12.</b> He agreed ___ my proposal.</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>with</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>to</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>for</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>at</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> agree to a proposal; agree with a person; agree on a point.</p></div><div class="mcq" data-a="3" data-n="13"><p class="mcq-q"><b>13.</b> We must not approve ___ such conduct.</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>with</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>to</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>for</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>of</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> approve of something.</p></div><div class="mcq" data-a="2" data-n="14"><p class="mcq-q"><b>14.</b> She is ___ honest officer.</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>no article</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>the</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>an</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>a</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> 'Honest' begins with a vowel sound (silent h).</p></div><div class="mcq" data-a="0" data-n="15"><p class="mcq-q"><b>15.</b> Let us ___ the matter.</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>discuss</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>discuss over</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>discuss about</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>discuss on</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> 'Discuss' takes a direct object, no preposition.</p></div><h3 id="mcq-voice-narration" data-label="Voice &amp; narration">Voice &amp; narration</h3><div class="mcq" data-a="2" data-n="16"><p class="mcq-q"><b>16.</b> The passive of 'We teach him a lesson' is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>He was taught a lesson by us.</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>He has been taught a lesson by us.</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>He is taught a lesson by us.</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>He is being taught a lesson by us.</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> Present simple active → is/am/are + V3.</p></div><div class="mcq" data-a="3" data-n="17"><p class="mcq-q"><b>17.</b> The passive of 'Open the door' is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>The door be opened.</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>The door was opened.</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>The door is opened.</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Let the door be opened.</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> Imperative → Let + object + be + V3.</p></div><div class="mcq" data-a="3" data-n="18"><p class="mcq-q"><b>18.</b> Indirect speech: Rahim said, &quot;I must post the letter.&quot;</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Rahim said that I had to post the letter.</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Rahim said that he must posted the letter.</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Rahim says that he must post the letter.</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Rahim said that he had to post the letter.</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> Must (obligation) → had to; I → he.</p></div><div class="mcq" data-a="3" data-n="19"><p class="mcq-q"><b>19.</b> Indirect speech: She said to me, &quot;Where do you live?&quot;</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>She said me where I lived.</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>She asked me where did I live.</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>She asked me where I live.</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>She asked me where I lived.</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> Question → statement order; present → past.</p></div><div class="mcq" data-a="3" data-n="20"><p class="mcq-q"><b>20.</b> Indirect speech: He said, &quot;Let us go.&quot;</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>He said let us go.</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>He ordered them to go.</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>He told that we go.</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>He proposed that they should go.</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> 'Let us' as a suggestion → proposed/suggested that they should.</p></div><h3 id="mcq-vocabulary" data-label="Vocabulary">Vocabulary</h3><div class="mcq" data-a="2" data-n="21"><p class="mcq-q"><b>21.</b> Synonym of 'FRUGAL':</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Generous</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Rich</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Thrifty</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Wasteful</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> Frugal = careful with money.</p></div><div class="mcq" data-a="0" data-n="22"><p class="mcq-q"><b>22.</b> Antonym of 'OBSOLETE':</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Modern</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Useless</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Outdated</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Ancient</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> Obsolete = no longer in use; opposite = modern/current.</p></div><div class="mcq" data-a="0" data-n="23"><p class="mcq-q"><b>23.</b> Synonym of 'METICULOUS':</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Very careful and precise</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Quick</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Careless</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Lazy</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> Meticulous = showing great attention to detail.</p></div><div class="mcq" data-a="0" data-n="24"><p class="mcq-q"><b>24.</b> Doctor : Hospital :: Teacher : ?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>School</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Book</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Class test</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Student</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> Relation: works in.</p></div><div class="mcq" data-a="1" data-n="25"><p class="mcq-q"><b>25.</b> Antonym of 'ZENITH':</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Peak</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Nadir</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Summit</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Apex</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> Zenith = highest point; nadir = lowest point.</p></div><h3 id="mcq-idioms-one-word" data-label="Idioms &amp; one-word">Idioms &amp; one-word</h3><div class="mcq" data-a="2" data-n="26"><p class="mcq-q"><b>26.</b> 'Down to earth' means:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Fallen</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Close to nature</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Realistic and practical</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Soft-hearted</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> A down-to-earth person is sensible and practical.</p></div><div class="mcq" data-a="0" data-n="27"><p class="mcq-q"><b>27.</b> 'At arm's length' means:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>At a distance</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Holding hands</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Very near</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>In danger</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> To keep someone at arm's length = avoid being close to them.</p></div><div class="mcq" data-a="0" data-n="28"><p class="mcq-q"><b>28.</b> One who cannot be corrected:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Incorrigible</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Infallible</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Incurable</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Invulnerable</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> Incorrigible; invulnerable = cannot be harmed; infallible = never wrong.</p></div><div class="mcq" data-a="1" data-n="29"><p class="mcq-q"><b>29.</b> A decision that cannot be taken back:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Final draft</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Irrevocable</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Rigid</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Irreversible order</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> Irrevocable = cannot be revoked.</p></div><h3 id="mcq-spelling-errors" data-label="Spelling &amp; errors">Spelling &amp; errors</h3><div class="mcq" data-a="1" data-n="30"><p class="mcq-q"><b>30.</b> Choose the correct spelling.</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Rebelious</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Rebellious</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Rebellous</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Rebelleous</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> Double l: rebellious.</p></div></section>
+
+    <nav class="pager" aria-label="Other chapters"><a class="prev" href="cyber-security.html"><small>← Chapter 17</small>Cyber Security</a></nav>
+  </main>
+</div>
+<button class="totop" id="totop" aria-label="Back to top" hidden>↑</button>
+
+<script>
+(function () {
+  const KEY = "bbad-ch-EN";
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const secs = [...document.querySelectorAll(".sec")];
+  const links = new Map([...document.querySelectorAll(".toc a")].map(a => [a.getAttribute("href").slice(1), a]));
+  const note = document.getElementById("filter-note");
+
+  // Keep sticky offsets equal to the real header height (it wraps to two rows on phones)
+  const header = document.querySelector(".bar");
+  function setBarH() { document.documentElement.style.setProperty("--bar-h", header.offsetHeight + "px"); }
+  setBarH(); window.addEventListener("resize", setBarH);
+
+  // Priority filter
+  function applyFilter(f) {
+    let shown = 0;
+    secs.forEach(s => { const r = +s.dataset.rank; const hide = r > 0 && r < f; s.hidden = hide; if (!hide) shown++;
+      const a = links.get(s.dataset.id); if (a) a.closest("li").classList.toggle("hide", hide); });
+    document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.f === f)));
+    note.hidden = f === 1;
+    note.textContent = f === 3 ? "Showing only ★★★ Must-know sections. Badges on individual questions inside a section are not filtered." :
+      "Showing ★★★ and ★★ sections; ★ Optional sections are hidden.";
+    const st = store.get(KEY) || {}; st.f = f; store.set(KEY, st);
+  }
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => applyFilter(+b.dataset.f)));
+
+  // Contents drawer (phones)
+  const toc = document.getElementById("toc"), scrim = document.getElementById("scrim"), tb = document.getElementById("tocbtn");
+  const layout = document.querySelector(".layout");
+  const narrow = window.matchMedia("(max-width: 980px)");
+  function drawer(open) { toc.classList.toggle("open", open); scrim.classList.toggle("open", open); document.body.classList.toggle("drawer-open", open); tb.setAttribute("aria-expanded", String(open)); }
+  function rail(show) { layout.classList.toggle("toc-off", !show); tb.setAttribute("aria-expanded", String(show)); store.set("bbad-toc-rail", show); }
+  tb.addEventListener("click", () => { if (narrow.matches) drawer(!toc.classList.contains("open")); else rail(layout.classList.contains("toc-off")); });
+  narrow.addEventListener("change", () => { drawer(false); tb.setAttribute("aria-expanded", String(!narrow.matches && !layout.classList.contains("toc-off"))); });
+  { const show = store.get("bbad-toc-rail"); if (show === false) layout.classList.add("toc-off"); tb.setAttribute("aria-expanded", String(!narrow.matches && show !== false)); }
+
+  // Collapsible sub-topics in the contents
+  function setGroup(btn, open) { btn.setAttribute("aria-expanded", String(open)); document.getElementById(btn.getAttribute("aria-controls")).hidden = !open; btn.setAttribute("aria-label", open ? "Hide sub-topics" : "Show sub-topics"); }
+  const twists = [...toc.querySelectorAll(".tw")];
+  twists.forEach(b => b.addEventListener("click", () => setGroup(b, b.getAttribute("aria-expanded") !== "true")));
+  document.getElementById("exp-all").addEventListener("click", () => twists.forEach(b => setGroup(b, true)));
+  document.getElementById("col-all").addEventListener("click", () => twists.forEach(b => setGroup(b, false)));
+  function revealInToc(a) { const sub = a.closest(".sub"); if (sub && sub.hidden) { const b = toc.querySelector(`.tw[aria-controls="${sub.id}"]`); if (b) setGroup(b, true); } }
+
+  const totop = document.getElementById("totop");
+  totop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+  scrim.addEventListener("click", () => drawer(false));
+  toc.addEventListener("click", e => { if (e.target.closest("a")) drawer(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") drawer(false); });
+
+  // Scroll spy, progress bar, remembered position
+  const heads = secs.map(s => s.querySelector("h2,h3,h4")).filter(Boolean);
+  const bar = document.getElementById("progress");
+  let current = null, saveT = null;
+  function onScroll() {
+    const y = window.scrollY, h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (h > 0 ? Math.min(100, y / h * 100) : 0) + "%";
+    totop.hidden = y < 800;
+    let cur = null;
+    for (const el of heads) { if (el.offsetParent === null) continue; if (el.getBoundingClientRect().top < 120) cur = el; else break; }
+    if (cur !== current) {
+      if (current && links.get(current.id)) links.get(current.id).classList.remove("on");
+      current = cur;
+      if (cur && links.get(cur.id)) { const a = links.get(cur.id); a.classList.add("on"); revealInToc(a); if (!narrow.matches && !layout.classList.contains("toc-off")) { const tr = toc.getBoundingClientRect(), ar = a.getBoundingClientRect(); if (ar.top < tr.top || ar.bottom > tr.bottom) toc.scrollTop += ar.top - tr.top - tr.height / 3; } }
+      clearTimeout(saveT);
+      saveT = setTimeout(() => { if (current) { const st = store.get(KEY) || {}; st.at = current.id; st.t = Date.now(); st.label = current.dataset.label || current.textContent; store.set(KEY, st); } }, 800);
+    }
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  const st = store.get(KEY) || {};
+  applyFilter(st.f || 1);
+  if (st.at && document.getElementById(st.at)) {
+    const r = document.getElementById("resume");
+    document.getElementById("resume-text").textContent = "You were last reading: " + st.label;
+    r.classList.add("show");
+    document.getElementById("resume-go").addEventListener("click", () => { const el = document.getElementById(st.at); const s = el.closest(".sec"); if (s && s.hidden) applyFilter(1); el.scrollIntoView(); r.classList.remove("show"); });
+  }
+
+  // MCQ practice: instant checking, answers remembered per chapter
+  const PKEY = KEY + "-mcq";
+  const mcqs = [...document.querySelectorAll(".mcq")];
+  if (mcqs.length) {
+    const saved = store.get(PKEY) || {};
+    const scoreEl = document.getElementById("mcq-score");
+    function showScore() { const done = Object.keys(saved).length; const right = mcqs.filter(m => saved[m.dataset.n] === +m.dataset.a).length;
+      scoreEl.textContent = done ? `${right} correct out of ${done} answered (of ${mcqs.length})` : `${mcqs.length} questions · none answered yet`; }
+    function mark(m, pick) {
+      const a = +m.dataset.a;
+      m.querySelectorAll(".mcq-o").forEach(b => { const i = +b.dataset.i; b.disabled = true; b.classList.toggle("right", i === a); b.classList.toggle("wrong", i === pick && pick !== a); });
+      m.querySelector(".mcq-e").hidden = false;
+    }
+    function clear(m) { m.querySelectorAll(".mcq-o").forEach(b => { b.disabled = false; b.classList.remove("right", "wrong"); }); m.querySelector(".mcq-e").hidden = true; }
+    mcqs.forEach(m => {
+      if (saved[m.dataset.n] !== undefined) mark(m, saved[m.dataset.n]);
+      m.querySelectorAll(".mcq-o").forEach(b => b.addEventListener("click", () => { const pick = +b.dataset.i; saved[m.dataset.n] = pick; store.set(PKEY, saved); mark(m, pick); showScore(); }));
+    });
+    document.getElementById("mcq-reset").addEventListener("click", () => { for (const k in saved) delete saved[k]; store.set(PKEY, saved); mcqs.forEach(clear); showScore(); });
+    showScore();
+  }
+  onScroll();
+})();
+</script>
+
+</body>
+</html>
