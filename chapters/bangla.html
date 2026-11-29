@@ -1,0 +1,1534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bangla Study Notes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Bengali:wght@400;600&display=swap">
+<style>
+html, body { margin: 0; } [hidden] { display: none !important; } html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Layout: a study-book reader. Sticky bar, contents rail on wide screens (drawer on phones), one readable column. */
+:root {
+  --paper: #fbfcfb; --sheet: #ffffff; --ink: #18211d; --muted: #5a6761; --rule: #d9e1dc; --soft: #eef3f0;
+  --accent: #0b6b4f; --accent-soft: #dcefe7;
+  --must: #b4232c; --must-soft: #fbe4e5; --imp: #9a5b00; --imp-soft: #fbedd4; --opt: #5a6761; --opt-soft: #eceff0;
+  --code-bg: #f2f5f3; --mark: #fff2a8;
+  --f-body: "IBM Plex Sans", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-head: "IBM Plex Sans Condensed", "IBM Plex Sans", "Noto Sans Bengali", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px) + 10px); }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.62; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--sheet); }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--sheet); border-bottom: 1px solid var(--rule);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px; }
+.bar-in { max-width: 1240px; margin: 0 auto; display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
+.bar .crumb { font-family: var(--f-head); font-weight: 600; font-size: 15px; letter-spacing: .01em; flex: 1 1 200px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .crumb small { color: var(--muted); font-weight: 500; margin-right: 6px; letter-spacing: .06em; text-transform: uppercase; font-size: 11.5px; }
+.btn { font: 600 13px var(--f-body); border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 6px; padding: 6px 11px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.seg button { font: 600 12.5px var(--f-body); border: 0; background: transparent; color: var(--muted); padding: 6px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.progress { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--accent); width: 0; }
+
+.layout { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 80px; }
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 70px); align-self: start; max-height: calc(100vh - 90px); overflow: auto; font-size: 13.5px; line-height: 1.4; padding-right: 6px; }
+.toc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.toc h2 { font: 600 11.5px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; flex: 1; }
+.linkbtn { font: 600 12px var(--f-body); color: var(--accent); background: none; border: 0; padding: 4px 2px; cursor: pointer; }
+.linkbtn:hover { text-decoration: underline; }
+.gh { display: flex; align-items: flex-start; }
+.gh a { flex: 1; min-width: 0; }
+.tw, .tw-gap { flex: none; width: 24px; height: 26px; }
+.tw { border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 5px; display: grid; place-items: center; padding: 0; }
+.tw:hover { background: var(--soft); color: var(--ink); }
+.tw svg { width: 10px; height: 10px; transition: transform .15s ease; }
+.tw[aria-expanded="true"] svg { transform: rotate(90deg); }
+.layout.toc-off { grid-template-columns: minmax(0, 1fr); }
+.layout.toc-off .toc { display: none; }
+.layout.toc-off main { margin: 0 auto; }
+.totop { position: fixed; z-index: 15; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,.12); display: grid; place-items: center; font-size: 18px; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; }
+.toc a { display: flex; gap: 6px; align-items: baseline; text-decoration: none; color: var(--ink); padding: 4px 8px; border-radius: 5px; border-left: 2px solid transparent; }
+.toc a:hover { background: var(--soft); }
+.toc a.on { background: var(--accent-soft); border-left-color: var(--accent); }
+.toc .l3 a { padding-left: 32px; color: var(--muted); font-size: 12.5px; }
+.toc .l3.top a { padding-left: 8px; }
+.toc .sub { margin: 1px 0 4px; }
+.toc .l3 a.on { color: var(--ink); }
+.toc .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; transform: translateY(-1px); }
+.dot.must { background: var(--must); } .dot.imp { background: var(--imp); } .dot.opt { background: var(--opt); opacity: .6; }
+.toc li.hide { display: none; }
+
+main { min-width: 0; max-width: 78ch; }
+.hero { border-bottom: 1px solid var(--rule); padding-bottom: 20px; margin-bottom: 8px; }
+.hero .eyebrow { font: 600 12px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.hero h1 { font-family: var(--f-head); font-weight: 700; font-size: clamp(30px, 5vw, 44px); line-height: 1.08; margin: 6px 0 14px; text-wrap: balance; }
+.hero .stats { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hero .stats b { color: var(--ink); }
+.resume { margin-top: 14px; display: none; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; background: var(--soft); border-radius: 8px; padding: 10px 12px; }
+.resume.show { display: flex; }
+
+.sec[hidden] { display: none !important; }
+.prose h2, .prose h3, .prose h4 { font-family: var(--f-head); line-height: 1.2; text-wrap: balance; }
+.prose h2 { font-size: 27px; font-weight: 700; margin: 52px 0 14px; padding-top: 18px; border-top: 2px solid var(--ink); }
+.prose h3 { font-size: 21px; font-weight: 600; margin: 36px 0 10px; }
+.prose h4 { font-size: 17.5px; font-weight: 600; margin: 26px 0 8px; }
+.prose p, .prose li { max-width: 72ch; }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose li + li { margin-top: 3px; }
+.prose blockquote { margin: 18px 0; padding: 12px 16px; background: var(--soft); border-radius: 8px; color: var(--ink); }
+.prose blockquote p { margin: 6px 0; }
+.prose hr { border: 0; border-top: 1px solid var(--rule); margin: 30px 0; }
+.prose code { font-family: var(--f-mono); font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.prose pre { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+.prose pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.tbl { overflow-x: auto; margin: 16px 0; border: 1px solid var(--rule); border-radius: 8px; }
+.prose table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+.prose th { background: var(--soft); font-weight: 600; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose td { font-variant-numeric: tabular-nums; }
+
+.badge { display: inline-block; font: 600 11.5px/1.5 var(--f-body); letter-spacing: .02em; padding: 1px 8px; border-radius: 99px; vertical-align: 3px; white-space: nowrap; margin-left: 4px; }
+p > .badge:first-child, li > .badge:first-child { margin-left: 0; margin-right: 4px; vertical-align: 1px; }
+.badge.must { color: var(--must); background: var(--must-soft); }
+.badge.imp { color: var(--imp); background: var(--imp-soft); }
+.badge.opt { color: var(--opt); background: var(--opt-soft); }
+.mcq { border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; margin: 12px 0; background: var(--sheet); }
+.mcq-q { margin: 0 0 10px; }
+.mcq-opts { display: grid; gap: 6px; }
+.mcq-o { display: flex; gap: 10px; align-items: baseline; text-align: left; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+.mcq-o:hover { border-color: var(--accent); }
+.mcq-o:disabled { cursor: default; }
+.mcq-l { font: 600 12px var(--f-mono); width: 22px; height: 22px; flex: none; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 50%; }
+.mcq-o.right { border-color: var(--accent); background: var(--accent-soft); }
+.mcq-o.right .mcq-l { background: var(--accent); color: var(--sheet); border-color: var(--accent); }
+.mcq-o.wrong { border-color: var(--must); background: var(--must-soft); }
+.mcq-o.wrong .mcq-l { background: var(--must); color: var(--sheet); border-color: var(--must); }
+.mcq-e { margin: 10px 0 0; font-size: 14.5px; color: var(--muted); }
+.mcq-e b { color: var(--ink); }
+.mcq-bar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px)); z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--soft); border-radius: 8px; padding: 8px 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.filter-note { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+.homelink { font: 600 13px var(--f-body); color: var(--accent); text-decoration: none; padding: 6px 4px; white-space: nowrap; }
+.homelink:hover { text-decoration: underline; }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.pager a { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 8px; text-decoration: none; color: var(--ink); min-width: 0; }
+.pager a:hover { border-color: var(--accent); }
+.pager small { color: var(--muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.pager .next { text-align: right; grid-column: 2; }
+body.drawer-open { overflow: hidden; }
+@media (max-width: 600px) { .pager { grid-template-columns: 1fr; } .pager .next { grid-column: 1; } }
+.tocbtn { display: inline-flex; align-items: center; gap: 6px; }
+.tocbtn svg { width: 14px; height: 14px; }
+.scrim { display: none; }
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 20px 70px; }
+  .layout.toc-off .toc { display: block; }
+  .toc a { padding-block: 7px; }
+  .toc { position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: min(86vw, 340px); align-self: stretch; height: 100vh; height: 100dvh; max-height: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--sheet); border-right: 1px solid var(--rule);
+    padding: calc(env(safe-area-inset-top, 0px) + 16px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px) max(14px, env(safe-area-inset-left, 0px)); transform: translateX(-105%); transition: transform .2s ease; }
+  .toc.open { transform: none; box-shadow: 0 0 40px rgba(0,0,0,.25); }
+  .scrim.open { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.35); }
+  .prose h2 { font-size: 23px; } .prose h3 { font-size: 19px; }
+  body { font-size: 15.5px; }
+}
+@media (max-width: 600px) {
+  .bar { padding-block: 8px; }
+  .bar-in { gap: 8px; }
+  .bar .crumb { flex: 1 1 0; font-size: 14px; }
+  .seg { order: 3; width: 100%; }
+  .seg button { flex: 1; padding: 8px 4px; font-size: 12.5px; }
+  .layout { padding-block: 16px 90px; }
+  .hero h1 { font-size: 28px; }
+  .hero .stats { font-size: 12.5px; gap: 4px 12px; }
+  .prose h2 { font-size: 21px; margin-top: 40px; }
+  .prose h3 { font-size: 18px; margin-top: 28px; }
+  .prose h4 { font-size: 16px; }
+  .prose ul, .prose ol { padding-left: 1.15em; }
+  .prose blockquote { padding: 10px 12px; }
+  .prose pre { font-size: 12.5px; padding: 10px; margin-inline: -4px; }
+  .prose table { font-size: 13px; }
+  .prose th, .prose td { padding: 6px 8px; }
+  .badge { font-size: 11px; padding: 1px 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .toc, .tw svg { transition: none; } html { scroll-behavior: auto; } }
+</style>
+
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="homelink" href="../index.html" title="Back to the home page">← Home</a><button class="btn tocbtn" id="tocbtn" aria-controls="toc" aria-expanded="false" title="Show or hide the contents"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 3.5h10M2 7h10M2 10.5h10" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>Contents</button>
+    <div class="crumb"><small>বাংলা</small>বাংলা ব্যাকরণ ও সাহিত্য</div>
+    <div class="seg" role="group" aria-label="Show sections by priority">
+      <button id="f3" data-f="3" aria-pressed="false">★★★ only</button>
+      <button id="f2" data-f="2" aria-pressed="false">★★★ + ★★</button>
+      <button id="f1" data-f="1" aria-pressed="true">All</button>
+    </div>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+  <nav class="toc" id="toc" aria-label="Chapter contents">
+    <div class="toc-head"><h2>Contents</h2><button class="linkbtn" id="exp-all">Expand all</button><button class="linkbtn" id="col-all">Collapse all</button></div>
+    <ol><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg1" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#কীভাবে-পড়বেন"><span class="dot" style="background:transparent"></span><span>কীভাবে পড়বেন</span></a></div><ol class="sub" id="tg1" hidden><li class="l3"><a href="#priority-badges"><span class="dot" style="background:transparent"></span><span>Priority badges</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#১-বাংলা-ভাষা-ও-ব্যাকরণ-মৌলিক-তথ্য"><span class="dot must"></span><span>১. বাংলা ভাষা ও ব্যাকরণ: মৌলিক তথ্য</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#২-ধ্বনি-ও-বর্ণ"><span class="dot imp"></span><span>২. ধ্বনি ও বর্ণ</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#৩-ধ্বনি-পরিবর্তন"><span class="dot imp"></span><span>৩. ধ্বনি পরিবর্তন</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg5" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#৪-সন্ধি"><span class="dot must"></span><span>৪. সন্ধি</span></a></div><ol class="sub" id="tg5" hidden><li class="l3"><a href="#৪-১-স্বরসন্ধি"><span class="dot" style="background:transparent"></span><span>৪.১ স্বরসন্ধি</span></a></li><li class="l3"><a href="#৪-২-ব্যঞ্জনসন্ধি"><span class="dot" style="background:transparent"></span><span>৪.২ ব্যঞ্জনসন্ধি</span></a></li><li class="l3"><a href="#৪-৩-বিসর্গসন্ধি"><span class="dot" style="background:transparent"></span><span>৪.৩ বিসর্গসন্ধি</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#৫-সমাস"><span class="dot must"></span><span>৫. সমাস</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#৬-কারক-ও-বিভক্তি"><span class="dot must"></span><span>৬. কারক ও বিভক্তি</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#৭-উপসর্গ-ও-শব্দের-শ্রেণি"><span class="dot imp"></span><span>৭. উপসর্গ ও শব্দের শ্রেণি</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#৮-সাধু-ও-চলিত-রীতি"><span class="dot imp"></span><span>৮. সাধু ও চলিত রীতি</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#৯-শুদ্ধ-বানান-ও-বাক্যশুদ্ধি"><span class="dot must"></span><span>৯. শুদ্ধ বানান ও বাক্যশুদ্ধি</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#১০-সমার্থক-শব্দ-প্রতিশব্দ"><span class="dot must"></span><span>১০. সমার্থক শব্দ (প্রতিশব্দ)</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#১১-বিপরীত-শব্দ"><span class="dot must"></span><span>১১. বিপরীত শব্দ</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#১২-বাগধারা"><span class="dot must"></span><span>১২. বাগধারা</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#১৩-এক-কথায়-প্রকাশ-বাক্য-সংকোচন"><span class="dot must"></span><span>১৩. এক কথায় প্রকাশ (বাক্য সংকোচন)</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#১৪-শব্দের-বিশিষ্ট-অর্থ-ও-প্রয়োগ"><span class="dot imp"></span><span>১৪. শব্দের বিশিষ্ট অর্থ ও প্রয়োগ</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg16" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#১৫-বাংলা-সাহিত্য-গুরুত্বপূর্ণ-তথ্য"><span class="dot must"></span><span>১৫. বাংলা সাহিত্য: গুরুত্বপূর্ণ তথ্য</span></a></div><ol class="sub" id="tg16" hidden><li class="l3"><a href="#১৫-১-প্রাচীন-ও-মধ্যযুগ"><span class="dot" style="background:transparent"></span><span>১৫.১ প্রাচীন ও মধ্যযুগ</span></a></li><li class="l3"><a href="#১৫-২-আধুনিক-যুগ-প্রথম-ও-উপাধি"><span class="dot" style="background:transparent"></span><span>১৫.২ আধুনিক যুগ — &quot;প্রথম&quot; ও উপাধি</span></a></li><li class="l3"><a href="#১৫-৩-ভাষা-আন্দোলনভিত্তিক-সাহিত্য"><span class="dot" style="background:transparent"></span><span>১৫.৩ ভাষা আন্দোলনভিত্তিক সাহিত্য</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#১৬-এক-নজরে-মনে-রাখুন"><span class="dot must"></span><span>১৬. এক নজরে মনে রাখুন</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#১৭-পড়ার-পরিকল্পনা"><span class="dot imp"></span><span>১৭. পড়ার পরিকল্পনা</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#sources-and-further-reading-তথ্যসূত্র"><span class="dot" style="background:transparent"></span><span>Sources and Further Reading / তথ্যসূত্র</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg20" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#mcq-practice"><span class="dot" style="background:transparent"></span><span>MCQ practice (30)</span></a></div><ol class="sub" id="tg20" hidden><li class="l3"><a href="#mcq-ভাষা-ও-ধ্বনি"><span class="dot" style="background:transparent"></span><span>ভাষা ও ধ্বনি</span></a></li><li class="l3"><a href="#mcq-সন্ধি-ও-সমাস"><span class="dot" style="background:transparent"></span><span>সন্ধি ও সমাস</span></a></li><li class="l3"><a href="#mcq-কারক-উপসর্গ-ও-শব্দ"><span class="dot" style="background:transparent"></span><span>কারক, উপসর্গ ও শব্দ</span></a></li><li class="l3"><a href="#mcq-বানান-ও-শব্দার্থ"><span class="dot" style="background:transparent"></span><span>বানান ও শব্দার্থ</span></a></li><li class="l3"><a href="#mcq-বাগধারা-ও-এক-কথায়"><span class="dot" style="background:transparent"></span><span>বাগধারা ও এক কথায়</span></a></li><li class="l3"><a href="#mcq-সাহিত্য"><span class="dot" style="background:transparent"></span><span>সাহিত্য</span></a></li></ol></li></ol>
+  </nav>
+  <main class="prose" id="main">
+    <div class="hero">
+      <div class="eyebrow">Bangladesh Bank AD (ICT) · Study book</div>
+      <h1>বাংলা ভাষা, ব্যাকরণ ও সাহিত্য</h1>
+      <div class="stats"><span><b>26</b> sections</span><span><b>11</b> ★★★ Must-know</span><span><b>6</b> ★★ Important</span><span><b>0</b> ★ Optional</span><span>about <b>20</b> min to read</span></div>
+      <div class="resume" id="resume"><span id="resume-text"></span><button class="btn" id="resume-go">Continue</button></div>
+      <p class="filter-note" id="filter-note" hidden></p>
+    </div>
+    <section class="sec" data-id="intro" data-rank="0"><blockquote>
+<p><strong>Bangladesh Bank AD (ICT) — Study Book · বাংলা অংশ</strong></p>
+<p>প্রিলিমিনারি MCQ-তে বাংলা থেকে সাধারণত ১০–২৫ নম্বরের প্রশ্ন আসে (বিজ্ঞপ্তিভেদে আলাদা)। এই অধ্যায় শুধু MCQ-এর জন্য; লিখিত পরীক্ষার রচনা, অনুবাদ ইত্যাদি এখানে নেই।</p>
+<p>বিষয়গুলো বেছে নেওয়া হয়েছে বাংলাদেশ ব্যাংকের সাম্প্রতিক প্রশ্ন দেখে। ২০২২ ও ২০২৩ সালের প্রশ্নে এসেছিল: বাগধারা, ভাষার ইতিহাস, ব্যাকরণের আলোচ্য বিষয়, মৌলিক স্বর ও মহাপ্রাণ ধ্বনি, স্বরভক্তি, সন্ধি (বিসর্গ), সমাস (নিত্য সমাস), কারক (করণ, সম্প্রদান), উপসর্গ, সাধু-চলিত, বানান, সমার্থক ও বিপরীত শব্দ, এক কথায় প্রকাশ, শব্দের বিশিষ্ট অর্থ, এবং সাহিত্য (শরৎচন্দ্র, দীনেশচন্দ্র সেন, প্রমথ চৌধুরী, শনিবারের চিঠি, ভাষা আন্দোলনের সাহিত্য, প্রথম উপন্যাস)।</p>
+<p>প্রতিটি অংশে <strong>priority badge</strong> দেওয়া আছে। ব্যাকরণের নিয়ম বাংলা একাডেমির <em>প্রমিত বাংলা ব্যাকরণ</em> ও নবম-দশম শ্রেণির বোর্ড বই অনুসারে।</p>
+</blockquote>
+<hr>
+</section>
+<section class="sec" data-id="কীভাবে-পড়বেন" data-rank="0"><h2 id="কীভাবে-পড়বেন" data-label="কীভাবে পড়বেন">কীভাবে পড়বেন</h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>প্রশ্নের ধরন</th>
+<th>কত ঘন ঘন আসে</th>
+<th>কোথায়</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>বাগধারার অর্থ</td>
+<td>প্রায় প্রতিবার</td>
+<td>§১২</td>
+</tr>
+<tr>
+<td>সন্ধি বিচ্ছেদ / সমাস নির্ণয়</td>
+<td>প্রায় প্রতিবার</td>
+<td>§৪, §৫</td>
+</tr>
+<tr>
+<td>শুদ্ধ বানান</td>
+<td>প্রায় প্রতিবার</td>
+<td>§৯</td>
+</tr>
+<tr>
+<td>সমার্থক / বিপরীত শব্দ</td>
+<td>প্রায়ই</td>
+<td>§১০, §১১</td>
+</tr>
+<tr>
+<td>এক কথায় প্রকাশ</td>
+<td>প্রায়ই</td>
+<td>§১৩</td>
+</tr>
+<tr>
+<td>কারক ও বিভক্তি</td>
+<td>প্রায়ই</td>
+<td>§৬</td>
+</tr>
+<tr>
+<td>সাহিত্য: লেখক–গ্রন্থ, প্রথম/শ্রেষ্ঠ</td>
+<td>প্রায়ই</td>
+<td>§১৫</td>
+</tr>
+<tr>
+<td>ধ্বনি, ধ্বনি পরিবর্তন, উপসর্গ, সাধু-চলিত</td>
+<td>মাঝে মাঝে</td>
+<td>§২, §৩, §৭, §৮</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="priority-badges" data-rank="0"><h3 id="priority-badges" data-label="Priority badges">Priority badges</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Badge</th>
+<th>অর্থ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong><span class="badge must">★★★ Must-know</span></strong></td>
+<td>প্রায় সব পরীক্ষায় আসে; তালিকা মুখস্থ করুন</td>
+</tr>
+<tr>
+<td><strong><span class="badge imp">★★ Important</span></strong></td>
+<td>নিয়মিত আসে; মূল নিয়ম ও একটি উদাহরণ জানুন</td>
+</tr>
+<tr>
+<td><strong><span class="badge opt">★ Optional</span></strong></td>
+<td>কম আসে; সময় থাকলে একবার পড়ুন</td>
+</tr>
+</tbody></table></div>
+<p><strong>MCQ কৌশল:</strong> বাংলার বেশিরভাগ প্রশ্ন মুখস্থনির্ভর, যুক্তি দিয়ে বের করা কঠিন। অন্তত দুটি অপশন বাদ দিতে না পারলে উত্তর না দেওয়াই ভালো (ভুলে −০.২৫)।</p>
+<hr>
+</section>
+<section class="sec" data-id="১-বাংলা-ভাষা-ও-ব্যাকরণ-মৌলিক-তথ্য" data-rank="3"><h2 id="১-বাংলা-ভাষা-ও-ব্যাকরণ-মৌলিক-তথ্য" data-label="১. বাংলা ভাষা ও ব্যাকরণ: মৌলিক তথ্য">১. বাংলা ভাষা ও ব্যাকরণ: মৌলিক তথ্য <span class="badge must">★★★ Must-know</span></h2><p><strong>বাংলা ভাষার উৎপত্তি</strong></p>
+<ul>
+<li>বাংলা ইন্দো-ইউরোপীয় ভাষাবংশের সদস্য।</li>
+<li>ধারা: ইন্দো-ইউরোপীয় → … → প্রাচীন ভারতীয় আর্য (বৈদিক, সংস্কৃত) → প্রাকৃত → অপভ্রংশ → বাংলা।</li>
+<li><strong>ড. সুনীতিকুমার চট্টোপাধ্যায়:</strong> মাগধী প্রাকৃত থেকে, আনুমানিক <strong>দশম শতকে</strong> (৯৫০ খ্রি.)।</li>
+<li><strong>ড. মুহম্মদ শহীদুল্লাহ:</strong> গৌড়ীয় প্রাকৃত থেকে, <strong>সপ্তম শতকে</strong> (৬৫০ খ্রি.)।</li>
+<li>বাংলা ভাষার প্রাচীনতম নিদর্শন: <strong>চর্যাপদ</strong>।</li>
+</ul>
+<p><strong>ব্যাকরণের আলোচ্য বিষয় (৪টি)</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>বিভাগ</th>
+<th>কী নিয়ে আলোচনা</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ধ্বনিতত্ত্ব</td>
+<td>ধ্বনি, বর্ণ, সন্ধি, ণত্ব-ষত্ব বিধান</td>
+</tr>
+<tr>
+<td>রূপতত্ত্ব / শব্দতত্ত্ব</td>
+<td>শব্দ, প্রকৃতি-প্রত্যয়, উপসর্গ, সমাস, কারক-বিভক্তি, পদ</td>
+</tr>
+<tr>
+<td>বাক্যতত্ত্ব</td>
+<td>বাক্য, বাক্যের প্রকার, বাচ্য, উক্তি, যতিচিহ্ন</td>
+</tr>
+<tr>
+<td>অর্থতত্ত্ব</td>
+<td>শব্দ ও বাক্যের অর্থ, বাগধারা</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>ভাষার মূল উপাদান <strong>ধ্বনি</strong>; ভাষার ক্ষুদ্রতম একক ধ্বনি, অর্থবোধক ক্ষুদ্রতম একক <strong>রূপমূল</strong>।</li>
+<li>বাক্যের মৌলিক উপাদান <strong>শব্দ</strong>।</li>
+<li>বাংলা ভাষার প্রথম ব্যাকরণ লেখেন পর্তুগিজ পাদ্রি <strong>মানোএল দা আসসুম্পসাঁও</strong> (১৭৪৩, লিসবন থেকে প্রকাশিত, রোমান হরফে)। প্রথম বাঙালি ব্যাকরণ-রচয়িতা হিসেবে <strong>রাজা রামমোহন রায়ের</strong> নাম আসে (<em>গৌড়ীয় ব্যাকরণ</em>, ১৮৩৩)।</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="২-ধ্বনি-ও-বর্ণ" data-rank="2"><h2 id="২-ধ্বনি-ও-বর্ণ" data-label="২. ধ্বনি ও বর্ণ">২. ধ্বনি ও বর্ণ <span class="badge imp">★★ Important</span></h2><ul>
+<li>বাংলা বর্ণমালায় <strong>স্বরবর্ণ ১১টি, ব্যঞ্জনবর্ণ ৩৯টি, মোট ৫০টি</strong> বর্ণ।</li>
+<li><strong>মৌলিক স্বরধ্বনি ৭টি:</strong> অ, আ, ই, উ, এ, ও, অ্যা।</li>
+<li><strong>যৌগিক স্বর (দ্বিস্বর)</strong> বর্ণ ২টি: ঐ (অ+ই), ঔ (অ+উ)।</li>
+<li><strong>পূর্ণমাত্রা</strong> বর্ণ ৩২টি, <strong>অর্ধমাত্রা</strong> ৮টি, <strong>মাত্রাহীন</strong> ১০টি।</li>
+<li>স্বরবর্ণের সংক্ষিপ্ত রূপকে <strong>কার</strong>, ব্যঞ্জনের সংক্ষিপ্ত রূপকে <strong>ফলা</strong> বলে।</li>
+</ul>
+<p><strong>ব্যঞ্জনধ্বনির শ্রেণি (বর্গ)</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>১ম</th>
+<th>২য়</th>
+<th>৩য়</th>
+<th>৪র্থ</th>
+<th>৫ম (নাসিক্য)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ক-বর্গ</td>
+<td>ক</td>
+<td>খ</td>
+<td>গ</td>
+<td>ঘ</td>
+<td>ঙ</td>
+</tr>
+<tr>
+<td>চ-বর্গ</td>
+<td>চ</td>
+<td>ছ</td>
+<td>জ</td>
+<td>ঝ</td>
+<td>ঞ</td>
+</tr>
+<tr>
+<td>ট-বর্গ</td>
+<td>ট</td>
+<td>ঠ</td>
+<td>ড</td>
+<td>ঢ</td>
+<td>ণ</td>
+</tr>
+<tr>
+<td>ত-বর্গ</td>
+<td>ত</td>
+<td>থ</td>
+<td>দ</td>
+<td>ধ</td>
+<td>ন</td>
+</tr>
+<tr>
+<td>প-বর্গ</td>
+<td>প</td>
+<td>ফ</td>
+<td>ব</td>
+<td>ভ</td>
+<td>ম</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>অল্পপ্রাণ:</strong> বর্গের ১ম ও ৩য় বর্ণ (ক, গ, চ, জ …) — উচ্চারণে শ্বাস কম।</li>
+<li><strong>মহাপ্রাণ:</strong> বর্গের ২য় ও ৪র্থ বর্ণ (খ, ঘ, ছ, ঝ, ঠ, ঢ, থ, ধ, ফ, ভ) — শ্বাস বেশি; <strong>হ</strong>-ও মহাপ্রাণ।</li>
+<li><strong>অঘোষ:</strong> বর্গের ১ম ও ২য় বর্ণ — স্বরতন্ত্রী কাঁপে না।</li>
+<li><strong>ঘোষ:</strong> বর্গের ৩য়, ৪র্থ ও ৫ম বর্ণ — স্বরতন্ত্রী কাঁপে।</li>
+<li><strong>নাসিক্য:</strong> ঙ, ঞ, ণ, ন, ম। <strong>উষ্ম (শিস্‌):</strong> শ, ষ, স, হ। <strong>অন্তঃস্থ:</strong> য, র, ল, (ব)। <strong>তাড়নজাত:</strong> ড়, ঢ়।</li>
+<li>উচ্চারণ স্থান অনুযায়ী: ক-বর্গ <strong>কণ্ঠ্য</strong>, চ-বর্গ <strong>তালব্য</strong>, ট-বর্গ <strong>মূর্ধন্য</strong>, ত-বর্গ <strong>দন্ত্য</strong>, প-বর্গ <strong>ওষ্ঠ্য</strong>।</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="৩-ধ্বনি-পরিবর্তন" data-rank="2"><h2 id="৩-ধ্বনি-পরিবর্তন" data-label="৩. ধ্বনি পরিবর্তন">৩. ধ্বনি পরিবর্তন <span class="badge imp">★★ Important</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>নিয়ম</th>
+<th>মানে</th>
+<th>উদাহরণ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>স্বরভক্তি / বিপ্রকর্ষ / মধ্য স্বরাগম</strong></td>
+<td>যুক্তব্যঞ্জনের মাঝে স্বর আসে</td>
+<td>রত্ন → রতন, ধর্ম → ধরম, প্রীতি → পিরীতি, শ্লোক → শোলোক, ক্লাস → কেলাস</td>
+</tr>
+<tr>
+<td><strong>আদি স্বরাগম</strong></td>
+<td>শব্দের শুরুতে স্বর আসে</td>
+<td>স্কুল → ইস্কুল, স্টেশন → ইস্টিশন</td>
+</tr>
+<tr>
+<td><strong>অন্ত্য স্বরাগম</strong></td>
+<td>শব্দের শেষে স্বর আসে</td>
+<td>দিশ্‌ → দিশা, পোখত্‌ → পোক্ত</td>
+</tr>
+<tr>
+<td><strong>অপিনিহিতি</strong></td>
+<td>পরের ই/উ আগেই উচ্চারিত হয়</td>
+<td>আজি → আইজ, সাধু → সাউধ, রাখিয়া → রাইখ্যা</td>
+</tr>
+<tr>
+<td><strong>অভিশ্রুতি</strong></td>
+<td>অপিনিহিতির পরের ধাপ; স্বর মিলে পরিবর্তন</td>
+<td>করিয়া → কইরা → করে, শুনিয়া → শুইন্যা → শুনে</td>
+</tr>
+<tr>
+<td><strong>স্বরসংগতি</strong></td>
+<td>পাশাপাশি স্বর একরকম হয়</td>
+<td>দেশি → দিশি, বিলাতি → বিলিতি, মুলা → মুলো</td>
+</tr>
+<tr>
+<td><strong>সমীভবন</strong></td>
+<td>পাশাপাশি ব্যঞ্জন একরকম হয়</td>
+<td>জন্ম → জম্ম, পদ্ম → পদ্দ, গল্প → গপ্প</td>
+</tr>
+<tr>
+<td><strong>বর্ণবিপর্যয়</strong></td>
+<td>বর্ণের জায়গা বদল</td>
+<td>বাক্স → বাস্ক, রিক্সা → রিস্কা, পিশাচ → পিচাশ</td>
+</tr>
+<tr>
+<td><strong>ক্ষীণায়ন</strong></td>
+<td>মহাপ্রাণ অল্পপ্রাণ হয়</td>
+<td>কাঠ → কাট, মাঠ → মাট</td>
+</tr>
+<tr>
+<td><strong>ঘোষীভবন</strong></td>
+<td>অঘোষ ঘোষ হয়</td>
+<td>কাক → কাগ, শাক → শাগ</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="৪-সন্ধি" data-rank="3"><h2 id="৪-সন্ধি" data-label="৪. সন্ধি">৪. সন্ধি <span class="badge must">★★★ Must-know</span></h2><p>পাশাপাশি দুটি ধ্বনির মিলনকে <strong>সন্ধি</strong> বলে। সন্ধি তিন প্রকার: <strong>স্বরসন্ধি, ব্যঞ্জনসন্ধি, বিসর্গসন্ধি</strong>। সন্ধির উদ্দেশ্য উচ্চারণ সহজ ও শ্রুতিমধুর করা।</p>
+</section>
+<section class="sec" data-id="৪-১-স্বরসন্ধি" data-rank="3"><h3 id="৪-১-স্বরসন্ধি" data-label="৪.১ স্বরসন্ধি">৪.১ স্বরসন্ধি</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>নিয়ম</th>
+<th>উদাহরণ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>অ/আ + অ/আ = আ</td>
+<td>হিম + আলয় = <strong>হিমালয়</strong>, বিদ্যা + আলয় = <strong>বিদ্যালয়</strong>, দেব + আলয় = দেবালয়</td>
+</tr>
+<tr>
+<td>অ/আ + ই/ঈ = এ</td>
+<td>নর + ইন্দ্র = <strong>নরেন্দ্র</strong>, মহা + ঈশ = <strong>মহেশ</strong></td>
+</tr>
+<tr>
+<td>অ/আ + উ/ঊ = ও</td>
+<td>সূর্য + উদয় = <strong>সূর্যোদয়</strong>, নব + ঊঢ়া = নবোঢ়া</td>
+</tr>
+<tr>
+<td>অ/আ + ঋ = অর্</td>
+<td>মহা + ঋষি = <strong>মহর্ষি</strong>, দেব + ঋষি = দেবর্ষি</td>
+</tr>
+<tr>
+<td>অ/আ + এ/ঐ = ঐ</td>
+<td>জন + এক = <strong>জনৈক</strong>, মত + ঐক্য = মতৈক্য</td>
+</tr>
+<tr>
+<td>অ/আ + ও/ঔ = ঔ</td>
+<td>বন + ওষধি = <strong>বনৌষধি</strong>, মহা + ঔষধ = মহৌষধ</td>
+</tr>
+<tr>
+<td>ই/ঈ + ই/ঈ = ঈ</td>
+<td>অতি + ইত = <strong>অতীত</strong>, রবি + ইন্দ্র = রবীন্দ্র</td>
+</tr>
+<tr>
+<td>ই/ঈ + অন্য স্বর = য-ফলা</td>
+<td>অতি + অন্ত = <strong>অত্যন্ত</strong>, ইতি + আদি = ইত্যাদি</td>
+</tr>
+<tr>
+<td>উ/ঊ + অন্য স্বর = ব-ফলা</td>
+<td>সু + আগত = <strong>স্বাগত</strong>, অনু + এষণ = অন্বেষণ</td>
+</tr>
+<tr>
+<td>এ + অ = অয়</td>
+<td>নে + অন = <strong>নয়ন</strong>, শে + অন = শয়ন</td>
+</tr>
+<tr>
+<td>ও + অ = অব</td>
+<td>পো + অন = <strong>পবন</strong>, ভো + অন = ভবন</td>
+</tr>
+<tr>
+<td>ও + এ = অবে</td>
+<td>গো + এষণা = <strong>গবেষণা</strong></td>
+</tr>
+<tr>
+<td>ঔ + ই = আবি</td>
+<td>নৌ + ইক = <strong>নাবিক</strong></td>
+</tr>
+<tr>
+<td>ঐ + অ = আয়</td>
+<td>গৈ + অক = <strong>গায়ক</strong>, নৈ + অক = নায়ক</td>
+</tr>
+<tr>
+<td>ঔ + অ = আব</td>
+<td>পৌ + অক = <strong>পাবক</strong></td>
+</tr>
+</tbody></table></div>
+<p><strong>নিপাতনে সিদ্ধ স্বরসন্ধি</strong> (নিয়ম মানে না, মুখস্থ করতে হয়): কুল + অটা = <strong>কুলটা</strong>, গো + অক্ষ = <strong>গবাক্ষ</strong>, প্র + ঊঢ় = <strong>প্রৌঢ়</strong>, শুদ্ধ + ওদন = <strong>শুদ্ধোদন</strong>, মার্ত + অণ্ড = <strong>মার্তণ্ড</strong>, সীমন্ + অন্ত = <strong>সীমন্ত</strong>।</p>
+</section>
+<section class="sec" data-id="৪-২-ব্যঞ্জনসন্ধি" data-rank="3"><h3 id="৪-২-ব্যঞ্জনসন্ধি" data-label="৪.২ ব্যঞ্জনসন্ধি">৪.২ ব্যঞ্জনসন্ধি</h3><ul>
+<li>উৎ + চারণ = <strong>উচ্চারণ</strong>, উৎ + শ্বাস = <strong>উচ্ছ্বাস</strong>, উৎ + লাস = <strong>উল্লাস</strong>, তৎ + মধ্যে = <strong>তন্মধ্যে</strong>, সম্ + বাদ = <strong>সংবাদ</strong>, সম্ + চয় = <strong>সঞ্চয়</strong>, দিক্‌ + অন্ত = <strong>দিগন্ত</strong>, বাক্‌ + দান = <strong>বাগ্‌দান</strong>, ষট্‌ + আনন = <strong>ষড়ানন</strong>।</li>
+<li><strong>নিপাতনে সিদ্ধ ব্যঞ্জনসন্ধি:</strong> বন + পতি = <strong>বনস্পতি</strong>, বৃহৎ + পতি = <strong>বৃহস্পতি</strong>, আ + চর্য = <strong>আশ্চর্য</strong>, ষট্‌ + দশ = <strong>ষোড়শ</strong>, এক + দশ = <strong>একাদশ</strong>, তৎ + কর = <strong>তস্কর</strong>, পতৎ + অঞ্জলি = <strong>পতঞ্জলি</strong>, মনস্‌ + ঈষা = <strong>মনীষা</strong>।</li>
+</ul>
+</section>
+<section class="sec" data-id="৪-৩-বিসর্গসন্ধি" data-rank="3"><h3 id="৪-৩-বিসর্গসন্ধি" data-label="৪.৩ বিসর্গসন্ধি">৪.৩ বিসর্গসন্ধি</h3><ul>
+<li>বিসর্গ র হয়: দুঃ + নীতি = <strong>দুর্নীতি</strong>, নিঃ + আকার = <strong>নিরাকার</strong>, আশীঃ + বাদ = <strong>আশীর্বাদ</strong>, দুঃ + যোগ = দুর্যোগ।</li>
+<li>বিসর্গ ও হয়: মনঃ + রম = <strong>মনোরম</strong>, তপঃ + বন = <strong>তপোবন</strong>, যশঃ + দা = যশোদা।</li>
+<li>বিসর্গ স/ষ হয়: নমঃ + কার = <strong>নমস্কার</strong>, পুরঃ + কার = <strong>পুরস্কার</strong>, নিঃ + কাম = <strong>নিষ্কাম</strong>, দুঃ + কর = দুষ্কর।</li>
+<li>বিসর্গ লোপ হয়ে পূর্ব স্বর দীর্ঘ: নিঃ + রব = <strong>নীরব</strong>, নিঃ + রোগ = <strong>নীরোগ</strong>।</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="৫-সমাস" data-rank="3"><h2 id="৫-সমাস" data-label="৫. সমাস">৫. সমাস <span class="badge must">★★★ Must-know</span></h2><p>পরস্পর অর্থসম্বন্ধযুক্ত দুই বা ততোধিক পদ মিলে একটি পদ হওয়াকে <strong>সমাস</strong> বলে। সমাস ভাষাকে <strong>সংক্ষেপ</strong> করে। যে বাক্য দিয়ে সমাস ভাঙা হয় তা <strong>ব্যাসবাক্য</strong> (বিগ্রহবাক্য); মিলিত পদটি <strong>সমস্তপদ</strong>; প্রথম অংশ <strong>পূর্বপদ</strong>, শেষ অংশ <strong>উত্তরপদ</strong>।</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>সমাস</th>
+<th>চেনার উপায়</th>
+<th>উদাহরণ (ব্যাসবাক্য)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>দ্বন্দ্ব</strong></td>
+<td>উভয় পদের অর্থ প্রধান; &quot;ও/এবং&quot; দিয়ে ভাঙে</td>
+<td>মা-বাবা (মা ও বাবা), হাট-বাজার, আসা-যাওয়া, দম্পতি (জায়া ও পতি)</td>
+</tr>
+<tr>
+<td><strong>কর্মধারয়</strong></td>
+<td>বিশেষণ + বিশেষ্য; পরপদের অর্থ প্রধান</td>
+<td>নীলপদ্ম (নীল যে পদ্ম), নীলাকাশ, মহাত্মা (মহান যে আত্মা)</td>
+</tr>
+<tr>
+<td>মধ্যপদলোপী কর্মধারয়</td>
+<td>মাঝের পদ লোপ পায়</td>
+<td><strong>সিংহাসন</strong> (সিংহ চিহ্নিত আসন), ঘিভাত (ঘি মিশ্রিত ভাত), স্মৃতিসৌধ</td>
+</tr>
+<tr>
+<td>উপমান কর্মধারয়</td>
+<td>উপমান + সাধারণ ধর্ম</td>
+<td><strong>তুষারশুভ্র</strong> (তুষারের ন্যায় শুভ্র), কাজলকালো</td>
+</tr>
+<tr>
+<td>উপমিত কর্মধারয়</td>
+<td>উপমেয় + উপমান, সাধারণ ধর্ম উহ্য</td>
+<td><strong>মুখচন্দ্র</strong> (মুখ চন্দ্রের ন্যায়), পুরুষসিংহ</td>
+</tr>
+<tr>
+<td>রূপক কর্মধারয়</td>
+<td>উপমেয়-উপমানে অভেদ (&quot;রূপ&quot;)</td>
+<td><strong>বিষাদসিন্ধু</strong> (বিষাদ রূপ সিন্ধু), জ্ঞানবৃক্ষ</td>
+</tr>
+<tr>
+<td><strong>তৎপুরুষ</strong></td>
+<td>পূর্বপদের বিভক্তি লোপ; পরপদ প্রধান</td>
+<td>রথদেখা (রথকে দেখা), বিপদাপন্ন (বিপদকে আপন্ন), দুঃখার্ত, পথহারা</td>
+</tr>
+<tr>
+<td>উপপদ তৎপুরুষ</td>
+<td>কৃদন্ত পদের পূর্বে উপপদ</td>
+<td><strong>পঙ্কজ</strong> (পঙ্কে জন্মে যা), জলচর, ছেলেধরা</td>
+</tr>
+<tr>
+<td>নঞ তৎপুরুষ</td>
+<td>না-বাচক</td>
+<td><strong>অনাচার</strong> (নয় আচার), অনাদর, অমিল</td>
+</tr>
+<tr>
+<td><strong>বহুব্রীহি</strong></td>
+<td>কোনো পদই নয়, অন্য কিছু বোঝায়</td>
+<td><strong>দশানন</strong> (দশ আনন যার), নীলকণ্ঠ, বীণাপাণি, পীতাম্বর</td>
+</tr>
+<tr>
+<td><strong>দ্বিগু</strong></td>
+<td>সংখ্যাবাচক পূর্বপদ, সমাহার বোঝায়</td>
+<td><strong>ত্রিভুবন</strong> (তিন ভুবনের সমাহার), <strong>চৌরাস্তা</strong>, শতাব্দী, সপ্তাহ</td>
+</tr>
+<tr>
+<td><strong>অব্যয়ীভাব</strong></td>
+<td>অব্যয় পূর্বপদ, অব্যয়ের অর্থ প্রধান</td>
+<td><strong>যথাশক্তি</strong> (শক্তিকে অতিক্রম না করে), উপকূল, প্রতিদিন, আজীবন</td>
+</tr>
+<tr>
+<td><strong>নিত্য সমাস</strong></td>
+<td>সমস্যমান পদ দিয়ে ব্যাসবাক্য হয় না; অন্য পদ লাগে</td>
+<td><strong>কালান্তর</strong> (অন্য কাল), গ্রামান্তর (অন্য গ্রাম), দেশান্তর, তন্মাত্র (কেবল তা)</td>
+</tr>
+</tbody></table></div>
+<p><strong>মনে রাখার কৌশল:</strong> &quot;পরপদ প্রধান = কর্মধারয়/তৎপুরুষ; উভয় পদ প্রধান = দ্বন্দ্ব; পূর্বপদ প্রধান = অব্যয়ীভাব; কোনো পদ প্রধান নয় = বহুব্রীহি&quot;।</p>
+<hr>
+</section>
+<section class="sec" data-id="৬-কারক-ও-বিভক্তি" data-rank="3"><h2 id="৬-কারক-ও-বিভক্তি" data-label="৬. কারক ও বিভক্তি">৬. কারক ও বিভক্তি <span class="badge must">★★★ Must-know</span></h2><p>ক্রিয়ার সঙ্গে বাক্যের নামপদের সম্পর্ককে <strong>কারক</strong> বলে। কারক <strong>৬টি</strong>।</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>কারক</th>
+<th>প্রশ্ন</th>
+<th>উদাহরণ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>কর্তা</strong></td>
+<td>কে/কারা করে?</td>
+<td><strong>ছেলেরা</strong> ফুটবল খেলে।</td>
+</tr>
+<tr>
+<td><strong>কর্ম</strong></td>
+<td>কী/কাকে?</td>
+<td>রহিম <strong>বই</strong> পড়ে। শিক্ষক <strong>ছাত্রকে</strong> ডাকলেন।</td>
+</tr>
+<tr>
+<td><strong>করণ</strong></td>
+<td>কী দিয়ে/কীসের দ্বারা?</td>
+<td><strong>কলম দিয়ে</strong> লেখ। <strong>মন দিয়ে</strong> পড়। <strong>চোখে</strong> দেখিনি (চোখ দিয়ে)।</td>
+</tr>
+<tr>
+<td><strong>সম্প্রদান</strong></td>
+<td>কাকে দান (স্বত্ব ত্যাগ করে)?</td>
+<td><strong>ভিক্ষুককে</strong> ভিক্ষা দাও। <strong>গরিবকে</strong> বস্ত্র দান কর।</td>
+</tr>
+<tr>
+<td><strong>অপাদান</strong></td>
+<td>কোথা থেকে/কী থেকে (চ্যুত, ভীত, জাত, বিরত)?</td>
+<td><strong>গাছ থেকে</strong> পাতা পড়ে। <strong>বাঘকে</strong> ভয় পায় (অপাদানে ২য়া)। <strong>দুধ থেকে</strong> দই হয়।</td>
+</tr>
+<tr>
+<td><strong>অধিকরণ</strong></td>
+<td>কোথায়/কখন?</td>
+<td><strong>পুকুরে</strong> মাছ আছে। <strong>প্রভাতে</strong> সূর্য ওঠে।</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>সম্প্রদান</strong> চেনার শর্ত: নিঃস্বার্থভাবে, স্বত্ব ত্যাগ করে দেওয়া। <em>ধোপাকে কাপড় দাও</em> — এখানে স্বত্ব ত্যাগ নেই, তাই <strong>কর্ম</strong> কারক।</li>
+<li><strong>বিভক্তি:</strong> নামপদের সঙ্গে যুক্ত বর্ণ বা বর্ণসমষ্টি (এ, য়, তে, কে, রে, র, এর)। বাংলায় শব্দ-বিভক্তি <strong>৭টি</strong> (প্রথমা থেকে সপ্তমী); শূন্য বিভক্তিকে &quot;অ&quot; বিভক্তিও বলে।</li>
+<li><strong>অনুসর্গ:</strong> দ্বারা, দিয়ে, থেকে, হতে, চেয়ে — বিভক্তির কাজ করে, কিন্তু আলাদা শব্দ।</li>
+<li><strong>ষষ্ঠী বিভক্তি (র/এর)</strong> যুক্ত পদ ক্রিয়ার সঙ্গে সরাসরি সম্পর্কিত নয়, তাই তাকে কারক ধরা হয় না — একে <strong>সম্বন্ধপদ</strong> বলে। সম্বোধন পদও কারক নয়।</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="৭-উপসর্গ-ও-শব্দের-শ্রেণি" data-rank="2"><h2 id="৭-উপসর্গ-ও-শব্দের-শ্রেণি" data-label="৭. উপসর্গ ও শব্দের শ্রেণি">৭. উপসর্গ ও শব্দের শ্রেণি <span class="badge imp">★★ Important</span></h2><p><strong>উপসর্গ:</strong> যে অব্যয়সূচক শব্দাংশ ধাতু বা শব্দের আগে বসে নতুন শব্দ তৈরি করে বা অর্থ বদলায়। উপসর্গের <strong>নিজস্ব অর্থ নেই, কিন্তু অর্থদ্যোতকতা আছে</strong>।</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>ধরন</th>
+<th>সংখ্যা</th>
+<th>তালিকা</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>খাঁটি বাংলা</strong></td>
+<td>২১টি</td>
+<td>অ, অঘা, অজ, অনা, আ, আড়, আন, আব, ইতি, ঊন (উন), কদ, কু, নি, পাতি, বি, ভর, রাম, স, সা, সু, হা</td>
+</tr>
+<tr>
+<td><strong>তৎসম (সংস্কৃত)</strong></td>
+<td>২০টি</td>
+<td>প্র, পরা, অপ, সম্, নি, অব, অনু, নির্, দুর্, বি, অধি, সু, উৎ, পরি, প্রতি, অতি, অপি, অভি, উপ, আ</td>
+</tr>
+<tr>
+<td><strong>বিদেশি</strong></td>
+<td>—</td>
+<td>আরবি: আম, খাস, লা, গর; ফারসি: কার, দর, না, নিম, ফি, বদ, বে, বর, কম; ইংরেজি: ফুল, হাফ, হেড, সাব; উর্দু-হিন্দি: হর</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><em>আ, সু, বি, নি</em> — বাংলা ও তৎসম দুই তালিকাতেই আছে।</li>
+<li>উদাহরণ: <strong>অ</strong>কাজ, <strong>অনা</strong>দর, <strong>কু</strong>নজর, <strong>নি</strong>খুঁত, <strong>হা</strong>ভাত (বাংলা); <strong>প্র</strong>কাশ, <strong>পরা</strong>জয়, <strong>অভি</strong>যান, <strong>উপ</strong>কূল (তৎসম); <strong>বে</strong>আদব, <strong>গর</strong>মিল, <strong>না</strong>রাজ (বিদেশি)।</li>
+</ul>
+<p><strong>উৎস অনুযায়ী শব্দ (৫ প্রকার)</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>শ্রেণি</th>
+<th>অর্থ</th>
+<th>উদাহরণ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>তৎসম</strong></td>
+<td>সংস্কৃত থেকে অপরিবর্তিত</td>
+<td>চন্দ্র, সূর্য, নক্ষত্র, ভবন, মনুষ্য</td>
+</tr>
+<tr>
+<td><strong>অর্ধ-তৎসম</strong></td>
+<td>সংস্কৃত থেকে কিছুটা বদলে</td>
+<td>জোছনা (জ্যোৎস্না), গিন্নি (গৃহিণী), কেষ্ট (কৃষ্ণ), বোষ্টম (বৈষ্ণব)</td>
+</tr>
+<tr>
+<td><strong>তদ্ভব</strong></td>
+<td>প্রাকৃতের মধ্য দিয়ে বদলে আসা</td>
+<td>চাঁদ (চন্দ্র), হাত (হস্ত), কান (কর্ণ), দুধ (দুগ্ধ)</td>
+</tr>
+<tr>
+<td><strong>দেশি</strong></td>
+<td>আদিবাসী (অনার্য) ভাষা থেকে</td>
+<td>কুলা, ঢেঁকি, ডাব, ঝাঁটা, চোঙ্গা, কুড়ি</td>
+</tr>
+<tr>
+<td><strong>বিদেশি</strong></td>
+<td>অন্য ভাষা থেকে</td>
+<td>আরবি: আদালত, কলম, কেতাব, ইমান; ফারসি: খোদা, চাকর, দোকান, বাদশাহ; পর্তুগিজ: আলমারি, চাবি, পাউরুটি, বালতি, গির্জা; তুর্কি: কাঁচি, চাকু, দারোগা, বাবুর্চি; চীনা: চা, চিনি; জাপানি: রিকশা; ওলন্দাজ: ইস্কাপন, হরতন, রুইতন, তুরুপ; ফরাসি: কার্তুজ, রেস্তোরাঁ; ইংরেজি: টেবিল, স্কুল, ব্যাংক</td>
+</tr>
+</tbody></table></div>
+<p><strong>গঠন অনুযায়ী:</strong> মৌলিক শব্দ (যা ভাঙা যায় না: মা, গাছ, হাত) ও সাধিত শব্দ (প্রত্যয় বা সমাসে তৈরি: চলন্ত, ডুবুরি, নীলাকাশ)।</p>
+<hr>
+</section>
+<section class="sec" data-id="৮-সাধু-ও-চলিত-রীতি" data-rank="2"><h2 id="৮-সাধু-ও-চলিত-রীতি" data-label="৮. সাধু ও চলিত রীতি">৮. সাধু ও চলিত রীতি <span class="badge imp">★★ Important</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>বিষয়</th>
+<th>সাধু রীতি</th>
+<th>চলিত রীতি</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ক্রিয়াপদ</td>
+<td>পূর্ণরূপ: করিয়াছি, যাইতেছে, খাইয়া</td>
+<td>সংক্ষিপ্ত: করেছি, যাচ্ছে, খেয়ে</td>
+</tr>
+<tr>
+<td>সর্বনাম</td>
+<td>তাহারা, তাহাদিগকে, ইহা, যাহা</td>
+<td>তারা, তাদের, এটা, যা</td>
+</tr>
+<tr>
+<td>অনুসর্গ</td>
+<td>হইতে, দিয়া, অপেক্ষা</td>
+<td>হতে/থেকে, দিয়ে, চেয়ে</td>
+</tr>
+<tr>
+<td>শব্দ</td>
+<td>তৎসম শব্দ বেশি</td>
+<td>তদ্ভব ও দেশি-বিদেশি শব্দ বেশি</td>
+</tr>
+<tr>
+<td>ব্যবহার</td>
+<td>পুরোনো সাহিত্য, দলিল</td>
+<td>আধুনিক লেখা, কথাবার্তা, নাটকের সংলাপ</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>সাধু ভাষা <strong>গুরুগম্ভীর</strong>, বক্তৃতা ও নাটকের সংলাপের <strong>অনুপযোগী</strong>।</li>
+<li>সাধু ও চলিত মিশিয়ে লিখলে তাকে <strong>গুরুচণ্ডালী দোষ</strong> বলে।</li>
+<li>বাংলা সাধু গদ্যের প্রতিষ্ঠায় <strong>ঈশ্বরচন্দ্র বিদ্যাসাগর</strong> (বাংলা গদ্যের জনক)।</li>
+<li>চলিত রীতিকে সাহিত্যে প্রতিষ্ঠা করেন <strong>প্রমথ চৌধুরী</strong> — তাঁর সম্পাদিত <strong>সবুজপত্র</strong> (১৯১৪) পত্রিকার মাধ্যমে। তাঁর ছদ্মনাম <strong>বীরবল</strong>।</li>
+<li>চলিত ভাষায় লেখা প্রথম উল্লেখযোগ্য গ্রন্থ হিসেবে <strong>কালীপ্রসন্ন সিংহের <em>হুতোম প্যাঁচার নকশা</em></strong> (১৮৬২) উল্লেখ করা হয়।</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="৯-শুদ্ধ-বানান-ও-বাক্যশুদ্ধি" data-rank="3"><h2 id="৯-শুদ্ধ-বানান-ও-বাক্যশুদ্ধি" data-label="৯. শুদ্ধ বানান ও বাক্যশুদ্ধি">৯. শুদ্ধ বানান ও বাক্যশুদ্ধি <span class="badge must">★★★ Must-know</span></h2><p><strong>শুদ্ধ বানান (বাংলা একাডেমির প্রমিত রূপ)</strong></p>
+<p>মুহূর্ত · মুমূর্ষু · উজ্জ্বল · উচ্ছ্বাস · স্বায়ত্তশাসন · মরীচিকা · সমীচীন · নূপুর · পূর্বাহ্ণ · অপরাহ্ণ · মধ্যাহ্ন · দুরবস্থা · সান্ত্বনা · ভৌগোলিক · ব্যাবহারিক · স্বাতন্ত্র্য · শ্রদ্ধাঞ্জলি · ইতিমধ্যে · নিরহংকার · উপর্যুক্ত · আকাঙ্ক্ষা · কৃতিত্ব · বিদূষী · সমীক্ষা · পুরস্কার · দারিদ্র্য · সৌজন্য · ঐকতান · শারীরিক · ক্ষুধার্ত · মনীষী · পোশাক · ভাষা · ঊর্ধ্ব · ব্যাকরণ · প্রতিযোগিতা · কর্মজীবী · সরকারি · জাতীয়</p>
+<p><strong>মনে রাখার নিয়ম</strong></p>
+<ul>
+<li>বাংলা একাডেমির প্রমিত বানানে অ-তৎসম (দেশি, বিদেশি, তদ্ভব) শব্দে <strong>ই-কার</strong> বসে: সরকারি, দাবি, বাড়ি, শাড়ি, পাখি, জমি।</li>
+<li><strong>ণত্ব বিধান:</strong> ঋ, র, ষ-এর পরে মূর্ধন্য ণ হয় (তৃণ, বর্ণ, ভীষণ); তবে ত-বর্গের সঙ্গে যুক্ত হলে দন্ত্য ন (বৃন্ত, গ্রন্থ)।</li>
+<li><strong>ষত্ব বিধান:</strong> অ, আ ছাড়া অন্য স্বর এবং ক, র-এর পরে প্রত্যয়ের স ষ হয় (ভবিষ্যৎ, পরিষ্কার)। বিদেশি শব্দে ষ হয় না: পোশাক, জিনিস, স্টেশন।</li>
+<li>সংখ্যাবাচক শব্দে ই-কার, তবে &quot;দ্বিতীয়&quot;-তে ঈ: একাদশ, দ্বাদশ … দ্বিতীয়, তৃতীয়।</li>
+</ul>
+<p><strong>বাক্যশুদ্ধি (প্রচলিত ভুল)</strong></p>
+<ul>
+<li>✗ <em>দৈন্যতা</em> ✓ <strong>দৈন্য / দীনতা</strong> (দুবার প্রত্যয় হয় না)। ✗ <em>সৌজন্যতা</em> ✓ <strong>সৌজন্য</strong>। ✗ <em>উৎকর্ষতা</em> ✓ <strong>উৎকর্ষ</strong>।</li>
+<li>✗ <em>সকল ছাত্রগণ</em> ✓ <strong>সকল ছাত্র</strong> বা <strong>ছাত্রগণ</strong> (বহুবচন দুবার নয়)।</li>
+<li>✗ <em>অশ্রুজল</em> ✓ <strong>অশ্রু</strong> (অশ্রু মানেই চোখের জল)।</li>
+<li>✗ <em>আবশ্যকীয়</em> ✓ <strong>আবশ্যক</strong>। ✗ <em>আপনি স্বাক্ষরিত করুন</em> ✓ <strong>আপনি স্বাক্ষর করুন</strong>।</li>
+<li>✗ <em>বিধি মোতাবেক অনুসারে</em> ✓ <strong>বিধি অনুসারে</strong> (একই অর্থের শব্দ দুবার)।</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="১০-সমার্থক-শব্দ-প্রতিশব্দ" data-rank="3"><h2 id="১০-সমার্থক-শব্দ-প্রতিশব্দ" data-label="১০. সমার্থক শব্দ (প্রতিশব্দ)">১০. সমার্থক শব্দ (প্রতিশব্দ) <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>শব্দ</th>
+<th>সমার্থক শব্দ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>সূর্য</td>
+<td>দিবাকর, ভানু, রবি, তপন, আদিত্য, ভাস্কর, মার্তণ্ড</td>
+</tr>
+<tr>
+<td>চাঁদ</td>
+<td>শশী, শশধর, সুধাংশু, হিমাংশু, ইন্দু, চন্দ্র, সোম, নিশাকর</td>
+</tr>
+<tr>
+<td>পানি / জল</td>
+<td>বারি, সলিল, অম্বু, নীর, উদক, পয়ঃ</td>
+</tr>
+<tr>
+<td>পৃথিবী</td>
+<td>ধরা, ধরিত্রী, বসুন্ধরা, মেদিনী, অবনী, পৃথ্বী</td>
+</tr>
+<tr>
+<td>আকাশ</td>
+<td>অম্বর, গগন, নভ, ব্যোম, অন্তরীক্ষ, আসমান</td>
+</tr>
+<tr>
+<td>পদ্ম</td>
+<td>কমল, পঙ্কজ, সরোজ, রাজীব, শতদল, অরবিন্দ</td>
+</tr>
+<tr>
+<td>চোখ</td>
+<td>নেত্র, লোচন, আঁখি, নয়ন, চক্ষু</td>
+</tr>
+<tr>
+<td>সাগর</td>
+<td>সিন্ধু, জলধি, পারাবার, অর্ণব, রত্নাকর, পয়োধি</td>
+</tr>
+<tr>
+<td>বাতাস</td>
+<td>পবন, সমীরণ, অনিল, বায়ু, মারুত</td>
+</tr>
+<tr>
+<td>আগুন</td>
+<td>অগ্নি, অনল, পাবক, বহ্নি, হুতাশন</td>
+</tr>
+<tr>
+<td>রাত</td>
+<td>রাত্রি, নিশা, রজনী, যামিনী, শর্বরী, বিভাবরী</td>
+</tr>
+<tr>
+<td>পাহাড়</td>
+<td>পর্বত, অচল, শৈল, অদ্রি, ভূধর, গিরি</td>
+</tr>
+<tr>
+<td>বৃক্ষ</td>
+<td>গাছ, তরু, বিটপী, পাদপ, দ্রুম</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="১১-বিপরীত-শব্দ" data-rank="3"><h2 id="১১-বিপরীত-শব্দ" data-label="১১. বিপরীত শব্দ">১১. বিপরীত শব্দ <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>শব্দ</th>
+<th>বিপরীত</th>
+<th>শব্দ</th>
+<th>বিপরীত</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>অগ্রজ</td>
+<td>অনুজ</td>
+<td>আবির্ভাব</td>
+<td>তিরোভাব</td>
+</tr>
+<tr>
+<td>আস্তিক</td>
+<td>নাস্তিক</td>
+<td>উৎকর্ষ</td>
+<td>অপকর্ষ</td>
+</tr>
+<tr>
+<td>কৃতজ্ঞ</td>
+<td>কৃতঘ্ন</td>
+<td>সুলভ</td>
+<td>দুর্লভ</td>
+</tr>
+<tr>
+<td>স্থাবর</td>
+<td>জঙ্গম</td>
+<td>ইহলোক</td>
+<td>পরলোক</td>
+</tr>
+<tr>
+<td>আদান</td>
+<td>প্রদান</td>
+<td>উত্থান</td>
+<td>পতন</td>
+</tr>
+<tr>
+<td>জোয়ার</td>
+<td>ভাটা</td>
+<td>হ্রস্ব</td>
+<td>দীর্ঘ</td>
+</tr>
+<tr>
+<td>প্রাচীন</td>
+<td>নবীন / অর্বাচীন</td>
+<td>সন্ধি</td>
+<td>বিগ্রহ</td>
+</tr>
+<tr>
+<td>আকর্ষণ</td>
+<td>বিকর্ষণ</td>
+<td>সম্মান</td>
+<td>অপমান</td>
+</tr>
+<tr>
+<td>উদার</td>
+<td>অনুদার / সংকীর্ণ</td>
+<td>কৃপণ</td>
+<td>বদান্য / উদার</td>
+</tr>
+<tr>
+<td>আসামি</td>
+<td>ফরিয়াদি</td>
+<td>স্বাধীন</td>
+<td>পরাধীন</td>
+</tr>
+<tr>
+<td>মৌখিক</td>
+<td>লিখিত</td>
+<td>দাতা</td>
+<td>গ্রহীতা</td>
+</tr>
+<tr>
+<td>ঊর্ধ্ব</td>
+<td>অধঃ</td>
+<td>সৃষ্টি</td>
+<td>ধ্বংস / প্রলয়</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="১২-বাগধারা" data-rank="3"><h2 id="১২-বাগধারা" data-label="১২. বাগধারা">১২. বাগধারা <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>বাগধারা</th>
+<th>অর্থ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>একাদশে বৃহস্পতি</td>
+<td>সৌভাগ্যের বিষয়</td>
+</tr>
+<tr>
+<td>অরণ্যে রোদন</td>
+<td>নিষ্ফল আবেদন</td>
+</tr>
+<tr>
+<td>আকাশকুসুম</td>
+<td>অসম্ভব কল্পনা</td>
+</tr>
+<tr>
+<td>কাকতালীয়</td>
+<td>আকস্মিক যোগাযোগ</td>
+</tr>
+<tr>
+<td>গোঁফ খেজুরে</td>
+<td>নিতান্ত অলস</td>
+</tr>
+<tr>
+<td>ঢাকের কাঠি</td>
+<td>তোষামোদকারী</td>
+</tr>
+<tr>
+<td>ভূতের বাপের শ্রাদ্ধ</td>
+<td>অপব্যয়</td>
+</tr>
+<tr>
+<td>কূপমণ্ডূক</td>
+<td>সীমিত জ্ঞানসম্পন্ন / সংকীর্ণমনা</td>
+</tr>
+<tr>
+<td>গাছে কাঁঠাল গোঁফে তেল</td>
+<td>পাওয়ার আগেই ভোগের আয়োজন</td>
+</tr>
+<tr>
+<td>অক্কা পাওয়া</td>
+<td>মারা যাওয়া</td>
+</tr>
+<tr>
+<td>অমাবস্যার চাঁদ</td>
+<td>দুর্লভ বস্তু</td>
+</tr>
+<tr>
+<td>কলুর বলদ</td>
+<td>একটানা খাটুনি করা ব্যক্তি</td>
+</tr>
+<tr>
+<td>গোবর গণেশ</td>
+<td>মূর্খ, অপদার্থ</td>
+</tr>
+<tr>
+<td>চোখের বালি</td>
+<td>চক্ষুশূল, শত্রু</td>
+</tr>
+<tr>
+<td>তাসের ঘর</td>
+<td>ক্ষণস্থায়ী বস্তু</td>
+</tr>
+<tr>
+<td>ধরি মাছ না ছুঁই পানি</td>
+<td>কৌশলে কাজ উদ্ধার</td>
+</tr>
+<tr>
+<td>বিড়াল তপস্বী</td>
+<td>ভণ্ড সাধু</td>
+</tr>
+<tr>
+<td>ভিজে বিড়াল</td>
+<td>কপটচারী</td>
+</tr>
+<tr>
+<td>সোনায় সোহাগা</td>
+<td>উপযুক্ত মিলন</td>
+</tr>
+<tr>
+<td>হাতের পাঁচ</td>
+<td>শেষ সম্বল</td>
+</tr>
+<tr>
+<td>শিরে সংক্রান্তি</td>
+<td>আসন্ন বিপদ</td>
+</tr>
+<tr>
+<td>অগস্ত্য যাত্রা</td>
+<td>চিরদিনের জন্য প্রস্থান</td>
+</tr>
+<tr>
+<td>ইঁদুর কপালে</td>
+<td>মন্দভাগ্য</td>
+</tr>
+<tr>
+<td>ঊনপাঁজুরে</td>
+<td>হতভাগ্য, দুর্বল</td>
+</tr>
+<tr>
+<td>কেতাদুরস্ত</td>
+<td>পরিপাটি</td>
+</tr>
+<tr>
+<td>গৌরচন্দ্রিকা</td>
+<td>ভূমিকা</td>
+</tr>
+<tr>
+<td>চক্ষুদান করা</td>
+<td>চুরি করা</td>
+</tr>
+<tr>
+<td>দুধের মাছি</td>
+<td>সুসময়ের বন্ধু</td>
+</tr>
+<tr>
+<td>ননীর পুতুল</td>
+<td>শ্রমবিমুখ, আরামপ্রিয়</td>
+</tr>
+<tr>
+<td>পটল তোলা</td>
+<td>মারা যাওয়া</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="১৩-এক-কথায়-প্রকাশ-বাক্য-সংকোচন" data-rank="3"><h2 id="১৩-এক-কথায়-প্রকাশ-বাক্য-সংকোচন" data-label="১৩. এক কথায় প্রকাশ (বাক্য সংকোচন)">১৩. এক কথায় প্রকাশ (বাক্য সংকোচন) <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>বাক্যাংশ</th>
+<th>এক কথায়</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>যা পূর্বে কখনো হয়নি</td>
+<td>অভূতপূর্ব</td>
+</tr>
+<tr>
+<td>যা কষ্টে লাভ করা যায়</td>
+<td>দুর্লভ</td>
+</tr>
+<tr>
+<td>যে নারীর সন্তান বাঁচে না</td>
+<td>মৃতবৎসা</td>
+</tr>
+<tr>
+<td>যা বলা হয়নি</td>
+<td>অনুক্ত</td>
+</tr>
+<tr>
+<td>যা চিন্তা করা যায় না</td>
+<td>অচিন্ত্য / অচিন্তনীয়</td>
+</tr>
+<tr>
+<td>যা জয় করা যায় না</td>
+<td>অজেয়</td>
+</tr>
+<tr>
+<td>যে বিদেশে থাকে</td>
+<td>প্রবাসী</td>
+</tr>
+<tr>
+<td>যার কোনো শত্রু নেই</td>
+<td>অজাতশত্রু</td>
+</tr>
+<tr>
+<td>সমুদ্র থেকে হিমালয় পর্যন্ত</td>
+<td>আসমুদ্রহিমাচল</td>
+</tr>
+<tr>
+<td>যা অধ্যয়ন করা হয়েছে</td>
+<td>অধীত</td>
+</tr>
+<tr>
+<td>দিনে একবার যে আহার করে</td>
+<td>একাহারী</td>
+</tr>
+<tr>
+<td>যে বিয়ে করেছে (পুরুষ)</td>
+<td>কৃতদার</td>
+</tr>
+<tr>
+<td>মাটি দিয়ে তৈরি</td>
+<td>মৃন্ময়</td>
+</tr>
+<tr>
+<td>যা বলার যোগ্য নয়</td>
+<td>অকথ্য</td>
+</tr>
+<tr>
+<td>যা পান করা যায়</td>
+<td>পেয়</td>
+</tr>
+<tr>
+<td>যা খাওয়ার যোগ্য</td>
+<td>খাদ্য / ভোজ্য</td>
+</tr>
+<tr>
+<td>যা দেখা যায় না</td>
+<td>অদৃশ্য</td>
+</tr>
+<tr>
+<td>যার উপস্থিত বুদ্ধি আছে</td>
+<td>প্রত্যুৎপন্নমতি</td>
+</tr>
+<tr>
+<td>যে বহু বিষয় জানে</td>
+<td>বহুজ্ঞ</td>
+</tr>
+<tr>
+<td>যা নিবারণ করা কঠিন</td>
+<td>দুর্নিবার</td>
+</tr>
+<tr>
+<td>জানার ইচ্ছা</td>
+<td>জিজ্ঞাসা</td>
+</tr>
+<tr>
+<td>বাঁচার ইচ্ছা</td>
+<td>জিজীবিষা</td>
+</tr>
+<tr>
+<td>মৃত্যুর ইচ্ছা</td>
+<td>মুমূর্ষা</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="১৪-শব্দের-বিশিষ্ট-অর্থ-ও-প্রয়োগ" data-rank="2"><h2 id="১৪-শব্দের-বিশিষ্ট-অর্থ-ও-প্রয়োগ" data-label="১৪. শব্দের বিশিষ্ট অর্থ ও প্রয়োগ">১৪. শব্দের বিশিষ্ট অর্থ ও প্রয়োগ <span class="badge imp">★★ Important</span></h2><p>একই শব্দ ভিন্ন প্রয়োগে ভিন্ন অর্থ দেয়।</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>শব্দ</th>
+<th>প্রয়োগ → অর্থ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>কাঁচা</td>
+<td>কাঁচা বয়স (অল্প), কাঁচা টাকা (নগদ), কাঁচা কাজ (অদক্ষ), কাঁচা রাস্তা (মাটির)</td>
+</tr>
+<tr>
+<td>মাথা</td>
+<td>মাথা খাওয়া (সর্বনাশ করা), মাথা ঘামানো (চিন্তা করা), মাথা হেঁট (লজ্জা), মাথার মণি (প্রিয়জন)</td>
+</tr>
+<tr>
+<td>হাত</td>
+<td>হাত দেওয়া (শুরু করা), হাতটান (চুরির অভ্যাস), হাত করা (বশ করা), হাতছাড়া (হারানো)</td>
+</tr>
+<tr>
+<td>পাকা</td>
+<td>পাকা কথা (নিশ্চিত), পাকা চুল (সাদা), পাকা বাড়ি (ইটের), পাকা হাত (দক্ষ)</td>
+</tr>
+<tr>
+<td>ভারী</td>
+<td>ভারী বোঝা (ওজনদার), ভারী মন (দুঃখিত), ভারী সুন্দর (খুব)</td>
+</tr>
+<tr>
+<td>মুখ</td>
+<td>মুখ রাখা (সম্মান রক্ষা), মুখে চুনকালি (কলঙ্ক), মুখ খোলা (প্রকাশ করা)</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="১৫-বাংলা-সাহিত্য-গুরুত্বপূর্ণ-তথ্য" data-rank="3"><h2 id="১৫-বাংলা-সাহিত্য-গুরুত্বপূর্ণ-তথ্য" data-label="১৫. বাংলা সাহিত্য: গুরুত্বপূর্ণ তথ্য">১৫. বাংলা সাহিত্য: গুরুত্বপূর্ণ তথ্য <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="১৫-১-প্রাচীন-ও-মধ্যযুগ" data-rank="3"><h3 id="১৫-১-প্রাচীন-ও-মধ্যযুগ" data-label="১৫.১ প্রাচীন ও মধ্যযুগ">১৫.১ প্রাচীন ও মধ্যযুগ</h3><ul>
+<li><strong>চর্যাপদ</strong> — বাংলা সাহিত্যের প্রাচীনতম নিদর্শন। <strong>হরপ্রসাদ শাস্ত্রী</strong> ১৯০৭ সালে <strong>নেপালের রাজদরবার গ্রন্থাগার</strong> থেকে আবিষ্কার করেন; ১৯১৬ সালে বঙ্গীয় সাহিত্য পরিষদ থেকে প্রকাশ (<em>হাজার বছরের পুরাণ বাঙ্গালা ভাষায় বৌদ্ধগান ও দোহা</em>)। পদ সাড়ে ৪৬টি; আদি কবি <strong>লুইপা</strong>; সবচেয়ে বেশি পদ <strong>কাহ্নপার</strong> (১৩টি)। বিষয়: বৌদ্ধ সহজিয়া সাধনতত্ত্ব। ভাষাকে <strong>সন্ধ্যা ভাষা</strong> বলা হয়।</li>
+<li><strong>অন্ধকার যুগ:</strong> আনুমানিক ১২০১–১৩৫০।</li>
+<li><strong>শ্রীকৃষ্ণকীর্তন</strong> — <strong>বড়ু চণ্ডীদাস</strong>; ১৯০৯ সালে <strong>বসন্তরঞ্জন রায় বিদ্বদ্বল্লভ</strong> বাঁকুড়ার এক গোয়ালঘর থেকে আবিষ্কার করেন। মধ্যযুগের প্রথম নিদর্শন।</li>
+<li><strong>মঙ্গলকাব্য:</strong> মনসামঙ্গল, চণ্ডীমঙ্গল (মুকুন্দরাম — কবিকঙ্কণ), অন্নদামঙ্গল (<strong>ভারতচন্দ্র</strong> রায়গুণাকর)।</li>
+<li>প্রথম মুসলিম কবি <strong>শাহ মুহম্মদ সগীর</strong> — <em>ইউসুফ-জোলেখা</em>। আরাকান রাজসভার কবি <strong>আলাওল</strong> — <em>পদ্মাবতী</em>।</li>
+</ul>
+</section>
+<section class="sec" data-id="১৫-২-আধুনিক-যুগ-প্রথম-ও-উপাধি" data-rank="3"><h3 id="১৫-২-আধুনিক-যুগ-প্রথম-ও-উপাধি" data-label="১৫.২ আধুনিক যুগ — &quot;প্রথম&quot; ও উপাধি">১৫.২ আধুনিক যুগ — &quot;প্রথম&quot; ও উপাধি</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>তথ্য</th>
+<th>উত্তর</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>বাংলা গদ্যের জনক</td>
+<td><strong>ঈশ্বরচন্দ্র বিদ্যাসাগর</strong></td>
+</tr>
+<tr>
+<td>বাংলা ভাষায় প্রথম উপন্যাস</td>
+<td><strong>আলালের ঘরের দুলাল</strong> — প্যারীচাঁদ মিত্র (ছদ্মনাম টেকচাঁদ ঠাকুর), ১৮৫৮</td>
+</tr>
+<tr>
+<td>প্রথম সার্থক উপন্যাস</td>
+<td><strong>দুর্গেশনন্দিনী</strong> — বঙ্কিমচন্দ্র চট্টোপাধ্যায়, ১৮৬৫</td>
+</tr>
+<tr>
+<td>প্রথম সার্থক মহাকাব্য; অমিত্রাক্ষর ছন্দের প্রবর্তক</td>
+<td><strong>মেঘনাদবধ কাব্য</strong> — মাইকেল মধুসূদন দত্ত</td>
+</tr>
+<tr>
+<td>প্রথম সার্থক নাটক</td>
+<td><strong>শর্মিষ্ঠা</strong> — মাইকেল মধুসূদন দত্ত</td>
+</tr>
+<tr>
+<td>প্রথম মুসলিম ঔপন্যাসিক</td>
+<td><strong>মীর মশাররফ হোসেন</strong> (প্রথম উপন্যাস <em>রত্নবতী</em>; শ্রেষ্ঠ কীর্তি <em>বিষাদ-সিন্ধু</em>)</td>
+</tr>
+<tr>
+<td>&quot;সাহিত্য সম্রাট&quot;</td>
+<td><strong>বঙ্কিমচন্দ্র চট্টোপাধ্যায়</strong></td>
+</tr>
+<tr>
+<td>&quot;অপরাজেয় কথাশিল্পী&quot;</td>
+<td><strong>শরৎচন্দ্র চট্টোপাধ্যায়</strong> — দেবদাস, শ্রীকান্ত, পল্লীসমাজ, গৃহদাহ, পথের দাবী</td>
+</tr>
+<tr>
+<td>&quot;বিদ্রোহী কবি&quot;, বাংলাদেশের জাতীয় কবি</td>
+<td><strong>কাজী নজরুল ইসলাম</strong> — অগ্নিবীণা (১৯২২), বিষের বাঁশী, <em>ধূমকেতু</em> পত্রিকা</td>
+</tr>
+<tr>
+<td>এশিয়ার প্রথম নোবেলজয়ী (সাহিত্য, ১৯১৩)</td>
+<td><strong>রবীন্দ্রনাথ ঠাকুর</strong> — <em>Song Offerings</em> (গীতাঞ্জলি); উপন্যাস গোরা, ঘরে বাইরে, শেষের কবিতা</td>
+</tr>
+<tr>
+<td>চলিত রীতির প্রবর্তক; ছদ্মনাম বীরবল</td>
+<td><strong>প্রমথ চৌধুরী</strong> — <em>সবুজপত্র</em> (১৯১৪)</td>
+</tr>
+<tr>
+<td><em>মৈমনসিংহ গীতিকা</em> সংকলক; <em>বঙ্গভাষা ও সাহিত্য</em></td>
+<td><strong>দীনেশচন্দ্র সেন</strong></td>
+</tr>
+<tr>
+<td><em>শনিবারের চিঠি</em> (১৯২৪)</td>
+<td>ব্যঙ্গ-বিদ্রূপাত্মক সাপ্তাহিক; <strong>সজনীকান্ত দাসের</strong> সম্পাদনায় খ্যাত</td>
+</tr>
+<tr>
+<td><em>লালসালু</em></td>
+<td><strong>সৈয়দ ওয়ালীউল্লাহ</strong></td>
+</tr>
+<tr>
+<td><em>পদ্মানদীর মাঝি</em></td>
+<td><strong>মানিক বন্দ্যোপাধ্যায়</strong></td>
+</tr>
+<tr>
+<td><em>পথের পাঁচালী</em></td>
+<td><strong>বিভূতিভূষণ বন্দ্যোপাধ্যায়</strong></td>
+</tr>
+<tr>
+<td><em>কাঁদো নদী কাঁদো</em></td>
+<td>সৈয়দ ওয়ালীউল্লাহ</td>
+</tr>
+<tr>
+<td><em>সূর্য দীঘল বাড়ী</em></td>
+<td>আবু ইসহাক</td>
+</tr>
+<tr>
+<td>&quot;রূপসী বাংলার কবি&quot;</td>
+<td><strong>জীবনানন্দ দাশ</strong> — <em>বনলতা সেন</em>, <em>রূপসী বাংলা</em></td>
+</tr>
+<tr>
+<td>&quot;পল্লীকবি&quot;</td>
+<td><strong>জসীমউদ্‌দীন</strong> — <em>নকশী কাঁথার মাঠ</em>, <em>সোজন বাদিয়ার ঘাট</em></td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="১৫-৩-ভাষা-আন্দোলনভিত্তিক-সাহিত্য" data-rank="3"><h3 id="১৫-৩-ভাষা-আন্দোলনভিত্তিক-সাহিত্য" data-label="১৫.৩ ভাষা আন্দোলনভিত্তিক সাহিত্য">১৫.৩ ভাষা আন্দোলনভিত্তিক সাহিত্য</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>রচনা</th>
+<th>লেখক</th>
+<th>ধরন</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>কবর</strong></td>
+<td><strong>মুনীর চৌধুরী</strong> (১৯৫৩, কারাগারে বসে লেখা)</td>
+<td>নাটক</td>
+</tr>
+<tr>
+<td><strong>আরেক ফাল্গুন</strong></td>
+<td><strong>জহির রায়হান</strong></td>
+<td>উপন্যাস</td>
+</tr>
+<tr>
+<td><strong>একুশের গল্প</strong></td>
+<td>জহির রায়হান</td>
+<td>গল্প</td>
+</tr>
+<tr>
+<td><strong>একুশে ফেব্রুয়ারী</strong> (১৯৫৩)</td>
+<td>সম্পাদনা: <strong>হাসান হাফিজুর রহমান</strong></td>
+<td>প্রথম সংকলন</td>
+</tr>
+<tr>
+<td><strong>কাঁদতে আসিনি, ফাঁসির দাবি নিয়ে এসেছি</strong></td>
+<td><strong>মাহবুব উল আলম চৌধুরী</strong></td>
+<td>ভাষা আন্দোলনের প্রথম কবিতা</td>
+</tr>
+<tr>
+<td><strong>আমার ভাইয়ের রক্তে রাঙানো একুশে ফেব্রুয়ারি</strong></td>
+<td><strong>আবদুল গাফফার চৌধুরী</strong> (সুর: আলতাফ মাহমুদ)</td>
+<td>গান</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="১৬-এক-নজরে-মনে-রাখুন" data-rank="3"><h2 id="১৬-এক-নজরে-মনে-রাখুন" data-label="১৬. এক নজরে মনে রাখুন">১৬. এক নজরে মনে রাখুন <span class="badge must">★★★ Must-know</span></h2><p>১. সমাস ভাষাকে সংক্ষেপ করে; কারক ৬টি; বাংলা উপসর্গ ২১টি, তৎসম ২০টি।
+২. মৌলিক স্বর ৭টি; মোট বর্ণ ৫০টি (স্বর ১১, ব্যঞ্জন ৩৯)।
+৩. মহাপ্রাণ = বর্গের ২য় ও ৪র্থ বর্ণ; ঘোষ = ৩য়, ৪র্থ, ৫ম।
+৪. রত্ন → রতন = স্বরভক্তি; আজি → আইজ = অপিনিহিতি; করিয়া → করে = অভিশ্রুতি।
+৫. নিত্য সমাস: কালান্তর, গ্রামান্তর — ব্যাসবাক্যে অন্য পদ লাগে।
+৬. সম্প্রদান = স্বত্ব ত্যাগ করে দান (ভিক্ষুককে ভিক্ষা দাও)।
+৭. বৃহস্পতি, বনস্পতি, আশ্চর্য, ষোড়শ, একাদশ — নিপাতনে সিদ্ধ সন্ধি।
+৮. নমস্কার, পুরস্কার (বিসর্গ → স); দুর্নীতি, আশীর্বাদ (বিসর্গ → র); মনোরম (বিসর্গ → ও)।
+৯. সাধু-চলিত মিশ্রণ = গুরুচণ্ডালী দোষ।
+১০. প্রথম উপন্যাস আলালের ঘরের দুলাল; প্রথম সার্থক উপন্যাস দুর্গেশনন্দিনী।
+১১. চর্যাপদ: হরপ্রসাদ শাস্ত্রী, ১৯০৭, নেপাল।
+১২. শ্রীকৃষ্ণকীর্তন: বড়ু চণ্ডীদাস; আবিষ্কারক বসন্তরঞ্জন রায়, ১৯০৯।
+১৩. প্রমথ চৌধুরী = বীরবল = সবুজপত্র = চলিত রীতি।
+১৪. কবর = মুনীর চৌধুরী; আরেক ফাল্গুন = জহির রায়হান।</p>
+<hr>
+</section>
+<section class="sec" data-id="১৭-পড়ার-পরিকল্পনা" data-rank="2"><h2 id="১৭-পড়ার-পরিকল্পনা" data-label="১৭. পড়ার পরিকল্পনা">১৭. পড়ার পরিকল্পনা <span class="badge imp">★★ Important</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>দিন</th>
+<th>বিষয়</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>১</td>
+<td>§৪ সন্ধি + §৫ সমাস; অধ্যায়ের শেষে প্র্যাকটিস MCQ</td>
+</tr>
+<tr>
+<td>২</td>
+<td>§৬ কারক, §৭ উপসর্গ ও শব্দের শ্রেণি, §৮ সাধু-চলিত</td>
+</tr>
+<tr>
+<td>৩</td>
+<td>§৯ বানান + §১০–§১১ সমার্থক ও বিপরীত শব্দ</td>
+</tr>
+<tr>
+<td>৪</td>
+<td>§১২ বাগধারা + §১৩ এক কথায় প্রকাশ (পরীক্ষা পর্যন্ত প্রতিদিন রিভিশন)</td>
+</tr>
+<tr>
+<td>৫</td>
+<td>§১৫ সাহিত্য; তারপর সময় ধরে বাংলা টেস্ট</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="sources-and-further-reading-তথ্যসূত্র" data-rank="0"><h2 id="sources-and-further-reading-তথ্যসূত্র" data-label="Sources and Further Reading / তথ্যসূত্র">Sources and Further Reading / তথ্যসূত্র</h2><p><strong>বাংলাদেশ ব্যাংকের বিগত প্রশ্ন (বিষয় তালিকার জন্য)</strong></p>
+<ul>
+<li>Satt Academy — Bangladesh Bank বাংলা MCQ, 2022 ও 2023: <a href="https://sattacademy.com/question-bank/bangladesh-bank/%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE/2022/mcq">https://sattacademy.com/question-bank/bangladesh-bank/বাংলা/2022/mcq</a> এবং <a href="https://sattacademy.com/question-bank/bangladesh-bank/%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE/2023/mcq">https://sattacademy.com/question-bank/bangladesh-bank/বাংলা/2023/mcq</a></li>
+</ul>
+<p><strong>ব্যাকরণ ও বানান</strong></p>
+<ul>
+<li>বাংলা একাডেমি, <em>প্রমিত বাংলা ব্যাকরণ</em> (দুই খণ্ড) ও <em>বাংলা একাডেমি প্রমিত বাংলা বানানের নিয়ম</em> — বানান ও ব্যাকরণের প্রামাণিক সূত্র: <a href="https://www.banglaacademy.gov.bd">https://www.banglaacademy.gov.bd</a></li>
+<li>জাতীয় শিক্ষাক্রম ও পাঠ্যপুস্তক বোর্ড (NCTB), <em>বাংলা ভাষার ব্যাকরণ ও নির্মিতি</em> (নবম-দশম শ্রেণি) — চাকরির পরীক্ষার অধিকাংশ নিয়ম এখান থেকে আসে: <a href="https://nctb.gov.bd">https://nctb.gov.bd</a></li>
+<li>বাংলা একাডেমি, <em>আধুনিক বাংলা অভিধান</em> ও <em>ব্যবহারিক বাংলা অভিধান</em> — শব্দের অর্থ ও বানান যাচাইয়ের জন্য।</li>
+</ul>
+<p><strong>সাহিত্য</strong></p>
+<ul>
+<li>বাংলাপিডিয়া (বাংলাদেশ এশিয়াটিক সোসাইটি) — লেখক, গ্রন্থ ও সাহিত্যের ইতিহাসের নির্ভরযোগ্য অনলাইন বিশ্বকোষ: <a href="https://bn.banglapedia.org">https://bn.banglapedia.org</a></li>
+<li>ড. মাহবুবুল আলম, <em>বাংলা সাহিত্যের ইতিহাস</em> — চাকরির পরীক্ষার জন্য বহুল ব্যবহৃত সংক্ষিপ্ত ইতিহাস।</li>
+<li>ড. সুকুমার সেন, <em>বাঙ্গালা সাহিত্যের ইতিহাস</em> — বিস্তারিত পড়তে চাইলে।</li>
+</ul>
+</section>
+<section class="sec" data-id="mcq-practice" data-rank="0"><h2 id="mcq-practice" data-label="MCQ practice">MCQ practice</h2>
+<p>30 multiple-choice questions on this chapter, grouped by topic. Tap an option to check it straight away; there is no timer and no negative marking here. For exam conditions (30 questions in 20 minutes, −0.25 per wrong answer), take the <a href="../mock-tests.html#cBN">timed test</a>.</p>
+<div class="mcq-bar" id="mcq-bar"><span id="mcq-score">0 answered</span><button class="btn" id="mcq-reset" type="button">Clear my answers</button></div><h3 id="mcq-ভাষা-ও-ধ্বনি" data-label="ভাষা ও ধ্বনি">ভাষা ও ধ্বনি</h3><div class="mcq" data-a="3" data-n="1"><p class="mcq-q"><b>1.</b> বাংলা ব্যাকরণের আলোচ্য বিষয় প্রধানত কয়টি?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>৫টি</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>৩টি</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>২টি</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>৪টি</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> ধ্বনিতত্ত্ব, রূপতত্ত্ব (শব্দতত্ত্ব), বাক্যতত্ত্ব ও অর্থতত্ত্ব।</p></div><div class="mcq" data-a="1" data-n="2"><p class="mcq-q"><b>2.</b> বাংলা ভাষায় মৌলিক স্বরধ্বনি কয়টি?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>৫টি</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>৭টি</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>৯টি</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>১১টি</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> অ, আ, ই, উ, এ, ও, অ্যা।</p></div><div class="mcq" data-a="2" data-n="3"><p class="mcq-q"><b>3.</b> নিচের কোনটি মহাপ্রাণ ধ্বনি?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>ঙ</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>গ</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>ঘ</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>ক</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> বর্গের ২য় ও ৪র্থ বর্ণ মহাপ্রাণ: ঘ (ক-বর্গের ৪র্থ)।</p></div><div class="mcq" data-a="0" data-n="4"><p class="mcq-q"><b>4.</b> 'রত্ন &gt; রতন' কোন ধরনের ধ্বনি পরিবর্তন?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>স্বরভক্তি (বিপ্রকর্ষ)</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>বর্ণবিপর্যয়</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>সমীভবন</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>অপিনিহিতি</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> যুক্তব্যঞ্জনের মাঝে স্বর আসে, তাই স্বরভক্তি বা মধ্য স্বরাগম।</p></div><div class="mcq" data-a="2" data-n="5"><p class="mcq-q"><b>5.</b> ড. মুহম্মদ শহীদুল্লাহর মতে বাংলা ভাষার উদ্ভব কোন প্রাকৃত থেকে?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>শৌরসেনী প্রাকৃত</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>মহারাষ্ট্রী প্রাকৃত</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>গৌড়ীয় প্রাকৃত</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>মাগধী প্রাকৃত</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> শহীদুল্লাহ: গৌড়ীয় প্রাকৃত (সপ্তম শতক); সুনীতিকুমার: মাগধী প্রাকৃত (দশম শতক)।</p></div><h3 id="mcq-সন্ধি-ও-সমাস" data-label="সন্ধি ও সমাস">সন্ধি ও সমাস</h3><div class="mcq" data-a="3" data-n="6"><p class="mcq-q"><b>6.</b> 'বিদ্যালয়' শব্দের সন্ধি বিচ্ছেদ:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>বিদ্য + আলয়</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>বিদ + আলয়</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>বিদ্যা + লয়</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>বিদ্যা + আলয়</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> আ + আ = আ।</p></div><div class="mcq" data-a="0" data-n="7"><p class="mcq-q"><b>7.</b> 'দুর্নীতি' শব্দের সন্ধি বিচ্ছেদ:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>দুঃ + নীতি</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>দু + নীতি</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>দুর্ + নীতি</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>দুর + নীতি</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> বিসর্গ র হয়েছে: দুঃ + নীতি।</p></div><div class="mcq" data-a="1" data-n="8"><p class="mcq-q"><b>8.</b> সমাস ভাষাকে কী করে?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>বিস্তৃত করে</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>সংক্ষেপ করে</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>জটিল করে</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>অর্থহীন করে</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> একাধিক পদকে এক পদে পরিণত করে ভাষা সংক্ষিপ্ত হয়।</p></div><div class="mcq" data-a="2" data-n="9"><p class="mcq-q"><b>9.</b> 'দশানন' কোন সমাস?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>দ্বিগু</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>কর্মধারয়</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>বহুব্রীহি</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>দ্বন্দ্ব</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> দশ আনন যার (রাবণ) — অন্য কাউকে বোঝায়, তাই বহুব্রীহি।</p></div><div class="mcq" data-a="3" data-n="10"><p class="mcq-q"><b>10.</b> 'কালান্তর' কোন সমাস?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>দ্বিগু</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>তৎপুরুষ</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>অব্যয়ীভাব</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>নিত্য সমাস</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> অন্য কাল — সমস্যমান পদ দিয়ে ব্যাসবাক্য হয় না।</p></div><h3 id="mcq-কারক-উপসর্গ-ও-শব্দ" data-label="কারক, উপসর্গ ও শব্দ">কারক, উপসর্গ ও শব্দ</h3><div class="mcq" data-a="0" data-n="11"><p class="mcq-q"><b>11.</b> 'ভিক্ষুককে ভিক্ষা দাও' — 'ভিক্ষুককে' কোন কারক?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>সম্প্রদান</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>অপাদান</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>কর্ম</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>করণ</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> স্বত্ব ত্যাগ করে দান করা হচ্ছে, তাই সম্প্রদান।</p></div><div class="mcq" data-a="0" data-n="12"><p class="mcq-q"><b>12.</b> 'কলম দিয়ে লেখ' — 'কলম দিয়ে' কোন কারক?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>করণ</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>কর্তা</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>অপাদান</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>অধিকরণ</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> কী দিয়ে কাজ হচ্ছে — করণ কারক।</p></div><div class="mcq" data-a="3" data-n="13"><p class="mcq-q"><b>13.</b> খাঁটি বাংলা উপসর্গ কয়টি?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>১৯টি</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>২৫টি</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>২০টি</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>২১টি</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> বাংলা ২১টি, তৎসম ২০টি।</p></div><div class="mcq" data-a="1" data-n="14"><p class="mcq-q"><b>14.</b> নিচের কোনটি দেশি শব্দ?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>চন্দ্র</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>ঢেঁকি</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>আলমারি</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>আদালত</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> চন্দ্র তৎসম, আদালত আরবি, আলমারি পর্তুগিজ।</p></div><div class="mcq" data-a="1" data-n="15"><p class="mcq-q"><b>15.</b> সাধু ও চলিত ভাষার মিশ্রণকে কী বলে?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>দুর্বোধ্যতা</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>গুরুচণ্ডালী দোষ</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>অপপ্রয়োগ</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>বাহুল্য দোষ</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> যেমন 'তাহারা গেছে' — সাধু সর্বনাম ও চলিত ক্রিয়া একসঙ্গে।</p></div><h3 id="mcq-বানান-ও-শব্দার্থ" data-label="বানান ও শব্দার্থ">বানান ও শব্দার্থ</h3><div class="mcq" data-a="0" data-n="16"><p class="mcq-q"><b>16.</b> শুদ্ধ বানান কোনটি?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>মুহূর্ত</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>মুহুর্ত</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>মূহুর্ত</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>মূহূর্ত</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> প্রথমে হ্রস্ব উ, পরে দীর্ঘ ঊ।</p></div><div class="mcq" data-a="0" data-n="17"><p class="mcq-q"><b>17.</b> শুদ্ধ বানান কোনটি?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>উজ্জ্বল</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>উজ্জল</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>উজ্বল</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>উজ্জ্যল</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> জ + জ + ব-ফলা।</p></div><div class="mcq" data-a="2" data-n="18"><p class="mcq-q"><b>18.</b> 'সূর্য' শব্দের সমার্থক নয় কোনটি?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>আদিত্য</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>দিবাকর</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>সুধাংশু</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>ভানু</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> সুধাংশু মানে চাঁদ।</p></div><div class="mcq" data-a="3" data-n="19"><p class="mcq-q"><b>19.</b> 'অগ্রজ' শব্দের বিপরীত শব্দ:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>অবজ্ঞা</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>অন্ত্যজ</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>পূর্বজ</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>অনুজ</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> অগ্রজ = বড় ভাই; অনুজ = ছোট ভাই।</p></div><div class="mcq" data-a="2" data-n="20"><p class="mcq-q"><b>20.</b> 'কৃতজ্ঞ' শব্দের বিপরীত শব্দ:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>সুকৃত</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>অজ্ঞ</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>কৃতঘ্ন</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>কৃতী</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> কৃতজ্ঞ–কৃতঘ্ন।</p></div><h3 id="mcq-বাগধারা-ও-এক-কথায়" data-label="বাগধারা ও এক কথায়">বাগধারা ও এক কথায়</h3><div class="mcq" data-a="0" data-n="21"><p class="mcq-q"><b>21.</b> 'একাদশে বৃহস্পতি' বাগধারার অর্থ:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>সৌভাগ্যের বিষয়</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>মজা পাওয়া</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>আশার কথা</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>আনন্দের বিষয়</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> সৌভাগ্যের বিষয়।</p></div><div class="mcq" data-a="2" data-n="22"><p class="mcq-q"><b>22.</b> 'অরণ্যে রোদন' অর্থ:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>বনে কান্না</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>গভীর দুঃখ</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>নিষ্ফল আবেদন</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>একা থাকা</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> যে আবেদন কেউ শোনে না।</p></div><div class="mcq" data-a="1" data-n="23"><p class="mcq-q"><b>23.</b> 'যা পূর্বে কখনো হয়নি' — এক কথায়:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>অপূর্ব</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>অভূতপূর্ব</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>অশ্রুতপূর্ব</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>অদৃষ্টপূর্ব</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> অদৃষ্টপূর্ব = যা আগে দেখা যায়নি; অশ্রুতপূর্ব = যা আগে শোনা যায়নি।</p></div><div class="mcq" data-a="3" data-n="24"><p class="mcq-q"><b>24.</b> 'বাঁচার ইচ্ছা' — এক কথায়:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>মুমূর্ষা</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>জিজ্ঞাসা</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>বুভুক্ষা</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>জিজীবিষা</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> মুমূর্ষা = মরার ইচ্ছা; বুভুক্ষা = খাওয়ার ইচ্ছা।</p></div><div class="mcq" data-a="1" data-n="25"><p class="mcq-q"><b>25.</b> 'কূপমণ্ডূক' অর্থ:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>চালাক ব্যক্তি</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>সীমিত জ্ঞানসম্পন্ন ব্যক্তি</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>ধনী ব্যক্তি</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>কুয়ার ব্যাঙ মাত্র</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> যার জ্ঞান ও অভিজ্ঞতা সংকীর্ণ।</p></div><h3 id="mcq-সাহিত্য" data-label="সাহিত্য">সাহিত্য</h3><div class="mcq" data-a="3" data-n="26"><p class="mcq-q"><b>26.</b> চর্যাপদ আবিষ্কার করেন কে?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>দীনেশচন্দ্র সেন</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>মুহম্মদ শহীদুল্লাহ</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>বসন্তরঞ্জন রায়</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>হরপ্রসাদ শাস্ত্রী</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> ১৯০৭ সালে নেপালের রাজদরবার গ্রন্থাগার থেকে।</p></div><div class="mcq" data-a="1" data-n="27"><p class="mcq-q"><b>27.</b> বাংলা ভাষায় প্রথম উপন্যাস কোনটি?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>কপালকুণ্ডলা</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>আলালের ঘরের দুলাল</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>বিষাদ-সিন্ধু</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>দুর্গেশনন্দিনী</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> প্যারীচাঁদ মিত্র (১৮৫৮); প্রথম সার্থক উপন্যাস দুর্গেশনন্দিনী।</p></div><div class="mcq" data-a="1" data-n="28"><p class="mcq-q"><b>28.</b> 'বীরবল' কার ছদ্মনাম?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>সৈয়দ মুজতবা আলী</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>প্রমথ চৌধুরী</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>বঙ্কিমচন্দ্র</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>কালীপ্রসন্ন সিংহ</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> প্রমথ চৌধুরী — সবুজপত্র সম্পাদক, চলিত রীতির প্রবর্তক।</p></div><div class="mcq" data-a="0" data-n="29"><p class="mcq-q"><b>29.</b> ভাষা আন্দোলনভিত্তিক নাটক 'কবর'-এর রচয়িতা:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>মুনীর চৌধুরী</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>জহির রায়হান</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>শওকত ওসমান</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>সেলিম আল দীন</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> ১৯৫৩ সালে কারাগারে বসে লেখা।</p></div><div class="mcq" data-a="2" data-n="30"><p class="mcq-q"><b>30.</b> 'অপরাজেয় কথাশিল্পী' কাকে বলা হয়?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>মানিক বন্দ্যোপাধ্যায়</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>রবীন্দ্রনাথ ঠাকুর</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>শরৎচন্দ্র চট্টোপাধ্যায়</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>বঙ্কিমচন্দ্র</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> শরৎচন্দ্র — দেবদাস, শ্রীকান্ত, পল্লীসমাজ।</p></div></section>
+
+    <nav class="pager" aria-label="Other chapters"><a class="prev" href="english-grammar.html"><small>← English</small>English Grammar &amp; Vocabulary</a></nav>
+  </main>
+</div>
+<button class="totop" id="totop" aria-label="Back to top" hidden>↑</button>
+
+<script>
+(function () {
+  const KEY = "bbad-ch-BN";
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const secs = [...document.querySelectorAll(".sec")];
+  const links = new Map([...document.querySelectorAll(".toc a")].map(a => [a.getAttribute("href").slice(1), a]));
+  const note = document.getElementById("filter-note");
+
+  // Keep sticky offsets equal to the real header height (it wraps to two rows on phones)
+  const header = document.querySelector(".bar");
+  function setBarH() { document.documentElement.style.setProperty("--bar-h", header.offsetHeight + "px"); }
+  setBarH(); window.addEventListener("resize", setBarH);
+
+  // Priority filter
+  function applyFilter(f) {
+    let shown = 0;
+    secs.forEach(s => { const r = +s.dataset.rank; const hide = r > 0 && r < f; s.hidden = hide; if (!hide) shown++;
+      const a = links.get(s.dataset.id); if (a) a.closest("li").classList.toggle("hide", hide); });
+    document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.f === f)));
+    note.hidden = f === 1;
+    note.textContent = f === 3 ? "Showing only ★★★ Must-know sections. Badges on individual questions inside a section are not filtered." :
+      "Showing ★★★ and ★★ sections; ★ Optional sections are hidden.";
+    const st = store.get(KEY) || {}; st.f = f; store.set(KEY, st);
+  }
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => applyFilter(+b.dataset.f)));
+
+  // Contents drawer (phones)
+  const toc = document.getElementById("toc"), scrim = document.getElementById("scrim"), tb = document.getElementById("tocbtn");
+  const layout = document.querySelector(".layout");
+  const narrow = window.matchMedia("(max-width: 980px)");
+  function drawer(open) { toc.classList.toggle("open", open); scrim.classList.toggle("open", open); document.body.classList.toggle("drawer-open", open); tb.setAttribute("aria-expanded", String(open)); }
+  function rail(show) { layout.classList.toggle("toc-off", !show); tb.setAttribute("aria-expanded", String(show)); store.set("bbad-toc-rail", show); }
+  tb.addEventListener("click", () => { if (narrow.matches) drawer(!toc.classList.contains("open")); else rail(layout.classList.contains("toc-off")); });
+  narrow.addEventListener("change", () => { drawer(false); tb.setAttribute("aria-expanded", String(!narrow.matches && !layout.classList.contains("toc-off"))); });
+  { const show = store.get("bbad-toc-rail"); if (show === false) layout.classList.add("toc-off"); tb.setAttribute("aria-expanded", String(!narrow.matches && show !== false)); }
+
+  // Collapsible sub-topics in the contents
+  function setGroup(btn, open) { btn.setAttribute("aria-expanded", String(open)); document.getElementById(btn.getAttribute("aria-controls")).hidden = !open; btn.setAttribute("aria-label", open ? "Hide sub-topics" : "Show sub-topics"); }
+  const twists = [...toc.querySelectorAll(".tw")];
+  twists.forEach(b => b.addEventListener("click", () => setGroup(b, b.getAttribute("aria-expanded") !== "true")));
+  document.getElementById("exp-all").addEventListener("click", () => twists.forEach(b => setGroup(b, true)));
+  document.getElementById("col-all").addEventListener("click", () => twists.forEach(b => setGroup(b, false)));
+  function revealInToc(a) { const sub = a.closest(".sub"); if (sub && sub.hidden) { const b = toc.querySelector(`.tw[aria-controls="${sub.id}"]`); if (b) setGroup(b, true); } }
+
+  const totop = document.getElementById("totop");
+  totop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+  scrim.addEventListener("click", () => drawer(false));
+  toc.addEventListener("click", e => { if (e.target.closest("a")) drawer(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") drawer(false); });
+
+  // Scroll spy, progress bar, remembered position
+  const heads = secs.map(s => s.querySelector("h2,h3,h4")).filter(Boolean);
+  const bar = document.getElementById("progress");
+  let current = null, saveT = null;
+  function onScroll() {
+    const y = window.scrollY, h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (h > 0 ? Math.min(100, y / h * 100) : 0) + "%";
+    totop.hidden = y < 800;
+    let cur = null;
+    for (const el of heads) { if (el.offsetParent === null) continue; if (el.getBoundingClientRect().top < 120) cur = el; else break; }
+    if (cur !== current) {
+      if (current && links.get(current.id)) links.get(current.id).classList.remove("on");
+      current = cur;
+      if (cur && links.get(cur.id)) { const a = links.get(cur.id); a.classList.add("on"); revealInToc(a); if (!narrow.matches && !layout.classList.contains("toc-off")) { const tr = toc.getBoundingClientRect(), ar = a.getBoundingClientRect(); if (ar.top < tr.top || ar.bottom > tr.bottom) toc.scrollTop += ar.top - tr.top - tr.height / 3; } }
+      clearTimeout(saveT);
+      saveT = setTimeout(() => { if (current) { const st = store.get(KEY) || {}; st.at = current.id; st.t = Date.now(); st.label = current.dataset.label || current.textContent; store.set(KEY, st); } }, 800);
+    }
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  const st = store.get(KEY) || {};
+  applyFilter(st.f || 1);
+  if (st.at && document.getElementById(st.at)) {
+    const r = document.getElementById("resume");
+    document.getElementById("resume-text").textContent = "You were last reading: " + st.label;
+    r.classList.add("show");
+    document.getElementById("resume-go").addEventListener("click", () => { const el = document.getElementById(st.at); const s = el.closest(".sec"); if (s && s.hidden) applyFilter(1); el.scrollIntoView(); r.classList.remove("show"); });
+  }
+
+  // MCQ practice: instant checking, answers remembered per chapter
+  const PKEY = KEY + "-mcq";
+  const mcqs = [...document.querySelectorAll(".mcq")];
+  if (mcqs.length) {
+    const saved = store.get(PKEY) || {};
+    const scoreEl = document.getElementById("mcq-score");
+    function showScore() { const done = Object.keys(saved).length; const right = mcqs.filter(m => saved[m.dataset.n] === +m.dataset.a).length;
+      scoreEl.textContent = done ? `${right} correct out of ${done} answered (of ${mcqs.length})` : `${mcqs.length} questions · none answered yet`; }
+    function mark(m, pick) {
+      const a = +m.dataset.a;
+      m.querySelectorAll(".mcq-o").forEach(b => { const i = +b.dataset.i; b.disabled = true; b.classList.toggle("right", i === a); b.classList.toggle("wrong", i === pick && pick !== a); });
+      m.querySelector(".mcq-e").hidden = false;
+    }
+    function clear(m) { m.querySelectorAll(".mcq-o").forEach(b => { b.disabled = false; b.classList.remove("right", "wrong"); }); m.querySelector(".mcq-e").hidden = true; }
+    mcqs.forEach(m => {
+      if (saved[m.dataset.n] !== undefined) mark(m, saved[m.dataset.n]);
+      m.querySelectorAll(".mcq-o").forEach(b => b.addEventListener("click", () => { const pick = +b.dataset.i; saved[m.dataset.n] = pick; store.set(PKEY, saved); mark(m, pick); showScore(); }));
+    });
+    document.getElementById("mcq-reset").addEventListener("click", () => { for (const k in saved) delete saved[k]; store.set(PKEY, saved); mcqs.forEach(clear); showScore(); });
+    showScore();
+  }
+  onScroll();
+})();
+</script>
+
+</body>
+</html>
