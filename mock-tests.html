@@ -610,6 +610,7 @@ var QS = (function () {
       (cf ? '<div class="tbl"><table><thead><tr><th>Your tag</th><th>Right</th><th>Wrong</th><th>Net marks</th></tr></thead><tbody>' + cf + '</tbody></table></div>' + guessNote : '') +
       (s.cfg.timed ? '<p class="note">Time per section counts the time since your previous answer, so it shows roughly where your minutes went.</p>' : '') +
       ((!s.review && t.wrong && SITE) ? '<p class="note">Your ' + t.wrong + ' wrong answer' + (t.wrong > 1 ? "s were" : " was") + ' added to your <a href="notebook.html">mistake notebook</a>.</p>' : '') +
+      ((!s.review && window.BBADSync && BBADSync.reminderHtml) ? BBADSync.reminderHtml("this test") : '') +
       (s.savedOk === false ? '<p class="note">This browser is out of storage space, so the test could not be saved. Delete some old tests below.</p>' : '') +
       '<div class="row"><button class="btn primary" id="newtest">New test</button><button class="btn" id="retake">Retake these questions (reshuffled)</button></div></div>' +
       '<div class="tabs seg" role="group" aria-label="Show">' + [["all", "All"], ["wrong", "Wrong"], ["skipped", "Skipped"], ["saved", "★ Saved"]].map(function (f) { return '<button type="button" data-filter="' + f[0] + '" aria-pressed="' + (s.filter === f[0]) + '">' + f[1] + '</button>'; }).join("") + '</div>';

@@ -290,6 +290,7 @@ var QS = (function () {
     var net = r - 0.25 * w;
     app.innerHTML = '<h1>Quiz result</h1><div class="card stack" style="margin-top:16px"><div class="row"><span class="big">' + r + ' / ' + st.qs.length + '</span><span class="note">' + w + ' wrong · exam marking (−0.25 per wrong): ' + net.toFixed(2) + '</span></div>' +
       '<table><thead><tr><th>Subject</th><th>Right</th><th>Wrong</th><th>Skipped</th></tr></thead><tbody>' + Object.keys(by).map(function (s) { var b = by[s]; return '<tr><td>' + esc(s) + '</td><td>' + b.r + '</td><td>' + b.w + '</td><td>' + b.s + '</td></tr>'; }).join("") + '</tbody></table>' +
+      ((window.BBADSync && BBADSync.reminderHtml) ? BBADSync.reminderHtml("this quiz's result") : '') +
       (w ? '<p class="note">Your ' + w + ' wrong answer' + (w > 1 ? "s were" : " was") + ' added to your <a href="notebook.html">mistake notebook</a>.</p>' : '') +
       '<div class="row"><button class="btn primary" id="again">New quiz</button><a class="btn" href="notebook.html">Review mistakes</a></div></div>';
     document.getElementById("again").onclick = setup;

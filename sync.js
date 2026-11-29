@@ -141,11 +141,28 @@
     sp.removeItem = function (k) { oRem.apply(this, arguments); if (this === LS && !applying && isOn() && /^bbad-/.test(k) && !LOCAL_ONLY.test(k)) schedule(4000); };
   }
 
+  // True when sync is turned on but the Google sign-in has run out, so changes are waiting on this device.
+  function needsReconnect() { return configured && isOn() && !token(); }
+  // One line a page can show (e.g. after a test) while sync is paused. Its button is handled below.
+  function reminderHtml(what) {
+    if (!needsReconnect()) return "";
+    return '<p class="note sync-paused" style="border-left:3px solid #d98a1c;padding:8px 12px;background:rgba(217,138,28,.08);border-radius:6px">' +
+      "Google Drive sync is paused, so " + (what || "this") + " is saved on this device only for now. " +
+      '<button type="button" class="btn" data-sync-reconnect style="margin-left:6px;padding:4px 12px;font-size:13px">Reconnect</button></p>';
+  }
   W.BBADSync = { configured: configured, isOn: isOn, state: state, syncNow: syncNow, connect: connect, reconnect: reconnect, disconnect: disconnect,
+    needsReconnect: needsReconnect, reminderHtml: reminderHtml,
     onChange: function (f) { listeners.push(f); f(state); }, _LOCAL_ONLY: LOCAL_ONLY };
 
   if (typeof document === "undefined") return;   // (unit tests run without a page)
 
+  // Any [data-sync-reconnect] button on any page reconnects (the click is the user gesture Google needs).
+  document.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest && ev.target.closest("[data-sync-reconnect]"); if (!b) return;
+    var box = b.closest(".sync-paused"); b.disabled = true; b.textContent = "Connecting…";
+    reconnect().then(function () { if (box) box.innerHTML = "Reconnected — your progress is synced to Google Drive."; })
+      .catch(function (e) { b.disabled = false; b.textContent = "Reconnect"; if (box && e && e.message) box.title = e.message; });
+  });
   // ---------- Small cloud button in the top bar ----------
   var ICON = '<svg viewBox="0 0 20 16" width="17" height="14" aria-hidden="true"><path d="M5.5 14h9a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 5.2 6.1 4 4 0 0 0 5.5 14z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
   var DOT = { off: "", synced: "#2e9e5b", syncing: "#3b82c4", reconnect: "#d98a1c", offline: "#9aa0a6", error: "#d0453a" };
@@ -158,10 +175,13 @@
     var b = document.createElement("button"); b.id = "sync-btn"; b.type = "button";
     b.style.cssText = "flex:none;position:relative;display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid var(--rule);background:var(--sheet);color:var(--muted);cursor:pointer;margin-left:4px";
     var theme = document.getElementById("theme-btn"); if (theme) host.insertBefore(b, theme); else host.appendChild(b);
+    var pulsed = false;
+    if (!document.getElementById("sync-pulse-css")) { var st = document.createElement("style"); st.id = "sync-pulse-css"; st.textContent = "@keyframes bbadSyncPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18);box-shadow:0 0 0 6px rgba(217,138,28,.25)}}#sync-btn.pulse{animation:bbadSyncPulse 1s ease-in-out 3}"; document.head.appendChild(st); }
     function show(s) {
       var c = DOT[s.status] || "";
+      if (s.status === "reconnect" && !pulsed) { pulsed = true; b.classList.add("pulse"); setTimeout(function () { b.classList.remove("pulse"); }, 3200); }
       b.innerHTML = ICON + (c ? '<span style="position:absolute;right:2px;top:2px;width:8px;height:8px;border-radius:50%;background:' + c + ';box-shadow:0 0 0 2px var(--sheet)"></span>' : "");
-      var t = s.status === "off" ? "Sync with Google Drive is off — click to set up" : s.status === "synced" ? "Synced with Google Drive " + ago(s.last) + (s.newData ? " · new data from another device: reload to see it" : "") : s.msg;
+      var t = s.status === "reconnect" ? "Google Drive sync is paused — tap to reconnect (changes are kept on this device until then)" : s.status === "off" ? "Sync with Google Drive is off — click to set up" : s.status === "synced" ? "Synced with Google Drive " + ago(s.last) + (s.newData ? " · new data from another device: reload to see it" : "") : s.msg;
       b.title = t; b.setAttribute("aria-label", t);
     }
     b.onclick = function () {
