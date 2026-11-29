@@ -222,7 +222,7 @@ var QS = (function () {
       .filter(function (k) { return view.subject === "All" || (m[k].subject || "Other") === view.subject; })
       .sort(function (a, b) { return (m[b].t || 0) - (m[a].t || 0); });
 
-    var html = '<div class="card stack"><div class="stats"><div><b>' + open.length + '</b><small>to review</small></div><div><b>' + cleared.length + '</b><small>cleared</small></div><div><b>' + keys.length + '</b><small>saved in total</small></div></div>' +
+    var html = '<div class="card stack"><div class="stats"><div><b>' + open.length + '</b><small>to review</small></div><div><b>' + cleared.length + '</b><small>cleared</small></div><div><b>' + keys.length + '</b><small>mistakes logged</small></div></div>' +
       '<div class="row"><div class="seg" role="group" aria-label="Show">' + [["open", "To review"], ["cleared", "Cleared"], ["all", "All"], ["saved", "★ Saved (" + Object.keys(sv).length + ")"]].map(function (x) {
         return '<button type="button" data-status="' + x[0] + '" aria-pressed="' + (view.status === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>' +
       '<label class="note" for="subj">Subject</label><select id="subj">' + subjects.map(function (s) { return '<option' + (s === view.subject ? " selected" : "") + '>' + esc(s) + '</option>'; }).join("") + '</select>' +

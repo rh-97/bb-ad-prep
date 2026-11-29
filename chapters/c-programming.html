@@ -4516,7 +4516,7 @@ int main(void) {
 <li>Strings are compared with <strong><code>strcmp</code></strong> (0 = equal), copied with <code>strcpy</code>, joined with <code>strcat</code>.</li>
 <li><strong><code>gets()</code></strong> was removed in C11; use <code>fgets()</code>.</li>
 <li>A pointer stores an <strong>address</strong>; <code>&amp;</code> gives an address, <code>*</code> dereferences.</li>
-<li><code>p + 1</code> advances by *<em>sizeof(<em>p)</em></em> bytes; subtracting pointers gives a count of elements.</li>
+<li><code>p + 1</code> advances by <strong><code>sizeof(*p)</code></strong> bytes; subtracting pointers gives a count of elements.</li>
 <li><strong>NULL pointer</strong> points nowhere; <strong>wild pointer</strong> is uninitialised; <strong>dangling pointer</strong> points to freed memory; <strong>void pointer</strong> can point to any type.</li>
 <li><code>malloc</code> leaves memory uninitialised; <strong><code>calloc</code> zero-fills</strong> it; <code>realloc</code> resizes; <code>free</code> releases.</li>
 <li>Dynamic memory comes from the <strong>heap</strong>; local variables live on the <strong>stack</strong>.</li>
@@ -4687,7 +4687,7 @@ int main(void) {
 <p><strong>Using the badges with this plan:</strong> on each day, finish every ★★★ item first. Do the ★★ items the same day if time allows, otherwise in the next evening&#39;s slack. Leave the ★ items (§3.8.4, Problem 26, Q55) for the very end.</p>
 <p><strong>Self-check before moving on:</strong> can you, without notes, (1) give the output of every pre/post-increment and short-circuit example, (2) explain why <code>-1 &lt; 1u</code> is false, (3) state when <code>switch</code> falls through, (4) write swap by value and by reference and explain the outputs, (5) give <code>sizeof</code> and <code>strlen</code> for a string array and a string pointer, (6) trace <code>*p++</code>, <code>++*p</code> and <code>*++p</code>, (7) give the sizes of the padded structure and the union, (8) explain the <code>SQUARE(3 + 2)</code> trap, (9) write the prime, palindrome, GCD, string-reverse and EMI programs, and (10) recognise undefined behaviour? If yes, this chapter is exam-ready.</p>
 <hr>
-<p><em>End of Chapter 03. Next chapters in this study book: see <code>00-Book-Plan.md</code>.</em></p>
+<p><em>End of Chapter 03. The other chapters are listed on the home page.</em></p>
 </section>
 </details>
 <section class="sec" data-id="mcq-practice" data-rank="0"><h2 id="mcq-practice" data-label="MCQ practice">MCQ practice</h2>

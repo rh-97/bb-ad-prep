@@ -177,7 +177,7 @@ textarea { width: 100%; min-height: 90px; font: 13px var(--f-mono); background: 
 <li>Strings are compared with <strong><code>strcmp</code></strong> (0 = equal), copied with <code>strcpy</code>, joined with <code>strcat</code>.</li>
 <li><strong><code>gets()</code></strong> was removed in C11; use <code>fgets()</code>.</li>
 <li>A pointer stores an <strong>address</strong>; <code>&amp;</code> gives an address, <code>*</code> dereferences.</li>
-<li><code>p + 1</code> advances by *<em>sizeof(<em>p)</em></em> bytes; subtracting pointers gives a count of elements.</li>
+<li><code>p + 1</code> advances by <strong><code>sizeof(*p)</code></strong> bytes; subtracting pointers gives a count of elements.</li>
 <li><strong>NULL pointer</strong> points nowhere; <strong>wild pointer</strong> is uninitialised; <strong>dangling pointer</strong> points to freed memory; <strong>void pointer</strong> can point to any type.</li>
 <li><code>malloc</code> leaves memory uninitialised; <strong><code>calloc</code> zero-fills</strong> it; <code>realloc</code> resizes; <code>free</code> releases.</li>
 <li>Dynamic memory comes from the <strong>heap</strong>; local variables live on the <strong>stack</strong>.</li>
