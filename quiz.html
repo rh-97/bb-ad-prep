@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quick Quiz · BB AD Prep</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;600&display=swap">
+<style>
+/* Layout: one narrow working column for practice tools (quiz, notebook); same tokens as the home page. */
+:root {
+  --paper: #f7f9f8; --sheet: #ffffff; --ink: #18211d; --muted: #5a6761; --rule: #d9e1dc; --soft: #eef3f0;
+  --accent: #0b6b4f; --accent-ink: #ffffff; --accent-soft: #dcefe7;
+  --bad: #b4232c; --bad-soft: #fbe4e5;
+  --f-body: "IBM Plex Sans", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-head: "IBM Plex Sans Condensed", "IBM Plex Sans", "Noto Sans Bengali", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-ink: #0d1a15; --accent-soft: #173a2e; --bad: #ff8a8f; --bad-soft: #3d1c1f; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-ink: #0d1a15; --accent-soft: #173a2e; --bad: #ff8a8f; --bad-soft: #3d1c1f; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; } [hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.55; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.top { border-bottom: 1px solid var(--rule); background: var(--sheet); padding-top: env(safe-area-inset-top, 0px); }
+.top .in { max-width: 760px; margin: 0 auto; display: flex; gap: 8px 16px; align-items: center; flex-wrap: wrap; padding-block: 12px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top a { text-decoration: none; font-weight: 600; font-size: 14px; color: var(--muted); }
+.top a.home { color: var(--ink); flex: 1; }
+.top a:hover { color: var(--ink); }
+main { max-width: 760px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px calc(env(safe-area-inset-bottom, 0px) + 48px); }
+h1, h2, h3 { font-family: var(--f-head); line-height: 1.2; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(26px, 5vw, 34px); }
+.lede { color: var(--muted); margin: 8px 0 20px; max-width: 62ch; }
+.card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; }
+.stack { display: grid; gap: 14px; }
+.row { display: flex; gap: 8px 10px; flex-wrap: wrap; align-items: center; }
+.btn { font: 600 14px var(--f-body); padding: 10px 16px; border-radius: 8px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn:hover { border-color: var(--accent); }
+.btn:disabled { opacity: .5; cursor: default; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--rule); border-radius: 99px; padding: 6px 12px; font-size: 14px; cursor: pointer; user-select: none; background: var(--sheet); }
+.chip input { accent-color: var(--accent); margin: 0; }
+.chip small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.seg button { font: 600 13.5px var(--f-body); border: 0; background: var(--sheet); color: var(--muted); padding: 8px 14px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.label { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.meta { font-size: 13px; color: var(--muted); display: flex; gap: 4px 10px; flex-wrap: wrap; }
+.q { font-size: 17px; margin: 6px 0 12px; }
+.opts { display: grid; gap: 8px; }
+.opt { display: flex; gap: 10px; align-items: baseline; text-align: left; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt:disabled { cursor: default; }
+.opt .l { font: 600 12px var(--f-mono); width: 24px; height: 24px; flex: none; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 50%; }
+.opt.right { border-color: var(--accent); background: var(--accent-soft); }
+.opt.right .l { background: var(--accent); color: var(--sheet); border-color: var(--accent); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.wrong .l { background: var(--bad); color: var(--sheet); border-color: var(--bad); }
+.expl { margin-top: 12px; font-size: 14.5px; color: var(--muted); }
+.expl b { color: var(--ink); }
+.report { font-size: 12.5px; color: var(--muted); }
+.big { font-family: var(--f-mono); font-size: 40px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
+.bar { height: 6px; background: var(--soft); border-radius: 99px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; color: var(--muted); font-size: 12.5px; }
+textarea { width: 100%; min-height: 90px; font: 13px var(--f-mono); background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: 8px; padding: 8px; }
+.empty { text-align: center; color: var(--muted); padding: 28px 12px; }
+.note { font-size: 13px; color: var(--muted); }
+
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><a class="home" href="index.html">← BB AD (ICT) Prep</a><a href="notebook.html">Mistake notebook</a><a href="mock-tests.html">Mock tests</a></div></header>
+<main id="app"><p class="note">Loading questions…</p></main>
+<script>
+// Shared mistake-notebook store. Inlined into chapter pages, the mock-test app, the quiz and the notebook.
+// Everything lives in this browser's localStorage under one key; nothing is sent anywhere.
+var QS = (function () {
+  var KEY = "bbad-mistakes";
+  var REPO = "https://github.com/rh-97/bb-ad-prep/issues/new";
+  // Stable id from the question text and its correct option (same function is used at build time).
+  function id(q) {
+    var s = q.q + "|" + q.o[q.a], h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  }
+  function all() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function save(m) { try { localStorage.setItem(KEY, JSON.stringify(m)); return true; } catch (e) { return false; } }
+  // A wrong answer adds (or re-opens) the question; two correct answers in a row clear it.
+  function wrong(q, subject, src) {
+    var m = all(), k = id(q);
+    var e = m[k] || { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", n: 0, ok: 0, first: Date.now() };
+    e.n = (e.n || 0) + 1; e.ok = 0; e.t = Date.now(); m[k] = e; save(m);
+  }
+  function right(q) {
+    var m = all(), k = id(q);
+    if (m[k]) { m[k].ok = (m[k].ok || 0) + 1; m[k].t = Date.now(); save(m); }
+  }
+  function open() { var m = all(), c = 0; for (var k in m) if ((m[k].ok || 0) < 2) c++; return c; }
+  function report(q, where) {
+    var L = "ABCD";
+    var title = "Mistake report: " + q.q.slice(0, 70);
+    var body = "Page: " + where + "\n\nQuestion: " + q.q + "\n" +
+      q.o.map(function (o, i) { return L[i] + ") " + o; }).join("\n") +
+      "\n\nAnswer given on the site: " + L[q.a] + ") " + q.o[q.a] +
+      "\n\nWhat is wrong (please add a source if you have one):\n";
+    return REPO + "?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body) + "&labels=content-error";
+  }
+  return { KEY: KEY, id: id, all: all, save: save, wrong: wrong, right: right, open: open, report: report };
+})();
+
+</script>
+<script>
+(function () {
+  var app = document.getElementById("app");
+  var L = "ABCD", SUBJECTS = ["ICT", "English", "Bangla", "GK", "Analytical", "Maths"];
+  var PREF = "bbad-quiz-prefs";
+  var bank = [], st = null;
+  function get(k, d) { try { return JSON.parse(localStorage.getItem(k) || "null") || d; } catch (e) { return d; } }
+  function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function counts() { var c = {}; bank.forEach(function (q) { c[q.subject] = (c[q.subject] || 0) + 1; }); return c; }
+
+  function setup() {
+    var p = get(PREF, { subjects: SUBJECTS.slice(), n: 20, source: "all" }), c = counts(), open = QS.open();
+    if (location.hash === "#mistakes") { p.source = "mistakes"; p.subjects = SUBJECTS.slice(); }
+    app.innerHTML =
+      '<h1>Quick quiz</h1><p class="lede">A short mixed set drawn at random from every question on the site: the full papers, chapter tests, chapter practice and maths papers (' + bank.length.toLocaleString() + ' questions). Each answer is checked straight away, and wrong answers go to your mistake notebook.</p>' +
+      '<div class="card stack">' +
+      '<div><div class="label">Subjects</div><div class="row" style="margin-top:8px">' + SUBJECTS.map(function (s) {
+        return '<label class="chip"><input type="checkbox" name="subj" value="' + s + '"' + (p.subjects.indexOf(s) >= 0 ? " checked" : "") + '> ' + s + ' <small>' + (c[s] || 0) + '</small></label>';
+      }).join("") + '</div></div>' +
+      '<div><div class="label">Questions</div><div class="seg" role="group" aria-label="Number of questions" style="margin-top:8px">' + [10, 20, 30].map(function (n) {
+        return '<button type="button" data-n="' + n + '" aria-pressed="' + (p.n === n) + '">' + n + '</button>'; }).join("") + '</div></div>' +
+      '<div><div class="label">Source</div><div class="seg" role="group" aria-label="Question source" style="margin-top:8px">' +
+        '<button type="button" data-src="all" aria-pressed="' + (p.source !== "mistakes") + '">All questions</button>' +
+        '<button type="button" data-src="mistakes" aria-pressed="' + (p.source === "mistakes") + '">My mistakes (' + open + ')</button></div></div>' +
+      '<div class="row"><button class="btn primary" id="go">Start quiz</button><span class="note" id="msg"></span></div></div>';
+    app.querySelectorAll("[data-n]").forEach(function (b) { b.onclick = function () { app.querySelectorAll("[data-n]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); }; });
+    app.querySelectorAll("[data-src]").forEach(function (b) { b.onclick = function () { app.querySelectorAll("[data-src]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); }; });
+    document.getElementById("go").onclick = function () {
+      var subjects = [].slice.call(app.querySelectorAll("[name=subj]:checked")).map(function (x) { return x.value; });
+      var n = +app.querySelector("[data-n][aria-pressed=true]").dataset.n;
+      var source = app.querySelector("[data-src][aria-pressed=true]").dataset.src;
+      set(PREF, { subjects: subjects, n: n, source: source });
+      var pool;
+      if (source === "mistakes") {
+        var m = QS.all(); pool = Object.keys(m).filter(function (k) { return (m[k].ok || 0) < 2 && subjects.indexOf(m[k].subject) >= 0; }).map(function (k) { return m[k]; });
+      } else pool = bank.filter(function (q) { return subjects.indexOf(q.subject) >= 0; });
+      if (!pool.length) { document.getElementById("msg").textContent = source === "mistakes" ? "No open mistakes in these subjects yet." : "Pick at least one subject."; return; }
+      start(shuffle(pool.slice()).slice(0, n));
+    };
+  }
+
+  function start(qs) { st = { qs: qs, i: 0, ans: [] }; show(); window.scrollTo(0, 0); }
+
+  function show() {
+    var q = st.qs[st.i], done = st.ans[st.i] !== undefined, pick = st.ans[st.i];
+    app.innerHTML =
+      '<div class="row" style="justify-content:space-between"><span class="label">Question ' + (st.i + 1) + ' of ' + st.qs.length + '</span><span class="meta"><span>' + esc(q.subject) + '</span><span>' + esc(q.src || "") + '</span></span></div>' +
+      '<div class="bar" style="margin:8px 0 16px"><i style="width:' + Math.round(st.i / st.qs.length * 100) + '%"></i></div>' +
+      '<div class="card"><p class="q">' + esc(q.q) + '</p><div class="opts">' + q.o.map(function (o, i) {
+        var cls = done ? (i === q.a ? " right" : (i === pick ? " wrong" : "")) : "";
+        return '<button class="opt' + cls + '" data-i="' + i + '"' + (done ? " disabled" : "") + '><span class="l">' + L[i] + '</span><span>' + esc(o) + '</span></button>'; }).join("") + '</div>' +
+      (done ? '<p class="expl"><b>' + (pick === q.a ? "Correct." : "Wrong.") + ' Answer ' + L[q.a] + '.</b> ' + esc(q.e || "") + '<br><a class="report" target="_blank" rel="noopener" href="' + QS.report(q, "Quick quiz") + '">Report a problem with this question</a></p>' : "") +
+      '</div><div class="row" style="margin-top:14px">' + (done ? '<button class="btn primary" id="next">' + (st.i + 1 < st.qs.length ? "Next question" : "See result") + '</button>' : '<button class="btn" id="skip">Skip</button>') + '<button class="btn" id="quit">End quiz</button></div>';
+    app.querySelectorAll(".opt").forEach(function (b) { b.onclick = function () {
+      var i = +b.dataset.i; st.ans[st.i] = i;
+      if (i === q.a) QS.right(q); else QS.wrong(q, q.subject, q.src || "Quick quiz");
+      show(); }; });
+    var nx = document.getElementById("next"); if (nx) nx.onclick = function () { st.i++; if (st.i < st.qs.length) show(); else result(); window.scrollTo(0, 0); };
+    var sk = document.getElementById("skip"); if (sk) sk.onclick = function () { st.ans[st.i] = null; st.i++; if (st.i < st.qs.length) show(); else result(); };
+    document.getElementById("quit").onclick = result;
+  }
+
+  function result() {
+    var r = 0, w = 0, by = {};
+    st.qs.forEach(function (q, i) { var a = st.ans[i]; var b = by[q.subject] = by[q.subject] || { r: 0, w: 0, s: 0 };
+      if (a === undefined || a === null) b.s++; else if (a === q.a) { r++; b.r++; } else { w++; b.w++; } });
+    var net = r - 0.25 * w;
+    app.innerHTML = '<h1>Quiz result</h1><div class="card stack" style="margin-top:16px"><div class="row"><span class="big">' + r + ' / ' + st.qs.length + '</span><span class="note">' + w + ' wrong · exam marking (−0.25 per wrong): ' + net.toFixed(2) + '</span></div>' +
+      '<table><thead><tr><th>Subject</th><th>Right</th><th>Wrong</th><th>Skipped</th></tr></thead><tbody>' + Object.keys(by).map(function (s) { var b = by[s]; return '<tr><td>' + esc(s) + '</td><td>' + b.r + '</td><td>' + b.w + '</td><td>' + b.s + '</td></tr>'; }).join("") + '</tbody></table>' +
+      (w ? '<p class="note">Your ' + w + ' wrong answer' + (w > 1 ? "s were" : " was") + ' added to your <a href="notebook.html">mistake notebook</a>.</p>' : '') +
+      '<div class="row"><button class="btn primary" id="again">New quiz</button><a class="btn" href="notebook.html">Review mistakes</a></div></div>';
+    document.getElementById("again").onclick = setup;
+  }
+
+  fetch("questions.json").then(function (r) { return r.json(); }).then(function (d) { bank = d; setup(); })
+    .catch(function () { app.innerHTML = '<p class="empty">The question bank could not be loaded. Check your connection and reload the page.</p>'; });
+})();
+</script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

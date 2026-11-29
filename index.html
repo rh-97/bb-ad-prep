@@ -60,6 +60,14 @@ h1, h2, h3 { font-family: var(--f-head); line-height: 1.15; text-wrap: balance; 
 .count .digits small { font-size: 12px; color: var(--muted); }
 .count .note { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 10px; }
 
+.tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.tool { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--sheet); color: var(--ink); text-decoration: none; }
+.tool:hover { border-color: var(--accent); }
+.tool b { font-family: var(--f-head); font-size: 18px; }
+.tool em { font-style: normal; font-size: 13px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 99px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px; }
+.tool em:empty { display: none; }
+.tool span { color: var(--muted); font-size: 14px; }
+@media (max-width: 520px) { .tools { grid-template-columns: minmax(0, 1fr); } }
 .resume { display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; background: var(--accent-soft); border-radius: 10px; padding: 12px 16px; margin-bottom: 8px; }
 .resume span { flex: 1 1 240px; min-width: 0; }
 
@@ -113,7 +121,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
 <header class="top">
   <div class="wrap">
     <a class="brand" href="index.html">BB AD <span>(ICT)</span> Prep</a>
-    <nav aria-label="Sections"><a href="#tests">Mock tests</a><a href="#general">General</a><a href="#chapters">ICT chapters</a><a href="#syllabus">Syllabus</a></nav>
+    <nav aria-label="Sections"><a href="quiz.html">Quick quiz</a><a href="notebook.html">Mistakes <span id="nb-count"></span></a><a href="#tests">Mock tests</a><a href="#general">General</a><a href="#chapters">ICT chapters</a><a href="#syllabus">Syllabus</a></nav>
   </div>
 </header>
 
@@ -122,7 +130,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
     <div>
       <div class="eyebrow">Bangladesh Bank · Assistant Director (ICT)</div>
       <h1>Study book and mock tests</h1>
-      <p>6 ICT chapters, plus English, Bangla, GK and Maths chapters with priority badges, worked examples and practice questions, and 6 timed 100-question mock papers for the preliminary MCQ.</p>
+      <p>9 ICT chapters, plus English, Bangla, GK, Analytical and Maths chapters with priority badges, worked examples and practice questions, and 6 timed 100-question mock papers for the preliminary MCQ.</p>
       <div class="actions">
         <a class="btn primary" href="mock-tests.html">Take a mock test</a>
         <a class="btn" href="#chapters">Browse chapters</a>
@@ -136,6 +144,11 @@ footer p { margin: 4px 0; max-width: 80ch; }
     </aside>
   </div>
 
+  <div class="tools">
+    <a class="tool" href="quiz.html"><b>Quick quiz</b><span>10–30 random questions from every subject, checked as you go</span></a>
+    <a class="tool" href="notebook.html"><b>Mistake notebook <em id="nb-count2"></em></b><span>Every question you got wrong, ready to retry until you get it right twice</span></a>
+  </div>
+
   <div class="resume" id="resume" hidden><span id="resume-text"></span><a class="btn" id="resume-link" href="#">Continue reading</a></div>
 
   <section class="shelf" id="tests">
@@ -144,11 +157,11 @@ footer p { margin: 4px 0; max-width: 80ch; }
     <h3 class="sub-h">Mathematics <span>30 questions · 30 minutes each</span></h3>
     <div class="papers"><a class="paper" href="mock-tests.html#m1" data-paper="m1"><b>Maths 1</b><small>Not attempted</small></a><a class="paper" href="mock-tests.html#m2" data-paper="m2"><b>Maths 2</b><small>Not attempted</small></a><a class="paper" href="mock-tests.html#m3" data-paper="m3"><b>Maths 3</b><small>Not attempted</small></a></div>
     <h3 class="sub-h">Chapter tests <span>30 questions · 20 minutes each</span></h3>
-    <div class="papers"><a class="paper" href="mock-tests.html#c03" data-paper="c03"><b>Ch 03</b><span class="sub">Programming in C</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#c05" data-paper="c05"><b>Ch 05</b><span class="sub">Data Structures &amp; Algorithms</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#c06" data-paper="c06"><b>Ch 06</b><span class="sub">Database Management Systems</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#c07" data-paper="c07"><b>Ch 07</b><span class="sub">Data Communication &amp; Networking</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#c09" data-paper="c09"><b>Ch 09</b><span class="sub">Operating Systems</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#c17" data-paper="c17"><b>Ch 17</b><span class="sub">Cyber Security</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#cEN" data-paper="cEN"><b>English</b><span class="sub">English Grammar &amp; Vocabulary</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#cBN" data-paper="cBN"><b>বাংলা</b><span class="sub">বাংলা ব্যাকরণ ও সাহিত্য</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#cGK" data-paper="cGK"><b>GK</b><span class="sub">General Knowledge &amp; Current Affairs</span><small>Not attempted</small></a></div>
+    <div class="papers"><a class="paper" href="mock-tests.html#c01" data-paper="c01"><b>Ch 01</b><span class="sub">Computer Fundamentals</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#c03" data-paper="c03"><b>Ch 03</b><span class="sub">Programming in C</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#c05" data-paper="c05"><b>Ch 05</b><span class="sub">Data Structures &amp; Algorithms</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#c06" data-paper="c06"><b>Ch 06</b><span class="sub">Database Management Systems</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#c07" data-paper="c07"><b>Ch 07</b><span class="sub">Data Communication &amp; Networking</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#c09" data-paper="c09"><b>Ch 09</b><span class="sub">Operating Systems</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#c11" data-paper="c11"><b>Ch 11</b><span class="sub">Digital Logic Design</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#c17" data-paper="c17"><b>Ch 17</b><span class="sub">Cyber Security</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#c29" data-paper="c29"><b>Ch 29</b><span class="sub">ICT in Banking</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#cEN" data-paper="cEN"><b>English</b><span class="sub">English Grammar &amp; Vocabulary</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#cBN" data-paper="cBN"><b>বাংলা</b><span class="sub">বাংলা ব্যাকরণ ও সাহিত্য</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#cGK" data-paper="cGK"><b>GK</b><span class="sub">General Knowledge &amp; Current Affairs</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#cAN" data-paper="cAN"><b>Analytical</b><span class="sub">Analytical Ability</span><small>Not attempted</small></a></div>
   </section>
 
   <section class="shelf" id="general">
-    <div class="shelf-head"><h2>English, Bangla, GK &amp; Maths</h2><p>The non-ICT sections of the MCQ, each with practice questions and sources</p></div>
+    <div class="shelf-head"><h2>English, Bangla, GK, Analytical &amp; Maths</h2><p>The non-ICT sections of the MCQ, each with practice questions and sources</p></div>
     <div class="chapters"><a class="ch" href="chapters/english-grammar.html" data-ch="EN">
   <span class="num">English</span><h3>English Grammar &amp; Vocabulary</h3>
   <span class="meta"><span>29 sections</span><span class="must">13 ★★★</span><span>7 ★★</span><span>~35 min</span></span>
@@ -161,6 +174,10 @@ footer p { margin: 4px 0; max-width: 80ch; }
   <span class="num">GK</span><h3>General Knowledge &amp; Current Affairs</h3>
   <span class="meta"><span>30 sections</span><span class="must">7 ★★★</span><span>2 ★★</span><span>~20 min</span></span>
   <span class="last">Not started</span></a>
+<a class="ch" href="chapters/analytical-ability.html" data-ch="AN">
+  <span class="num">Analytical</span><h3>Analytical Ability</h3>
+  <span class="meta"><span>15 sections</span><span class="must">5 ★★★</span><span>6 ★★</span><span>~10 min</span></span>
+  <span class="last">Not started</span></a>
 <a class="ch" href="chapters/mathematics.html" data-ch="MA">
   <span class="num">Maths</span><h3>Mathematics</h3>
   <span class="meta"><span>18 sections</span><span class="must">9 ★★★</span><span>5 ★★</span><span>~15 min</span></span>
@@ -169,7 +186,11 @@ footer p { margin: 4px 0; max-width: 80ch; }
 
   <section class="shelf" id="chapters">
     <div class="shelf-head"><h2>ICT chapters</h2><p>Every topic has a priority badge: ★★★ Must-know, ★★ Important, ★ Optional</p></div>
-    <div class="chapters"><a class="ch" href="chapters/c-programming.html" data-ch="03">
+    <div class="chapters"><a class="ch" href="chapters/computer-fundamentals.html" data-ch="01">
+  <span class="num">Chapter 01</span><h3>Computer Fundamentals</h3>
+  <span class="meta"><span>12 sections</span><span class="must">6 ★★★</span><span>3 ★★</span><span>~10 min</span></span>
+  <span class="last">Not started</span></a>
+<a class="ch" href="chapters/c-programming.html" data-ch="03">
   <span class="num">Chapter 03</span><h3>Programming in C</h3>
   <span class="meta"><span>77 sections</span><span class="must">60 ★★★</span><span>13 ★★</span><span>~115 min</span></span>
   <span class="last">Not started</span></a>
@@ -189,15 +210,23 @@ footer p { margin: 4px 0; max-width: 80ch; }
   <span class="num">Chapter 09</span><h3>Operating Systems</h3>
   <span class="meta"><span>114 sections</span><span class="must">49 ★★★</span><span>49 ★★</span><span>~135 min</span></span>
   <span class="last">Not started</span></a>
+<a class="ch" href="chapters/digital-logic.html" data-ch="11">
+  <span class="num">Chapter 11</span><h3>Digital Logic Design</h3>
+  <span class="meta"><span>11 sections</span><span class="must">5 ★★★</span><span>2 ★★</span><span>~10 min</span></span>
+  <span class="last">Not started</span></a>
 <a class="ch" href="chapters/cyber-security.html" data-ch="17">
   <span class="num">Chapter 17</span><h3>Cyber Security</h3>
   <span class="meta"><span>58 sections</span><span class="must">39 ★★★</span><span>16 ★★</span><span>~95 min</span></span>
+  <span class="last">Not started</span></a>
+<a class="ch" href="chapters/ict-in-banking.html" data-ch="29">
+  <span class="num">Chapter 29</span><h3>ICT in Banking</h3>
+  <span class="meta"><span>11 sections</span><span class="must">5 ★★★</span><span>3 ★★</span><span>~10 min</span></span>
   <span class="last">Not started</span></a></div>
   </section>
 
   <section class="shelf" id="syllabus">
-    <div class="shelf-head"><h2>ICT syllabus</h2><p>6 of 31 ICT chapters written, following the reference book's contents</p></div>
-    <ul class="syl"><li class=""><span class="n">01</span><span class="t">Computer Fundamentals</span><span class="st todo">Not yet</span></li><li class=""><span class="n">02</span><span class="t">Computer Organization &amp; Architecture</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">03</span><span class="t"><a href="chapters/c-programming.html">Programming in C</a></span><span class="st done">Ready</span></li><li class=""><span class="n">04</span><span class="t">Object-Oriented Programming — C++/Java</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">05</span><span class="t"><a href="chapters/data-structures-algorithms.html">Data Structure and Algorithm</a></span><span class="st done">Ready</span></li><li class="isdone"><span class="n">06</span><span class="t"><a href="chapters/dbms.html">Database Management System</a></span><span class="st done">Ready</span></li><li class="isdone"><span class="n">07</span><span class="t"><a href="chapters/networking.html">Data Communication &amp; Computer Networking</a></span><span class="st done">Ready</span></li><li class=""><span class="n">08</span><span class="t">Telecommunication</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">09</span><span class="t"><a href="chapters/operating-systems.html">Operating System</a></span><span class="st done">Ready</span></li><li class=""><span class="n">10</span><span class="t">Basic Linux</span><span class="st todo">Not yet</span></li><li class=""><span class="n">11</span><span class="t">Digital Logic Design</span><span class="st todo">Not yet</span></li><li class=""><span class="n">12</span><span class="t">Microprocessor &amp; Assembly Language</span><span class="st todo">Not yet</span></li><li class=""><span class="n">13</span><span class="t">Software Engineering</span><span class="st todo">Not yet</span></li><li class=""><span class="n">14</span><span class="t">Discrete Mathematics</span><span class="st todo">Not yet</span></li><li class=""><span class="n">15</span><span class="t">Web Technology</span><span class="st todo">Not yet</span></li><li class=""><span class="n">16</span><span class="t">Internet of Things</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">17</span><span class="t"><a href="chapters/cyber-security.html">Cyber Security</a></span><span class="st done">Ready</span></li><li class=""><span class="n">18</span><span class="t">Cloud Computing</span><span class="st todo">Not yet</span></li><li class=""><span class="n">19</span><span class="t">Information Security</span><span class="st todo">Not yet</span></li><li class=""><span class="n">20</span><span class="t">Big Data</span><span class="st todo">Not yet</span></li><li class=""><span class="n">21</span><span class="t">Data Center</span><span class="st todo">Not yet</span></li><li class=""><span class="n">22</span><span class="t">Compiler Design</span><span class="st todo">Not yet</span></li><li class=""><span class="n">23</span><span class="t">Automata Theory</span><span class="st todo">Not yet</span></li><li class=""><span class="n">24</span><span class="t">VLSI</span><span class="st todo">Not yet</span></li><li class=""><span class="n">25</span><span class="t">Artificial Intelligence</span><span class="st todo">Not yet</span></li><li class=""><span class="n">26</span><span class="t">E-Commerce &amp; Digital Marketing</span><span class="st todo">Not yet</span></li><li class=""><span class="n">27</span><span class="t">Circuit Analysis</span><span class="st todo">Not yet</span></li><li class=""><span class="n">28</span><span class="t">Miscellaneous — Data Science, Blockchain</span><span class="st todo">Not yet</span></li><li class=""><span class="n">29</span><span class="t">ICT in Banking Sector</span><span class="st todo">Not yet</span></li><li class=""><span class="n">30</span><span class="t">Numerical Analysis</span><span class="st todo">Not yet</span></li><li class=""><span class="n">31</span><span class="t">Previous-year questions — Bank pattern</span><span class="st todo">Not yet</span></li></ul>
+    <div class="shelf-head"><h2>ICT syllabus</h2><p>9 of 31 ICT chapters written, following the reference book's contents</p></div>
+    <ul class="syl"><li class="isdone"><span class="n">01</span><span class="t"><a href="chapters/computer-fundamentals.html">Computer Fundamentals</a></span><span class="st done">Ready</span></li><li class=""><span class="n">02</span><span class="t">Computer Organization &amp; Architecture</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">03</span><span class="t"><a href="chapters/c-programming.html">Programming in C</a></span><span class="st done">Ready</span></li><li class=""><span class="n">04</span><span class="t">Object-Oriented Programming — C++/Java</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">05</span><span class="t"><a href="chapters/data-structures-algorithms.html">Data Structure and Algorithm</a></span><span class="st done">Ready</span></li><li class="isdone"><span class="n">06</span><span class="t"><a href="chapters/dbms.html">Database Management System</a></span><span class="st done">Ready</span></li><li class="isdone"><span class="n">07</span><span class="t"><a href="chapters/networking.html">Data Communication &amp; Computer Networking</a></span><span class="st done">Ready</span></li><li class=""><span class="n">08</span><span class="t">Telecommunication</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">09</span><span class="t"><a href="chapters/operating-systems.html">Operating System</a></span><span class="st done">Ready</span></li><li class=""><span class="n">10</span><span class="t">Basic Linux</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">11</span><span class="t"><a href="chapters/digital-logic.html">Digital Logic Design</a></span><span class="st done">Ready</span></li><li class=""><span class="n">12</span><span class="t">Microprocessor &amp; Assembly Language</span><span class="st todo">Not yet</span></li><li class=""><span class="n">13</span><span class="t">Software Engineering</span><span class="st todo">Not yet</span></li><li class=""><span class="n">14</span><span class="t">Discrete Mathematics</span><span class="st todo">Not yet</span></li><li class=""><span class="n">15</span><span class="t">Web Technology</span><span class="st todo">Not yet</span></li><li class=""><span class="n">16</span><span class="t">Internet of Things</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">17</span><span class="t"><a href="chapters/cyber-security.html">Cyber Security</a></span><span class="st done">Ready</span></li><li class=""><span class="n">18</span><span class="t">Cloud Computing</span><span class="st todo">Not yet</span></li><li class=""><span class="n">19</span><span class="t">Information Security</span><span class="st todo">Not yet</span></li><li class=""><span class="n">20</span><span class="t">Big Data</span><span class="st todo">Not yet</span></li><li class=""><span class="n">21</span><span class="t">Data Center</span><span class="st todo">Not yet</span></li><li class=""><span class="n">22</span><span class="t">Compiler Design</span><span class="st todo">Not yet</span></li><li class=""><span class="n">23</span><span class="t">Automata Theory</span><span class="st todo">Not yet</span></li><li class=""><span class="n">24</span><span class="t">VLSI</span><span class="st todo">Not yet</span></li><li class=""><span class="n">25</span><span class="t">Artificial Intelligence</span><span class="st todo">Not yet</span></li><li class=""><span class="n">26</span><span class="t">E-Commerce &amp; Digital Marketing</span><span class="st todo">Not yet</span></li><li class=""><span class="n">27</span><span class="t">Circuit Analysis</span><span class="st todo">Not yet</span></li><li class=""><span class="n">28</span><span class="t">Miscellaneous — Data Science, Blockchain</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">29</span><span class="t"><a href="chapters/ict-in-banking.html">ICT in Banking Sector</a></span><span class="st done">Ready</span></li><li class=""><span class="n">30</span><span class="t">Numerical Analysis</span><span class="st todo">Not yet</span></li><li class=""><span class="n">31</span><span class="t">Previous-year questions — Bank pattern</span><span class="st todo">Not yet</span></li></ul>
   </section>
 </main>
 
@@ -221,6 +250,10 @@ footer p { margin: 4px 0; max-width: 80ch; }
     document.getElementById("d-days").textContent = d; document.getElementById("d-hours").textContent = h; document.getElementById("d-mins").textContent = m;
   }
   tick(); setInterval(tick, 30000);
+
+  // Mistake notebook count
+  try { const m = JSON.parse(localStorage.getItem("bbad-mistakes") || "{}") || {}; const n = Object.values(m).filter(e => (e.ok || 0) < 2).length;
+    if (n) { document.getElementById("nb-count").textContent = "(" + n + ")"; document.getElementById("nb-count2").textContent = n + " to review"; } } catch (e) {}
 
   // Mock test history
   const hist = get("bbad-history") || {};
@@ -246,5 +279,6 @@ footer p { margin: 4px 0; max-width: 80ch; }
   }
 })();
 </script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

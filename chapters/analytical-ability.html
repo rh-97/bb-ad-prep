@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Analytical Ability Study Notes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Bengali:wght@400;600&display=swap">
+<style>
+html, body { margin: 0; } [hidden] { display: none !important; } html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Layout: a study-book reader. Sticky bar, contents rail on wide screens (drawer on phones), one readable column. */
+:root {
+  --paper: #fbfcfb; --sheet: #ffffff; --ink: #18211d; --muted: #5a6761; --rule: #d9e1dc; --soft: #eef3f0;
+  --accent: #0b6b4f; --accent-soft: #dcefe7;
+  --must: #b4232c; --must-soft: #fbe4e5; --imp: #9a5b00; --imp-soft: #fbedd4; --opt: #5a6761; --opt-soft: #eceff0;
+  --code-bg: #f2f5f3; --mark: #fff2a8;
+  --f-body: "IBM Plex Sans", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-head: "IBM Plex Sans Condensed", "IBM Plex Sans", "Noto Sans Bengali", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px) + 10px); }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.62; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--sheet); }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--sheet); border-bottom: 1px solid var(--rule);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px; }
+.bar-in { max-width: 1240px; margin: 0 auto; display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
+.bar .crumb { font-family: var(--f-head); font-weight: 600; font-size: 15px; letter-spacing: .01em; flex: 1 1 200px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .crumb small { color: var(--muted); font-weight: 500; margin-right: 6px; letter-spacing: .06em; text-transform: uppercase; font-size: 11.5px; }
+.btn { font: 600 13px var(--f-body); border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 6px; padding: 6px 11px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.seg button { font: 600 12.5px var(--f-body); border: 0; background: transparent; color: var(--muted); padding: 6px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.progress { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--accent); width: 0; }
+
+.layout { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 80px; }
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 70px); align-self: start; max-height: calc(100vh - 90px); overflow: auto; font-size: 13.5px; line-height: 1.4; padding-right: 6px; }
+.toc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.toc h2 { font: 600 11.5px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; flex: 1; }
+.linkbtn { font: 600 12px var(--f-body); color: var(--accent); background: none; border: 0; padding: 4px 2px; cursor: pointer; }
+.linkbtn:hover { text-decoration: underline; }
+.gh { display: flex; align-items: flex-start; }
+.gh a { flex: 1; min-width: 0; }
+.tw, .tw-gap { flex: none; width: 24px; height: 26px; }
+.tw { border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 5px; display: grid; place-items: center; padding: 0; }
+.tw:hover { background: var(--soft); color: var(--ink); }
+.tw svg { width: 10px; height: 10px; transition: transform .15s ease; }
+.tw[aria-expanded="true"] svg { transform: rotate(90deg); }
+.layout.toc-off { grid-template-columns: minmax(0, 1fr); }
+.layout.toc-off .toc { display: none; }
+.layout.toc-off main { margin: 0 auto; }
+.totop { position: fixed; z-index: 15; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,.12); display: grid; place-items: center; font-size: 18px; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; }
+.toc a { display: flex; gap: 6px; align-items: baseline; text-decoration: none; color: var(--ink); padding: 4px 8px; border-radius: 5px; border-left: 2px solid transparent; }
+.toc a:hover { background: var(--soft); }
+.toc a.on { background: var(--accent-soft); border-left-color: var(--accent); }
+.toc .l3 a { padding-left: 32px; color: var(--muted); font-size: 12.5px; }
+.toc .l3.top a { padding-left: 8px; }
+.toc .sub { margin: 1px 0 4px; }
+.toc .l3 a.on { color: var(--ink); }
+.toc .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; transform: translateY(-1px); }
+.dot.must { background: var(--must); } .dot.imp { background: var(--imp); } .dot.opt { background: var(--opt); opacity: .6; }
+.toc li.hide { display: none; }
+
+main { min-width: 0; max-width: 78ch; }
+.hero { border-bottom: 1px solid var(--rule); padding-bottom: 20px; margin-bottom: 8px; }
+.hero .eyebrow { font: 600 12px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.hero h1 { font-family: var(--f-head); font-weight: 700; font-size: clamp(30px, 5vw, 44px); line-height: 1.08; margin: 6px 0 14px; text-wrap: balance; }
+.hero .stats { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hero .stats b { color: var(--ink); }
+.resume { margin-top: 14px; display: none; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; background: var(--soft); border-radius: 8px; padding: 10px 12px; }
+.resume.show { display: flex; }
+
+.sec[hidden] { display: none !important; }
+.prose h2, .prose h3, .prose h4 { font-family: var(--f-head); line-height: 1.2; text-wrap: balance; }
+.prose h2 { font-size: 27px; font-weight: 700; margin: 52px 0 14px; padding-top: 18px; border-top: 2px solid var(--ink); }
+.prose h3 { font-size: 21px; font-weight: 600; margin: 36px 0 10px; }
+.prose h4 { font-size: 17.5px; font-weight: 600; margin: 26px 0 8px; }
+.prose p, .prose li { max-width: 72ch; }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose li + li { margin-top: 3px; }
+.prose blockquote { margin: 18px 0; padding: 12px 16px; background: var(--soft); border-radius: 8px; color: var(--ink); }
+.prose blockquote p { margin: 6px 0; }
+.prose hr { border: 0; border-top: 1px solid var(--rule); margin: 30px 0; }
+.prose code { font-family: var(--f-mono); font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.prose pre { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+.prose pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.tbl { overflow-x: auto; margin: 16px 0; border: 1px solid var(--rule); border-radius: 8px; }
+.prose table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+.prose th { background: var(--soft); font-weight: 600; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose td { font-variant-numeric: tabular-nums; }
+
+.badge { display: inline-block; font: 600 11.5px/1.5 var(--f-body); letter-spacing: .02em; padding: 1px 8px; border-radius: 99px; vertical-align: 3px; white-space: nowrap; margin-left: 4px; }
+p > .badge:first-child, li > .badge:first-child { margin-left: 0; margin-right: 4px; vertical-align: 1px; }
+.badge.must { color: var(--must); background: var(--must-soft); }
+.badge.imp { color: var(--imp); background: var(--imp-soft); }
+.badge.opt { color: var(--opt); background: var(--opt-soft); }
+.mcq { border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; margin: 12px 0; background: var(--sheet); }
+.mcq-q { margin: 0 0 10px; }
+.mcq-opts { display: grid; gap: 6px; }
+.mcq-o { display: flex; gap: 10px; align-items: baseline; text-align: left; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+.mcq-o:hover { border-color: var(--accent); }
+.mcq-o:disabled { cursor: default; }
+.mcq-l { font: 600 12px var(--f-mono); width: 22px; height: 22px; flex: none; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 50%; }
+.mcq-o.right { border-color: var(--accent); background: var(--accent-soft); }
+.mcq-o.right .mcq-l { background: var(--accent); color: var(--sheet); border-color: var(--accent); }
+.mcq-o.wrong { border-color: var(--must); background: var(--must-soft); }
+.mcq-o.wrong .mcq-l { background: var(--must); color: var(--sheet); border-color: var(--must); }
+.mcq-e { margin: 10px 0 0; font-size: 14.5px; color: var(--muted); }
+.mcq-e b { color: var(--ink); }
+.mcq-report { display: inline-block; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+.mcq-report:hover { color: var(--accent); }
+.mcq-bar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px)); z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--soft); border-radius: 8px; padding: 8px 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.filter-note { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+.homelink { font: 600 13px var(--f-body); color: var(--accent); text-decoration: none; padding: 6px 4px; white-space: nowrap; }
+.homelink:hover { text-decoration: underline; }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.pager a { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 8px; text-decoration: none; color: var(--ink); min-width: 0; }
+.pager a:hover { border-color: var(--accent); }
+.pager small { color: var(--muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.pager .next { text-align: right; grid-column: 2; }
+body.drawer-open { overflow: hidden; }
+@media (max-width: 600px) { .pager { grid-template-columns: 1fr; } .pager .next { grid-column: 1; } }
+.tocbtn { display: inline-flex; align-items: center; gap: 6px; }
+.tocbtn svg { width: 14px; height: 14px; }
+.scrim { display: none; }
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 20px 70px; }
+  .layout.toc-off .toc { display: block; }
+  .toc a { padding-block: 7px; }
+  .toc { position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: min(86vw, 340px); align-self: stretch; height: 100vh; height: 100dvh; max-height: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--sheet); border-right: 1px solid var(--rule);
+    padding: calc(env(safe-area-inset-top, 0px) + 16px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px) max(14px, env(safe-area-inset-left, 0px)); transform: translateX(-105%); transition: transform .2s ease; }
+  .toc.open { transform: none; box-shadow: 0 0 40px rgba(0,0,0,.25); }
+  .scrim.open { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.35); }
+  .prose h2 { font-size: 23px; } .prose h3 { font-size: 19px; }
+  body { font-size: 15.5px; }
+}
+@media (max-width: 600px) {
+  .bar { padding-block: 8px; }
+  .bar-in { gap: 8px; }
+  .bar .crumb { flex: 1 1 0; font-size: 14px; }
+  .seg { order: 3; width: 100%; }
+  .seg button { flex: 1; padding: 8px 4px; font-size: 12.5px; }
+  .layout { padding-block: 16px 90px; }
+  .hero h1 { font-size: 28px; }
+  .hero .stats { font-size: 12.5px; gap: 4px 12px; }
+  .prose h2 { font-size: 21px; margin-top: 40px; }
+  .prose h3 { font-size: 18px; margin-top: 28px; }
+  .prose h4 { font-size: 16px; }
+  .prose ul, .prose ol { padding-left: 1.15em; }
+  .prose blockquote { padding: 10px 12px; }
+  .prose pre { font-size: 12.5px; padding: 10px; margin-inline: -4px; }
+  .prose table { font-size: 13px; }
+  .prose th, .prose td { padding: 6px 8px; }
+  .badge { font-size: 11px; padding: 1px 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .toc, .tw svg { transition: none; } html { scroll-behavior: auto; } }
+</style>
+
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="homelink" href="../index.html" title="Back to the home page">← Home</a><button class="btn tocbtn" id="tocbtn" aria-controls="toc" aria-expanded="false" title="Show or hide the contents"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 3.5h10M2 7h10M2 10.5h10" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>Contents</button>
+    <div class="crumb"><small>Analytical</small>Analytical Ability</div>
+    <div class="seg" role="group" aria-label="Show sections by priority">
+      <button id="f3" data-f="3" aria-pressed="false">★★★ only</button>
+      <button id="f2" data-f="2" aria-pressed="false">★★★ + ★★</button>
+      <button id="f1" data-f="1" aria-pressed="true">All</button>
+    </div>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+  <nav class="toc" id="toc" aria-label="Chapter contents">
+    <div class="toc-head"><h2>Contents</h2><button class="linkbtn" id="exp-all">Expand all</button><button class="linkbtn" id="col-all">Collapse all</button></div>
+    <ol><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg1" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#how-to-use-this-chapter"><span class="dot" style="background:transparent"></span><span>How to use this chapter</span></a></div><ol class="sub" id="tg1" hidden><li class="l3"><a href="#priority-badges"><span class="dot" style="background:transparent"></span><span>Priority badges</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#1-number-series"><span class="dot must"></span><span>1. Number Series</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#2-letter-series-and-alphabet-positions"><span class="dot must"></span><span>2. Letter Series and Alphabet Positions</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#3-codingdecoding"><span class="dot must"></span><span>3. Coding–Decoding</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#4-blood-relations"><span class="dot imp"></span><span>4. Blood Relations</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#5-directions-and-distance"><span class="dot imp"></span><span>5. Directions and Distance</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#6-syllogisms"><span class="dot must"></span><span>6. Syllogisms</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#7-calendar"><span class="dot imp"></span><span>7. Calendar</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#8-clock"><span class="dot imp"></span><span>8. Clock</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#9-ranking-ordering-and-seating"><span class="dot imp"></span><span>9. Ranking, Ordering and Seating</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#10-odd-one-out-and-analogy"><span class="dot imp"></span><span>10. Odd One Out and Analogy</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#11-counting-cubes-and-data-sufficiency"><span class="dot opt"></span><span>11. Counting, Cubes and Data Sufficiency</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#12-quick-revision"><span class="dot must"></span><span>12. Quick Revision</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#sources-and-further-reading"><span class="dot" style="background:transparent"></span><span>Sources and Further Reading</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg15" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#mcq-practice"><span class="dot" style="background:transparent"></span><span>MCQ practice (30)</span></a></div><ol class="sub" id="tg15" hidden><li class="l3"><a href="#mcq-series"><span class="dot" style="background:transparent"></span><span>Series</span></a></li><li class="l3"><a href="#mcq-codingdecoding"><span class="dot" style="background:transparent"></span><span>Coding–decoding</span></a></li><li class="l3"><a href="#mcq-relations-directions"><span class="dot" style="background:transparent"></span><span>Relations &amp; directions</span></a></li><li class="l3"><a href="#mcq-syllogisms"><span class="dot" style="background:transparent"></span><span>Syllogisms</span></a></li><li class="l3"><a href="#mcq-calendar-clock"><span class="dot" style="background:transparent"></span><span>Calendar &amp; clock</span></a></li><li class="l3"><a href="#mcq-ranking-odd-one-out"><span class="dot" style="background:transparent"></span><span>Ranking &amp; odd one out</span></a></li></ol></li></ol>
+  </nav>
+  <main class="prose" id="main">
+    <div class="hero">
+      <div class="eyebrow">Bangladesh Bank AD (ICT) · Study book</div>
+      <h1>Analytical Ability (Mental Ability)</h1>
+      <div class="stats"><span><b>15</b> sections</span><span><b>5</b> ★★★ Must-know</span><span><b>6</b> ★★ Important</span><span><b>1</b> ★ Optional</span><span>about <b>10</b> min to read</span></div>
+      <div class="resume" id="resume"><span id="resume-text"></span><button class="btn" id="resume-go">Continue</button></div>
+      <p class="filter-note" id="filter-note" hidden></p>
+    </div>
+    <section class="sec" data-id="intro" data-rank="0"><blockquote>
+<p><strong>Bangladesh Bank AD (ICT) — Study Book · Analytical ability</strong></p>
+<p>Bangladesh Bank papers include &quot;mental ability&quot; (মানসিক দক্ষতা) questions, and the general AD preliminary has a full analytical section. These questions test patterns and logic, not memory, so practice improves your score quickly.</p>
+<p>Each section gives the method, the common traps and a worked example. Worked answers were checked by script (series, calendar, clock and counting questions).</p>
+</blockquote>
+<hr>
+</section>
+<section class="sec" data-id="how-to-use-this-chapter" data-rank="0"><h2 id="how-to-use-this-chapter" data-label="How to use this chapter">How to use this chapter</h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Question type</th>
+<th>How often</th>
+<th>Section</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Number and letter series</td>
+<td>Every paper</td>
+<td>§1, §2</td>
+</tr>
+<tr>
+<td>Coding–decoding</td>
+<td>Almost every paper</td>
+<td>§3</td>
+</tr>
+<tr>
+<td>Blood relations</td>
+<td>Often</td>
+<td>§4</td>
+</tr>
+<tr>
+<td>Directions and distance</td>
+<td>Often</td>
+<td>§5</td>
+</tr>
+<tr>
+<td>Syllogisms (statements and conclusions)</td>
+<td>Often</td>
+<td>§6</td>
+</tr>
+<tr>
+<td>Calendar and clock</td>
+<td>Often</td>
+<td>§7, §8</td>
+</tr>
+<tr>
+<td>Ranking, ordering and seating</td>
+<td>Often</td>
+<td>§9</td>
+</tr>
+<tr>
+<td>Odd one out, analogy</td>
+<td>Often</td>
+<td>§10</td>
+</tr>
+<tr>
+<td>Counting figures, cubes, data sufficiency</td>
+<td>Sometimes</td>
+<td>§11</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="priority-badges" data-rank="0"><h3 id="priority-badges" data-label="Priority badges">Priority badges</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Badge</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong><span class="badge must">★★★ Must-know</span></strong></td>
+<td>Asked in almost every paper</td>
+</tr>
+<tr>
+<td><strong><span class="badge imp">★★ Important</span></strong></td>
+<td>Asked regularly</td>
+</tr>
+<tr>
+<td><strong><span class="badge opt">★ Optional</span></strong></td>
+<td>Asked rarely</td>
+</tr>
+</tbody></table></div>
+<p><strong>General method:</strong> write things down. Draw the family tree, the direction path, the seating line. Most wrong answers in analytical questions come from doing it in your head.</p>
+<hr>
+</section>
+<section class="sec" data-id="1-number-series" data-rank="3"><h2 id="1-number-series" data-label="1. Number Series">1. Number Series <span class="badge must">★★★ Must-know</span></h2><p>Check these patterns in order; one of them almost always fits within 30 seconds.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Example</th>
+<th>Next</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Constant difference</td>
+<td>7, 12, 17, 22, …</td>
+<td>27 (+5)</td>
+</tr>
+<tr>
+<td>Differences increasing by a constant</td>
+<td>2, 5, 10, 17, 26, … (diffs 3, 5, 7, 9)</td>
+<td>37</td>
+</tr>
+<tr>
+<td>Constant ratio</td>
+<td>3, 6, 12, 24, …</td>
+<td>48 (×2)</td>
+</tr>
+<tr>
+<td>Mixed ×, +</td>
+<td>2, 5, 11, 23, 47, … (×2 + 1)</td>
+<td>95</td>
+</tr>
+<tr>
+<td>Squares / cubes</td>
+<td>1, 4, 9, 16 … / 1, 8, 27, 64 …</td>
+<td>25 / 125</td>
+</tr>
+<tr>
+<td>Squares ± k</td>
+<td>2, 5, 10, 17 (n² + 1)</td>
+<td>26</td>
+</tr>
+<tr>
+<td>n² − n or n(n + 1)</td>
+<td>2, 6, 12, 20, 30 (n(n + 1))</td>
+<td>42</td>
+</tr>
+<tr>
+<td>Primes</td>
+<td>2, 3, 5, 7, 11, 13</td>
+<td>17</td>
+</tr>
+<tr>
+<td>Fibonacci-type</td>
+<td>1, 1, 2, 3, 5, 8 (sum of previous two)</td>
+<td>13</td>
+</tr>
+<tr>
+<td>Alternating two series</td>
+<td>1, 10, 3, 20, 5, 30, …</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Repeated operation set</td>
+<td>4, 8, 6, 12, 10, 20, … (×2, −2)</td>
+<td>18</td>
+</tr>
+</tbody></table></div>
+<p><strong>Missing / wrong number:</strong> apply the pattern from both ends; the term that breaks it is the odd one.
+<em>Worked example:</em> 3, 7, 15, 31, 63, ? → each term × 2 + 1 → <strong>127</strong>.</p>
+<hr>
+</section>
+<section class="sec" data-id="2-letter-series-and-alphabet-positions" data-rank="3"><h2 id="2-letter-series-and-alphabet-positions" data-label="2. Letter Series and Alphabet Positions">2. Letter Series and Alphabet Positions <span class="badge must">★★★ Must-know</span></h2><p>Learn positions quickly with <strong>EJOTY</strong>: E = 5, J = 10, O = 15, T = 20, Y = 25.
+Reverse position = 27 − position (A ↔ Z, B ↔ Y, … M ↔ N).</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Example</th>
+<th>Next</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Skip a fixed number</td>
+<td>B, E, H, K, … (+3)</td>
+<td>N</td>
+</tr>
+<tr>
+<td>Increasing skip</td>
+<td>A, C, F, J, O, … (+2, +3, +4, +5)</td>
+<td>U</td>
+</tr>
+<tr>
+<td>Backwards</td>
+<td>Z, X, V, T, … (−2)</td>
+<td>R</td>
+</tr>
+<tr>
+<td>Pairs moving in opposite directions</td>
+<td>AZ, BY, CX, …</td>
+<td>DW</td>
+</tr>
+<tr>
+<td>Groups</td>
+<td>ABC, EFG, IJK, … (skip one letter)</td>
+<td>MNO</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="3-codingdecoding" data-rank="3"><h2 id="3-codingdecoding" data-label="3. Coding–Decoding">3. Coding–Decoding <span class="badge must">★★★ Must-know</span></h2><p>Find the rule by comparing letter positions.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Each letter +1</td>
+<td>BANK → CBOL</td>
+</tr>
+<tr>
+<td>Each letter −1</td>
+<td>LOAN → KNZM</td>
+</tr>
+<tr>
+<td>Reverse word</td>
+<td>TALK → KLAT</td>
+</tr>
+<tr>
+<td>Opposite letter (27 − n)</td>
+<td>BANK → YZMP</td>
+</tr>
+<tr>
+<td>Letter → position number</td>
+<td>CAT → 3-1-20; sum = 24</td>
+</tr>
+<tr>
+<td>Position-dependent shifts</td>
+<td>+1, +2, +3 … for 1st, 2nd, 3rd letters</td>
+</tr>
+<tr>
+<td>Word ↔ word substitution</td>
+<td>&quot;sky is called water, water is called air…&quot; — answer with the <strong>code word</strong></td>
+</tr>
+</tbody></table></div>
+<p><em>Worked example:</em> If MONEY is written as NPOFZ, BANK = <strong>CBOL</strong> (each letter +1).
+<em>Substitution trap:</em> &quot;If <em>red</em> is called <em>blue</em> and <em>blue</em> is called <em>green</em>, what is the colour of the sky?&quot; The sky is blue, and blue is called <strong>green</strong>.</p>
+<hr>
+</section>
+<section class="sec" data-id="4-blood-relations" data-rank="2"><h2 id="4-blood-relations" data-label="4. Blood Relations">4. Blood Relations <span class="badge imp">★★ Important</span></h2><ul>
+<li>Draw a tree: <strong>+</strong> male, <strong>−</strong> female, horizontal line for siblings or spouses, vertical line for parent–child.</li>
+<li>Key words: <em>the only son of my paternal grandfather</em> = my father; <em>the only son of my maternal grandfather</em> = my maternal uncle; <em>my mother&#39;s only daughter</em> = myself (if the speaker is female) or my sister.</li>
+<li>Gender is often hidden; do not assume.</li>
+</ul>
+<p><em>Worked example:</em> Pointing to a man, Rina says, &quot;His mother is the only daughter of my mother.&quot; Rina&#39;s mother&#39;s only daughter is <strong>Rina</strong> herself, so the man is Rina&#39;s <strong>son</strong>.</p>
+<hr>
+</section>
+<section class="sec" data-id="5-directions-and-distance" data-rank="2"><h2 id="5-directions-and-distance" data-label="5. Directions and Distance">5. Directions and Distance <span class="badge imp">★★ Important</span></h2><ul>
+<li>Clockwise turns: N → E → S → W. <strong>Right = clockwise, left = anticlockwise</strong> (90° each).</li>
+<li>Draw the path on a grid; the straight-line distance uses <strong>Pythagoras</strong>.</li>
+<li><strong>Shadows:</strong> in the morning the sun is in the east, so shadows fall to the <strong>west</strong>; in the evening shadows fall to the <strong>east</strong>. At noon there is almost no shadow.</li>
+</ul>
+<p><em>Worked example:</em> Walk 6 km north, turn right and walk 8 km, turn right and walk 12 km. Position: 6 north − 12 south = 6 km south, 8 km east. Distance = √(6² + 8²) = <strong>10 km</strong>, direction <strong>south-east</strong>.</p>
+<hr>
+</section>
+<section class="sec" data-id="6-syllogisms" data-rank="3"><h2 id="6-syllogisms" data-label="6. Syllogisms">6. Syllogisms <span class="badge must">★★★ Must-know</span></h2><p>Draw Venn diagrams. A conclusion is valid only if it is true in <strong>every</strong> possible diagram.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Statement pair</th>
+<th>Valid conclusion</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>All A are B; all B are C</td>
+<td>All A are C</td>
+</tr>
+<tr>
+<td>All A are B; some C are A</td>
+<td>Some C are B</td>
+</tr>
+<tr>
+<td>All A are B; no B is C</td>
+<td>No A is C</td>
+</tr>
+<tr>
+<td>Some A are B; all B are C</td>
+<td>Some A are C</td>
+</tr>
+<tr>
+<td>Some A are B; no B is C</td>
+<td>Some A are not C</td>
+</tr>
+<tr>
+<td>Some A are B; some B are C</td>
+<td><strong>No definite conclusion</strong></td>
+</tr>
+<tr>
+<td>All A are B</td>
+<td>Some B are A (conversion) — <strong>not</strong> &quot;all B are A&quot;</td>
+</tr>
+<tr>
+<td>No A is B</td>
+<td>No B is A</td>
+</tr>
+</tbody></table></div>
+<p><strong>Either–or case:</strong> when neither &quot;some A are C&quot; nor &quot;no A is C&quot; follows alone, but together they cover every case, the answer is &quot;either I or II follows&quot;.</p>
+<hr>
+</section>
+<section class="sec" data-id="7-calendar" data-rank="2"><h2 id="7-calendar" data-label="7. Calendar">7. Calendar <span class="badge imp">★★ Important</span></h2><ul>
+<li><strong>Odd days:</strong> 1 normal year = 365 days = 52 weeks + <strong>1</strong> odd day; leap year = <strong>2</strong> odd days.</li>
+<li>100 years = 5 odd days; 200 = 3; 300 = 1; 400 = 0.</li>
+<li><strong>Leap year:</strong> divisible by 4; century years must be divisible by <strong>400</strong> (2000 leap, 1900 not).</li>
+<li>Month odd days (normal year): Jan 3, Feb 0, Mar 3, Apr 2, May 3, Jun 2, Jul 3, Aug 3, Sep 2, Oct 3, Nov 2, Dec 3.</li>
+<li><strong>Same calendar repeats</strong> after 6 or 11 years for most normal years; a leap year repeats after 28 years.</li>
+<li>Day codes: 0 = Sunday, 1 = Monday, … 6 = Saturday.</li>
+</ul>
+<p><em>Worked example:</em> 1 January 2026 is a Thursday. 1 January 2027: 2026 is not a leap year → +1 day → <strong>Friday</strong>. 16 December 2026: 349 days after 1 January → 349 mod 7 = 6 → Thursday + 6 = <strong>Wednesday</strong>.</p>
+<hr>
+</section>
+<section class="sec" data-id="8-clock" data-rank="2"><h2 id="8-clock" data-label="8. Clock">8. Clock <span class="badge imp">★★ Important</span></h2><ul>
+<li>Minute hand moves <strong>6° per minute</strong>; hour hand <strong>0.5° per minute</strong> (30° per hour).</li>
+<li><strong>Angle between hands at H:M = |30H − 5.5M|</strong> (take 360° minus it if over 180°).</li>
+<li>The hands coincide 11 times in 12 hours (22 times a day); they are at right angles 44 times a day and opposite 22 times a day.</li>
+<li><strong>Mirror image:</strong> actual time = 11:60 − mirror time (for times between 1 and 11).</li>
+</ul>
+<p><em>Worked examples:</em> At 7:20, angle = |210 − 110| = <strong>100°</strong>. A mirror shows 4:15 → actual time 11:60 − 4:15 = <strong>7:45</strong>.</p>
+<hr>
+</section>
+<section class="sec" data-id="9-ranking-ordering-and-seating" data-rank="2"><h2 id="9-ranking-ordering-and-seating" data-label="9. Ranking, Ordering and Seating">9. Ranking, Ordering and Seating <span class="badge imp">★★ Important</span></h2><ul>
+<li><strong>Total in a row</strong> = position from left + position from right − 1.</li>
+<li><strong>Position from the other end</strong> = total − position + 1.</li>
+<li><strong>Comparisons</strong> (taller/heavier/older): write the chain left to right: D &gt; A &gt; B &gt; C.</li>
+<li><strong>Linear seating:</strong> fix the person with the most definite clue first (&quot;A is at the left end&quot;, &quot;C is in the middle&quot;), then place neighbours.</li>
+<li><strong>Circular seating:</strong> facing the centre, your right is anticlockwise as seen from above; with n people there are (n − 1)! arrangements.</li>
+</ul>
+<p><em>Worked example:</em> In a row of 45, Rahim is 17th from the left. From the right he is 45 − 17 + 1 = <strong>29th</strong>.</p>
+<hr>
+</section>
+<section class="sec" data-id="10-odd-one-out-and-analogy" data-rank="2"><h2 id="10-odd-one-out-and-analogy" data-label="10. Odd One Out and Analogy">10. Odd One Out and Analogy <span class="badge imp">★★ Important</span></h2><ul>
+<li>Look for the <strong>category</strong> first (all are fruits except one), then <strong>properties</strong> (all are prime except one), then <strong>form</strong> (all are verbs except one).</li>
+<li><strong>Number odd-one-outs:</strong> prime vs composite, perfect squares/cubes, even vs odd, divisible by a common number.</li>
+<li><strong>Analogy:</strong> say the relationship as a sentence (&quot;a doctor works in a hospital&quot;), then test each option with the same sentence.</li>
+</ul>
+<p><em>Worked examples:</em> 121, 144, 169, 196, 210 → 210 is not a perfect square. Router, Switch, Hub, Compiler → Compiler is software; the others are network devices.</p>
+<hr>
+</section>
+<section class="sec" data-id="11-counting-cubes-and-data-sufficiency" data-rank="1"><h2 id="11-counting-cubes-and-data-sufficiency" data-label="11. Counting, Cubes and Data Sufficiency">11. Counting, Cubes and Data Sufficiency <span class="badge opt">★ Optional</span></h2><ul>
+<li><strong>Counting figures:</strong> count systematically by size (single pieces, then pairs, then larger shapes) and write the running total.</li>
+<li><strong>Painted cube</strong> of side n cut into n³ unit cubes: three faces painted = 8; two faces = 12(n − 2); one face = 6(n − 2)²; none = (n − 2)³.</li>
+<li><strong>Data sufficiency:</strong> decide whether statement I alone, II alone, both together, or neither is enough. You do not need the actual answer — only whether it can be found.</li>
+</ul>
+<p><em>Worked example:</em> A 4 × 4 × 4 painted cube: two painted faces = 12 × 2 = <strong>24</strong>; none painted = 2³ = <strong>8</strong>.</p>
+<hr>
+</section>
+<section class="sec" data-id="12-quick-revision" data-rank="3"><h2 id="12-quick-revision" data-label="12. Quick Revision">12. Quick Revision <span class="badge must">★★★ Must-know</span></h2><ol>
+<li>Series: check difference, ratio, ×+ mix, squares/cubes, primes, Fibonacci, alternating.</li>
+<li>EJOTY = 5, 10, 15, 20, 25; opposite letter = 27 − n.</li>
+<li>Venn diagrams for syllogisms; &quot;some + some&quot; gives nothing definite.</li>
+<li>Right turn = clockwise; morning shadow points west.</li>
+<li>Odd days: normal year 1, leap year 2; century leap only if ÷ 400.</li>
+<li>Clock angle |30H − 5.5M|; mirror time = 11:60 − shown time.</li>
+<li>Total in a row = left + right − 1.</li>
+<li>Painted cube: corners 8, edges 12(n − 2), faces 6(n − 2)², inside (n − 2)³.</li>
+</ol>
+<hr>
+</section>
+<section class="sec" data-id="sources-and-further-reading" data-rank="0"><h2 id="sources-and-further-reading" data-label="Sources and Further Reading">Sources and Further Reading</h2><ul>
+<li>Satt Academy — Bangladesh Bank মানসিক দক্ষতা (mental ability) past questions: <a href="https://sattacademy.com/question-bank/%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%E0%A6%A6%E0%A7%87%E0%A6%B6-%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%82%E0%A6%95/%E0%A6%AE%E0%A6%BE%E0%A6%A8%E0%A6%B8%E0%A6%BF%E0%A6%95-%E0%A6%A6%E0%A6%95%E0%A7%8D%E0%A6%B7%E0%A6%A4%E0%A6%BE/mcq">https://sattacademy.com/question-bank/বাংলাদেশ-ব্যাংক/মানসিক-দক্ষতা/mcq</a></li>
+<li>IndiaBIX — Logical reasoning and verbal reasoning practice (series, coding, blood relations, directions, syllogisms, calendar, clock): <a href="https://www.indiabix.com/logical-reasoning/questions-and-answers/">https://www.indiabix.com/logical-reasoning/questions-and-answers/</a> and <a href="https://www.indiabix.com/verbal-reasoning/questions-and-answers/">https://www.indiabix.com/verbal-reasoning/questions-and-answers/</a></li>
+<li>R. S. Aggarwal, <em>A Modern Approach to Verbal and Non-Verbal Reasoning</em> — the standard reasoning book for bank exams.</li>
+<li>10 Minute School — Bangla lessons on mental ability for job exams: <a href="https://10minuteschool.com">https://10minuteschool.com</a></li>
+</ul>
+</section>
+<section class="sec" data-id="mcq-practice" data-rank="0"><h2 id="mcq-practice" data-label="MCQ practice">MCQ practice</h2>
+<p>30 multiple-choice questions on this chapter, grouped by topic. Tap an option to check it straight away; there is no timer and no negative marking here. For exam conditions (30 questions in 20 minutes, −0.25 per wrong answer), take the <a href="../mock-tests.html#cAN">timed test</a>.</p>
+<div class="mcq-bar" id="mcq-bar"><span id="mcq-score">0 answered</span><button class="btn" id="mcq-reset" type="button">Clear my answers</button></div><h3 id="mcq-series" data-label="Series">Series</h3><div class="mcq" data-a="3" data-n="1" data-s="Series"><p class="mcq-q"><b>1.</b> Find the next number: 7, 12, 17, 22, ?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>28</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>32</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>25</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>27</span></button></div><p class="mcq-e" hidden data-e="+5 each time."><b>Answer D.</b> +5 each time.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="2" data-s="Series"><p class="mcq-q"><b>2.</b> Find the next number: 3, 7, 15, 31, 63, ?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>127</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>95</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>125</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>126</span></button></div><p class="mcq-e" hidden data-e="×2 + 1."><b>Answer A.</b> ×2 + 1.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="3" data-s="Series"><p class="mcq-q"><b>3.</b> Find the next number: 2, 6, 12, 20, 30, ?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>40</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>42</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>44</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>36</span></button></div><p class="mcq-e" hidden data-e="n(n + 1): 6 × 7."><b>Answer B.</b> n(n + 1): 6 × 7.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="4" data-s="Series"><p class="mcq-q"><b>4.</b> Find the next number: 4, 8, 6, 12, 10, 20, ?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>40</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>22</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>18</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>16</span></button></div><p class="mcq-e" hidden data-e="Alternately ×2 and −2."><b>Answer C.</b> Alternately ×2 and −2.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="5" data-s="Series"><p class="mcq-q"><b>5.</b> Find the next letter: A, C, F, J, O, ?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>V</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>S</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>T</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>U</span></button></div><p class="mcq-e" hidden data-e="Gaps +2, +3, +4, +5, +6: O (15) + 6 = U (21)."><b>Answer D.</b> Gaps +2, +3, +4, +5, +6: O (15) + 6 = U (21).<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-codingdecoding" data-label="Coding–decoding">Coding–decoding</h3><div class="mcq" data-a="0" data-n="6" data-s="Coding–decoding"><p class="mcq-q"><b>6.</b> If MONEY is written NPOFZ, how is BANK written?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>CBOL</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>CBNL</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>AZMJ</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>DCPM</span></button></div><p class="mcq-e" hidden data-e="Each letter +1."><b>Answer A.</b> Each letter +1.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="7" data-s="Coding–decoding"><p class="mcq-q"><b>7.</b> If A = Z, B = Y, C = X and so on, how is CASH written?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>XAHS</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>XZHS</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>XZGS</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>YZHS</span></button></div><p class="mcq-e" hidden data-e="Opposite letters: 27 − position."><b>Answer B.</b> Opposite letters: 27 − position.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="8" data-s="Coding–decoding"><p class="mcq-q"><b>8.</b> If CAT = 24 (sum of letter positions), what is DOG?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>24</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>25</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>26</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>27</span></button></div><p class="mcq-e" hidden data-e="D4 + O15 + G7."><b>Answer C.</b> D4 + O15 + G7.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="9" data-s="Coding–decoding"><p class="mcq-q"><b>9.</b> If 'red' is called 'blue', 'blue' is called 'green' and 'green' is called 'white', what is the colour of grass?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Red</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Blue</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>White</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Green</span></button></div><p class="mcq-e" hidden data-e="Grass is green, and green is called white."><b>Answer C.</b> Grass is green, and green is called white.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="10" data-s="Coding–decoding"><p class="mcq-q"><b>10.</b> In a code TALK is written KLAT. How is LOAN written?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>NOAL</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>LANO</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>ANOL</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>NAOL</span></button></div><p class="mcq-e" hidden data-e="The word is reversed."><b>Answer D.</b> The word is reversed.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-relations-directions" data-label="Relations &amp; directions">Relations &amp; directions</h3><div class="mcq" data-a="1" data-n="11" data-s="Relations &amp; directions"><p class="mcq-q"><b>11.</b> Pointing to a man, Rina says, 'His mother is the only daughter of my mother.' The man is Rina's:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Brother</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Son</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Cousin</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Nephew</span></button></div><p class="mcq-e" hidden data-e="The only daughter of Rina's mother is Rina herself."><b>Answer B.</b> The only daughter of Rina's mother is Rina herself.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="12" data-s="Relations &amp; directions"><p class="mcq-q"><b>12.</b> A is B's brother. C is A's father. D is C's mother. How is D related to B?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Aunt</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Mother</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Grandmother</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Sister</span></button></div><p class="mcq-e" hidden data-e="D is the mother of B's father."><b>Answer C.</b> D is the mother of B's father.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="13" data-s="Relations &amp; directions"><p class="mcq-q"><b>13.</b> Walk 6 km north, turn right and walk 8 km, turn right and walk 12 km. How far are you from the start?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>8 km</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>14 km</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>10 km</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>26 km</span></button></div><p class="mcq-e" hidden data-e="6 km south and 8 km east of the start: √(36 + 64)."><b>Answer C.</b> 6 km south and 8 km east of the start: √(36 + 64).<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="14" data-s="Relations &amp; directions"><p class="mcq-q"><b>14.</b> Facing north, you turn right, then right again, then left. Which way are you facing?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>East</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>South</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>North</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>West</span></button></div><p class="mcq-e" hidden data-e="N → E → S → E."><b>Answer A.</b> N → E → S → E.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="15" data-s="Relations &amp; directions"><p class="mcq-q"><b>15.</b> In the evening a man's shadow falls to his right. Which way is he facing?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>North</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>West</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>South</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>East</span></button></div><p class="mcq-e" hidden data-e="Evening sun is in the west, so the shadow points east; east on his right means he faces south."><b>Answer C.</b> Evening sun is in the west, so the shadow points east; east on his right means he faces south.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-syllogisms" data-label="Syllogisms">Syllogisms</h3><div class="mcq" data-a="3" data-n="16" data-s="Syllogisms"><p class="mcq-q"><b>16.</b> All bankers are graduates. All graduates are literate. Conclusion: All bankers are literate.</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Does not follow</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Either</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Cannot say</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Follows</span></button></div><p class="mcq-e" hidden data-e="All A are B, all B are C → all A are C."><b>Answer D.</b> All A are B, all B are C → all A are C.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="17" data-s="Syllogisms"><p class="mcq-q"><b>17.</b> Some pens are pencils. Some pencils are erasers. Conclusion: Some pens are erasers.</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Either</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Does not follow</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Follows</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Definitely false</span></button></div><p class="mcq-e" hidden data-e="Some + some gives no definite conclusion."><b>Answer B.</b> Some + some gives no definite conclusion.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="18" data-s="Syllogisms"><p class="mcq-q"><b>18.</b> No cat is a dog. All dogs are animals. Conclusion: Some animals are not cats.</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Either</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Does not follow</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Follows</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Neither</span></button></div><p class="mcq-e" hidden data-e="The dogs are animals and none of them is a cat."><b>Answer C.</b> The dogs are animals and none of them is a cat.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="19" data-s="Syllogisms"><p class="mcq-q"><b>19.</b> All roses are flowers. Conclusion I: All flowers are roses. Conclusion II: Some flowers are roses.</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Only II follows</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Only I follows</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Neither follows</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Both follow</span></button></div><p class="mcq-e" hidden data-e="'All A are B' converts only to 'some B are A'."><b>Answer A.</b> 'All A are B' converts only to 'some B are A'.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="20" data-s="Syllogisms"><p class="mcq-q"><b>20.</b> Some A are B. All B are C. Conclusion: Some A are C.</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Does not follow</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Cannot say</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Either</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Follows</span></button></div><p class="mcq-e" hidden data-e="The A's that are B are also C."><b>Answer D.</b> The A's that are B are also C.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-calendar-clock" data-label="Calendar &amp; clock">Calendar &amp; clock</h3><div class="mcq" data-a="1" data-n="21" data-s="Calendar &amp; clock"><p class="mcq-q"><b>21.</b> 1 January 2026 was a Thursday. What day was 1 January 2027?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Thursday</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Friday</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Wednesday</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Saturday</span></button></div><p class="mcq-e" hidden data-e="2026 is not a leap year: +1 day."><b>Answer B.</b> 2026 is not a leap year: +1 day.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="22" data-s="Calendar &amp; clock"><p class="mcq-q"><b>22.</b> What day of the week was 16 December 2026?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Wednesday</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Tuesday</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Thursday</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Friday</span></button></div><p class="mcq-e" hidden data-e="349 days after Thursday 1 January: 349 mod 7 = 6."><b>Answer A.</b> 349 days after Thursday 1 January: 349 mod 7 = 6.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="23" data-s="Calendar &amp; clock"><p class="mcq-q"><b>23.</b> What is the angle between the clock hands at 7:20?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>120°</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>90°</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>110°</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>100°</span></button></div><p class="mcq-e" hidden data-e="|30 × 7 − 5.5 × 20| = |210 − 110|."><b>Answer D.</b> |30 × 7 − 5.5 × 20| = |210 − 110|.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="24" data-s="Calendar &amp; clock"><p class="mcq-q"><b>24.</b> A clock seen in a mirror shows 4:15. The actual time is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>7:15</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>7:45</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>8:45</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>8:15</span></button></div><p class="mcq-e" hidden data-e="11:60 − 4:15."><b>Answer B.</b> 11:60 − 4:15.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="25" data-s="Calendar &amp; clock"><p class="mcq-q"><b>25.</b> Which of these years is a leap year?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>2000</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>2026</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>1900</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>2100</span></button></div><p class="mcq-e" hidden data-e="Century years must be divisible by 400."><b>Answer A.</b> Century years must be divisible by 400.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-ranking-odd-one-out" data-label="Ranking &amp; odd one out">Ranking &amp; odd one out</h3><div class="mcq" data-a="2" data-n="26" data-s="Ranking &amp; odd one out"><p class="mcq-q"><b>26.</b> In a row of 45 students Rahim is 17th from the left. His position from the right is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>30th</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>28th</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>29th</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>27th</span></button></div><p class="mcq-e" hidden data-e="45 − 17 + 1."><b>Answer C.</b> 45 − 17 + 1.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="27" data-s="Ranking &amp; odd one out"><p class="mcq-q"><b>27.</b> A is taller than B, B is taller than C, D is taller than A. Who is the second tallest?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>A</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>C</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>B</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>D</span></button></div><p class="mcq-e" hidden data-e="D &gt; A &gt; B &gt; C."><b>Answer A.</b> D &gt; A &gt; B &gt; C.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="28" data-s="Ranking &amp; odd one out"><p class="mcq-q"><b>28.</b> Find the odd one out: 121, 144, 169, 196, 210</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>196</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>210</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>144</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>169</span></button></div><p class="mcq-e" hidden data-e="210 is not a perfect square."><b>Answer B.</b> 210 is not a perfect square.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="29" data-s="Ranking &amp; odd one out"><p class="mcq-q"><b>29.</b> Find the odd one out: Router, Switch, Hub, Compiler</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Hub</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Compiler</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Router</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Switch</span></button></div><p class="mcq-e" hidden data-e="Compiler is software; the others are network devices."><b>Answer B.</b> Compiler is software; the others are network devices.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="30" data-s="Ranking &amp; odd one out"><p class="mcq-q"><b>30.</b> A 4 × 4 × 4 painted cube is cut into unit cubes. How many have exactly two painted faces?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>32</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>8</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>16</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>24</span></button></div><p class="mcq-e" hidden data-e="12(n − 2) = 12 × 2."><b>Answer D.</b> 12(n − 2) = 12 × 2.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div></section>
+
+    <nav class="pager" aria-label="Other chapters"><a class="prev" href="general-knowledge.html"><small>← GK</small>General Knowledge &amp; Current Affairs</a><a class="next" href="mathematics.html"><small>Maths →</small>Mathematics</a></nav>
+  </main>
+</div>
+<button class="totop" id="totop" aria-label="Back to top" hidden>↑</button>
+
+<script>
+// Shared mistake-notebook store. Inlined into chapter pages, the mock-test app, the quiz and the notebook.
+// Everything lives in this browser's localStorage under one key; nothing is sent anywhere.
+var QS = (function () {
+  var KEY = "bbad-mistakes";
+  var REPO = "https://github.com/rh-97/bb-ad-prep/issues/new";
+  // Stable id from the question text and its correct option (same function is used at build time).
+  function id(q) {
+    var s = q.q + "|" + q.o[q.a], h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  }
+  function all() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function save(m) { try { localStorage.setItem(KEY, JSON.stringify(m)); return true; } catch (e) { return false; } }
+  // A wrong answer adds (or re-opens) the question; two correct answers in a row clear it.
+  function wrong(q, subject, src) {
+    var m = all(), k = id(q);
+    var e = m[k] || { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", n: 0, ok: 0, first: Date.now() };
+    e.n = (e.n || 0) + 1; e.ok = 0; e.t = Date.now(); m[k] = e; save(m);
+  }
+  function right(q) {
+    var m = all(), k = id(q);
+    if (m[k]) { m[k].ok = (m[k].ok || 0) + 1; m[k].t = Date.now(); save(m); }
+  }
+  function open() { var m = all(), c = 0; for (var k in m) if ((m[k].ok || 0) < 2) c++; return c; }
+  function report(q, where) {
+    var L = "ABCD";
+    var title = "Mistake report: " + q.q.slice(0, 70);
+    var body = "Page: " + where + "\n\nQuestion: " + q.q + "\n" +
+      q.o.map(function (o, i) { return L[i] + ") " + o; }).join("\n") +
+      "\n\nAnswer given on the site: " + L[q.a] + ") " + q.o[q.a] +
+      "\n\nWhat is wrong (please add a source if you have one):\n";
+    return REPO + "?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body) + "&labels=content-error";
+  }
+  return { KEY: KEY, id: id, all: all, save: save, wrong: wrong, right: right, open: open, report: report };
+})();
+
+</script>
+<script>
+(function () {
+  const KEY = "bbad-ch-AN";
+  const SUBJECT = "Analytical";
+  const SRC = "Analytical Ability · practice";
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const secs = [...document.querySelectorAll(".sec")];
+  const links = new Map([...document.querySelectorAll(".toc a")].map(a => [a.getAttribute("href").slice(1), a]));
+  const note = document.getElementById("filter-note");
+
+  // Keep sticky offsets equal to the real header height (it wraps to two rows on phones)
+  const header = document.querySelector(".bar");
+  function setBarH() { document.documentElement.style.setProperty("--bar-h", header.offsetHeight + "px"); }
+  setBarH(); window.addEventListener("resize", setBarH);
+
+  // Priority filter
+  function applyFilter(f) {
+    let shown = 0;
+    secs.forEach(s => { const r = +s.dataset.rank; const hide = r > 0 && r < f; s.hidden = hide; if (!hide) shown++;
+      const a = links.get(s.dataset.id); if (a) a.closest("li").classList.toggle("hide", hide); });
+    document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.f === f)));
+    note.hidden = f === 1;
+    note.textContent = f === 3 ? "Showing only ★★★ Must-know sections. Badges on individual questions inside a section are not filtered." :
+      "Showing ★★★ and ★★ sections; ★ Optional sections are hidden.";
+    const st = store.get(KEY) || {}; st.f = f; store.set(KEY, st);
+  }
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => applyFilter(+b.dataset.f)));
+
+  // Contents drawer (phones)
+  const toc = document.getElementById("toc"), scrim = document.getElementById("scrim"), tb = document.getElementById("tocbtn");
+  const layout = document.querySelector(".layout");
+  const narrow = window.matchMedia("(max-width: 980px)");
+  function drawer(open) { toc.classList.toggle("open", open); scrim.classList.toggle("open", open); document.body.classList.toggle("drawer-open", open); tb.setAttribute("aria-expanded", String(open)); }
+  function rail(show) { layout.classList.toggle("toc-off", !show); tb.setAttribute("aria-expanded", String(show)); store.set("bbad-toc-rail", show); }
+  tb.addEventListener("click", () => { if (narrow.matches) drawer(!toc.classList.contains("open")); else rail(layout.classList.contains("toc-off")); });
+  narrow.addEventListener("change", () => { drawer(false); tb.setAttribute("aria-expanded", String(!narrow.matches && !layout.classList.contains("toc-off"))); });
+  { const show = store.get("bbad-toc-rail"); if (show === false) layout.classList.add("toc-off"); tb.setAttribute("aria-expanded", String(!narrow.matches && show !== false)); }
+
+  // Collapsible sub-topics in the contents
+  function setGroup(btn, open) { btn.setAttribute("aria-expanded", String(open)); document.getElementById(btn.getAttribute("aria-controls")).hidden = !open; btn.setAttribute("aria-label", open ? "Hide sub-topics" : "Show sub-topics"); }
+  const twists = [...toc.querySelectorAll(".tw")];
+  twists.forEach(b => b.addEventListener("click", () => setGroup(b, b.getAttribute("aria-expanded") !== "true")));
+  document.getElementById("exp-all").addEventListener("click", () => twists.forEach(b => setGroup(b, true)));
+  document.getElementById("col-all").addEventListener("click", () => twists.forEach(b => setGroup(b, false)));
+  function revealInToc(a) { const sub = a.closest(".sub"); if (sub && sub.hidden) { const b = toc.querySelector(`.tw[aria-controls="${sub.id}"]`); if (b) setGroup(b, true); } }
+
+  const totop = document.getElementById("totop");
+  totop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+  scrim.addEventListener("click", () => drawer(false));
+  toc.addEventListener("click", e => { if (e.target.closest("a")) drawer(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") drawer(false); });
+
+  // Scroll spy, progress bar, remembered position
+  const heads = secs.map(s => s.querySelector("h2,h3,h4")).filter(Boolean);
+  const bar = document.getElementById("progress");
+  let current = null, saveT = null;
+  function onScroll() {
+    const y = window.scrollY, h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (h > 0 ? Math.min(100, y / h * 100) : 0) + "%";
+    totop.hidden = y < 800;
+    let cur = null;
+    for (const el of heads) { if (el.offsetParent === null) continue; if (el.getBoundingClientRect().top < 120) cur = el; else break; }
+    if (cur !== current) {
+      if (current && links.get(current.id)) links.get(current.id).classList.remove("on");
+      current = cur;
+      if (cur && links.get(cur.id)) { const a = links.get(cur.id); a.classList.add("on"); revealInToc(a); if (!narrow.matches && !layout.classList.contains("toc-off")) { const tr = toc.getBoundingClientRect(), ar = a.getBoundingClientRect(); if (ar.top < tr.top || ar.bottom > tr.bottom) toc.scrollTop += ar.top - tr.top - tr.height / 3; } }
+      clearTimeout(saveT);
+      saveT = setTimeout(() => { if (current) { const st = store.get(KEY) || {}; st.at = current.id; st.t = Date.now(); st.label = current.dataset.label || current.textContent; store.set(KEY, st); } }, 800);
+    }
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  const st = store.get(KEY) || {};
+  applyFilter(st.f || 1);
+  if (st.at && document.getElementById(st.at)) {
+    const r = document.getElementById("resume");
+    document.getElementById("resume-text").textContent = "You were last reading: " + st.label;
+    r.classList.add("show");
+    document.getElementById("resume-go").addEventListener("click", () => { const el = document.getElementById(st.at); const s = el.closest(".sec"); if (s && s.hidden) applyFilter(1); el.scrollIntoView(); r.classList.remove("show"); });
+  }
+
+  // MCQ practice: instant checking, answers remembered per chapter
+  const PKEY = KEY + "-mcq";
+  const mcqs = [...document.querySelectorAll(".mcq")];
+  if (mcqs.length) {
+    const saved = store.get(PKEY) || {};
+    const scoreEl = document.getElementById("mcq-score");
+    function showScore() { const done = Object.keys(saved).length; const right = mcqs.filter(m => saved[m.dataset.n] === +m.dataset.a).length;
+      scoreEl.textContent = done ? `${right} correct out of ${done} answered (of ${mcqs.length})` : `${mcqs.length} questions · none answered yet`; }
+    function mark(m, pick) {
+      const a = +m.dataset.a;
+      m.querySelectorAll(".mcq-o").forEach(b => { const i = +b.dataset.i; b.disabled = true; b.classList.toggle("right", i === a); b.classList.toggle("wrong", i === pick && pick !== a); });
+      m.querySelector(".mcq-e").hidden = false;
+    }
+    function clear(m) { m.querySelectorAll(".mcq-o").forEach(b => { b.disabled = false; b.classList.remove("right", "wrong"); }); m.querySelector(".mcq-e").hidden = true; }
+    mcqs.forEach(m => {
+      if (saved[m.dataset.n] !== undefined) mark(m, saved[m.dataset.n]);
+      const qobj = () => ({ q: m.querySelector(".mcq-q").textContent.replace(/^\d+\.\s*/, ""), o: [...m.querySelectorAll(".mcq-o > span:last-child")].map(x => x.textContent), a: +m.dataset.a, e: m.querySelector(".mcq-e").dataset.e || "", s: m.dataset.s || "" });
+      const rep = m.querySelector(".mcq-report"); if (rep && window.QS) rep.href = QS.report(qobj(), SRC);
+      m.querySelectorAll(".mcq-o").forEach(b => b.addEventListener("click", () => { const pick = +b.dataset.i; saved[m.dataset.n] = pick; store.set(PKEY, saved); mark(m, pick); showScore();
+        if (window.QS) { const q = qobj(); if (pick === q.a) QS.right(q); else QS.wrong(q, SUBJECT, SRC); } }));
+    });
+    document.getElementById("mcq-reset").addEventListener("click", () => { for (const k in saved) delete saved[k]; store.set(PKEY, saved); mcqs.forEach(clear); showScore(); });
+    showScore();
+  }
+  onScroll();
+})();
+</script>
+
+<script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("../sw.js").catch(() => {}));</script>
+</body>
+</html>

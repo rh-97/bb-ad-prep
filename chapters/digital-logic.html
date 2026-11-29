@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Digital Logic Study Notes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Bengali:wght@400;600&display=swap">
+<style>
+html, body { margin: 0; } [hidden] { display: none !important; } html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Layout: a study-book reader. Sticky bar, contents rail on wide screens (drawer on phones), one readable column. */
+:root {
+  --paper: #fbfcfb; --sheet: #ffffff; --ink: #18211d; --muted: #5a6761; --rule: #d9e1dc; --soft: #eef3f0;
+  --accent: #0b6b4f; --accent-soft: #dcefe7;
+  --must: #b4232c; --must-soft: #fbe4e5; --imp: #9a5b00; --imp-soft: #fbedd4; --opt: #5a6761; --opt-soft: #eceff0;
+  --code-bg: #f2f5f3; --mark: #fff2a8;
+  --f-body: "IBM Plex Sans", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-head: "IBM Plex Sans Condensed", "IBM Plex Sans", "Noto Sans Bengali", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px) + 10px); }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.62; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--sheet); }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--sheet); border-bottom: 1px solid var(--rule);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px; }
+.bar-in { max-width: 1240px; margin: 0 auto; display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
+.bar .crumb { font-family: var(--f-head); font-weight: 600; font-size: 15px; letter-spacing: .01em; flex: 1 1 200px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .crumb small { color: var(--muted); font-weight: 500; margin-right: 6px; letter-spacing: .06em; text-transform: uppercase; font-size: 11.5px; }
+.btn { font: 600 13px var(--f-body); border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 6px; padding: 6px 11px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.seg button { font: 600 12.5px var(--f-body); border: 0; background: transparent; color: var(--muted); padding: 6px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.progress { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--accent); width: 0; }
+
+.layout { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 80px; }
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 70px); align-self: start; max-height: calc(100vh - 90px); overflow: auto; font-size: 13.5px; line-height: 1.4; padding-right: 6px; }
+.toc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.toc h2 { font: 600 11.5px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; flex: 1; }
+.linkbtn { font: 600 12px var(--f-body); color: var(--accent); background: none; border: 0; padding: 4px 2px; cursor: pointer; }
+.linkbtn:hover { text-decoration: underline; }
+.gh { display: flex; align-items: flex-start; }
+.gh a { flex: 1; min-width: 0; }
+.tw, .tw-gap { flex: none; width: 24px; height: 26px; }
+.tw { border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 5px; display: grid; place-items: center; padding: 0; }
+.tw:hover { background: var(--soft); color: var(--ink); }
+.tw svg { width: 10px; height: 10px; transition: transform .15s ease; }
+.tw[aria-expanded="true"] svg { transform: rotate(90deg); }
+.layout.toc-off { grid-template-columns: minmax(0, 1fr); }
+.layout.toc-off .toc { display: none; }
+.layout.toc-off main { margin: 0 auto; }
+.totop { position: fixed; z-index: 15; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,.12); display: grid; place-items: center; font-size: 18px; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; }
+.toc a { display: flex; gap: 6px; align-items: baseline; text-decoration: none; color: var(--ink); padding: 4px 8px; border-radius: 5px; border-left: 2px solid transparent; }
+.toc a:hover { background: var(--soft); }
+.toc a.on { background: var(--accent-soft); border-left-color: var(--accent); }
+.toc .l3 a { padding-left: 32px; color: var(--muted); font-size: 12.5px; }
+.toc .l3.top a { padding-left: 8px; }
+.toc .sub { margin: 1px 0 4px; }
+.toc .l3 a.on { color: var(--ink); }
+.toc .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; transform: translateY(-1px); }
+.dot.must { background: var(--must); } .dot.imp { background: var(--imp); } .dot.opt { background: var(--opt); opacity: .6; }
+.toc li.hide { display: none; }
+
+main { min-width: 0; max-width: 78ch; }
+.hero { border-bottom: 1px solid var(--rule); padding-bottom: 20px; margin-bottom: 8px; }
+.hero .eyebrow { font: 600 12px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.hero h1 { font-family: var(--f-head); font-weight: 700; font-size: clamp(30px, 5vw, 44px); line-height: 1.08; margin: 6px 0 14px; text-wrap: balance; }
+.hero .stats { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hero .stats b { color: var(--ink); }
+.resume { margin-top: 14px; display: none; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; background: var(--soft); border-radius: 8px; padding: 10px 12px; }
+.resume.show { display: flex; }
+
+.sec[hidden] { display: none !important; }
+.prose h2, .prose h3, .prose h4 { font-family: var(--f-head); line-height: 1.2; text-wrap: balance; }
+.prose h2 { font-size: 27px; font-weight: 700; margin: 52px 0 14px; padding-top: 18px; border-top: 2px solid var(--ink); }
+.prose h3 { font-size: 21px; font-weight: 600; margin: 36px 0 10px; }
+.prose h4 { font-size: 17.5px; font-weight: 600; margin: 26px 0 8px; }
+.prose p, .prose li { max-width: 72ch; }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose li + li { margin-top: 3px; }
+.prose blockquote { margin: 18px 0; padding: 12px 16px; background: var(--soft); border-radius: 8px; color: var(--ink); }
+.prose blockquote p { margin: 6px 0; }
+.prose hr { border: 0; border-top: 1px solid var(--rule); margin: 30px 0; }
+.prose code { font-family: var(--f-mono); font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.prose pre { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+.prose pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.tbl { overflow-x: auto; margin: 16px 0; border: 1px solid var(--rule); border-radius: 8px; }
+.prose table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+.prose th { background: var(--soft); font-weight: 600; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose td { font-variant-numeric: tabular-nums; }
+
+.badge { display: inline-block; font: 600 11.5px/1.5 var(--f-body); letter-spacing: .02em; padding: 1px 8px; border-radius: 99px; vertical-align: 3px; white-space: nowrap; margin-left: 4px; }
+p > .badge:first-child, li > .badge:first-child { margin-left: 0; margin-right: 4px; vertical-align: 1px; }
+.badge.must { color: var(--must); background: var(--must-soft); }
+.badge.imp { color: var(--imp); background: var(--imp-soft); }
+.badge.opt { color: var(--opt); background: var(--opt-soft); }
+.mcq { border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; margin: 12px 0; background: var(--sheet); }
+.mcq-q { margin: 0 0 10px; }
+.mcq-opts { display: grid; gap: 6px; }
+.mcq-o { display: flex; gap: 10px; align-items: baseline; text-align: left; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+.mcq-o:hover { border-color: var(--accent); }
+.mcq-o:disabled { cursor: default; }
+.mcq-l { font: 600 12px var(--f-mono); width: 22px; height: 22px; flex: none; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 50%; }
+.mcq-o.right { border-color: var(--accent); background: var(--accent-soft); }
+.mcq-o.right .mcq-l { background: var(--accent); color: var(--sheet); border-color: var(--accent); }
+.mcq-o.wrong { border-color: var(--must); background: var(--must-soft); }
+.mcq-o.wrong .mcq-l { background: var(--must); color: var(--sheet); border-color: var(--must); }
+.mcq-e { margin: 10px 0 0; font-size: 14.5px; color: var(--muted); }
+.mcq-e b { color: var(--ink); }
+.mcq-report { display: inline-block; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+.mcq-report:hover { color: var(--accent); }
+.mcq-bar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px)); z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--soft); border-radius: 8px; padding: 8px 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.filter-note { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+.homelink { font: 600 13px var(--f-body); color: var(--accent); text-decoration: none; padding: 6px 4px; white-space: nowrap; }
+.homelink:hover { text-decoration: underline; }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.pager a { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 8px; text-decoration: none; color: var(--ink); min-width: 0; }
+.pager a:hover { border-color: var(--accent); }
+.pager small { color: var(--muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.pager .next { text-align: right; grid-column: 2; }
+body.drawer-open { overflow: hidden; }
+@media (max-width: 600px) { .pager { grid-template-columns: 1fr; } .pager .next { grid-column: 1; } }
+.tocbtn { display: inline-flex; align-items: center; gap: 6px; }
+.tocbtn svg { width: 14px; height: 14px; }
+.scrim { display: none; }
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 20px 70px; }
+  .layout.toc-off .toc { display: block; }
+  .toc a { padding-block: 7px; }
+  .toc { position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: min(86vw, 340px); align-self: stretch; height: 100vh; height: 100dvh; max-height: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--sheet); border-right: 1px solid var(--rule);
+    padding: calc(env(safe-area-inset-top, 0px) + 16px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px) max(14px, env(safe-area-inset-left, 0px)); transform: translateX(-105%); transition: transform .2s ease; }
+  .toc.open { transform: none; box-shadow: 0 0 40px rgba(0,0,0,.25); }
+  .scrim.open { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.35); }
+  .prose h2 { font-size: 23px; } .prose h3 { font-size: 19px; }
+  body { font-size: 15.5px; }
+}
+@media (max-width: 600px) {
+  .bar { padding-block: 8px; }
+  .bar-in { gap: 8px; }
+  .bar .crumb { flex: 1 1 0; font-size: 14px; }
+  .seg { order: 3; width: 100%; }
+  .seg button { flex: 1; padding: 8px 4px; font-size: 12.5px; }
+  .layout { padding-block: 16px 90px; }
+  .hero h1 { font-size: 28px; }
+  .hero .stats { font-size: 12.5px; gap: 4px 12px; }
+  .prose h2 { font-size: 21px; margin-top: 40px; }
+  .prose h3 { font-size: 18px; margin-top: 28px; }
+  .prose h4 { font-size: 16px; }
+  .prose ul, .prose ol { padding-left: 1.15em; }
+  .prose blockquote { padding: 10px 12px; }
+  .prose pre { font-size: 12.5px; padding: 10px; margin-inline: -4px; }
+  .prose table { font-size: 13px; }
+  .prose th, .prose td { padding: 6px 8px; }
+  .badge { font-size: 11px; padding: 1px 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .toc, .tw svg { transition: none; } html { scroll-behavior: auto; } }
+</style>
+
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="homelink" href="../index.html" title="Back to the home page">← Home</a><button class="btn tocbtn" id="tocbtn" aria-controls="toc" aria-expanded="false" title="Show or hide the contents"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 3.5h10M2 7h10M2 10.5h10" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>Contents</button>
+    <div class="crumb"><small>Ch 11</small>Digital Logic Design</div>
+    <div class="seg" role="group" aria-label="Show sections by priority">
+      <button id="f3" data-f="3" aria-pressed="false">★★★ only</button>
+      <button id="f2" data-f="2" aria-pressed="false">★★★ + ★★</button>
+      <button id="f1" data-f="1" aria-pressed="true">All</button>
+    </div>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+  <nav class="toc" id="toc" aria-label="Chapter contents">
+    <div class="toc-head"><h2>Contents</h2><button class="linkbtn" id="exp-all">Expand all</button><button class="linkbtn" id="col-all">Collapse all</button></div>
+    <ol><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg1" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#how-to-use-this-chapter"><span class="dot" style="background:transparent"></span><span>How to use this chapter</span></a></div><ol class="sub" id="tg1" hidden><li class="l3"><a href="#priority-badges"><span class="dot" style="background:transparent"></span><span>Priority badges</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#1-logic-gates"><span class="dot must"></span><span>1. Logic Gates</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#2-boolean-algebra"><span class="dot must"></span><span>2. Boolean Algebra</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#3-karnaugh-maps"><span class="dot imp"></span><span>3. Karnaugh Maps</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#4-combinational-circuits"><span class="dot must"></span><span>4. Combinational Circuits</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#5-sequential-circuits"><span class="dot must"></span><span>5. Sequential Circuits</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#6-codes-and-error-detection"><span class="dot imp"></span><span>6. Codes and Error Detection</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#7-logic-families-and-ics"><span class="dot opt"></span><span>7. Logic Families and ICs</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#8-quick-revision"><span class="dot must"></span><span>8. Quick Revision</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#sources-and-further-reading"><span class="dot" style="background:transparent"></span><span>Sources and Further Reading</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg11" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#mcq-practice"><span class="dot" style="background:transparent"></span><span>MCQ practice (30)</span></a></div><ol class="sub" id="tg11" hidden><li class="l3"><a href="#mcq-logic-gates"><span class="dot" style="background:transparent"></span><span>Logic gates</span></a></li><li class="l3"><a href="#mcq-boolean-algebra-k-maps"><span class="dot" style="background:transparent"></span><span>Boolean algebra &amp; K-maps</span></a></li><li class="l3"><a href="#mcq-combinational-circuits"><span class="dot" style="background:transparent"></span><span>Combinational circuits</span></a></li><li class="l3"><a href="#mcq-sequential-circuits"><span class="dot" style="background:transparent"></span><span>Sequential circuits</span></a></li><li class="l3"><a href="#mcq-codes"><span class="dot" style="background:transparent"></span><span>Codes</span></a></li></ol></li></ol>
+  </nav>
+  <main class="prose" id="main">
+    <div class="hero">
+      <div class="eyebrow">Bangladesh Bank AD (ICT) · Study book</div>
+      <h1>Digital Logic Design</h1>
+      <div class="stats"><span><b>11</b> sections</span><span><b>5</b> ★★★ Must-know</span><span><b>2</b> ★★ Important</span><span><b>1</b> ★ Optional</span><span>about <b>10</b> min to read</span></div>
+      <div class="resume" id="resume"><span id="resume-text"></span><button class="btn" id="resume-go">Continue</button></div>
+      <p class="filter-note" id="filter-note" hidden></p>
+    </div>
+    <section class="sec" data-id="intro" data-rank="0"><blockquote>
+<p><strong>Bangladesh Bank AD (ICT) Written Preparation — Study Book</strong></p>
+<p>Reference syllabus: <em>COMPACT IT Written</em> (5th ed.), Chapter 11 &quot;Digital Logic Design&quot; (pp. 539–574).</p>
+<p>This chapter is <strong>MCQ-focused</strong>: gates, Boolean algebra, combinational and sequential circuits, and codes. Every truth table, simplification and code conversion was checked by script.</p>
+<p>Number-system conversions are in Chapter 01 §6.</p>
+</blockquote>
+<hr>
+</section>
+<section class="sec" data-id="how-to-use-this-chapter" data-rank="0"><h2 id="how-to-use-this-chapter" data-label="How to use this chapter">How to use this chapter</h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Question type</th>
+<th>How often</th>
+<th>Section</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Gate output / truth table, universal gates</td>
+<td>Every paper</td>
+<td>§1</td>
+</tr>
+<tr>
+<td>Boolean simplification, De Morgan</td>
+<td>Almost every paper</td>
+<td>§2</td>
+</tr>
+<tr>
+<td>Adders, MUX/DEMUX, encoder/decoder</td>
+<td>Often</td>
+<td>§4</td>
+</tr>
+<tr>
+<td>Flip-flops and counters</td>
+<td>Often</td>
+<td>§5</td>
+</tr>
+<tr>
+<td>Gray code, BCD, parity</td>
+<td>Sometimes</td>
+<td>§6</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="priority-badges" data-rank="0"><h3 id="priority-badges" data-label="Priority badges">Priority badges</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Badge</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong><span class="badge must">★★★ Must-know</span></strong></td>
+<td>Asked very often</td>
+</tr>
+<tr>
+<td><strong><span class="badge imp">★★ Important</span></strong></td>
+<td>Asked regularly</td>
+</tr>
+<tr>
+<td><strong><span class="badge opt">★ Optional</span></strong></td>
+<td>Asked rarely</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="1-logic-gates" data-rank="3"><h2 id="1-logic-gates" data-label="1. Logic Gates">1. Logic Gates <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Expression</th>
+<th>Output is 1 when…</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>AND</strong></td>
+<td>Y = A·B</td>
+<td>all inputs are 1</td>
+</tr>
+<tr>
+<td><strong>OR</strong></td>
+<td>Y = A + B</td>
+<td>at least one input is 1</td>
+</tr>
+<tr>
+<td><strong>NOT</strong></td>
+<td>Y = A&#39;</td>
+<td>input is 0</td>
+</tr>
+<tr>
+<td><strong>NAND</strong></td>
+<td>Y = (A·B)&#39;</td>
+<td>at least one input is 0</td>
+</tr>
+<tr>
+<td><strong>NOR</strong></td>
+<td>Y = (A + B)&#39;</td>
+<td>all inputs are 0</td>
+</tr>
+<tr>
+<td><strong>XOR</strong></td>
+<td>Y = A ⊕ B = A&#39;B + AB&#39;</td>
+<td>inputs are <strong>different</strong> (odd number of 1s)</td>
+</tr>
+<tr>
+<td><strong>XNOR</strong></td>
+<td>Y = (A ⊕ B)&#39;</td>
+<td>inputs are <strong>equal</strong> (equivalence gate)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Truth table (two inputs)</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>A</th>
+<th>B</th>
+<th>AND</th>
+<th>OR</th>
+<th>NAND</th>
+<th>NOR</th>
+<th>XOR</th>
+<th>XNOR</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Universal gates:</strong> <strong>NAND</strong> and <strong>NOR</strong> — any circuit can be built from either alone.<ul>
+<li>NOT from NAND: tie both inputs together. AND = NAND followed by NOT. OR = NOT each input, then NAND.</li>
+</ul>
+</li>
+<li>An n-input truth table has <strong>2ⁿ rows</strong>.</li>
+<li>XOR is used for <strong>parity</strong> generation and in the <strong>sum</strong> of adders; it is also a <strong>controlled inverter</strong> (A ⊕ 1 = A&#39;).</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="2-boolean-algebra" data-rank="3"><h2 id="2-boolean-algebra" data-label="2. Boolean Algebra">2. Boolean Algebra <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Law</th>
+<th>AND form</th>
+<th>OR form</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Identity</td>
+<td>A·1 = A</td>
+<td>A + 0 = A</td>
+</tr>
+<tr>
+<td>Null (dominance)</td>
+<td>A·0 = 0</td>
+<td>A + 1 = 1</td>
+</tr>
+<tr>
+<td>Idempotent</td>
+<td>A·A = A</td>
+<td>A + A = A</td>
+</tr>
+<tr>
+<td>Complement</td>
+<td>A·A&#39; = 0</td>
+<td>A + A&#39; = 1</td>
+</tr>
+<tr>
+<td>Involution</td>
+<td>(A&#39;)&#39; = A</td>
+<td></td>
+</tr>
+<tr>
+<td>Commutative</td>
+<td>AB = BA</td>
+<td>A + B = B + A</td>
+</tr>
+<tr>
+<td>Associative</td>
+<td>(AB)C = A(BC)</td>
+<td>(A + B) + C = A + (B + C)</td>
+</tr>
+<tr>
+<td>Distributive</td>
+<td>A(B + C) = AB + AC</td>
+<td>A + BC = (A + B)(A + C)</td>
+</tr>
+<tr>
+<td><strong>Absorption</strong></td>
+<td>A(A + B) = A</td>
+<td><strong>A + AB = A</strong></td>
+</tr>
+<tr>
+<td><strong>Redundancy</strong></td>
+<td>A + A&#39;B = A + B</td>
+<td>A(A&#39; + B) = AB</td>
+</tr>
+<tr>
+<td><strong>De Morgan</strong></td>
+<td><strong>(AB)&#39; = A&#39; + B&#39;</strong></td>
+<td><strong>(A + B)&#39; = A&#39;B&#39;</strong></td>
+</tr>
+</tbody></table></div>
+<p><strong>Worked simplifications</strong></p>
+<ul>
+<li>AB + AB&#39; = A(B + B&#39;) = <strong>A</strong>.</li>
+<li>A + A&#39;B = <strong>A + B</strong>.</li>
+<li>(A + B)(A + B&#39;) = A + BB&#39; = <strong>A</strong>.</li>
+<li>AB + A&#39;C + BC = <strong>AB + A&#39;C</strong> (consensus theorem: BC is redundant).</li>
+</ul>
+<p><strong>Canonical forms</strong></p>
+<ul>
+<li><strong>SOP</strong> (sum of products, minterms, Σm) and <strong>POS</strong> (product of sums, maxterms, ΠM).</li>
+<li>Minterm m₃ for variables A, B is <strong>AB</strong>; maxterm M₀ is <strong>(A + B)</strong>.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="3-karnaugh-maps" data-rank="2"><h2 id="3-karnaugh-maps" data-label="3. Karnaugh Maps">3. Karnaugh Maps <span class="badge imp">★★ Important</span></h2><ul>
+<li>A K-map arranges the truth table in <strong>Gray-code order</strong> (00, 01, 11, 10) so adjacent cells differ by one variable.</li>
+<li>Group 1s in rectangles of <strong>1, 2, 4, 8, 16</strong> cells (powers of 2); groups may wrap around edges; make each group as large as possible.</li>
+<li>A group of 2ᵏ cells eliminates <strong>k</strong> variables.</li>
+<li><strong>Don&#39;t-care (X)</strong> cells can be treated as 1 or 0, whichever gives larger groups.</li>
+<li>A 2-variable map has 4 cells, 3-variable 8, 4-variable 16.</li>
+</ul>
+<p><em>Worked example:</em> F(A, B, C) = Σm(1, 3, 5, 7) → all cells where C = 1 → <strong>F = C</strong>.</p>
+<hr>
+</section>
+<section class="sec" data-id="4-combinational-circuits" data-rank="3"><h2 id="4-combinational-circuits" data-label="4. Combinational Circuits">4. Combinational Circuits <span class="badge must">★★★ Must-know</span></h2><p>Output depends <strong>only on the present inputs</strong> (no memory).</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Circuit</th>
+<th>Key facts</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Half adder</strong></td>
+<td>Adds 2 bits: <strong>Sum = A ⊕ B</strong>, <strong>Carry = AB</strong> (one XOR + one AND)</td>
+</tr>
+<tr>
+<td><strong>Full adder</strong></td>
+<td>Adds 3 bits (A, B, Cᵢₙ): Sum = A ⊕ B ⊕ Cᵢₙ, Carry = AB + Cᵢₙ(A ⊕ B); built from <strong>2 half adders + 1 OR gate</strong></td>
+</tr>
+<tr>
+<td>Half / full subtractor</td>
+<td>Difference = A ⊕ B (⊕ Bᵢₙ); borrow = A&#39;B (+ …)</td>
+</tr>
+<tr>
+<td>Ripple-carry adder</td>
+<td>n full adders chained; slow because the carry ripples; a <strong>carry look-ahead</strong> adder is faster</td>
+</tr>
+<tr>
+<td><strong>Multiplexer (MUX)</strong></td>
+<td>Selects <strong>one of 2ⁿ inputs</strong> using <strong>n select lines</strong> → one output (&quot;data selector&quot;). 8:1 MUX needs 3 select lines</td>
+</tr>
+<tr>
+<td><strong>Demultiplexer (DEMUX)</strong></td>
+<td>One input → one of 2ⁿ outputs (&quot;data distributor&quot;)</td>
+</tr>
+<tr>
+<td><strong>Decoder</strong></td>
+<td>n inputs → up to <strong>2ⁿ</strong> outputs (one active), e.g. 3-to-8 decoder</td>
+</tr>
+<tr>
+<td><strong>Encoder</strong></td>
+<td>2ⁿ inputs → n-bit code; a <strong>priority encoder</strong> handles several active inputs</td>
+</tr>
+<tr>
+<td>Comparator</td>
+<td>Compares two numbers: A &gt; B, A = B, A &lt; B</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="5-sequential-circuits" data-rank="3"><h2 id="5-sequential-circuits" data-label="5. Sequential Circuits">5. Sequential Circuits <span class="badge must">★★★ Must-know</span></h2><p>Output depends on <strong>present inputs and past state</strong> (has memory). Uses a <strong>clock</strong>.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Behaviour</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Latch</strong></td>
+<td>Level-triggered; transparent while enabled</td>
+</tr>
+<tr>
+<td><strong>Flip-flop</strong></td>
+<td><strong>Edge-triggered</strong> (changes on the clock edge); stores <strong>1 bit</strong></td>
+</tr>
+<tr>
+<td><strong>SR flip-flop</strong></td>
+<td>S = 1 sets (Q = 1), R = 1 resets; <strong>S = R = 1 is invalid/forbidden</strong></td>
+</tr>
+<tr>
+<td><strong>JK flip-flop</strong></td>
+<td>Like SR, but <strong>J = K = 1 toggles</strong> Q (fixes the invalid state); race-around problem fixed by master–slave design</td>
+</tr>
+<tr>
+<td><strong>D flip-flop</strong></td>
+<td>Q takes the value of D on the clock edge (&quot;data/delay&quot; flip-flop)</td>
+</tr>
+<tr>
+<td><strong>T flip-flop</strong></td>
+<td>T = 1 toggles, T = 0 holds; used in counters</td>
+</tr>
+</tbody></table></div>
+<p><strong>Registers and counters</strong></p>
+<ul>
+<li>A <strong>register</strong> is a group of flip-flops storing a multi-bit value; an n-bit register needs <strong>n flip-flops</strong>.</li>
+<li><strong>Shift registers:</strong> SISO, SIPO, PISO, PIPO; used for serial ↔ parallel conversion.</li>
+<li>A <strong>mod-N counter</strong> counts N states; it needs at least <strong>⌈log₂ N⌉ flip-flops</strong> (mod-10 needs 4).</li>
+<li><strong>Asynchronous (ripple) counter:</strong> each flip-flop clocked by the previous one; slower. <strong>Synchronous counter:</strong> all flip-flops share one clock.</li>
+<li><strong>Ring counter</strong> with n flip-flops has <strong>n</strong> states; <strong>Johnson (twisted-ring) counter</strong> has <strong>2n</strong> states.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="6-codes-and-error-detection" data-rank="2"><h2 id="6-codes-and-error-detection" data-label="6. Codes and Error Detection">6. Codes and Error Detection <span class="badge imp">★★ Important</span></h2><ul>
+<li><strong>Gray code:</strong> consecutive values differ in <strong>one bit</strong> (used in K-maps and rotary encoders). Binary → Gray: G = B ⊕ (B &gt;&gt; 1). 0–7 in Gray: 000, 001, 011, 010, 110, 111, 101, 100.<ul>
+<li>Binary 1011 → Gray <strong>1110</strong>.</li>
+</ul>
+</li>
+<li><strong>BCD (8421):</strong> each decimal digit in 4 bits; 1010–1111 are invalid. 59 → 0101 1001.</li>
+<li><strong>Excess-3:</strong> BCD + 3 for each digit (self-complementing). 5 → 1000.</li>
+<li><strong>Parity bit:</strong> even parity makes the total number of 1s even; detects single-bit errors.</li>
+<li><strong>Hamming code:</strong> detects 2-bit and corrects 1-bit errors; for m data bits it needs r parity bits with 2ʳ ≥ m + r + 1 (7-bit Hamming code: 4 data + 3 parity).</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="7-logic-families-and-ics" data-rank="1"><h2 id="7-logic-families-and-ics" data-label="7. Logic Families and ICs">7. Logic Families and ICs <span class="badge opt">★ Optional</span></h2><ul>
+<li><strong>TTL</strong> (transistor–transistor logic, 5 V, 74xx series) and <strong>CMOS</strong> (very low power, high noise immunity — used in almost all modern chips).</li>
+<li><strong>Fan-out:</strong> number of gate inputs one output can drive. <strong>Propagation delay:</strong> time for an input change to reach the output.</li>
+<li>Integration scales: SSI (&lt; 10 gates) → MSI → LSI → <strong>VLSI</strong> (microprocessors) → ULSI.</li>
+<li><strong>ADC/DAC:</strong> analog-to-digital and digital-to-analog converters.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="8-quick-revision" data-rank="3"><h2 id="8-quick-revision" data-label="8. Quick Revision">8. Quick Revision <span class="badge must">★★★ Must-know</span></h2><ol>
+<li>NAND and NOR are universal; XOR = 1 when inputs differ; XNOR = equality.</li>
+<li>De Morgan: (AB)&#39; = A&#39; + B&#39;, (A + B)&#39; = A&#39;B&#39;.</li>
+<li>A + AB = A; A + A&#39;B = A + B; AB + AB&#39; = A.</li>
+<li>Half adder: Sum = A ⊕ B, Carry = AB; full adder = 2 half adders + OR.</li>
+<li>2ⁿ:1 MUX needs n select lines; n-to-2ⁿ decoder.</li>
+<li>SR invalid when S = R = 1; JK toggles when J = K = 1; D copies input; T toggles.</li>
+<li>Mod-N counter needs ⌈log₂ N⌉ flip-flops; Johnson counter 2n states.</li>
+<li>Gray code: one-bit change; binary 1011 → Gray 1110.</li>
+</ol>
+<hr>
+</section>
+<section class="sec" data-id="sources-and-further-reading" data-rank="0"><h2 id="sources-and-further-reading" data-label="Sources and Further Reading">Sources and Further Reading</h2><ul>
+<li><em>COMPACT IT Written</em> (5th ed.), Chapter 11 — the reference book&#39;s chapter list.</li>
+<li>M. Morris Mano, <em>Digital Logic and Computer Design</em> / <em>Digital Design</em> — the standard textbook.</li>
+<li>NCTB <em>Information and Communication Technology</em> (Class 11–12), Chapter 3 (number systems and digital devices) — in Bangla.</li>
+<li>GeeksforGeeks — Digital Electronics and Logic Design tutorials: <a href="https://www.geeksforgeeks.org/digital-electronics-logic-design-tutorials/">https://www.geeksforgeeks.org/digital-electronics-logic-design-tutorials/</a></li>
+<li>Neso Academy — free video lectures on digital electronics (YouTube).</li>
+</ul>
+</section>
+<section class="sec" data-id="mcq-practice" data-rank="0"><h2 id="mcq-practice" data-label="MCQ practice">MCQ practice</h2>
+<p>30 multiple-choice questions on this chapter, grouped by topic. Tap an option to check it straight away; there is no timer and no negative marking here. For exam conditions (30 questions in 20 minutes, −0.25 per wrong answer), take the <a href="../mock-tests.html#c11">timed test</a>.</p>
+<div class="mcq-bar" id="mcq-bar"><span id="mcq-score">0 answered</span><button class="btn" id="mcq-reset" type="button">Clear my answers</button></div><h3 id="mcq-logic-gates" data-label="Logic gates">Logic gates</h3><div class="mcq" data-a="3" data-n="1" data-s="Logic gates"><p class="mcq-q"><b>1.</b> Which gates are universal gates?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>AND and OR</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>NOT and AND</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>XOR and XNOR</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>NAND and NOR</span></button></div><p class="mcq-e" hidden data-e="Any circuit can be built from NAND alone or NOR alone."><b>Answer D.</b> Any circuit can be built from NAND alone or NOR alone.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="2" data-s="Logic gates"><p class="mcq-q"><b>2.</b> The output of an XOR gate is 1 when:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Both inputs are 0</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>The inputs are different</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Both inputs are 1</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Any input is 1</span></button></div><p class="mcq-e" hidden data-e="XOR = exclusive OR."><b>Answer B.</b> XOR = exclusive OR.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="3" data-s="Logic gates"><p class="mcq-q"><b>3.</b> A NOR gate gives output 1 only when:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>All inputs are 0</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>At least one input is 1</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>All inputs are 1</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Inputs differ</span></button></div><p class="mcq-e" hidden data-e="NOR = NOT(OR)."><b>Answer A.</b> NOR = NOT(OR).<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="4" data-s="Logic gates"><p class="mcq-q"><b>4.</b> How many rows does the truth table of a 4-input gate have?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>8</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>4</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>16</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>32</span></button></div><p class="mcq-e" hidden data-e="2⁴."><b>Answer C.</b> 2⁴.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="5" data-s="Logic gates"><p class="mcq-q"><b>5.</b> Which gate is called the equivalence (coincidence) gate?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>OR</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>XOR</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>XNOR</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>NAND</span></button></div><p class="mcq-e" hidden data-e="XNOR outputs 1 when inputs are equal."><b>Answer C.</b> XNOR outputs 1 when inputs are equal.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="6" data-s="Logic gates"><p class="mcq-q"><b>6.</b> A NAND gate with both inputs tied together acts as a:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>OR gate</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>AND gate</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>NOT gate</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Buffer</span></button></div><p class="mcq-e" hidden data-e="(A·A)' = A'."><b>Answer C.</b> (A·A)' = A'.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-boolean-algebra-k-maps" data-label="Boolean algebra &amp; K-maps">Boolean algebra &amp; K-maps</h3><div class="mcq" data-a="1" data-n="7" data-s="Boolean algebra &amp; K-maps"><p class="mcq-q"><b>7.</b> By De Morgan's theorem, (A + B)' equals:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>AB</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>A'B'</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>A' + B'</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>A + B</span></button></div><p class="mcq-e" hidden data-e="(A + B)' = A'·B'."><b>Answer B.</b> (A + B)' = A'·B'.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="8" data-s="Boolean algebra &amp; K-maps"><p class="mcq-q"><b>8.</b> A + AB simplifies to:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>B</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>AB</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>A</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>A + B</span></button></div><p class="mcq-e" hidden data-e="Absorption law."><b>Answer C.</b> Absorption law.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="9" data-s="Boolean algebra &amp; K-maps"><p class="mcq-q"><b>9.</b> A + A'B simplifies to:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>AB</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>A + B</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>A</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>B</span></button></div><p class="mcq-e" hidden data-e="Redundancy law."><b>Answer B.</b> Redundancy law.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="10" data-s="Boolean algebra &amp; K-maps"><p class="mcq-q"><b>10.</b> AB + AB' simplifies to:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>1</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>AB</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>B</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>A</span></button></div><p class="mcq-e" hidden data-e="A(B + B') = A."><b>Answer D.</b> A(B + B') = A.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="11" data-s="Boolean algebra &amp; K-maps"><p class="mcq-q"><b>11.</b> In a K-map, a group of 4 adjacent 1s eliminates how many variables?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>2</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>4</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>3</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>1</span></button></div><p class="mcq-e" hidden data-e="2ᵏ cells eliminate k variables."><b>Answer A.</b> 2ᵏ cells eliminate k variables.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="12" data-s="Boolean algebra &amp; K-maps"><p class="mcq-q"><b>12.</b> F(A, B, C) = Σm(1, 3, 5, 7) simplifies to:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>B</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>C</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>A</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>A + C</span></button></div><p class="mcq-e" hidden data-e="All the minterms have C = 1."><b>Answer B.</b> All the minterms have C = 1.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-combinational-circuits" data-label="Combinational circuits">Combinational circuits</h3><div class="mcq" data-a="1" data-n="13" data-s="Combinational circuits"><p class="mcq-q"><b>13.</b> The sum output of a half adder is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>(AB)'</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>A ⊕ B</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>A + B</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>AB</span></button></div><p class="mcq-e" hidden data-e="Carry = AB."><b>Answer B.</b> Carry = AB.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="14" data-s="Combinational circuits"><p class="mcq-q"><b>14.</b> A full adder can be built from:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Three XOR gates only</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Two AND gates only</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>One half adder</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Two half adders and an OR gate</span></button></div><p class="mcq-e" hidden data-e="2 half adders + 1 OR."><b>Answer D.</b> 2 half adders + 1 OR.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="15" data-s="Combinational circuits"><p class="mcq-q"><b>15.</b> An 8-to-1 multiplexer needs how many select lines?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>3</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>2</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>4</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>8</span></button></div><p class="mcq-e" hidden data-e="2³ = 8."><b>Answer A.</b> 2³ = 8.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="16" data-s="Combinational circuits"><p class="mcq-q"><b>16.</b> A 3-to-8 decoder has how many outputs?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>3</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>6</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>8</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>16</span></button></div><p class="mcq-e" hidden data-e="2³."><b>Answer C.</b> 2³.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="17" data-s="Combinational circuits"><p class="mcq-q"><b>17.</b> A circuit whose output depends only on the present inputs is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Combinational</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>A flip-flop</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>A counter</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Sequential</span></button></div><p class="mcq-e" hidden data-e="No memory."><b>Answer A.</b> No memory.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="18" data-s="Combinational circuits"><p class="mcq-q"><b>18.</b> A demultiplexer:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Selects one of many inputs</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Stores one bit</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Adds two bits</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Sends one input to one of many outputs</span></button></div><p class="mcq-e" hidden data-e="Data distributor."><b>Answer D.</b> Data distributor.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-sequential-circuits" data-label="Sequential circuits">Sequential circuits</h3><div class="mcq" data-a="1" data-n="19" data-s="Sequential circuits"><p class="mcq-q"><b>19.</b> Which flip-flop has an invalid state when both inputs are 1?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>T</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>SR</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>D</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>JK</span></button></div><p class="mcq-e" hidden data-e="S = R = 1 is forbidden."><b>Answer B.</b> S = R = 1 is forbidden.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="20" data-s="Sequential circuits"><p class="mcq-q"><b>20.</b> When J = K = 1, a JK flip-flop:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Sets</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Holds</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Toggles</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Resets</span></button></div><p class="mcq-e" hidden data-e="It toggles on each clock edge."><b>Answer C.</b> It toggles on each clock edge.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="21" data-s="Sequential circuits"><p class="mcq-q"><b>21.</b> A flip-flop stores:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>4 bits</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>1 bit</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>1 byte</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>1 word</span></button></div><p class="mcq-e" hidden data-e="One bit."><b>Answer B.</b> One bit.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="22" data-s="Sequential circuits"><p class="mcq-q"><b>22.</b> How many flip-flops are needed for a mod-10 counter?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>5</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>10</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>3</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>4</span></button></div><p class="mcq-e" hidden data-e="⌈log₂ 10⌉."><b>Answer D.</b> ⌈log₂ 10⌉.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="23" data-s="Sequential circuits"><p class="mcq-q"><b>23.</b> A Johnson counter with 4 flip-flops has how many states?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>8</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>2</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>4</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>16</span></button></div><p class="mcq-e" hidden data-e="2n."><b>Answer A.</b> 2n.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="24" data-s="Sequential circuits"><p class="mcq-q"><b>24.</b> In which counter does every flip-flop receive the same clock?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Asynchronous counter</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Ring of latches</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Synchronous counter</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Ripple counter</span></button></div><p class="mcq-e" hidden data-e="Synchronous counters are faster."><b>Answer C.</b> Synchronous counters are faster.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-codes" data-label="Codes">Codes</h3><div class="mcq" data-a="1" data-n="25" data-s="Codes"><p class="mcq-q"><b>25.</b> The Gray code of binary 1011 is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>1001</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>1110</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>1101</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>0111</span></button></div><p class="mcq-e" hidden data-e="B ⊕ (B &gt;&gt; 1)."><b>Answer B.</b> B ⊕ (B &gt;&gt; 1).<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="26" data-s="Codes"><p class="mcq-q"><b>26.</b> In BCD, decimal 59 is written as:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>1001 0101</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>0011 1011</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>0101 1010</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>0101 1001</span></button></div><p class="mcq-e" hidden data-e="Each digit in 4 bits."><b>Answer D.</b> Each digit in 4 bits.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="27" data-s="Codes"><p class="mcq-q"><b>27.</b> The excess-3 code of decimal 5 is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>1000</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>1001</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>0111</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>0101</span></button></div><p class="mcq-e" hidden data-e="5 + 3 = 8."><b>Answer A.</b> 5 + 3 = 8.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="28" data-s="Codes"><p class="mcq-q"><b>28.</b> Which BCD code group is invalid?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>0000</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>0111</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>1001</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>1010</span></button></div><p class="mcq-e" hidden data-e="1010–1111 are not used in BCD."><b>Answer D.</b> 1010–1111 are not used in BCD.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="29" data-s="Codes"><p class="mcq-q"><b>29.</b> In Gray code, consecutive numbers differ in:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>One bit</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>All bits</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>The sign bit</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Two bits</span></button></div><p class="mcq-e" hidden data-e="Single-bit change."><b>Answer A.</b> Single-bit change.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="30" data-s="Codes"><p class="mcq-q"><b>30.</b> An even-parity bit makes the total number of 1s:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Zero</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Equal to 8</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Even</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Odd</span></button></div><p class="mcq-e" hidden data-e="It detects single-bit errors."><b>Answer C.</b> It detects single-bit errors.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div></section>
+
+    <nav class="pager" aria-label="Other chapters"><a class="prev" href="operating-systems.html"><small>← Chapter 09</small>Operating Systems</a><a class="next" href="cyber-security.html"><small>Chapter 17 →</small>Cyber Security</a></nav>
+  </main>
+</div>
+<button class="totop" id="totop" aria-label="Back to top" hidden>↑</button>
+
+<script>
+// Shared mistake-notebook store. Inlined into chapter pages, the mock-test app, the quiz and the notebook.
+// Everything lives in this browser's localStorage under one key; nothing is sent anywhere.
+var QS = (function () {
+  var KEY = "bbad-mistakes";
+  var REPO = "https://github.com/rh-97/bb-ad-prep/issues/new";
+  // Stable id from the question text and its correct option (same function is used at build time).
+  function id(q) {
+    var s = q.q + "|" + q.o[q.a], h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  }
+  function all() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function save(m) { try { localStorage.setItem(KEY, JSON.stringify(m)); return true; } catch (e) { return false; } }
+  // A wrong answer adds (or re-opens) the question; two correct answers in a row clear it.
+  function wrong(q, subject, src) {
+    var m = all(), k = id(q);
+    var e = m[k] || { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", n: 0, ok: 0, first: Date.now() };
+    e.n = (e.n || 0) + 1; e.ok = 0; e.t = Date.now(); m[k] = e; save(m);
+  }
+  function right(q) {
+    var m = all(), k = id(q);
+    if (m[k]) { m[k].ok = (m[k].ok || 0) + 1; m[k].t = Date.now(); save(m); }
+  }
+  function open() { var m = all(), c = 0; for (var k in m) if ((m[k].ok || 0) < 2) c++; return c; }
+  function report(q, where) {
+    var L = "ABCD";
+    var title = "Mistake report: " + q.q.slice(0, 70);
+    var body = "Page: " + where + "\n\nQuestion: " + q.q + "\n" +
+      q.o.map(function (o, i) { return L[i] + ") " + o; }).join("\n") +
+      "\n\nAnswer given on the site: " + L[q.a] + ") " + q.o[q.a] +
+      "\n\nWhat is wrong (please add a source if you have one):\n";
+    return REPO + "?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body) + "&labels=content-error";
+  }
+  return { KEY: KEY, id: id, all: all, save: save, wrong: wrong, right: right, open: open, report: report };
+})();
+
+</script>
+<script>
+(function () {
+  const KEY = "bbad-ch-11";
+  const SUBJECT = "ICT";
+  const SRC = "Digital Logic Design · practice";
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const secs = [...document.querySelectorAll(".sec")];
+  const links = new Map([...document.querySelectorAll(".toc a")].map(a => [a.getAttribute("href").slice(1), a]));
+  const note = document.getElementById("filter-note");
+
+  // Keep sticky offsets equal to the real header height (it wraps to two rows on phones)
+  const header = document.querySelector(".bar");
+  function setBarH() { document.documentElement.style.setProperty("--bar-h", header.offsetHeight + "px"); }
+  setBarH(); window.addEventListener("resize", setBarH);
+
+  // Priority filter
+  function applyFilter(f) {
+    let shown = 0;
+    secs.forEach(s => { const r = +s.dataset.rank; const hide = r > 0 && r < f; s.hidden = hide; if (!hide) shown++;
+      const a = links.get(s.dataset.id); if (a) a.closest("li").classList.toggle("hide", hide); });
+    document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.f === f)));
+    note.hidden = f === 1;
+    note.textContent = f === 3 ? "Showing only ★★★ Must-know sections. Badges on individual questions inside a section are not filtered." :
+      "Showing ★★★ and ★★ sections; ★ Optional sections are hidden.";
+    const st = store.get(KEY) || {}; st.f = f; store.set(KEY, st);
+  }
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => applyFilter(+b.dataset.f)));
+
+  // Contents drawer (phones)
+  const toc = document.getElementById("toc"), scrim = document.getElementById("scrim"), tb = document.getElementById("tocbtn");
+  const layout = document.querySelector(".layout");
+  const narrow = window.matchMedia("(max-width: 980px)");
+  function drawer(open) { toc.classList.toggle("open", open); scrim.classList.toggle("open", open); document.body.classList.toggle("drawer-open", open); tb.setAttribute("aria-expanded", String(open)); }
+  function rail(show) { layout.classList.toggle("toc-off", !show); tb.setAttribute("aria-expanded", String(show)); store.set("bbad-toc-rail", show); }
+  tb.addEventListener("click", () => { if (narrow.matches) drawer(!toc.classList.contains("open")); else rail(layout.classList.contains("toc-off")); });
+  narrow.addEventListener("change", () => { drawer(false); tb.setAttribute("aria-expanded", String(!narrow.matches && !layout.classList.contains("toc-off"))); });
+  { const show = store.get("bbad-toc-rail"); if (show === false) layout.classList.add("toc-off"); tb.setAttribute("aria-expanded", String(!narrow.matches && show !== false)); }
+
+  // Collapsible sub-topics in the contents
+  function setGroup(btn, open) { btn.setAttribute("aria-expanded", String(open)); document.getElementById(btn.getAttribute("aria-controls")).hidden = !open; btn.setAttribute("aria-label", open ? "Hide sub-topics" : "Show sub-topics"); }
+  const twists = [...toc.querySelectorAll(".tw")];
+  twists.forEach(b => b.addEventListener("click", () => setGroup(b, b.getAttribute("aria-expanded") !== "true")));
+  document.getElementById("exp-all").addEventListener("click", () => twists.forEach(b => setGroup(b, true)));
+  document.getElementById("col-all").addEventListener("click", () => twists.forEach(b => setGroup(b, false)));
+  function revealInToc(a) { const sub = a.closest(".sub"); if (sub && sub.hidden) { const b = toc.querySelector(`.tw[aria-controls="${sub.id}"]`); if (b) setGroup(b, true); } }
+
+  const totop = document.getElementById("totop");
+  totop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+  scrim.addEventListener("click", () => drawer(false));
+  toc.addEventListener("click", e => { if (e.target.closest("a")) drawer(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") drawer(false); });
+
+  // Scroll spy, progress bar, remembered position
+  const heads = secs.map(s => s.querySelector("h2,h3,h4")).filter(Boolean);
+  const bar = document.getElementById("progress");
+  let current = null, saveT = null;
+  function onScroll() {
+    const y = window.scrollY, h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (h > 0 ? Math.min(100, y / h * 100) : 0) + "%";
+    totop.hidden = y < 800;
+    let cur = null;
+    for (const el of heads) { if (el.offsetParent === null) continue; if (el.getBoundingClientRect().top < 120) cur = el; else break; }
+    if (cur !== current) {
+      if (current && links.get(current.id)) links.get(current.id).classList.remove("on");
+      current = cur;
+      if (cur && links.get(cur.id)) { const a = links.get(cur.id); a.classList.add("on"); revealInToc(a); if (!narrow.matches && !layout.classList.contains("toc-off")) { const tr = toc.getBoundingClientRect(), ar = a.getBoundingClientRect(); if (ar.top < tr.top || ar.bottom > tr.bottom) toc.scrollTop += ar.top - tr.top - tr.height / 3; } }
+      clearTimeout(saveT);
+      saveT = setTimeout(() => { if (current) { const st = store.get(KEY) || {}; st.at = current.id; st.t = Date.now(); st.label = current.dataset.label || current.textContent; store.set(KEY, st); } }, 800);
+    }
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  const st = store.get(KEY) || {};
+  applyFilter(st.f || 1);
+  if (st.at && document.getElementById(st.at)) {
+    const r = document.getElementById("resume");
+    document.getElementById("resume-text").textContent = "You were last reading: " + st.label;
+    r.classList.add("show");
+    document.getElementById("resume-go").addEventListener("click", () => { const el = document.getElementById(st.at); const s = el.closest(".sec"); if (s && s.hidden) applyFilter(1); el.scrollIntoView(); r.classList.remove("show"); });
+  }
+
+  // MCQ practice: instant checking, answers remembered per chapter
+  const PKEY = KEY + "-mcq";
+  const mcqs = [...document.querySelectorAll(".mcq")];
+  if (mcqs.length) {
+    const saved = store.get(PKEY) || {};
+    const scoreEl = document.getElementById("mcq-score");
+    function showScore() { const done = Object.keys(saved).length; const right = mcqs.filter(m => saved[m.dataset.n] === +m.dataset.a).length;
+      scoreEl.textContent = done ? `${right} correct out of ${done} answered (of ${mcqs.length})` : `${mcqs.length} questions · none answered yet`; }
+    function mark(m, pick) {
+      const a = +m.dataset.a;
+      m.querySelectorAll(".mcq-o").forEach(b => { const i = +b.dataset.i; b.disabled = true; b.classList.toggle("right", i === a); b.classList.toggle("wrong", i === pick && pick !== a); });
+      m.querySelector(".mcq-e").hidden = false;
+    }
+    function clear(m) { m.querySelectorAll(".mcq-o").forEach(b => { b.disabled = false; b.classList.remove("right", "wrong"); }); m.querySelector(".mcq-e").hidden = true; }
+    mcqs.forEach(m => {
+      if (saved[m.dataset.n] !== undefined) mark(m, saved[m.dataset.n]);
+      const qobj = () => ({ q: m.querySelector(".mcq-q").textContent.replace(/^\d+\.\s*/, ""), o: [...m.querySelectorAll(".mcq-o > span:last-child")].map(x => x.textContent), a: +m.dataset.a, e: m.querySelector(".mcq-e").dataset.e || "", s: m.dataset.s || "" });
+      const rep = m.querySelector(".mcq-report"); if (rep && window.QS) rep.href = QS.report(qobj(), SRC);
+      m.querySelectorAll(".mcq-o").forEach(b => b.addEventListener("click", () => { const pick = +b.dataset.i; saved[m.dataset.n] = pick; store.set(PKEY, saved); mark(m, pick); showScore();
+        if (window.QS) { const q = qobj(); if (pick === q.a) QS.right(q); else QS.wrong(q, SUBJECT, SRC); } }));
+    });
+    document.getElementById("mcq-reset").addEventListener("click", () => { for (const k in saved) delete saved[k]; store.set(PKEY, saved); mcqs.forEach(clear); showScore(); });
+    showScore();
+  }
+  onScroll();
+})();
+</script>
+
+<script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("../sw.js").catch(() => {}));</script>
+</body>
+</html>

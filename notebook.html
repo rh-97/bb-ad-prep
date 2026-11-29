@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mistake Notebook · BB AD Prep</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;600&display=swap">
+<style>
+/* Layout: one narrow working column for practice tools (quiz, notebook); same tokens as the home page. */
+:root {
+  --paper: #f7f9f8; --sheet: #ffffff; --ink: #18211d; --muted: #5a6761; --rule: #d9e1dc; --soft: #eef3f0;
+  --accent: #0b6b4f; --accent-ink: #ffffff; --accent-soft: #dcefe7;
+  --bad: #b4232c; --bad-soft: #fbe4e5;
+  --f-body: "IBM Plex Sans", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-head: "IBM Plex Sans Condensed", "IBM Plex Sans", "Noto Sans Bengali", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-ink: #0d1a15; --accent-soft: #173a2e; --bad: #ff8a8f; --bad-soft: #3d1c1f; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-ink: #0d1a15; --accent-soft: #173a2e; --bad: #ff8a8f; --bad-soft: #3d1c1f; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; } [hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.55; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.top { border-bottom: 1px solid var(--rule); background: var(--sheet); padding-top: env(safe-area-inset-top, 0px); }
+.top .in { max-width: 760px; margin: 0 auto; display: flex; gap: 8px 16px; align-items: center; flex-wrap: wrap; padding-block: 12px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top a { text-decoration: none; font-weight: 600; font-size: 14px; color: var(--muted); }
+.top a.home { color: var(--ink); flex: 1; }
+.top a:hover { color: var(--ink); }
+main { max-width: 760px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px calc(env(safe-area-inset-bottom, 0px) + 48px); }
+h1, h2, h3 { font-family: var(--f-head); line-height: 1.2; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(26px, 5vw, 34px); }
+.lede { color: var(--muted); margin: 8px 0 20px; max-width: 62ch; }
+.card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; }
+.stack { display: grid; gap: 14px; }
+.row { display: flex; gap: 8px 10px; flex-wrap: wrap; align-items: center; }
+.btn { font: 600 14px var(--f-body); padding: 10px 16px; border-radius: 8px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn:hover { border-color: var(--accent); }
+.btn:disabled { opacity: .5; cursor: default; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--rule); border-radius: 99px; padding: 6px 12px; font-size: 14px; cursor: pointer; user-select: none; background: var(--sheet); }
+.chip input { accent-color: var(--accent); margin: 0; }
+.chip small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.seg button { font: 600 13.5px var(--f-body); border: 0; background: var(--sheet); color: var(--muted); padding: 8px 14px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.label { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.meta { font-size: 13px; color: var(--muted); display: flex; gap: 4px 10px; flex-wrap: wrap; }
+.q { font-size: 17px; margin: 6px 0 12px; }
+.opts { display: grid; gap: 8px; }
+.opt { display: flex; gap: 10px; align-items: baseline; text-align: left; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt:disabled { cursor: default; }
+.opt .l { font: 600 12px var(--f-mono); width: 24px; height: 24px; flex: none; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 50%; }
+.opt.right { border-color: var(--accent); background: var(--accent-soft); }
+.opt.right .l { background: var(--accent); color: var(--sheet); border-color: var(--accent); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.wrong .l { background: var(--bad); color: var(--sheet); border-color: var(--bad); }
+.expl { margin-top: 12px; font-size: 14.5px; color: var(--muted); }
+.expl b { color: var(--ink); }
+.report { font-size: 12.5px; color: var(--muted); }
+.big { font-family: var(--f-mono); font-size: 40px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
+.bar { height: 6px; background: var(--soft); border-radius: 99px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; color: var(--muted); font-size: 12.5px; }
+textarea { width: 100%; min-height: 90px; font: 13px var(--f-mono); background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: 8px; padding: 8px; }
+.empty { text-align: center; color: var(--muted); padding: 28px 12px; }
+.note { font-size: 13px; color: var(--muted); }
+
+.entry { display: grid; gap: 4px; }
+.entry .tools { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; font-size: 13px; }
+.entry .tools button { font: inherit; color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+.badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 99px; background: var(--bad-soft); color: var(--bad); }
+.badge.ok { background: var(--accent-soft); color: var(--accent); }
+.stats { display: flex; gap: 10px 24px; flex-wrap: wrap; }
+.stats div { display: grid; }
+.stats b { font-family: var(--f-mono); font-size: 28px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stats small { color: var(--muted); font-size: 12.5px; }
+select { font: 14px var(--f-body); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); }
+details summary { cursor: pointer; font-weight: 600; }
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><a class="home" href="index.html">← BB AD (ICT) Prep</a><a href="quiz.html">Quick quiz</a><a href="mock-tests.html">Mock tests</a></div></header>
+<main>
+  <h1>Mistake notebook</h1>
+  <p class="lede">Every question you get wrong — in chapter practice, mock tests, chapter tests, maths papers or the quick quiz — is saved here. Answer it correctly twice in a row and it moves to <em>Cleared</em>. Your notebook is stored only in this browser on this device.</p>
+  <div id="app"></div>
+</main>
+<script>
+// Shared mistake-notebook store. Inlined into chapter pages, the mock-test app, the quiz and the notebook.
+// Everything lives in this browser's localStorage under one key; nothing is sent anywhere.
+var QS = (function () {
+  var KEY = "bbad-mistakes";
+  var REPO = "https://github.com/rh-97/bb-ad-prep/issues/new";
+  // Stable id from the question text and its correct option (same function is used at build time).
+  function id(q) {
+    var s = q.q + "|" + q.o[q.a], h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  }
+  function all() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function save(m) { try { localStorage.setItem(KEY, JSON.stringify(m)); return true; } catch (e) { return false; } }
+  // A wrong answer adds (or re-opens) the question; two correct answers in a row clear it.
+  function wrong(q, subject, src) {
+    var m = all(), k = id(q);
+    var e = m[k] || { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", n: 0, ok: 0, first: Date.now() };
+    e.n = (e.n || 0) + 1; e.ok = 0; e.t = Date.now(); m[k] = e; save(m);
+  }
+  function right(q) {
+    var m = all(), k = id(q);
+    if (m[k]) { m[k].ok = (m[k].ok || 0) + 1; m[k].t = Date.now(); save(m); }
+  }
+  function open() { var m = all(), c = 0; for (var k in m) if ((m[k].ok || 0) < 2) c++; return c; }
+  function report(q, where) {
+    var L = "ABCD";
+    var title = "Mistake report: " + q.q.slice(0, 70);
+    var body = "Page: " + where + "\n\nQuestion: " + q.q + "\n" +
+      q.o.map(function (o, i) { return L[i] + ") " + o; }).join("\n") +
+      "\n\nAnswer given on the site: " + L[q.a] + ") " + q.o[q.a] +
+      "\n\nWhat is wrong (please add a source if you have one):\n";
+    return REPO + "?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body) + "&labels=content-error";
+  }
+  return { KEY: KEY, id: id, all: all, save: save, wrong: wrong, right: right, open: open, report: report };
+})();
+
+</script>
+<script>
+(function () {
+  var app = document.getElementById("app"), L = "ABCD";
+  var view = { status: "open", subject: "All" }, tried = {};
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function when(t) { if (!t) return ""; var d = new Date(t); return d.toLocaleDateString(undefined, { day: "numeric", month: "short" }); }
+
+  function render() {
+    var m = QS.all(), keys = Object.keys(m);
+    var open = keys.filter(function (k) { return (m[k].ok || 0) < 2; }), cleared = keys.filter(function (k) { return (m[k].ok || 0) >= 2; });
+    var subjects = ["All"].concat(keys.map(function (k) { return m[k].subject || "Other"; }).filter(function (s, i, a) { return a.indexOf(s) === i; }).sort());
+    if (subjects.indexOf(view.subject) < 0) view.subject = "All";
+    var list = (view.status === "open" ? open : view.status === "cleared" ? cleared : keys)
+      .filter(function (k) { return view.subject === "All" || (m[k].subject || "Other") === view.subject; })
+      .sort(function (a, b) { return (m[b].t || 0) - (m[a].t || 0); });
+
+    var html = '<div class="card stack"><div class="stats"><div><b>' + open.length + '</b><small>to review</small></div><div><b>' + cleared.length + '</b><small>cleared</small></div><div><b>' + keys.length + '</b><small>saved in total</small></div></div>' +
+      '<div class="row"><div class="seg" role="group" aria-label="Show">' + [["open", "To review"], ["cleared", "Cleared"], ["all", "All"]].map(function (x) {
+        return '<button type="button" data-status="' + x[0] + '" aria-pressed="' + (view.status === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>' +
+      '<label class="note" for="subj">Subject</label><select id="subj">' + subjects.map(function (s) { return '<option' + (s === view.subject ? " selected" : "") + '>' + esc(s) + '</option>'; }).join("") + '</select>' +
+      (open.length ? '<a class="btn primary" href="quiz.html#mistakes">Quiz me on these</a>' : '') + '</div></div>';
+
+    if (!keys.length) html += '<div class="card empty" style="margin-top:14px">No mistakes saved yet. Wrong answers from chapter practice, tests and the quick quiz will appear here.<br><br><a class="btn primary" href="quiz.html">Take a quick quiz</a></div>';
+    else if (!list.length) html += '<div class="card empty" style="margin-top:14px">Nothing in this view. ' + (view.status === "open" ? "Every saved question in this subject is cleared." : "") + '</div>';
+
+    html += '<div class="stack" style="margin-top:14px">' + list.map(function (k) {
+      var e = m[k], t = tried[k], done = t !== undefined;
+      return '<div class="card entry" data-k="' + k + '"><div class="meta"><span>' + esc(e.subject || "") + '</span><span>' + esc(e.src || "") + '</span><span>wrong ' + (e.n || 1) + '×</span><span>last ' + when(e.t) + '</span>' +
+        ((e.ok || 0) >= 2 ? '<span class="badge ok">Cleared</span>' : (e.ok ? '<span class="badge ok">1 of 2 correct</span>' : '<span class="badge">To review</span>')) + '</div>' +
+        '<p class="q">' + esc(e.q) + '</p><div class="opts">' + e.o.map(function (o, i) {
+          var cls = done ? (i === e.a ? " right" : (i === t ? " wrong" : "")) : "";
+          return '<button class="opt' + cls + '" data-i="' + i + '"' + (done ? " disabled" : "") + '><span class="l">' + L[i] + '</span><span>' + esc(o) + '</span></button>'; }).join("") + '</div>' +
+        (done ? '<p class="expl"><b>' + (t === e.a ? "Correct." : "Wrong.") + ' Answer ' + L[e.a] + '.</b> ' + esc(e.e || "") + '</p>' : '') +
+        '<div class="tools">' + (done ? '<button data-again="' + k + '">Try again</button>' : '') + '<button data-del="' + k + '">Remove from notebook</button><a class="report" target="_blank" rel="noopener" href="' + QS.report(e, "Mistake notebook") + '">Report a problem</a></div></div>';
+    }).join("") + '</div>';
+
+    html += '<details class="card" style="margin-top:18px"><summary>Move your notebook to another device or browser</summary><div class="stack" style="margin-top:12px">' +
+      '<p class="note">Your notebook lives only in this browser. To move it, copy this code here and paste it on the other device. Importing adds to what is already there.</p>' +
+      '<textarea id="out" readonly aria-label="Notebook backup code"></textarea><div class="row"><button class="btn" id="copy">Copy code</button><span class="note" id="cmsg"></span></div>' +
+      '<textarea id="in" placeholder="Paste a backup code here" aria-label="Paste backup code"></textarea><div class="row"><button class="btn" id="imp">Import</button><span class="note" id="imsg"></span></div>' +
+      (cleared.length ? '<div class="row"><button class="btn" id="purge">Delete all cleared questions</button></div>' : '') + '</div></details>';
+    app.innerHTML = html;
+    bind(m);
+  }
+
+  function bind(m) {
+    app.querySelectorAll("[data-status]").forEach(function (b) { b.onclick = function () { view.status = b.dataset.status; tried = {}; render(); }; });
+    document.getElementById("subj").onchange = function (ev) { view.subject = ev.target.value; tried = {}; render(); };
+    app.querySelectorAll(".entry").forEach(function (card) {
+      var k = card.dataset.k;
+      card.querySelectorAll(".opt").forEach(function (b) { b.onclick = function () {
+        var e = m[k], i = +b.dataset.i; tried[k] = i;
+        if (i === e.a) QS.right(e); else QS.wrong(e, e.subject, e.src);
+        var y = window.scrollY; render(); window.scrollTo(0, y); }; });
+    });
+    app.querySelectorAll("[data-again]").forEach(function (b) { b.onclick = function () { delete tried[b.dataset.again]; var y = window.scrollY; render(); window.scrollTo(0, y); }; });
+    app.querySelectorAll("[data-del]").forEach(function (b) { b.onclick = function () { var all = QS.all(); delete all[b.dataset.del]; QS.save(all); var y = window.scrollY; render(); window.scrollTo(0, y); }; });
+    var out = document.getElementById("out");
+    try { out.value = btoa(unescape(encodeURIComponent(JSON.stringify(QS.all())))); } catch (e) { out.value = ""; }
+    document.getElementById("copy").onclick = function () {
+      var msg = document.getElementById("cmsg");
+      (navigator.clipboard ? navigator.clipboard.writeText(out.value) : Promise.reject()).then(function () { msg.textContent = "Copied."; })
+        .catch(function () { out.select(); msg.textContent = "Select-all is done; copy it with your keyboard or menu."; });
+    };
+    document.getElementById("imp").onclick = function () {
+      var msg = document.getElementById("imsg");
+      try { var add = JSON.parse(decodeURIComponent(escape(atob(document.getElementById("in").value.trim())))), cur = QS.all(), n = 0;
+        for (var k in add) if (add[k] && add[k].q && add[k].o) { if (!cur[k] || (add[k].t || 0) > (cur[k].t || 0)) { cur[k] = add[k]; n++; } }
+        QS.save(cur); render(); document.getElementById("imsg").textContent = n + " question" + (n === 1 ? "" : "s") + " imported.";
+      } catch (e) { msg.textContent = "That code could not be read. Copy the whole code and try again."; }
+    };
+    var purge = document.getElementById("purge");
+    if (purge) purge.onclick = function () { var all = QS.all(); for (var k in all) if ((all[k].ok || 0) >= 2) delete all[k]; QS.save(all); render(); };
+  }
+
+  render();
+})();
+</script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Computer Fundamentals Study Notes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Bengali:wght@400;600&display=swap">
+<style>
+html, body { margin: 0; } [hidden] { display: none !important; } html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Layout: a study-book reader. Sticky bar, contents rail on wide screens (drawer on phones), one readable column. */
+:root {
+  --paper: #fbfcfb; --sheet: #ffffff; --ink: #18211d; --muted: #5a6761; --rule: #d9e1dc; --soft: #eef3f0;
+  --accent: #0b6b4f; --accent-soft: #dcefe7;
+  --must: #b4232c; --must-soft: #fbe4e5; --imp: #9a5b00; --imp-soft: #fbedd4; --opt: #5a6761; --opt-soft: #eceff0;
+  --code-bg: #f2f5f3; --mark: #fff2a8;
+  --f-body: "IBM Plex Sans", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-head: "IBM Plex Sans Condensed", "IBM Plex Sans", "Noto Sans Bengali", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px) + 10px); }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.62; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--sheet); }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--sheet); border-bottom: 1px solid var(--rule);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px; }
+.bar-in { max-width: 1240px; margin: 0 auto; display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
+.bar .crumb { font-family: var(--f-head); font-weight: 600; font-size: 15px; letter-spacing: .01em; flex: 1 1 200px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .crumb small { color: var(--muted); font-weight: 500; margin-right: 6px; letter-spacing: .06em; text-transform: uppercase; font-size: 11.5px; }
+.btn { font: 600 13px var(--f-body); border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 6px; padding: 6px 11px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.seg button { font: 600 12.5px var(--f-body); border: 0; background: transparent; color: var(--muted); padding: 6px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.progress { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--accent); width: 0; }
+
+.layout { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 80px; }
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 70px); align-self: start; max-height: calc(100vh - 90px); overflow: auto; font-size: 13.5px; line-height: 1.4; padding-right: 6px; }
+.toc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.toc h2 { font: 600 11.5px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; flex: 1; }
+.linkbtn { font: 600 12px var(--f-body); color: var(--accent); background: none; border: 0; padding: 4px 2px; cursor: pointer; }
+.linkbtn:hover { text-decoration: underline; }
+.gh { display: flex; align-items: flex-start; }
+.gh a { flex: 1; min-width: 0; }
+.tw, .tw-gap { flex: none; width: 24px; height: 26px; }
+.tw { border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 5px; display: grid; place-items: center; padding: 0; }
+.tw:hover { background: var(--soft); color: var(--ink); }
+.tw svg { width: 10px; height: 10px; transition: transform .15s ease; }
+.tw[aria-expanded="true"] svg { transform: rotate(90deg); }
+.layout.toc-off { grid-template-columns: minmax(0, 1fr); }
+.layout.toc-off .toc { display: none; }
+.layout.toc-off main { margin: 0 auto; }
+.totop { position: fixed; z-index: 15; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,.12); display: grid; place-items: center; font-size: 18px; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; }
+.toc a { display: flex; gap: 6px; align-items: baseline; text-decoration: none; color: var(--ink); padding: 4px 8px; border-radius: 5px; border-left: 2px solid transparent; }
+.toc a:hover { background: var(--soft); }
+.toc a.on { background: var(--accent-soft); border-left-color: var(--accent); }
+.toc .l3 a { padding-left: 32px; color: var(--muted); font-size: 12.5px; }
+.toc .l3.top a { padding-left: 8px; }
+.toc .sub { margin: 1px 0 4px; }
+.toc .l3 a.on { color: var(--ink); }
+.toc .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; transform: translateY(-1px); }
+.dot.must { background: var(--must); } .dot.imp { background: var(--imp); } .dot.opt { background: var(--opt); opacity: .6; }
+.toc li.hide { display: none; }
+
+main { min-width: 0; max-width: 78ch; }
+.hero { border-bottom: 1px solid var(--rule); padding-bottom: 20px; margin-bottom: 8px; }
+.hero .eyebrow { font: 600 12px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.hero h1 { font-family: var(--f-head); font-weight: 700; font-size: clamp(30px, 5vw, 44px); line-height: 1.08; margin: 6px 0 14px; text-wrap: balance; }
+.hero .stats { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hero .stats b { color: var(--ink); }
+.resume { margin-top: 14px; display: none; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; background: var(--soft); border-radius: 8px; padding: 10px 12px; }
+.resume.show { display: flex; }
+
+.sec[hidden] { display: none !important; }
+.prose h2, .prose h3, .prose h4 { font-family: var(--f-head); line-height: 1.2; text-wrap: balance; }
+.prose h2 { font-size: 27px; font-weight: 700; margin: 52px 0 14px; padding-top: 18px; border-top: 2px solid var(--ink); }
+.prose h3 { font-size: 21px; font-weight: 600; margin: 36px 0 10px; }
+.prose h4 { font-size: 17.5px; font-weight: 600; margin: 26px 0 8px; }
+.prose p, .prose li { max-width: 72ch; }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose li + li { margin-top: 3px; }
+.prose blockquote { margin: 18px 0; padding: 12px 16px; background: var(--soft); border-radius: 8px; color: var(--ink); }
+.prose blockquote p { margin: 6px 0; }
+.prose hr { border: 0; border-top: 1px solid var(--rule); margin: 30px 0; }
+.prose code { font-family: var(--f-mono); font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.prose pre { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+.prose pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.tbl { overflow-x: auto; margin: 16px 0; border: 1px solid var(--rule); border-radius: 8px; }
+.prose table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+.prose th { background: var(--soft); font-weight: 600; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose td { font-variant-numeric: tabular-nums; }
+
+.badge { display: inline-block; font: 600 11.5px/1.5 var(--f-body); letter-spacing: .02em; padding: 1px 8px; border-radius: 99px; vertical-align: 3px; white-space: nowrap; margin-left: 4px; }
+p > .badge:first-child, li > .badge:first-child { margin-left: 0; margin-right: 4px; vertical-align: 1px; }
+.badge.must { color: var(--must); background: var(--must-soft); }
+.badge.imp { color: var(--imp); background: var(--imp-soft); }
+.badge.opt { color: var(--opt); background: var(--opt-soft); }
+.mcq { border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; margin: 12px 0; background: var(--sheet); }
+.mcq-q { margin: 0 0 10px; }
+.mcq-opts { display: grid; gap: 6px; }
+.mcq-o { display: flex; gap: 10px; align-items: baseline; text-align: left; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+.mcq-o:hover { border-color: var(--accent); }
+.mcq-o:disabled { cursor: default; }
+.mcq-l { font: 600 12px var(--f-mono); width: 22px; height: 22px; flex: none; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 50%; }
+.mcq-o.right { border-color: var(--accent); background: var(--accent-soft); }
+.mcq-o.right .mcq-l { background: var(--accent); color: var(--sheet); border-color: var(--accent); }
+.mcq-o.wrong { border-color: var(--must); background: var(--must-soft); }
+.mcq-o.wrong .mcq-l { background: var(--must); color: var(--sheet); border-color: var(--must); }
+.mcq-e { margin: 10px 0 0; font-size: 14.5px; color: var(--muted); }
+.mcq-e b { color: var(--ink); }
+.mcq-report { display: inline-block; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+.mcq-report:hover { color: var(--accent); }
+.mcq-bar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px)); z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--soft); border-radius: 8px; padding: 8px 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.filter-note { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+.homelink { font: 600 13px var(--f-body); color: var(--accent); text-decoration: none; padding: 6px 4px; white-space: nowrap; }
+.homelink:hover { text-decoration: underline; }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.pager a { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 8px; text-decoration: none; color: var(--ink); min-width: 0; }
+.pager a:hover { border-color: var(--accent); }
+.pager small { color: var(--muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.pager .next { text-align: right; grid-column: 2; }
+body.drawer-open { overflow: hidden; }
+@media (max-width: 600px) { .pager { grid-template-columns: 1fr; } .pager .next { grid-column: 1; } }
+.tocbtn { display: inline-flex; align-items: center; gap: 6px; }
+.tocbtn svg { width: 14px; height: 14px; }
+.scrim { display: none; }
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 20px 70px; }
+  .layout.toc-off .toc { display: block; }
+  .toc a { padding-block: 7px; }
+  .toc { position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: min(86vw, 340px); align-self: stretch; height: 100vh; height: 100dvh; max-height: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--sheet); border-right: 1px solid var(--rule);
+    padding: calc(env(safe-area-inset-top, 0px) + 16px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px) max(14px, env(safe-area-inset-left, 0px)); transform: translateX(-105%); transition: transform .2s ease; }
+  .toc.open { transform: none; box-shadow: 0 0 40px rgba(0,0,0,.25); }
+  .scrim.open { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.35); }
+  .prose h2 { font-size: 23px; } .prose h3 { font-size: 19px; }
+  body { font-size: 15.5px; }
+}
+@media (max-width: 600px) {
+  .bar { padding-block: 8px; }
+  .bar-in { gap: 8px; }
+  .bar .crumb { flex: 1 1 0; font-size: 14px; }
+  .seg { order: 3; width: 100%; }
+  .seg button { flex: 1; padding: 8px 4px; font-size: 12.5px; }
+  .layout { padding-block: 16px 90px; }
+  .hero h1 { font-size: 28px; }
+  .hero .stats { font-size: 12.5px; gap: 4px 12px; }
+  .prose h2 { font-size: 21px; margin-top: 40px; }
+  .prose h3 { font-size: 18px; margin-top: 28px; }
+  .prose h4 { font-size: 16px; }
+  .prose ul, .prose ol { padding-left: 1.15em; }
+  .prose blockquote { padding: 10px 12px; }
+  .prose pre { font-size: 12.5px; padding: 10px; margin-inline: -4px; }
+  .prose table { font-size: 13px; }
+  .prose th, .prose td { padding: 6px 8px; }
+  .badge { font-size: 11px; padding: 1px 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .toc, .tw svg { transition: none; } html { scroll-behavior: auto; } }
+</style>
+
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="homelink" href="../index.html" title="Back to the home page">← Home</a><button class="btn tocbtn" id="tocbtn" aria-controls="toc" aria-expanded="false" title="Show or hide the contents"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 3.5h10M2 7h10M2 10.5h10" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>Contents</button>
+    <div class="crumb"><small>Ch 01</small>Computer Fundamentals</div>
+    <div class="seg" role="group" aria-label="Show sections by priority">
+      <button id="f3" data-f="3" aria-pressed="false">★★★ only</button>
+      <button id="f2" data-f="2" aria-pressed="false">★★★ + ★★</button>
+      <button id="f1" data-f="1" aria-pressed="true">All</button>
+    </div>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+  <nav class="toc" id="toc" aria-label="Chapter contents">
+    <div class="toc-head"><h2>Contents</h2><button class="linkbtn" id="exp-all">Expand all</button><button class="linkbtn" id="col-all">Collapse all</button></div>
+    <ol><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg1" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#how-to-use-this-chapter"><span class="dot" style="background:transparent"></span><span>How to use this chapter</span></a></div><ol class="sub" id="tg1" hidden><li class="l3"><a href="#priority-badges"><span class="dot" style="background:transparent"></span><span>Priority badges</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#1-history-and-generations"><span class="dot must"></span><span>1. History and Generations</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#2-computer-organisation-cpu-buses-and-registers"><span class="dot imp"></span><span>2. Computer Organisation: CPU, Buses and Registers</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#3-memory"><span class="dot must"></span><span>3. Memory</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#4-data-units-and-codes"><span class="dot must"></span><span>4. Data Units and Codes</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#5-input-and-output-devices"><span class="dot imp"></span><span>5. Input and Output Devices</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#6-number-systems"><span class="dot must"></span><span>6. Number Systems</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#7-software-and-programming-languages"><span class="dot must"></span><span>7. Software and Programming Languages</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#8-operating-system-and-internet-basics"><span class="dot imp"></span><span>8. Operating System and Internet Basics</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#9-quick-revision"><span class="dot must"></span><span>9. Quick Revision</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#sources-and-further-reading"><span class="dot" style="background:transparent"></span><span>Sources and Further Reading</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg12" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#mcq-practice"><span class="dot" style="background:transparent"></span><span>MCQ practice (30)</span></a></div><ol class="sub" id="tg12" hidden><li class="l3"><a href="#mcq-history-generations"><span class="dot" style="background:transparent"></span><span>History &amp; generations</span></a></li><li class="l3"><a href="#mcq-cpu-organisation"><span class="dot" style="background:transparent"></span><span>CPU &amp; organisation</span></a></li><li class="l3"><a href="#mcq-memory-storage"><span class="dot" style="background:transparent"></span><span>Memory &amp; storage</span></a></li><li class="l3"><a href="#mcq-number-systems-codes"><span class="dot" style="background:transparent"></span><span>Number systems &amp; codes</span></a></li><li class="l3"><a href="#mcq-software-languages"><span class="dot" style="background:transparent"></span><span>Software &amp; languages</span></a></li><li class="l3"><a href="#mcq-io-devices"><span class="dot" style="background:transparent"></span><span>I/O devices</span></a></li></ol></li></ol>
+  </nav>
+  <main class="prose" id="main">
+    <div class="hero">
+      <div class="eyebrow">Bangladesh Bank AD (ICT) · Study book</div>
+      <h1>Computer Fundamentals</h1>
+      <div class="stats"><span><b>12</b> sections</span><span><b>6</b> ★★★ Must-know</span><span><b>3</b> ★★ Important</span><span><b>0</b> ★ Optional</span><span>about <b>10</b> min to read</span></div>
+      <div class="resume" id="resume"><span id="resume-text"></span><button class="btn" id="resume-go">Continue</button></div>
+      <p class="filter-note" id="filter-note" hidden></p>
+    </div>
+    <section class="sec" data-id="intro" data-rank="0"><blockquote>
+<p><strong>Bangladesh Bank AD (ICT) Written Preparation — Study Book</strong></p>
+<p>Reference syllabus: <em>COMPACT IT Written</em> (5th ed.), Chapter 01 &quot;Computer Fundamentals&quot; (pp. 1–34).</p>
+<p>This chapter is <strong>MCQ-focused</strong>: the facts, definitions and conversions that appear again and again in bank IT MCQs. Number-system conversions were checked by script. Operating systems, networking and security have their own chapters (09, 07, 17).</p>
+<p>Every section carries a <strong>priority badge</strong>.</p>
+</blockquote>
+<hr>
+</section>
+<section class="sec" data-id="how-to-use-this-chapter" data-rank="0"><h2 id="how-to-use-this-chapter" data-label="How to use this chapter">How to use this chapter</h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Question type</th>
+<th>How often</th>
+<th>Section</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Number-system conversion, complements</td>
+<td>Every paper</td>
+<td>§6</td>
+</tr>
+<tr>
+<td>Memory types, units, hierarchy</td>
+<td>Every paper</td>
+<td>§3, §4</td>
+</tr>
+<tr>
+<td>Generations, history, &quot;father of&quot;</td>
+<td>Almost every paper</td>
+<td>§1</td>
+</tr>
+<tr>
+<td>Software types, translators</td>
+<td>Often</td>
+<td>§7</td>
+</tr>
+<tr>
+<td>Input/output devices (MICR, OCR, OMR)</td>
+<td>Often</td>
+<td>§5</td>
+</tr>
+<tr>
+<td>CPU parts, buses, registers</td>
+<td>Often</td>
+<td>§2</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="priority-badges" data-rank="0"><h3 id="priority-badges" data-label="Priority badges">Priority badges</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Badge</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong><span class="badge must">★★★ Must-know</span></strong></td>
+<td>Asked very often</td>
+</tr>
+<tr>
+<td><strong><span class="badge imp">★★ Important</span></strong></td>
+<td>Asked regularly</td>
+</tr>
+<tr>
+<td><strong><span class="badge opt">★ Optional</span></strong></td>
+<td>Asked rarely</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="1-history-and-generations" data-rank="3"><h2 id="1-history-and-generations" data-label="1. History and Generations">1. History and Generations <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Generation</th>
+<th>Period (approx.)</th>
+<th>Technology</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>First</td>
+<td>1946–1959</td>
+<td><strong>Vacuum tubes</strong>; machine language; punched cards</td>
+<td>ENIAC, EDVAC, UNIVAC I</td>
+</tr>
+<tr>
+<td>Second</td>
+<td>1959–1965</td>
+<td><strong>Transistors</strong>; assembly language, early FORTRAN/COBOL</td>
+<td>IBM 1401, IBM 1620</td>
+</tr>
+<tr>
+<td>Third</td>
+<td>1965–1971</td>
+<td><strong>Integrated circuits (IC)</strong>; operating systems, multiprogramming</td>
+<td>IBM System/360</td>
+</tr>
+<tr>
+<td>Fourth</td>
+<td>1971–present</td>
+<td><strong>Microprocessors (VLSI)</strong>; PCs, GUIs, networks</td>
+<td>Intel 4004 (1971), IBM PC (1981)</td>
+</tr>
+<tr>
+<td>Fifth</td>
+<td>Present and beyond</td>
+<td><strong>AI, parallel processing, ULSI</strong>, natural-language interfaces</td>
+<td>Expert systems, AI assistants</td>
+</tr>
+</tbody></table></div>
+<p><strong>People and firsts</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Fact</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Father of the computer</td>
+<td><strong>Charles Babbage</strong> (Analytical Engine)</td>
+</tr>
+<tr>
+<td>First programmer</td>
+<td><strong>Ada Lovelace</strong></td>
+</tr>
+<tr>
+<td>Father of modern computer science / Turing machine</td>
+<td><strong>Alan Turing</strong></td>
+</tr>
+<tr>
+<td>Stored-program concept</td>
+<td><strong>John von Neumann</strong></td>
+</tr>
+<tr>
+<td>First electronic general-purpose computer</td>
+<td><strong>ENIAC</strong> (1946)</td>
+</tr>
+<tr>
+<td>First commercial computer (USA)</td>
+<td><strong>UNIVAC I</strong> (1951)</td>
+</tr>
+<tr>
+<td>First microprocessor</td>
+<td><strong>Intel 4004</strong> (1971, 4-bit)</td>
+</tr>
+<tr>
+<td>Inventor of the World Wide Web</td>
+<td><strong>Tim Berners-Lee</strong> (1989, CERN)</td>
+</tr>
+<tr>
+<td>Father of the internet (TCP/IP)</td>
+<td><strong>Vint Cerf</strong> (with Bob Kahn)</td>
+</tr>
+<tr>
+<td>ARPANET, forerunner of the internet</td>
+<td>1969</td>
+</tr>
+<tr>
+<td>First computer in Bangladesh</td>
+<td><strong>IBM 1620</strong>, installed in <strong>1964</strong> at the Atomic Energy Centre, Dhaka</td>
+</tr>
+<tr>
+<td>Bangladesh&#39;s first communication satellite</td>
+<td><strong>Bangabandhu Satellite-1</strong> (launched May 2018)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Classification of computers</strong></p>
+<ul>
+<li>By working principle: <strong>analog</strong> (continuous data, e.g. thermometer), <strong>digital</strong> (discrete data), <strong>hybrid</strong> (both, e.g. ICU monitors).</li>
+<li>By size and power: <strong>supercomputer</strong> (fastest; weather, science) &gt; <strong>mainframe</strong> (banks, large organisations, many users) &gt; <strong>minicomputer</strong> &gt; <strong>microcomputer</strong> (PCs, laptops).</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="2-computer-organisation-cpu-buses-and-registers" data-rank="2"><h2 id="2-computer-organisation-cpu-buses-and-registers" data-label="2. Computer Organisation: CPU, Buses and Registers">2. Computer Organisation: CPU, Buses and Registers <span class="badge imp">★★ Important</span></h2><ul>
+<li><strong>CPU</strong> = <strong>ALU</strong> (arithmetic and logic operations) + <strong>CU</strong> (control unit: fetches, decodes, directs) + <strong>registers</strong>.</li>
+<li>The CPU executes the <strong>fetch–decode–execute</strong> cycle. Speed is measured in <strong>hertz</strong> (GHz = 10⁹ cycles per second); performance also in <strong>MIPS</strong> and <strong>FLOPS</strong>.</li>
+<li><strong>Buses:</strong> <strong>data bus</strong> (carries data, bidirectional), <strong>address bus</strong> (carries addresses, one-way from CPU), <strong>control bus</strong> (control signals). An n-bit address bus can address <strong>2ⁿ</strong> locations.</li>
+<li><strong>Key registers:</strong> <strong>PC/IP</strong> (address of the next instruction), <strong>IR</strong> (current instruction), <strong>MAR</strong> (memory address), <strong>MDR/MBR</strong> (data to/from memory), <strong>accumulator</strong> (ALU results).</li>
+<li><strong>Word size:</strong> number of bits the CPU processes at once (32-bit, 64-bit).</li>
+<li><strong>Von Neumann architecture:</strong> one memory for data and instructions (shared bus — the &quot;von Neumann bottleneck&quot;). <strong>Harvard architecture:</strong> separate memories for data and instructions.</li>
+<li><strong>CISC</strong> (many complex instructions, e.g. x86) vs <strong>RISC</strong> (few simple instructions, e.g. ARM).</li>
+<li><strong>Motherboard</strong> holds the CPU, RAM slots and chipset; <strong>BIOS/UEFI</strong> firmware runs the <strong>POST</strong> at power-on, then loads the OS (booting).</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="3-memory" data-rank="3"><h2 id="3-memory" data-label="3. Memory">3. Memory <span class="badge must">★★★ Must-know</span></h2><p><strong>Memory hierarchy (fastest/smallest → slowest/largest):</strong> registers → cache (L1, L2, L3) → main memory (RAM) → secondary storage (SSD, HDD) → tertiary/offline (tape, optical).</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Volatile?</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Register</strong></td>
+<td>Yes</td>
+<td>Inside the CPU, fastest</td>
+</tr>
+<tr>
+<td><strong>Cache</strong></td>
+<td>Yes</td>
+<td>SRAM; holds recently used data; L1 fastest</td>
+</tr>
+<tr>
+<td><strong>RAM</strong></td>
+<td><strong>Yes</strong></td>
+<td>Main memory; <strong>SRAM</strong> (flip-flops, faster, used for cache) and <strong>DRAM</strong> (capacitors, needs refreshing, used for main memory)</td>
+</tr>
+<tr>
+<td><strong>ROM</strong></td>
+<td><strong>No</strong></td>
+<td>Read-only; holds firmware (BIOS)</td>
+</tr>
+<tr>
+<td>PROM</td>
+<td>No</td>
+<td>Programmable once</td>
+</tr>
+<tr>
+<td>EPROM</td>
+<td>No</td>
+<td>Erased with <strong>ultraviolet</strong> light</td>
+</tr>
+<tr>
+<td>EEPROM</td>
+<td>No</td>
+<td>Erased <strong>electrically</strong>; flash memory is a type of EEPROM</td>
+</tr>
+<tr>
+<td><strong>Virtual memory</strong></td>
+<td>—</td>
+<td>Uses disk space as an extension of RAM</td>
+</tr>
+</tbody></table></div>
+<p><strong>Secondary storage</strong></p>
+<ul>
+<li><strong>HDD:</strong> magnetic platters; tracks, sectors, cylinders; seek time + rotational latency.</li>
+<li><strong>SSD:</strong> flash memory, no moving parts, much faster.</li>
+<li><strong>Optical:</strong> CD (≈700 MB), DVD (4.7 GB single layer), Blu-ray (25 GB single layer) — read by laser.</li>
+<li><strong>Magnetic tape:</strong> sequential access, used for backup/archives.</li>
+<li><strong>Access type:</strong> RAM is random access; tape is sequential access.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="4-data-units-and-codes" data-rank="3"><h2 id="4-data-units-and-codes" data-label="4. Data Units and Codes">4. Data Units and Codes <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Unit</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bit</td>
+<td>0 or 1</td>
+</tr>
+<tr>
+<td>Nibble</td>
+<td>4 bits</td>
+</tr>
+<tr>
+<td>Byte</td>
+<td>8 bits</td>
+</tr>
+<tr>
+<td>KB (kilobyte)</td>
+<td>1,024 bytes (2¹⁰)</td>
+</tr>
+<tr>
+<td>MB</td>
+<td>1,024 KB (2²⁰ bytes)</td>
+</tr>
+<tr>
+<td>GB</td>
+<td>1,024 MB (2³⁰ bytes)</td>
+</tr>
+<tr>
+<td>TB</td>
+<td>1,024 GB (2⁴⁰ bytes)</td>
+</tr>
+<tr>
+<td>PB → EB → ZB → YB</td>
+<td>each 1,024 times the previous</td>
+</tr>
+</tbody></table></div>
+<p>(Storage manufacturers use decimal units: 1 KB = 1,000 bytes. Exams use 1,024 unless stated.)</p>
+<p><strong>Character codes</strong></p>
+<ul>
+<li><strong>ASCII:</strong> 7-bit, 128 characters (&#39;A&#39; = 65, &#39;a&#39; = 97, &#39;0&#39; = 48). Extended ASCII uses 8 bits (256).</li>
+<li><strong>EBCDIC:</strong> 8-bit code used on IBM mainframes.</li>
+<li><strong>Unicode:</strong> covers all scripts (including Bangla); UTF-8 is variable-length (1–4 bytes) and backward-compatible with ASCII; UTF-16 uses 2 or 4 bytes.</li>
+<li><strong>BCD:</strong> each decimal digit as 4 bits (59 → 0101 1001).</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="5-input-and-output-devices" data-rank="2"><h2 id="5-input-and-output-devices" data-label="5. Input and Output Devices">5. Input and Output Devices <span class="badge imp">★★ Important</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Output</th>
+<th>Both</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Keyboard, mouse, scanner, microphone, webcam, joystick, light pen, <strong>barcode reader</strong>, <strong>OMR</strong>, <strong>OCR</strong>, <strong>MICR</strong>, biometric reader</td>
+<td>Monitor, printer, speaker, plotter, projector</td>
+<td>Touchscreen, modem, network card, disk drives</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>MICR</strong> (Magnetic Ink Character Recognition): reads the magnetic-ink numbers at the bottom of <strong>bank cheques</strong>.</li>
+<li><strong>OMR</strong> (Optical Mark Recognition): reads filled bubbles on <strong>MCQ answer sheets</strong>.</li>
+<li><strong>OCR</strong> (Optical Character Recognition): converts printed text images into editable text.</li>
+<li><strong>Printers:</strong> impact (dot-matrix, line) vs non-impact (<strong>laser</strong>, inkjet, thermal). Print resolution in <strong>DPI</strong>; speed in <strong>PPM</strong>. A <strong>plotter</strong> prints large engineering drawings.</li>
+<li><strong>Monitors:</strong> CRT, LCD, LED, OLED; resolution in pixels; refresh rate in Hz.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="6-number-systems" data-rank="3"><h2 id="6-number-systems" data-label="6. Number Systems">6. Number Systems <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>System</th>
+<th>Base</th>
+<th>Digits</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Binary</td>
+<td>2</td>
+<td>0, 1</td>
+</tr>
+<tr>
+<td>Octal</td>
+<td>8</td>
+<td>0–7</td>
+</tr>
+<tr>
+<td>Decimal</td>
+<td>10</td>
+<td>0–9</td>
+</tr>
+<tr>
+<td>Hexadecimal</td>
+<td>16</td>
+<td>0–9, A–F (A = 10 … F = 15)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Conversions</strong></p>
+<ul>
+<li><strong>Decimal → base b:</strong> divide repeatedly by b, read remainders bottom-up. 45 → binary <strong>101101</strong>.</li>
+<li><strong>Base b → decimal:</strong> multiply each digit by bᵖᵒˢⁱᵗⁱᵒⁿ. 1011₂ = 8 + 2 + 1 = <strong>11</strong>.</li>
+<li><strong>Binary ↔ octal:</strong> group 3 bits from the right. 110101₂ = 110 101 = <strong>65₈</strong>.</li>
+<li><strong>Binary ↔ hex:</strong> group 4 bits. 11010110₂ = 1101 0110 = <strong>D6₁₆</strong>.</li>
+<li><strong>Fractions:</strong> multiply the fraction by the base repeatedly. 0.625 → binary <strong>0.101</strong>.</li>
+</ul>
+<p><strong>Signed numbers (8-bit)</strong></p>
+<ul>
+<li><strong>1&#39;s complement:</strong> flip every bit. <strong>2&#39;s complement:</strong> flip every bit and add 1.</li>
+<li>−5 in 8-bit 2&#39;s complement: 5 = 00000101 → 11111010 + 1 = <strong>11111011</strong>.</li>
+<li>8-bit 2&#39;s complement range: <strong>−128 to +127</strong> (n bits: −2ⁿ⁻¹ to 2ⁿ⁻¹ − 1).</li>
+<li>Computers subtract by adding the 2&#39;s complement.</li>
+</ul>
+<p><strong>Binary arithmetic:</strong> 1 + 1 = 10 (sum 0, carry 1); 1 + 1 + 1 = 11. Example: 1011 + 0110 = <strong>10001</strong> (11 + 6 = 17).</p>
+<p><em>Quick values:</em> 2¹⁰ = 1,024; (FF)₁₆ = 255; (777)₈ = 511; (100)₁₆ = 256.</p>
+<hr>
+</section>
+<section class="sec" data-id="7-software-and-programming-languages" data-rank="3"><h2 id="7-software-and-programming-languages" data-label="7. Software and Programming Languages">7. Software and Programming Languages <span class="badge must">★★★ Must-know</span></h2><p><strong>Types of software</strong></p>
+<ul>
+<li><strong>System software:</strong> operating system, device drivers, firmware, utilities (antivirus, disk cleanup, compression).</li>
+<li><strong>Application software:</strong> word processors, spreadsheets, browsers, banking apps.</li>
+<li><strong>Firmware:</strong> software stored in ROM/flash (BIOS, router firmware).</li>
+<li><strong>Open-source</strong> (source code available: Linux, LibreOffice) vs <strong>proprietary</strong> (Windows, MS Office); <strong>freeware</strong> (free to use), <strong>shareware</strong> (try before buying).</li>
+</ul>
+<p><strong>Language levels</strong></p>
+<ul>
+<li><strong>Machine language</strong> (binary; the only language the CPU understands directly) → <strong>assembly language</strong> (mnemonics such as MOV, ADD) → <strong>high-level languages</strong> (C, Java, Python).</li>
+<li><strong>4GL:</strong> SQL and report generators; <strong>5GL:</strong> logic/AI languages such as Prolog.</li>
+</ul>
+<p><strong>Translators</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Translator</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Assembler</strong></td>
+<td>Assembly → machine code</td>
+</tr>
+<tr>
+<td><strong>Compiler</strong></td>
+<td>Translates the <strong>whole program</strong> at once into machine code; reports all errors after compiling (C, C++)</td>
+</tr>
+<tr>
+<td><strong>Interpreter</strong></td>
+<td>Translates and runs <strong>line by line</strong>; stops at the first error (Python, classic BASIC)</td>
+</tr>
+<tr>
+<td><strong>Linker</strong></td>
+<td>Combines object files and libraries into one executable</td>
+</tr>
+<tr>
+<td><strong>Loader</strong></td>
+<td>Loads the executable into memory to run</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Source code</strong> → (compiler) → <strong>object code</strong> → (linker) → executable.</li>
+<li>Java compiles to <strong>bytecode</strong>, run by the <strong>JVM</strong> (&quot;write once, run anywhere&quot;).</li>
+</ul>
+<p><strong>Common file extensions:</strong> .exe (Windows program), .docx, .xlsx, .pptx, .pdf, .txt, .jpg/.png (images), .mp3, .mp4, .zip, .html, .c, .java, .py.</p>
+<hr>
+</section>
+<section class="sec" data-id="8-operating-system-and-internet-basics" data-rank="2"><h2 id="8-operating-system-and-internet-basics" data-label="8. Operating System and Internet Basics">8. Operating System and Internet Basics <span class="badge imp">★★ Important</span></h2><ul>
+<li><strong>OS functions:</strong> process, memory, file and device management; security; user interface. Details in Chapter 09.</li>
+<li><strong>Booting:</strong> cold boot (from power off) vs warm boot (restart).</li>
+<li><strong>Types:</strong> batch, time-sharing, real-time (RTOS), distributed, mobile (Android, iOS).</li>
+<li><strong>Internet terms:</strong> URL (protocol://domain/path), <strong>IP address</strong>, <strong>DNS</strong> (name → IP), <strong>ISP</strong>, <strong>browser</strong> (client), <strong>web server</strong>; <strong>HTTP/HTTPS</strong>, <strong>FTP</strong>, <strong>SMTP/POP3/IMAP</strong> (Chapter 07).</li>
+<li><strong>Cloud models:</strong> IaaS, PaaS, SaaS (e.g. Gmail is SaaS).</li>
+<li><strong>Intranet</strong> (internal network of an organisation) vs <strong>extranet</strong> (shared with partners) vs <strong>internet</strong>.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="9-quick-revision" data-rank="3"><h2 id="9-quick-revision" data-label="9. Quick Revision">9. Quick Revision <span class="badge must">★★★ Must-know</span></h2><ol>
+<li>Generations: vacuum tube → transistor → IC → microprocessor → AI.</li>
+<li>Babbage = father of the computer; Ada Lovelace = first programmer; von Neumann = stored program.</li>
+<li>RAM volatile; ROM, PROM, EPROM (UV), EEPROM (electric) non-volatile; SRAM for cache, DRAM for main memory.</li>
+<li>1 KB = 1,024 bytes; nibble = 4 bits; ASCII 7-bit, Unicode for all scripts.</li>
+<li>MICR = cheques; OMR = answer sheets; OCR = printed text.</li>
+<li>45 = 101101₂; FF = 255; −5 = 11111011 (8-bit 2&#39;s complement); 8-bit range −128 to 127.</li>
+<li>Compiler = whole program; interpreter = line by line; assembler = assembly → machine.</li>
+<li>First computer in Bangladesh: IBM 1620 (1964).</li>
+</ol>
+<hr>
+</section>
+<section class="sec" data-id="sources-and-further-reading" data-rank="0"><h2 id="sources-and-further-reading" data-label="Sources and Further Reading">Sources and Further Reading</h2><ul>
+<li><em>COMPACT IT Written</em> (5th ed.), Chapter 01 — the reference book&#39;s chapter list.</li>
+<li>NCTB <em>Information and Communication Technology</em> (Class 11–12) — number systems, codes and computer basics in Bangla.</li>
+<li>GeeksforGeeks — Computer Organization and Architecture, and Number System tutorials: <a href="https://www.geeksforgeeks.org/computer-organization-and-architecture-tutorials/">https://www.geeksforgeeks.org/computer-organization-and-architecture-tutorials/</a></li>
+<li>Khan Academy — Computers and the internet: <a href="https://www.khanacademy.org/computing/computers-and-internet">https://www.khanacademy.org/computing/computers-and-internet</a></li>
+<li>Bangladesh Atomic Energy Commission — history of the first computer in Bangladesh: <a href="https://www.baec.gov.bd">https://www.baec.gov.bd</a></li>
+</ul>
+</section>
+<section class="sec" data-id="mcq-practice" data-rank="0"><h2 id="mcq-practice" data-label="MCQ practice">MCQ practice</h2>
+<p>30 multiple-choice questions on this chapter, grouped by topic. Tap an option to check it straight away; there is no timer and no negative marking here. For exam conditions (30 questions in 20 minutes, −0.25 per wrong answer), take the <a href="../mock-tests.html#c01">timed test</a>.</p>
+<div class="mcq-bar" id="mcq-bar"><span id="mcq-score">0 answered</span><button class="btn" id="mcq-reset" type="button">Clear my answers</button></div><h3 id="mcq-history-generations" data-label="History &amp; generations">History &amp; generations</h3><div class="mcq" data-a="1" data-n="1" data-s="History &amp; generations"><p class="mcq-q"><b>1.</b> Which technology was used in first-generation computers?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Transistors</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Vacuum tubes</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Integrated circuits</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Microprocessors</span></button></div><p class="mcq-e" hidden data-e="1st vacuum tubes, 2nd transistors, 3rd ICs, 4th microprocessors."><b>Answer B.</b> 1st vacuum tubes, 2nd transistors, 3rd ICs, 4th microprocessors.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="2" data-s="History &amp; generations"><p class="mcq-q"><b>2.</b> Who is called the father of the computer?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Alan Turing</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>John von Neumann</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Blaise Pascal</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Charles Babbage</span></button></div><p class="mcq-e" hidden data-e="Charles Babbage designed the Analytical Engine."><b>Answer D.</b> Charles Babbage designed the Analytical Engine.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="3" data-s="History &amp; generations"><p class="mcq-q"><b>3.</b> The first microprocessor was:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Motorola 6800</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Intel 8086</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Zilog Z80</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Intel 4004</span></button></div><p class="mcq-e" hidden data-e="Intel 4004 (1971, 4-bit)."><b>Answer D.</b> Intel 4004 (1971, 4-bit).<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="4" data-s="History &amp; generations"><p class="mcq-q"><b>4.</b> The first computer in Bangladesh was installed in 1964. It was an:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>ICL 1900</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>IBM 1620</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>IBM 360</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>UNIVAC I</span></button></div><p class="mcq-e" hidden data-e="IBM 1620 at the Atomic Energy Centre, Dhaka."><b>Answer B.</b> IBM 1620 at the Atomic Energy Centre, Dhaka.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="5" data-s="History &amp; generations"><p class="mcq-q"><b>5.</b> The World Wide Web was invented by:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Bill Gates</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Tim Berners-Lee</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Vint Cerf</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Charles Babbage</span></button></div><p class="mcq-e" hidden data-e="Tim Berners-Lee at CERN, 1989."><b>Answer B.</b> Tim Berners-Lee at CERN, 1989.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-cpu-organisation" data-label="CPU &amp; organisation">CPU &amp; organisation</h3><div class="mcq" data-a="1" data-n="6" data-s="CPU &amp; organisation"><p class="mcq-q"><b>6.</b> Which part of the CPU performs arithmetic and comparisons?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Control unit</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>ALU</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Register file</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Cache</span></button></div><p class="mcq-e" hidden data-e="Arithmetic Logic Unit."><b>Answer B.</b> Arithmetic Logic Unit.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="7" data-s="CPU &amp; organisation"><p class="mcq-q"><b>7.</b> Which register holds the address of the next instruction?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Accumulator</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>MDR</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Program counter</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Instruction register</span></button></div><p class="mcq-e" hidden data-e="PC (instruction pointer)."><b>Answer C.</b> PC (instruction pointer).<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="8" data-s="CPU &amp; organisation"><p class="mcq-q"><b>8.</b> A 16-bit address bus can address how many memory locations?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>65,536</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>16</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>32,768</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>1,024</span></button></div><p class="mcq-e" hidden data-e="2¹⁶."><b>Answer A.</b> 2¹⁶.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="9" data-s="CPU &amp; organisation"><p class="mcq-q"><b>9.</b> Using one memory for both data and instructions is the:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>RISC design</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Harvard architecture</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Pipeline design</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Von Neumann architecture</span></button></div><p class="mcq-e" hidden data-e="Harvard uses separate memories."><b>Answer D.</b> Harvard uses separate memories.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="10" data-s="CPU &amp; organisation"><p class="mcq-q"><b>10.</b> The program that runs the power-on self-test and starts booting is the:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>BIOS/UEFI firmware</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Kernel scheduler</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Device driver</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Compiler</span></button></div><p class="mcq-e" hidden data-e="Stored in ROM/flash."><b>Answer A.</b> Stored in ROM/flash.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-memory-storage" data-label="Memory &amp; storage">Memory &amp; storage</h3><div class="mcq" data-a="0" data-n="11" data-s="Memory &amp; storage"><p class="mcq-q"><b>11.</b> Which memory is volatile?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>RAM</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Flash memory</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>EPROM</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>ROM</span></button></div><p class="mcq-e" hidden data-e="RAM loses its contents without power."><b>Answer A.</b> RAM loses its contents without power.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="12" data-s="Memory &amp; storage"><p class="mcq-q"><b>12.</b> EPROM is erased using:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Ultraviolet light</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>A magnet</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Heat</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Electric current</span></button></div><p class="mcq-e" hidden data-e="EEPROM is erased electrically."><b>Answer A.</b> EEPROM is erased electrically.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="13" data-s="Memory &amp; storage"><p class="mcq-q"><b>13.</b> Cache memory is usually made of:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>ROM</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>SRAM</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>DRAM</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Flash</span></button></div><p class="mcq-e" hidden data-e="SRAM is faster and needs no refresh."><b>Answer B.</b> SRAM is faster and needs no refresh.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="14" data-s="Memory &amp; storage"><p class="mcq-q"><b>14.</b> Which storage gives only sequential access?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>SSD</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Hard disk</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>RAM</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Magnetic tape</span></button></div><p class="mcq-e" hidden data-e="Tape must be read in order."><b>Answer D.</b> Tape must be read in order.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="15" data-s="Memory &amp; storage"><p class="mcq-q"><b>15.</b> 1 GB equals:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>1,000 MB</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>1,000 KB</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>1,024 MB</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>1,024 KB</span></button></div><p class="mcq-e" hidden data-e="2³⁰ bytes = 1,024 MB."><b>Answer C.</b> 2³⁰ bytes = 1,024 MB.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-number-systems-codes" data-label="Number systems &amp; codes">Number systems &amp; codes</h3><div class="mcq" data-a="3" data-n="16" data-s="Number systems &amp; codes"><p class="mcq-q"><b>16.</b> The binary equivalent of decimal 37 is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>100111</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>110101</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>101001</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>100101</span></button></div><p class="mcq-e" hidden data-e="32 + 4 + 1."><b>Answer D.</b> 32 + 4 + 1.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="17" data-s="Number systems &amp; codes"><p class="mcq-q"><b>17.</b> The hexadecimal value of binary 11010110 is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>E6</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>C6</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>D5</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>D6</span></button></div><p class="mcq-e" hidden data-e="1101 = D, 0110 = 6."><b>Answer D.</b> 1101 = D, 0110 = 6.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="18" data-s="Number systems &amp; codes"><p class="mcq-q"><b>18.</b> The octal equivalent of binary 110101 is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>56</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>35</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>53</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>65</span></button></div><p class="mcq-e" hidden data-e="110 = 6, 101 = 5."><b>Answer D.</b> 110 = 6, 101 = 5.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="19" data-s="Number systems &amp; codes"><p class="mcq-q"><b>19.</b> The decimal value of hexadecimal 2F is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>52</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>47</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>45</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>37</span></button></div><p class="mcq-e" hidden data-e="2 × 16 + 15."><b>Answer B.</b> 2 × 16 + 15.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="20" data-s="Number systems &amp; codes"><p class="mcq-q"><b>20.</b> In ASCII, the character 'A' has the decimal code:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>97</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>48</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>65</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>64</span></button></div><p class="mcq-e" hidden data-e="'a' = 97, '0' = 48."><b>Answer C.</b> 'a' = 97, '0' = 48.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-software-languages" data-label="Software &amp; languages">Software &amp; languages</h3><div class="mcq" data-a="2" data-n="21" data-s="Software &amp; languages"><p class="mcq-q"><b>21.</b> Which translator converts a whole high-level program into machine code before running it?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Interpreter</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Assembler</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Compiler</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Loader</span></button></div><p class="mcq-e" hidden data-e="An interpreter works line by line."><b>Answer C.</b> An interpreter works line by line.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="22" data-s="Software &amp; languages"><p class="mcq-q"><b>22.</b> Which translator converts assembly language into machine code?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Interpreter</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Compiler</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Assembler</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Linker</span></button></div><p class="mcq-e" hidden data-e="Assembler."><b>Answer C.</b> Assembler.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="23" data-s="Software &amp; languages"><p class="mcq-q"><b>23.</b> An operating system is an example of:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Firmware only</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Application software</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>System software</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Malware</span></button></div><p class="mcq-e" hidden data-e="System software manages the hardware."><b>Answer C.</b> System software manages the hardware.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="24" data-s="Software &amp; languages"><p class="mcq-q"><b>24.</b> Java source code is compiled into:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Assembly</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Bytecode run by the JVM</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>HTML</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Machine code</span></button></div><p class="mcq-e" hidden data-e="The JVM makes Java portable."><b>Answer B.</b> The JVM makes Java portable.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="25" data-s="Software &amp; languages"><p class="mcq-q"><b>25.</b> Software whose source code is freely available to study and modify is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Proprietary software</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Open-source software</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Freeware</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Shareware</span></button></div><p class="mcq-e" hidden data-e="e.g. Linux, LibreOffice."><b>Answer B.</b> e.g. Linux, LibreOffice.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-io-devices" data-label="I/O devices">I/O devices</h3><div class="mcq" data-a="2" data-n="26" data-s="I/O devices"><p class="mcq-q"><b>26.</b> Which device reads the numbers printed in magnetic ink on bank cheques?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Barcode reader</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>OCR</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>MICR</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>OMR</span></button></div><p class="mcq-e" hidden data-e="Magnetic Ink Character Recognition."><b>Answer C.</b> Magnetic Ink Character Recognition.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="27" data-s="I/O devices"><p class="mcq-q"><b>27.</b> MCQ answer sheets are usually read by:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Plotter</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>MICR</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>OCR</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>OMR</span></button></div><p class="mcq-e" hidden data-e="Optical Mark Recognition."><b>Answer D.</b> Optical Mark Recognition.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="28" data-s="I/O devices"><p class="mcq-q"><b>28.</b> Which of these is an output device?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Light pen</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Joystick</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Plotter</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Scanner</span></button></div><p class="mcq-e" hidden data-e="A plotter draws large diagrams."><b>Answer C.</b> A plotter draws large diagrams.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="29" data-s="I/O devices"><p class="mcq-q"><b>29.</b> Printer resolution is measured in:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>DPI</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Hz</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>PPM</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>RPM</span></button></div><p class="mcq-e" hidden data-e="Dots per inch; PPM = pages per minute."><b>Answer A.</b> Dots per inch; PPM = pages per minute.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="30" data-s="I/O devices"><p class="mcq-q"><b>30.</b> A touchscreen is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Both an input and output device</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>A storage device</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Only an output device</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Only an input device</span></button></div><p class="mcq-e" hidden data-e="It displays and accepts touch."><b>Answer A.</b> It displays and accepts touch.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div></section>
+
+    <nav class="pager" aria-label="Other chapters"><a class="next" href="c-programming.html"><small>Chapter 03 →</small>Programming in C</a></nav>
+  </main>
+</div>
+<button class="totop" id="totop" aria-label="Back to top" hidden>↑</button>
+
+<script>
+// Shared mistake-notebook store. Inlined into chapter pages, the mock-test app, the quiz and the notebook.
+// Everything lives in this browser's localStorage under one key; nothing is sent anywhere.
+var QS = (function () {
+  var KEY = "bbad-mistakes";
+  var REPO = "https://github.com/rh-97/bb-ad-prep/issues/new";
+  // Stable id from the question text and its correct option (same function is used at build time).
+  function id(q) {
+    var s = q.q + "|" + q.o[q.a], h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  }
+  function all() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function save(m) { try { localStorage.setItem(KEY, JSON.stringify(m)); return true; } catch (e) { return false; } }
+  // A wrong answer adds (or re-opens) the question; two correct answers in a row clear it.
+  function wrong(q, subject, src) {
+    var m = all(), k = id(q);
+    var e = m[k] || { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", n: 0, ok: 0, first: Date.now() };
+    e.n = (e.n || 0) + 1; e.ok = 0; e.t = Date.now(); m[k] = e; save(m);
+  }
+  function right(q) {
+    var m = all(), k = id(q);
+    if (m[k]) { m[k].ok = (m[k].ok || 0) + 1; m[k].t = Date.now(); save(m); }
+  }
+  function open() { var m = all(), c = 0; for (var k in m) if ((m[k].ok || 0) < 2) c++; return c; }
+  function report(q, where) {
+    var L = "ABCD";
+    var title = "Mistake report: " + q.q.slice(0, 70);
+    var body = "Page: " + where + "\n\nQuestion: " + q.q + "\n" +
+      q.o.map(function (o, i) { return L[i] + ") " + o; }).join("\n") +
+      "\n\nAnswer given on the site: " + L[q.a] + ") " + q.o[q.a] +
+      "\n\nWhat is wrong (please add a source if you have one):\n";
+    return REPO + "?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body) + "&labels=content-error";
+  }
+  return { KEY: KEY, id: id, all: all, save: save, wrong: wrong, right: right, open: open, report: report };
+})();
+
+</script>
+<script>
+(function () {
+  const KEY = "bbad-ch-01";
+  const SUBJECT = "ICT";
+  const SRC = "Computer Fundamentals · practice";
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const secs = [...document.querySelectorAll(".sec")];
+  const links = new Map([...document.querySelectorAll(".toc a")].map(a => [a.getAttribute("href").slice(1), a]));
+  const note = document.getElementById("filter-note");
+
+  // Keep sticky offsets equal to the real header height (it wraps to two rows on phones)
+  const header = document.querySelector(".bar");
+  function setBarH() { document.documentElement.style.setProperty("--bar-h", header.offsetHeight + "px"); }
+  setBarH(); window.addEventListener("resize", setBarH);
+
+  // Priority filter
+  function applyFilter(f) {
+    let shown = 0;
+    secs.forEach(s => { const r = +s.dataset.rank; const hide = r > 0 && r < f; s.hidden = hide; if (!hide) shown++;
+      const a = links.get(s.dataset.id); if (a) a.closest("li").classList.toggle("hide", hide); });
+    document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.f === f)));
+    note.hidden = f === 1;
+    note.textContent = f === 3 ? "Showing only ★★★ Must-know sections. Badges on individual questions inside a section are not filtered." :
+      "Showing ★★★ and ★★ sections; ★ Optional sections are hidden.";
+    const st = store.get(KEY) || {}; st.f = f; store.set(KEY, st);
+  }
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => applyFilter(+b.dataset.f)));
+
+  // Contents drawer (phones)
+  const toc = document.getElementById("toc"), scrim = document.getElementById("scrim"), tb = document.getElementById("tocbtn");
+  const layout = document.querySelector(".layout");
+  const narrow = window.matchMedia("(max-width: 980px)");
+  function drawer(open) { toc.classList.toggle("open", open); scrim.classList.toggle("open", open); document.body.classList.toggle("drawer-open", open); tb.setAttribute("aria-expanded", String(open)); }
+  function rail(show) { layout.classList.toggle("toc-off", !show); tb.setAttribute("aria-expanded", String(show)); store.set("bbad-toc-rail", show); }
+  tb.addEventListener("click", () => { if (narrow.matches) drawer(!toc.classList.contains("open")); else rail(layout.classList.contains("toc-off")); });
+  narrow.addEventListener("change", () => { drawer(false); tb.setAttribute("aria-expanded", String(!narrow.matches && !layout.classList.contains("toc-off"))); });
+  { const show = store.get("bbad-toc-rail"); if (show === false) layout.classList.add("toc-off"); tb.setAttribute("aria-expanded", String(!narrow.matches && show !== false)); }
+
+  // Collapsible sub-topics in the contents
+  function setGroup(btn, open) { btn.setAttribute("aria-expanded", String(open)); document.getElementById(btn.getAttribute("aria-controls")).hidden = !open; btn.setAttribute("aria-label", open ? "Hide sub-topics" : "Show sub-topics"); }
+  const twists = [...toc.querySelectorAll(".tw")];
+  twists.forEach(b => b.addEventListener("click", () => setGroup(b, b.getAttribute("aria-expanded") !== "true")));
+  document.getElementById("exp-all").addEventListener("click", () => twists.forEach(b => setGroup(b, true)));
+  document.getElementById("col-all").addEventListener("click", () => twists.forEach(b => setGroup(b, false)));
+  function revealInToc(a) { const sub = a.closest(".sub"); if (sub && sub.hidden) { const b = toc.querySelector(`.tw[aria-controls="${sub.id}"]`); if (b) setGroup(b, true); } }
+
+  const totop = document.getElementById("totop");
+  totop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+  scrim.addEventListener("click", () => drawer(false));
+  toc.addEventListener("click", e => { if (e.target.closest("a")) drawer(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") drawer(false); });
+
+  // Scroll spy, progress bar, remembered position
+  const heads = secs.map(s => s.querySelector("h2,h3,h4")).filter(Boolean);
+  const bar = document.getElementById("progress");
+  let current = null, saveT = null;
+  function onScroll() {
+    const y = window.scrollY, h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (h > 0 ? Math.min(100, y / h * 100) : 0) + "%";
+    totop.hidden = y < 800;
+    let cur = null;
+    for (const el of heads) { if (el.offsetParent === null) continue; if (el.getBoundingClientRect().top < 120) cur = el; else break; }
+    if (cur !== current) {
+      if (current && links.get(current.id)) links.get(current.id).classList.remove("on");
+      current = cur;
+      if (cur && links.get(cur.id)) { const a = links.get(cur.id); a.classList.add("on"); revealInToc(a); if (!narrow.matches && !layout.classList.contains("toc-off")) { const tr = toc.getBoundingClientRect(), ar = a.getBoundingClientRect(); if (ar.top < tr.top || ar.bottom > tr.bottom) toc.scrollTop += ar.top - tr.top - tr.height / 3; } }
+      clearTimeout(saveT);
+      saveT = setTimeout(() => { if (current) { const st = store.get(KEY) || {}; st.at = current.id; st.t = Date.now(); st.label = current.dataset.label || current.textContent; store.set(KEY, st); } }, 800);
+    }
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  const st = store.get(KEY) || {};
+  applyFilter(st.f || 1);
+  if (st.at && document.getElementById(st.at)) {
+    const r = document.getElementById("resume");
+    document.getElementById("resume-text").textContent = "You were last reading: " + st.label;
+    r.classList.add("show");
+    document.getElementById("resume-go").addEventListener("click", () => { const el = document.getElementById(st.at); const s = el.closest(".sec"); if (s && s.hidden) applyFilter(1); el.scrollIntoView(); r.classList.remove("show"); });
+  }
+
+  // MCQ practice: instant checking, answers remembered per chapter
+  const PKEY = KEY + "-mcq";
+  const mcqs = [...document.querySelectorAll(".mcq")];
+  if (mcqs.length) {
+    const saved = store.get(PKEY) || {};
+    const scoreEl = document.getElementById("mcq-score");
+    function showScore() { const done = Object.keys(saved).length; const right = mcqs.filter(m => saved[m.dataset.n] === +m.dataset.a).length;
+      scoreEl.textContent = done ? `${right} correct out of ${done} answered (of ${mcqs.length})` : `${mcqs.length} questions · none answered yet`; }
+    function mark(m, pick) {
+      const a = +m.dataset.a;
+      m.querySelectorAll(".mcq-o").forEach(b => { const i = +b.dataset.i; b.disabled = true; b.classList.toggle("right", i === a); b.classList.toggle("wrong", i === pick && pick !== a); });
+      m.querySelector(".mcq-e").hidden = false;
+    }
+    function clear(m) { m.querySelectorAll(".mcq-o").forEach(b => { b.disabled = false; b.classList.remove("right", "wrong"); }); m.querySelector(".mcq-e").hidden = true; }
+    mcqs.forEach(m => {
+      if (saved[m.dataset.n] !== undefined) mark(m, saved[m.dataset.n]);
+      const qobj = () => ({ q: m.querySelector(".mcq-q").textContent.replace(/^\d+\.\s*/, ""), o: [...m.querySelectorAll(".mcq-o > span:last-child")].map(x => x.textContent), a: +m.dataset.a, e: m.querySelector(".mcq-e").dataset.e || "", s: m.dataset.s || "" });
+      const rep = m.querySelector(".mcq-report"); if (rep && window.QS) rep.href = QS.report(qobj(), SRC);
+      m.querySelectorAll(".mcq-o").forEach(b => b.addEventListener("click", () => { const pick = +b.dataset.i; saved[m.dataset.n] = pick; store.set(PKEY, saved); mark(m, pick); showScore();
+        if (window.QS) { const q = qobj(); if (pick === q.a) QS.right(q); else QS.wrong(q, SUBJECT, SRC); } }));
+    });
+    document.getElementById("mcq-reset").addEventListener("click", () => { for (const k in saved) delete saved[k]; store.set(PKEY, saved); mcqs.forEach(clear); showScore(); });
+    showScore();
+  }
+  onScroll();
+})();
+</script>
+
+<script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("../sw.js").catch(() => {}));</script>
+</body>
+</html>
