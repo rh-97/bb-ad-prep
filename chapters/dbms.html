@@ -35,6 +35,7 @@ html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62p
 body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.62; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--sheet); }
 a { color: var(--accent); }
+.prose a { overflow-wrap: anywhere; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--sheet); border-bottom: 1px solid var(--rule);
@@ -1471,7 +1472,7 @@ LOAN     (1) ──&lt;&lt; repaid_by &gt;&gt;══ (N) [[PAYMENT]]     partial
 </tbody></table></div>
 <p><em>Example:</em> deleting branch <code>B01</code> that still has accounts fails under RESTRICT. Under CASCADE it would silently delete every account of that branch — which is why banks almost never use CASCADE on financial data.</p>
 </section>
-<section class="sec" data-id="6-3-4-relational-algebra" data-rank="2"><h3 id="6-3-4-relational-algebra" data-label="6.3.4 Relational Algebra">6.3.4 Relational Algebra <span class="badge imp">★★ Important</span></h3><p>Relational algebra is the <strong>procedural</strong> query language behind SQL: each operation takes relations and returns a relation. Notation used here: the condition or column list goes in square brackets after the symbol, e.g. σ<a href="Employee">salary &gt; 60000</a>.</p>
+<section class="sec" data-id="6-3-4-relational-algebra" data-rank="2"><h3 id="6-3-4-relational-algebra" data-label="6.3.4 Relational Algebra">6.3.4 Relational Algebra <span class="badge imp">★★ Important</span></h3><p>Relational algebra is the <strong>procedural</strong> query language behind SQL: each operation takes relations and returns a relation. Notation used here: the condition or column list goes in square brackets after the symbol, e.g. σ[salary &gt; 60000](Employee).</p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1483,13 +1484,13 @@ LOAN     (1) ──&lt;&lt; repaid_by &gt;&gt;══ (N) [[PAYMENT]]     partial
 </thead>
 <tbody><tr>
 <td><strong>Selection</strong></td>
-<td>σ<a href="R">condition</a></td>
+<td>σ[condition](R)</td>
 <td>Rows that satisfy the condition</td>
 <td><code>WHERE</code></td>
 </tr>
 <tr>
 <td><strong>Projection</strong></td>
-<td>π<a href="R">columns</a></td>
+<td>π[columns](R)</td>
 <td>Chosen columns, <strong>duplicates removed</strong></td>
 <td><code>SELECT DISTINCT cols</code></td>
 </tr>
@@ -1513,7 +1514,7 @@ LOAN     (1) ──&lt;&lt; repaid_by &gt;&gt;══ (N) [[PAYMENT]]     partial
 </tr>
 <tr>
 <td><strong>Rename</strong></td>
-<td>ρ<a href="R">new</a></td>
+<td>ρ[new](R)</td>
 <td>Rename a relation or attributes</td>
 <td><code>AS</code></td>
 </tr>
@@ -1565,12 +1566,12 @@ LOAN     (1) ──&lt;&lt; repaid_by &gt;&gt;══ (N) [[PAYMENT]]     partial
 </thead>
 <tbody><tr>
 <td>Employees earning more than 60000</td>
-<td>σ<a href="Employee">salary&gt;60000</a></td>
+<td>σ[salary&gt;60000](Employee)</td>
 <td>Rahim, Karim, Salma, Faria</td>
 </tr>
 <tr>
 <td>Names of ICT (dept 10) employees</td>
-<td>π<a href="%CF%83%5Bdept_id=10%5D(Employee)">name</a></td>
+<td>π[name](σ[dept_id=10](Employee))</td>
 <td>Rahim, Karim, Faria</td>
 </tr>
 <tr>
@@ -1580,7 +1581,7 @@ LOAN     (1) ──&lt;&lt; repaid_by &gt;&gt;══ (N) [[PAYMENT]]     partial
 </tr>
 <tr>
 <td>Departments with no employees</td>
-<td>π<a href="Department">dept_id</a> − π<a href="Employee">dept_id</a></td>
+<td>π[dept_id](Department) − π[dept_id](Employee)</td>
 <td>40 (Audit)</td>
 </tr>
 </tbody></table></div>

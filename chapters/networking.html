@@ -35,6 +35,7 @@ html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62p
 body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.62; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--sheet); }
 a { color: var(--accent); }
+.prose a { overflow-wrap: anywhere; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--sheet); border-bottom: 1px solid var(--rule);
@@ -3730,54 +3731,242 @@ Router(config-if)# ip nat outside
 <td>Digital signal sent directly; one channel uses the whole medium (Ethernet)</td>
 <td>Signals modulated onto carriers; many channels on one medium (cable TV, DSL)</td>
 </tr>
+<tr>
+<td><strong>Analog vs Digital signal</strong></td>
+<td>Continuous values</td>
+<td>Discrete levels</td>
+</tr>
+<tr>
+<td><strong>Attenuation vs Distortion</strong></td>
+<td>Loss of strength over distance</td>
+<td>Change of shape (components travel at different speeds)</td>
+</tr>
+<tr>
+<td><strong>Amplifier vs Repeater</strong></td>
+<td>Boosts analog signal <strong>and noise</strong></td>
+<td>Regenerates the digital signal (noise removed)</td>
+</tr>
+<tr>
+<td><strong>Bandwidth vs Throughput</strong></td>
+<td>Maximum capacity of the link</td>
+<td>Actual data rate achieved</td>
+</tr>
+<tr>
+<td><strong>Latency vs Jitter</strong></td>
+<td>Total delay</td>
+<td>Variation in delay</td>
+</tr>
+<tr>
+<td><strong>Transmission vs Propagation delay</strong></td>
+<td>Size ÷ bandwidth</td>
+<td>Distance ÷ speed</td>
+</tr>
+<tr>
+<td><strong>Nyquist vs Shannon</strong></td>
+<td>Noiseless channel, depends on signal levels</td>
+<td>Noisy channel, depends on SNR; absolute upper limit</td>
+</tr>
+<tr>
+<td><strong>FDM vs TDM</strong></td>
+<td>Different frequency bands, at the same time</td>
+<td>Same frequency, different time slots</td>
+</tr>
+<tr>
+<td><strong>Synchronous vs Statistical TDM</strong></td>
+<td>Fixed slot per input, even if idle</td>
+<td>Slots only for inputs with data; slots carry addresses</td>
+</tr>
+<tr>
+<td><strong>UTP vs STP</strong></td>
+<td>Unshielded; cheaper</td>
+<td>Shielded; less EMI; must be grounded</td>
+</tr>
+<tr>
+<td><strong>Single-mode vs Multimode fibre</strong></td>
+<td>Thin core, laser, one path, long distance</td>
+<td>Thick core, LED/VCSEL, many paths, short distance</td>
+</tr>
+<tr>
+<td><strong>Straight-through vs Crossover cable</strong></td>
+<td>Unlike devices (PC–switch)</td>
+<td>Like devices (switch–switch, PC–PC)</td>
+</tr>
+<tr>
+<td><strong>Bridge vs Switch</strong></td>
+<td>Few ports, software forwarding</td>
+<td>Many ports, hardware (ASIC) forwarding, VLANs</td>
+</tr>
+<tr>
+<td><strong>Router vs Gateway</strong></td>
+<td>Routes between networks using the same protocol suite</td>
+<td>Translates between different protocols</td>
+</tr>
+<tr>
+<td><strong>Router vs Layer-3 switch</strong></td>
+<td>WAN interfaces, NAT, VPN, many features, slower</td>
+<td>LAN inter-VLAN routing at wire speed, Ethernet only</td>
+</tr>
+<tr>
+<td><strong>Collision vs Broadcast domain</strong></td>
+<td>Area where frames can collide (split by switch ports)</td>
+<td>Area a broadcast reaches (split by routers/VLANs)</td>
+</tr>
+<tr>
+<td><strong>Physical vs Logical address</strong></td>
+<td>MAC (48-bit, layer 2)</td>
+<td>IP (32/128-bit, layer 3)</td>
+</tr>
+<tr>
+<td><strong>Port vs Socket</strong></td>
+<td>16-bit number identifying a process</td>
+<td>IP address + port</td>
+</tr>
+<tr>
+<td><strong>Connection-oriented vs Connectionless</strong></td>
+<td>Setup before data, reliable (TCP)</td>
+<td>No setup, best effort (UDP, IP)</td>
+</tr>
+<tr>
+<td><strong>Classful vs Classless addressing</strong></td>
+<td>Fixed /8, /16, /24 by class</td>
+<td>Any prefix length (CIDR)</td>
+</tr>
+<tr>
+<td><strong>Subnetting vs Supernetting</strong></td>
+<td>Split a network into smaller ones (borrow host bits)</td>
+<td>Combine networks into a larger one (borrow network bits)</td>
+</tr>
+<tr>
+<td><strong>FLSM vs VLSM</strong></td>
+<td>Same mask for every subnet</td>
+<td>Different masks sized to each need</td>
+</tr>
+<tr>
+<td><strong>Public vs Private IP</strong></td>
+<td>Globally unique, routable on the Internet</td>
+<td>RFC 1918 ranges, need NAT</td>
+</tr>
+<tr>
+<td><strong>Static NAT vs PAT</strong></td>
+<td>One private ↔ one public address, permanent</td>
+<td>Many private → one public address, told apart by port numbers</td>
+</tr>
+<tr>
+<td><strong>ARP vs RARP</strong></td>
+<td>IP → MAC</td>
+<td>MAC → IP (obsolete; replaced by DHCP)</td>
+</tr>
+<tr>
+<td><strong>DNS vs DHCP</strong></td>
+<td>Name → IP resolution</td>
+<td>Automatic IP configuration</td>
+</tr>
+<tr>
+<td><strong>HTTP vs HTTPS</strong></td>
+<td>Plain text, port 80</td>
+<td>Encrypted with TLS, port 443, server authenticated by certificate</td>
+</tr>
+<tr>
+<td><strong>FTP vs TFTP</strong></td>
+<td>TCP 20/21, authentication, directory listing</td>
+<td>UDP 69, no authentication, simple</td>
+</tr>
+<tr>
+<td><strong>Telnet vs SSH</strong></td>
+<td>Clear text, port 23</td>
+<td>Encrypted, port 22</td>
+</tr>
+<tr>
+<td><strong>SMTP vs POP3</strong></td>
+<td>Sends (pushes) mail</td>
+<td>Retrieves (pulls) mail</td>
+</tr>
+<tr>
+<td><strong>Go-Back-N vs Selective Repeat</strong></td>
+<td>Resend the lost frame and all after it; receiver window 1</td>
+<td>Resend only the lost frame; receiver buffers; window ≤ 2ᵐ⁻¹</td>
+</tr>
+<tr>
+<td><strong>Error detection vs correction</strong></td>
+<td>Finds errors, needs retransmission (CRC, checksum)</td>
+<td>Fixes errors at the receiver (Hamming, FEC)</td>
+</tr>
+<tr>
+<td><strong>Parity vs CRC</strong></td>
+<td>One bit; misses even-numbered errors</td>
+<td>Polynomial division; catches all bursts ≤ r bits</td>
+</tr>
+<tr>
+<td><strong>RIP vs OSPF</strong></td>
+<td>Distance vector, hop count (max 15), slow, small networks</td>
+<td>Link state, cost, fast, areas, large networks</td>
+</tr>
+<tr>
+<td><strong>IGP vs EGP</strong></td>
+<td>Inside an AS (RIP, OSPF, EIGRP)</td>
+<td>Between ASes (BGP)</td>
+</tr>
+<tr>
+<td><strong>Intranet vs Extranet</strong></td>
+<td>For employees only</td>
+<td>Opened to selected partners</td>
+</tr>
+<tr>
+<td><strong>LAN vs WAN</strong></td>
+<td>Small area, high speed, privately owned</td>
+<td>Large area, lower speed, leased lines</td>
+</tr>
+<tr>
+<td><strong>VLAN vs Subnet</strong></td>
+<td>Layer-2 broadcast domain</td>
+<td>Layer-3 IP range (usually one subnet per VLAN)</td>
+</tr>
+<tr>
+<td><strong>Access vs Trunk port</strong></td>
+<td>One VLAN, untagged</td>
+<td>Many VLANs, 802.1Q tagged</td>
+</tr>
+<tr>
+<td><strong>STP vs RSTP</strong></td>
+<td>30–50 s convergence</td>
+<td>A few seconds</td>
+</tr>
+<tr>
+<td><strong>Site-to-site vs Remote-access VPN</strong></td>
+<td>Network to network, gateways</td>
+<td>User to network, client software</td>
+</tr>
+<tr>
+<td><strong>AH vs ESP</strong></td>
+<td>Integrity/authentication only</td>
+<td>Encryption + integrity</td>
+</tr>
+<tr>
+<td><strong>Stateless vs Stateful firewall</strong></td>
+<td>Each packet judged alone</td>
+<td>Tracks connection state</td>
+</tr>
+<tr>
+<td><strong>Forward vs Reverse proxy</strong></td>
+<td>Represents clients</td>
+<td>Represents servers</td>
+</tr>
+<tr>
+<td><strong>Standard vs Extended ACL</strong></td>
+<td>Source IP only; place near destination</td>
+<td>Source, destination, protocol, port; place near source</td>
+</tr>
+<tr>
+<td><strong>WPA2 vs WPA3</strong></td>
+<td>AES-CCMP; PSK (4-way handshake, open to offline dictionary attacks) or 802.1X</td>
+<td>SAE handshake replaces PSK; forward secrecy; stronger Enterprise mode (WEP is broken — never use it)</td>
+</tr>
+<tr>
+<td><strong>4G vs 5G</strong></td>
+<td>LTE, OFDMA, ~100 Mbps–1 Gbps, ~30–50 ms latency</td>
+<td>NR, massive MIMO, up to 10–20 Gbps, ~1 ms latency, network slicing</td>
+</tr>
 </tbody></table></div>
-<p>| <strong>Analog vs Digital signal</strong> | Continuous values | Discrete levels |
-| <strong>Attenuation vs Distortion</strong> | Loss of strength over distance | Change of shape (components travel at different speeds) |
-| <strong>Amplifier vs Repeater</strong> | Boosts analog signal <strong>and noise</strong> | Regenerates the digital signal (noise removed) |
-| <strong>Bandwidth vs Throughput</strong> | Maximum capacity of the link | Actual data rate achieved |
-| <strong>Latency vs Jitter</strong> | Total delay | Variation in delay |
-| <strong>Transmission vs Propagation delay</strong> | Size ÷ bandwidth | Distance ÷ speed |
-| <strong>Nyquist vs Shannon</strong> | Noiseless channel, depends on signal levels | Noisy channel, depends on SNR; absolute upper limit |
-| <strong>FDM vs TDM</strong> | Different frequency bands, at the same time | Same frequency, different time slots |
-| <strong>Synchronous vs Statistical TDM</strong> | Fixed slot per input, even if idle | Slots only for inputs with data; slots carry addresses |
-| <strong>UTP vs STP</strong> | Unshielded; cheaper | Shielded; less EMI; must be grounded |
-| <strong>Single-mode vs Multimode fibre</strong> | Thin core, laser, one path, long distance | Thick core, LED/VCSEL, many paths, short distance |
-| <strong>Straight-through vs Crossover cable</strong> | Unlike devices (PC–switch) | Like devices (switch–switch, PC–PC) |
-| <strong>Bridge vs Switch</strong> | Few ports, software forwarding | Many ports, hardware (ASIC) forwarding, VLANs |
-| <strong>Router vs Gateway</strong> | Routes between networks using the same protocol suite | Translates between different protocols |
-| <strong>Router vs Layer-3 switch</strong> | WAN interfaces, NAT, VPN, many features, slower | LAN inter-VLAN routing at wire speed, Ethernet only |
-| <strong>Collision vs Broadcast domain</strong> | Area where frames can collide (split by switch ports) | Area a broadcast reaches (split by routers/VLANs) |
-| <strong>Physical vs Logical address</strong> | MAC (48-bit, layer 2) | IP (32/128-bit, layer 3) |
-| <strong>Port vs Socket</strong> | 16-bit number identifying a process | IP address + port |
-| <strong>Connection-oriented vs Connectionless</strong> | Setup before data, reliable (TCP) | No setup, best effort (UDP, IP) |
-| <strong>Classful vs Classless addressing</strong> | Fixed /8, /16, /24 by class | Any prefix length (CIDR) |
-| <strong>Subnetting vs Supernetting</strong> | Split a network into smaller ones (borrow host bits) | Combine networks into a larger one (borrow network bits) |
-| <strong>FLSM vs VLSM</strong> | Same mask for every subnet | Different masks sized to each need |
-| <strong>Public vs Private IP</strong> | Globally unique, routable on the Internet | RFC 1918 ranges, need NAT |
-| <strong>Static NAT vs PAT</strong> | One private ↔ one public address, permanent | Many private → one public address, told apart by port numbers |
-| <strong>ARP vs RARP</strong> | IP → MAC | MAC → IP (obsolete; replaced by DHCP) |
-| <strong>DNS vs DHCP</strong> | Name → IP resolution | Automatic IP configuration |
-| <strong>HTTP vs HTTPS</strong> | Plain text, port 80 | Encrypted with TLS, port 443, server authenticated by certificate |
-| <strong>FTP vs TFTP</strong> | TCP 20/21, authentication, directory listing | UDP 69, no authentication, simple |
-| <strong>Telnet vs SSH</strong> | Clear text, port 23 | Encrypted, port 22 |
-| <strong>SMTP vs POP3</strong> | Sends (pushes) mail | Retrieves (pulls) mail |
-| <strong>Go-Back-N vs Selective Repeat</strong> | Resend the lost frame and all after it; receiver window 1 | Resend only the lost frame; receiver buffers; window ≤ 2ᵐ⁻¹ |
-| <strong>Error detection vs correction</strong> | Finds errors, needs retransmission (CRC, checksum) | Fixes errors at the receiver (Hamming, FEC) |
-| <strong>Parity vs CRC</strong> | One bit; misses even-numbered errors | Polynomial division; catches all bursts ≤ r bits |
-| <strong>RIP vs OSPF</strong> | Distance vector, hop count (max 15), slow, small networks | Link state, cost, fast, areas, large networks |
-| <strong>IGP vs EGP</strong> | Inside an AS (RIP, OSPF, EIGRP) | Between ASes (BGP) |
-| <strong>Intranet vs Extranet</strong> | For employees only | Opened to selected partners |
-| <strong>LAN vs WAN</strong> | Small area, high speed, privately owned | Large area, lower speed, leased lines |
-| <strong>VLAN vs Subnet</strong> | Layer-2 broadcast domain | Layer-3 IP range (usually one subnet per VLAN) |
-| <strong>Access vs Trunk port</strong> | One VLAN, untagged | Many VLANs, 802.1Q tagged |
-| <strong>STP vs RSTP</strong> | 30–50 s convergence | A few seconds |
-| <strong>Site-to-site vs Remote-access VPN</strong> | Network to network, gateways | User to network, client software |
-| <strong>AH vs ESP</strong> | Integrity/authentication only | Encryption + integrity |
-| <strong>Stateless vs Stateful firewall</strong> | Each packet judged alone | Tracks connection state |
-| <strong>Forward vs Reverse proxy</strong> | Represents clients | Represents servers |
-| <strong>Standard vs Extended ACL</strong> | Source IP only; place near destination | Source, destination, protocol, port; place near source |
-| <strong>WPA2 vs WPA3</strong> | AES-CCMP; PSK (4-way handshake, open to offline dictionary attacks) or 802.1X | SAE handshake replaces PSK; forward secrecy; stronger Enterprise mode (WEP is broken — never use it) |
-| <strong>4G vs 5G</strong> | LTE, OFDMA, ~100 Mbps–1 Gbps, ~30–50 ms latency | NR, massive MIMO, up to 10–20 Gbps, ~1 ms latency, network slicing |</p>
 <hr>
 </section>
 <section class="sec" data-id="7-22-one-line-facts-rapid-revision-mcq-booster" data-rank="3"><h2 id="7-22-one-line-facts-rapid-revision-mcq-booster" data-label="7.22 One-Line Facts (rapid revision / MCQ booster)">7.22 One-Line Facts (rapid revision / MCQ booster) <span class="badge must">★★★ Must-know</span></h2><ol>

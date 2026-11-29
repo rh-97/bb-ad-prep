@@ -35,6 +35,7 @@ html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62p
 body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.62; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--sheet); }
 a { color: var(--accent); }
+.prose a { overflow-wrap: anywhere; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--sheet); border-bottom: 1px solid var(--rule);
@@ -2480,7 +2481,7 @@ void quickSort(int a[], int low, int high) {
 </tr>
 <tr>
 <td>(A + B) * C</td>
-<td>**A B + C ***</td>
+<td><strong>A B + C *</strong></td>
 <td><strong>* + A B C</strong></td>
 </tr>
 <tr>
@@ -2490,7 +2491,7 @@ void quickSort(int a[], int low, int high) {
 </tr>
 <tr>
 <td>(A + B) * (C − D)</td>
-<td>**A B + C D − ***</td>
+<td><strong>A B + C D − *</strong></td>
 <td><strong>* + A B − C D</strong></td>
 </tr>
 <tr>
@@ -2517,7 +2518,7 @@ void quickSort(int a[], int low, int high) {
 <p><strong>Infix to prefix (method):</strong> reverse the infix expression, swap &quot;(&quot; and &quot;)&quot;, convert to postfix (popping only operators of <em>strictly</em> higher precedence, except ^), then reverse the result.</p>
 </section>
 <section class="sec" data-id="5-8-3-evaluating-postfix-and-prefix" data-rank="3"><h3 id="5-8-3-evaluating-postfix-and-prefix" data-label="5.8.3 Evaluating Postfix and Prefix">5.8.3 Evaluating Postfix and Prefix <span class="badge must">★★★ Must-know</span></h3><p><strong>Postfix evaluation:</strong> scan left to right; push operands; on an operator <strong>pop two values (second popped = left operand)</strong>, apply, push the result. The final stack value is the answer.</p>
-<p>**Example 1 — 5 3 + 8 2 − *** (verified):</p>
+<p><strong>Example 1 — 5 3 + 8 2 − *</strong> (verified):</p>
 <div class="tbl"><table>
 <thead>
 <tr>
