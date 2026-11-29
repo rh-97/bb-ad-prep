@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mathematics Study Notes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Bengali:wght@400;600&display=swap">
+<style>
+html, body { margin: 0; } [hidden] { display: none !important; } html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Layout: a study-book reader. Sticky bar, contents rail on wide screens (drawer on phones), one readable column. */
+:root {
+  --paper: #fbfcfb; --sheet: #ffffff; --ink: #18211d; --muted: #5a6761; --rule: #d9e1dc; --soft: #eef3f0;
+  --accent: #0b6b4f; --accent-soft: #dcefe7;
+  --must: #b4232c; --must-soft: #fbe4e5; --imp: #9a5b00; --imp-soft: #fbedd4; --opt: #5a6761; --opt-soft: #eceff0;
+  --code-bg: #f2f5f3; --mark: #fff2a8;
+  --f-body: "IBM Plex Sans", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-head: "IBM Plex Sans Condensed", "IBM Plex Sans", "Noto Sans Bengali", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px) + 10px); }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.62; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--sheet); }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--sheet); border-bottom: 1px solid var(--rule);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px; }
+.bar-in { max-width: 1240px; margin: 0 auto; display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
+.bar .crumb { font-family: var(--f-head); font-weight: 600; font-size: 15px; letter-spacing: .01em; flex: 1 1 200px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .crumb small { color: var(--muted); font-weight: 500; margin-right: 6px; letter-spacing: .06em; text-transform: uppercase; font-size: 11.5px; }
+.btn { font: 600 13px var(--f-body); border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 6px; padding: 6px 11px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.seg button { font: 600 12.5px var(--f-body); border: 0; background: transparent; color: var(--muted); padding: 6px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.progress { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--accent); width: 0; }
+
+.layout { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 80px; }
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 70px); align-self: start; max-height: calc(100vh - 90px); overflow: auto; font-size: 13.5px; line-height: 1.4; padding-right: 6px; }
+.toc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.toc h2 { font: 600 11.5px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; flex: 1; }
+.linkbtn { font: 600 12px var(--f-body); color: var(--accent); background: none; border: 0; padding: 4px 2px; cursor: pointer; }
+.linkbtn:hover { text-decoration: underline; }
+.gh { display: flex; align-items: flex-start; }
+.gh a { flex: 1; min-width: 0; }
+.tw, .tw-gap { flex: none; width: 24px; height: 26px; }
+.tw { border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 5px; display: grid; place-items: center; padding: 0; }
+.tw:hover { background: var(--soft); color: var(--ink); }
+.tw svg { width: 10px; height: 10px; transition: transform .15s ease; }
+.tw[aria-expanded="true"] svg { transform: rotate(90deg); }
+.layout.toc-off { grid-template-columns: minmax(0, 1fr); }
+.layout.toc-off .toc { display: none; }
+.layout.toc-off main { margin: 0 auto; }
+.totop { position: fixed; z-index: 15; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,.12); display: grid; place-items: center; font-size: 18px; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; }
+.toc a { display: flex; gap: 6px; align-items: baseline; text-decoration: none; color: var(--ink); padding: 4px 8px; border-radius: 5px; border-left: 2px solid transparent; }
+.toc a:hover { background: var(--soft); }
+.toc a.on { background: var(--accent-soft); border-left-color: var(--accent); }
+.toc .l3 a { padding-left: 32px; color: var(--muted); font-size: 12.5px; }
+.toc .l3.top a { padding-left: 8px; }
+.toc .sub { margin: 1px 0 4px; }
+.toc .l3 a.on { color: var(--ink); }
+.toc .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; transform: translateY(-1px); }
+.dot.must { background: var(--must); } .dot.imp { background: var(--imp); } .dot.opt { background: var(--opt); opacity: .6; }
+.toc li.hide { display: none; }
+
+main { min-width: 0; max-width: 78ch; }
+.hero { border-bottom: 1px solid var(--rule); padding-bottom: 20px; margin-bottom: 8px; }
+.hero .eyebrow { font: 600 12px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.hero h1 { font-family: var(--f-head); font-weight: 700; font-size: clamp(30px, 5vw, 44px); line-height: 1.08; margin: 6px 0 14px; text-wrap: balance; }
+.hero .stats { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hero .stats b { color: var(--ink); }
+.resume { margin-top: 14px; display: none; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; background: var(--soft); border-radius: 8px; padding: 10px 12px; }
+.resume.show { display: flex; }
+
+.sec[hidden] { display: none !important; }
+.prose h2, .prose h3, .prose h4 { font-family: var(--f-head); line-height: 1.2; text-wrap: balance; }
+.prose h2 { font-size: 27px; font-weight: 700; margin: 52px 0 14px; padding-top: 18px; border-top: 2px solid var(--ink); }
+.prose h3 { font-size: 21px; font-weight: 600; margin: 36px 0 10px; }
+.prose h4 { font-size: 17.5px; font-weight: 600; margin: 26px 0 8px; }
+.prose p, .prose li { max-width: 72ch; }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose li + li { margin-top: 3px; }
+.prose blockquote { margin: 18px 0; padding: 12px 16px; background: var(--soft); border-radius: 8px; color: var(--ink); }
+.prose blockquote p { margin: 6px 0; }
+.prose hr { border: 0; border-top: 1px solid var(--rule); margin: 30px 0; }
+.prose code { font-family: var(--f-mono); font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.prose pre { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+.prose pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.tbl { overflow-x: auto; margin: 16px 0; border: 1px solid var(--rule); border-radius: 8px; }
+.prose table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+.prose th { background: var(--soft); font-weight: 600; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose td { font-variant-numeric: tabular-nums; }
+
+.badge { display: inline-block; font: 600 11.5px/1.5 var(--f-body); letter-spacing: .02em; padding: 1px 8px; border-radius: 99px; vertical-align: 3px; white-space: nowrap; margin-left: 4px; }
+p > .badge:first-child, li > .badge:first-child { margin-left: 0; margin-right: 4px; vertical-align: 1px; }
+.badge.must { color: var(--must); background: var(--must-soft); }
+.badge.imp { color: var(--imp); background: var(--imp-soft); }
+.badge.opt { color: var(--opt); background: var(--opt-soft); }
+.mcq { border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; margin: 12px 0; background: var(--sheet); }
+.mcq-q { margin: 0 0 10px; }
+.mcq-opts { display: grid; gap: 6px; }
+.mcq-o { display: flex; gap: 10px; align-items: baseline; text-align: left; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+.mcq-o:hover { border-color: var(--accent); }
+.mcq-o:disabled { cursor: default; }
+.mcq-l { font: 600 12px var(--f-mono); width: 22px; height: 22px; flex: none; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 50%; }
+.mcq-o.right { border-color: var(--accent); background: var(--accent-soft); }
+.mcq-o.right .mcq-l { background: var(--accent); color: var(--sheet); border-color: var(--accent); }
+.mcq-o.wrong { border-color: var(--must); background: var(--must-soft); }
+.mcq-o.wrong .mcq-l { background: var(--must); color: var(--sheet); border-color: var(--must); }
+.mcq-e { margin: 10px 0 0; font-size: 14.5px; color: var(--muted); }
+.mcq-e b { color: var(--ink); }
+.mcq-bar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px)); z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--soft); border-radius: 8px; padding: 8px 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.filter-note { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+.homelink { font: 600 13px var(--f-body); color: var(--accent); text-decoration: none; padding: 6px 4px; white-space: nowrap; }
+.homelink:hover { text-decoration: underline; }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.pager a { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 8px; text-decoration: none; color: var(--ink); min-width: 0; }
+.pager a:hover { border-color: var(--accent); }
+.pager small { color: var(--muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.pager .next { text-align: right; grid-column: 2; }
+body.drawer-open { overflow: hidden; }
+@media (max-width: 600px) { .pager { grid-template-columns: 1fr; } .pager .next { grid-column: 1; } }
+.tocbtn { display: inline-flex; align-items: center; gap: 6px; }
+.tocbtn svg { width: 14px; height: 14px; }
+.scrim { display: none; }
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 20px 70px; }
+  .layout.toc-off .toc { display: block; }
+  .toc a { padding-block: 7px; }
+  .toc { position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: min(86vw, 340px); align-self: stretch; height: 100vh; height: 100dvh; max-height: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--sheet); border-right: 1px solid var(--rule);
+    padding: calc(env(safe-area-inset-top, 0px) + 16px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px) max(14px, env(safe-area-inset-left, 0px)); transform: translateX(-105%); transition: transform .2s ease; }
+  .toc.open { transform: none; box-shadow: 0 0 40px rgba(0,0,0,.25); }
+  .scrim.open { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.35); }
+  .prose h2 { font-size: 23px; } .prose h3 { font-size: 19px; }
+  body { font-size: 15.5px; }
+}
+@media (max-width: 600px) {
+  .bar { padding-block: 8px; }
+  .bar-in { gap: 8px; }
+  .bar .crumb { flex: 1 1 0; font-size: 14px; }
+  .seg { order: 3; width: 100%; }
+  .seg button { flex: 1; padding: 8px 4px; font-size: 12.5px; }
+  .layout { padding-block: 16px 90px; }
+  .hero h1 { font-size: 28px; }
+  .hero .stats { font-size: 12.5px; gap: 4px 12px; }
+  .prose h2 { font-size: 21px; margin-top: 40px; }
+  .prose h3 { font-size: 18px; margin-top: 28px; }
+  .prose h4 { font-size: 16px; }
+  .prose ul, .prose ol { padding-left: 1.15em; }
+  .prose blockquote { padding: 10px 12px; }
+  .prose pre { font-size: 12.5px; padding: 10px; margin-inline: -4px; }
+  .prose table { font-size: 13px; }
+  .prose th, .prose td { padding: 6px 8px; }
+  .badge { font-size: 11px; padding: 1px 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .toc, .tw svg { transition: none; } html { scroll-behavior: auto; } }
+</style>
+
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="homelink" href="../index.html" title="Back to the home page">← Home</a><button class="btn tocbtn" id="tocbtn" aria-controls="toc" aria-expanded="false" title="Show or hide the contents"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 3.5h10M2 7h10M2 10.5h10" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>Contents</button>
+    <div class="crumb"><small>Maths</small>Mathematics</div>
+    <div class="seg" role="group" aria-label="Show sections by priority">
+      <button id="f3" data-f="3" aria-pressed="false">★★★ only</button>
+      <button id="f2" data-f="2" aria-pressed="false">★★★ + ★★</button>
+      <button id="f1" data-f="1" aria-pressed="true">All</button>
+    </div>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+  <nav class="toc" id="toc" aria-label="Chapter contents">
+    <div class="toc-head"><h2>Contents</h2><button class="linkbtn" id="exp-all">Expand all</button><button class="linkbtn" id="col-all">Collapse all</button></div>
+    <ol><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg1" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#how-to-use-this-chapter"><span class="dot" style="background:transparent"></span><span>How to use this chapter</span></a></div><ol class="sub" id="tg1" hidden><li class="l3"><a href="#priority-badges"><span class="dot" style="background:transparent"></span><span>Priority badges</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#1-percentage"><span class="dot must"></span><span>1. Percentage</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#2-profit-loss-and-discount"><span class="dot must"></span><span>2. Profit, Loss and Discount</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#3-simple-and-compound-interest"><span class="dot must"></span><span>3. Simple and Compound Interest</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#4-ratio-proportion-and-partnership"><span class="dot must"></span><span>4. Ratio, Proportion and Partnership</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#5-average-and-ages"><span class="dot imp"></span><span>5. Average and Ages</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#6-time-and-work-pipes-and-cisterns"><span class="dot must"></span><span>6. Time and Work, Pipes and Cisterns</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#7-speed-distance-trains-and-boats"><span class="dot must"></span><span>7. Speed, Distance, Trains and Boats</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#8-mixtures-and-alligation"><span class="dot imp"></span><span>8. Mixtures and Alligation</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#9-number-system-hcf-and-lcm"><span class="dot imp"></span><span>9. Number System, HCF and LCM</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#10-indices-surds-and-logarithms"><span class="dot imp"></span><span>10. Indices, Surds and Logarithms</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#11-algebra-equations-and-series"><span class="dot must"></span><span>11. Algebra, Equations and Series</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#12-geometry-and-mensuration"><span class="dot must"></span><span>12. Geometry and Mensuration</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#13-permutations-combinations-and-probability"><span class="dot imp"></span><span>13. Permutations, Combinations and Probability</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#14-basic-statistics"><span class="dot opt"></span><span>14. Basic Statistics</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#15-formula-sheet-for-the-last-day"><span class="dot must"></span><span>15. Formula Sheet for the Last Day</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#sources-and-further-reading"><span class="dot" style="background:transparent"></span><span>Sources and Further Reading</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg18" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#mcq-practice"><span class="dot" style="background:transparent"></span><span>MCQ practice (30)</span></a></div><ol class="sub" id="tg18" hidden><li class="l3"><a href="#mcq-percentage-profit"><span class="dot" style="background:transparent"></span><span>Percentage &amp; profit</span></a></li><li class="l3"><a href="#mcq-interest-ratio-ages"><span class="dot" style="background:transparent"></span><span>Interest, ratio &amp; ages</span></a></li><li class="l3"><a href="#mcq-time-work-speed"><span class="dot" style="background:transparent"></span><span>Time, work &amp; speed</span></a></li><li class="l3"><a href="#mcq-algebra"><span class="dot" style="background:transparent"></span><span>Algebra</span></a></li><li class="l3"><a href="#mcq-geometry-mensuration"><span class="dot" style="background:transparent"></span><span>Geometry &amp; mensuration</span></a></li><li class="l3"><a href="#mcq-counting-probability-statistics"><span class="dot" style="background:transparent"></span><span>Counting, probability &amp; statistics</span></a></li></ol></li></ol>
+  </nav>
+  <main class="prose" id="main">
+    <div class="hero">
+      <div class="eyebrow">Bangladesh Bank AD (ICT) · Study book</div>
+      <h1>Mathematics for the Bank MCQ</h1>
+      <div class="stats"><span><b>18</b> sections</span><span><b>9</b> ★★★ Must-know</span><span><b>5</b> ★★ Important</span><span><b>1</b> ★ Optional</span><span>about <b>15</b> min to read</span></div>
+      <div class="resume" id="resume"><span id="resume-text"></span><button class="btn" id="resume-go">Continue</button></div>
+      <p class="filter-note" id="filter-note" hidden></p>
+    </div>
+    <section class="sec" data-id="intro" data-rank="0"><blockquote>
+<p><strong>Bangladesh Bank AD (ICT) — Study Book · Mathematics</strong></p>
+<p>The preliminary usually has 10–20 maths questions. They are school-level, but the clock is tight: about 36 seconds per question across the paper. This chapter gives the <strong>formulas and shortcuts</strong> for every topic Bangladesh Bank asks, each with a worked example. All worked answers were computed by script.</p>
+<p>Topics follow past BB and bank papers: percentage, profit and loss, simple and compound interest, ratio and partnership, average, ages, time and work, pipes, speed and trains, boats, mixtures, number system, HCF/LCM, indices and logarithms, algebraic identities, equations, series (AP/GP), geometry and mensuration (including circles and sectors), permutations, combinations, probability and basic statistics.</p>
+<p>After reading, practise with the MCQs at the end of this chapter, then take the three timed <strong>Maths Papers</strong> on the mock-test page.</p>
+</blockquote>
+<hr>
+</section>
+<section class="sec" data-id="how-to-use-this-chapter" data-rank="0"><h2 id="how-to-use-this-chapter" data-label="How to use this chapter">How to use this chapter</h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Topic group</th>
+<th>Share of BB maths questions</th>
+<th>Sections</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Percentage, profit, interest, ratio</td>
+<td>Highest</td>
+<td>§1–§4</td>
+</tr>
+<tr>
+<td>Time, work, speed</td>
+<td>High</td>
+<td>§6–§7</td>
+</tr>
+<tr>
+<td>Algebra, indices, logs, series</td>
+<td>Medium</td>
+<td>§9–§11</td>
+</tr>
+<tr>
+<td>Geometry and mensuration</td>
+<td>Medium</td>
+<td>§12</td>
+</tr>
+<tr>
+<td>Counting, probability, statistics</td>
+<td>Lower</td>
+<td>§13–§14</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="priority-badges" data-rank="0"><h3 id="priority-badges" data-label="Priority badges">Priority badges</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Badge</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong><span class="badge must">★★★ Must-know</span></strong></td>
+<td>Asked in almost every paper</td>
+</tr>
+<tr>
+<td><strong><span class="badge imp">★★ Important</span></strong></td>
+<td>Asked regularly</td>
+</tr>
+<tr>
+<td><strong><span class="badge opt">★ Optional</span></strong></td>
+<td>Asked rarely</td>
+</tr>
+</tbody></table></div>
+<p><strong>Exam technique</strong></p>
+<ol>
+<li><strong>Check the options first.</strong> Often you can eliminate by units, size or last digit without full working.</li>
+<li><strong>Use multipliers, not steps.</strong> A 20% rise then 10% fall is ×1.2 × 0.9 = ×1.08, done in one line.</li>
+<li><strong>Plug in the options</strong> for equations and age problems when algebra is slow.</li>
+<li>Skip a long question on the first pass; come back if time remains.</li>
+</ol>
+<hr>
+</section>
+<section class="sec" data-id="1-percentage" data-rank="3"><h2 id="1-percentage" data-label="1. Percentage">1. Percentage <span class="badge must">★★★ Must-know</span></h2><ul>
+<li>x% of y = <strong>x × y / 100</strong>. x% of y = y% of x (e.g. 8% of 50 = 50% of 8 = 4).</li>
+<li>A is what % of B: <strong>A / B × 100</strong>.</li>
+<li><strong>Percentage change</strong> = change / original × 100.</li>
+<li><strong>Multiplier:</strong> increase by r% → × (1 + r/100); decrease by r% → × (1 − r/100).</li>
+<li><strong>Successive changes</strong> a% and b%: net = <strong>a + b + ab/100</strong> (use negative signs for decreases).<ul>
+<li>+20% then −20% → 20 − 20 − 4 = <strong>−4%</strong> (a net fall).</li>
+</ul>
+</li>
+<li>If A is r% more than B, then B is <strong>r / (100 + r) × 100</strong> % less than A.<ul>
+<li>A is 25% more than B → B is 25/125 = <strong>20%</strong> less than A.</li>
+</ul>
+</li>
+<li><strong>Price rises by r%; to keep spending the same, consumption must fall by r / (100 + r) × 100 %.</strong></li>
+<li><strong>Population / depreciation:</strong> P × (1 ± r/100)ⁿ.</li>
+</ul>
+<p><em>Worked example:</em> A salary of Tk 50,000 rises 10% and then 10% again. New salary = 50,000 × 1.1² = <strong>Tk 60,500</strong> (not 60,000).</p>
+<hr>
+</section>
+<section class="sec" data-id="2-profit-loss-and-discount" data-rank="3"><h2 id="2-profit-loss-and-discount" data-label="2. Profit, Loss and Discount">2. Profit, Loss and Discount <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Profit %</td>
+<td>(SP − CP) / CP × 100 — always on <strong>cost price</strong></td>
+</tr>
+<tr>
+<td>SP from profit %</td>
+<td>CP × (1 + p/100)</td>
+</tr>
+<tr>
+<td>CP from SP</td>
+<td>SP / (1 + p/100)</td>
+</tr>
+<tr>
+<td>Discount %</td>
+<td>(Marked price − SP) / MP × 100 — always on <strong>marked price</strong></td>
+</tr>
+<tr>
+<td>Marked up m%, discount d%</td>
+<td>Profit % = (1 + m/100)(1 − d/100) − 1</td>
+</tr>
+<tr>
+<td>Two successive discounts d₁, d₂</td>
+<td>Single discount = d₁ + d₂ − d₁d₂/100</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Same SP, gain x% on one and lose x% on the other</strong> → always a <strong>loss of x²/100 %</strong>. (10% each → 1% loss.)</li>
+<li><strong>CP of n articles = SP of m articles</strong> → profit % = (n − m)/m × 100.</li>
+<li><strong>False weight:</strong> a seller uses 900 g for 1 kg → gain = 100/900 × 100 = <strong>11.11%</strong>.</li>
+</ul>
+<p><em>Worked example:</em> Marked 40% above cost, sold at 15% discount: 1.40 × 0.85 = 1.19 → <strong>19% profit</strong>.</p>
+<hr>
+</section>
+<section class="sec" data-id="3-simple-and-compound-interest" data-rank="3"><h2 id="3-simple-and-compound-interest" data-label="3. Simple and Compound Interest">3. Simple and Compound Interest <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Simple interest</td>
+<td><strong>I = P × r × t / 100</strong>; Amount A = P + I</td>
+</tr>
+<tr>
+<td>Compound interest (yearly)</td>
+<td><strong>A = P(1 + r/100)ᵗ</strong>; CI = A − P</td>
+</tr>
+<tr>
+<td>Compounded half-yearly</td>
+<td>rate r/2, periods 2t</td>
+</tr>
+<tr>
+<td>Compounded quarterly</td>
+<td>rate r/4, periods 4t</td>
+</tr>
+<tr>
+<td>CI − SI for 2 years</td>
+<td><strong>P(r/100)²</strong></td>
+</tr>
+<tr>
+<td>CI − SI for 3 years</td>
+<td><strong>P(r/100)²(3 + r/100)</strong></td>
+</tr>
+<tr>
+<td>Sum doubles at SI in t years</td>
+<td>r = 100 / t</td>
+</tr>
+<tr>
+<td>Rule of 72 (CI doubling)</td>
+<td>years ≈ 72 / r</td>
+</tr>
+</tbody></table></div>
+<p><em>Worked examples</em></p>
+<ul>
+<li>Tk 20,000 at 9% SI for 3 years: I = 20,000 × 9 × 3 / 100 = <strong>Tk 5,400</strong>.</li>
+<li>Tk 10,000 at 10% CI for 2 years: A = 10,000 × 1.21 = 12,100 → CI = <strong>Tk 2,100</strong>; SI would be 2,000, difference <strong>Tk 100</strong> = 10,000 × 0.1².</li>
+<li>Tk 8,000 at 10% a year compounded <strong>half-yearly</strong> for 1 year: 8,000 × 1.05² = <strong>Tk 8,820</strong>.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="4-ratio-proportion-and-partnership" data-rank="3"><h2 id="4-ratio-proportion-and-partnership" data-label="4. Ratio, Proportion and Partnership">4. Ratio, Proportion and Partnership <span class="badge must">★★★ Must-know</span></h2><ul>
+<li>a : b = 2 : 3 and b : c = 4 : 5 → make b common (LCM 12): a : b : c = <strong>8 : 12 : 15</strong>.</li>
+<li>Divide N in ratio a : b : c → shares = N × a/(a + b + c), etc.</li>
+<li>Ratio of fractions ½ : ⅓ : ¼ → multiply by LCM 12 → <strong>6 : 4 : 3</strong>.</li>
+<li><strong>Mean proportional</strong> of a and b = √(ab); <strong>third proportional</strong> of a, b = b²/a; <strong>fourth proportional</strong> of a, b, c = bc/a.</li>
+<li><strong>Partnership:</strong> profit is shared in the ratio of <strong>capital × time</strong>.<ul>
+<li>A invests Tk 30,000 for 12 months, B Tk 40,000 for 6 months → 360,000 : 240,000 = <strong>3 : 2</strong>.</li>
+</ul>
+</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="5-average-and-ages" data-rank="2"><h2 id="5-average-and-ages" data-label="5. Average and Ages">5. Average and Ages <span class="badge imp">★★ Important</span></h2><ul>
+<li>Average = sum / number. If every value rises by k, the average rises by k.</li>
+<li>New value added, average changes from A₁ (n values) to A₂ (n + 1 values): new value = (n + 1)A₂ − nA₁.</li>
+<li>Average of the first n natural numbers = (n + 1)/2; of the first n odd numbers = n; of the first n even numbers = n + 1.</li>
+<li><strong>Average speed</strong> for equal distances at u and v = <strong>2uv / (u + v)</strong> (not (u + v)/2).</li>
+<li><strong>Ages:</strong> write both ages with one variable; &quot;x years ago/hence&quot; changes both ages by x but the <strong>difference stays the same</strong>.</li>
+</ul>
+<p><em>Worked example:</em> The ratio of a father&#39;s and son&#39;s ages is 7 : 2; after 10 years it will be 9 : 4. Let ages be 7k and 2k: (7k + 10)/(2k + 10) = 9/4 → 28k + 40 = 18k + 90 → k = 5 → son <strong>10</strong>, father <strong>35</strong>.</p>
+<hr>
+</section>
+<section class="sec" data-id="6-time-and-work-pipes-and-cisterns" data-rank="3"><h2 id="6-time-and-work-pipes-and-cisterns" data-label="6. Time and Work, Pipes and Cisterns">6. Time and Work, Pipes and Cisterns <span class="badge must">★★★ Must-know</span></h2><ul>
+<li>If A does a job in a days, A&#39;s 1-day work = <strong>1/a</strong>. Together: 1/a + 1/b → time = <strong>ab / (a + b)</strong>.</li>
+<li>If A and B together take t days and A alone a days: B alone = <strong>at / (a − t)</strong>.</li>
+<li><strong>Man-days:</strong> M₁D₁H₁ / W₁ = M₂D₂H₂ / W₂ (men × days × hours per unit of work).</li>
+<li><strong>Pipes:</strong> filling pipe +1/a, emptying pipe (leak) −1/b per hour.</li>
+</ul>
+<p><em>Worked examples</em></p>
+<ul>
+<li>A in 12 days, B in 18 days: together 12 × 18 / 30 = <strong>7.2 days</strong>.</li>
+<li>15 men build a wall in 24 days; 20 men need 15 × 24 / 20 = <strong>18 days</strong>.</li>
+<li>A pipe fills a tank in 6 h; a leak empties it in 9 h; together: 1/6 − 1/9 = 1/18 → <strong>18 hours</strong>.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="7-speed-distance-trains-and-boats" data-rank="3"><h2 id="7-speed-distance-trains-and-boats" data-label="7. Speed, Distance, Trains and Boats">7. Speed, Distance, Trains and Boats <span class="badge must">★★★ Must-know</span></h2><ul>
+<li>Distance = speed × time. <strong>km/h → m/s: × 5/18</strong>; m/s → km/h: × 18/5.</li>
+<li><strong>Train passing a pole/man:</strong> distance = train length. <strong>Passing a platform/bridge:</strong> distance = train + platform.</li>
+<li><strong>Relative speed:</strong> opposite directions <strong>add</strong>, same direction <strong>subtract</strong>.</li>
+<li><strong>Boats:</strong> downstream = b + s, upstream = b − s; boat speed = (down + up)/2; stream speed = (down − up)/2.</li>
+<li>Speed ratio a : b over the same distance → time ratio <strong>b : a</strong>.</li>
+</ul>
+<p><em>Worked examples</em></p>
+<ul>
+<li>72 km/h = 72 × 5/18 = <strong>20 m/s</strong>.</li>
+<li>A 300 m train at 54 km/h (15 m/s) crosses a 450 m bridge in 750 / 15 = <strong>50 s</strong>.</li>
+<li>Boat goes 30 km downstream in 2 h and back in 3 h: down 15, up 10 → boat <strong>12.5 km/h</strong>, stream <strong>2.5 km/h</strong>.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="8-mixtures-and-alligation" data-rank="2"><h2 id="8-mixtures-and-alligation" data-label="8. Mixtures and Alligation">8. Mixtures and Alligation <span class="badge imp">★★ Important</span></h2><p><strong>Alligation rule:</strong> mixing a cheaper item (price c) and a dearer item (price d) to get mean price m:
+quantity of cheaper : quantity of dearer = <strong>(d − m) : (m − c)</strong>.</p>
+<p><em>Worked example:</em> Rice at Tk 60/kg and Tk 75/kg mixed to sell at Tk 65/kg (cost): ratio = (75 − 65) : (65 − 60) = <strong>2 : 1</strong>.</p>
+<p><strong>Replacement:</strong> from a vessel of V litres of milk, x litres are taken out and replaced with water n times → milk left = V(1 − x/V)ⁿ.</p>
+<hr>
+</section>
+<section class="sec" data-id="9-number-system-hcf-and-lcm" data-rank="2"><h2 id="9-number-system-hcf-and-lcm" data-label="9. Number System, HCF and LCM">9. Number System, HCF and LCM <span class="badge imp">★★ Important</span></h2><ul>
+<li><strong>Divisibility:</strong> 2 (last digit even), 3 (digit sum ÷ 3), 4 (last two digits ÷ 4), 5 (last digit 0/5), 6 (2 and 3), 8 (last three digits ÷ 8), 9 (digit sum ÷ 9), 11 (alternate-digit sum difference ÷ 11).</li>
+<li><strong>HCF × LCM = product of the two numbers</strong> (for two numbers only).</li>
+<li>HCF of fractions = HCF of numerators / LCM of denominators; LCM of fractions = LCM of numerators / HCF of denominators.</li>
+<li>Primes below 50: 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47 (15 primes). 1 is neither prime nor composite.</li>
+<li>Sum of the first n natural numbers = n(n + 1)/2; of squares = n(n + 1)(2n + 1)/6; of cubes = [n(n + 1)/2]²; of the first n odd numbers = n².</li>
+<li><strong>Recurring decimal:</strong> 0.333… = 1/3; 0.2727… = 27/99 = 3/11 (repeating block over the same number of 9s).</li>
+</ul>
+<p><em>Worked example:</em> LCM 72, HCF 6, one number 18 → other = 72 × 6 / 18 = <strong>24</strong>.</p>
+<hr>
+</section>
+<section class="sec" data-id="10-indices-surds-and-logarithms" data-rank="2"><h2 id="10-indices-surds-and-logarithms" data-label="10. Indices, Surds and Logarithms">10. Indices, Surds and Logarithms <span class="badge imp">★★ Important</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Indices</th>
+<th>Logarithms</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>aᵐ × aⁿ = aᵐ⁺ⁿ</td>
+<td>log(mn) = log m + log n</td>
+</tr>
+<tr>
+<td>aᵐ ÷ aⁿ = aᵐ⁻ⁿ</td>
+<td>log(m/n) = log m − log n</td>
+</tr>
+<tr>
+<td>(aᵐ)ⁿ = aᵐⁿ</td>
+<td>log mⁿ = n log m</td>
+</tr>
+<tr>
+<td>a⁰ = 1, a⁻ⁿ = 1/aⁿ</td>
+<td>log_a a = 1, log_a 1 = 0</td>
+</tr>
+<tr>
+<td>a^(1/n) = ⁿ√a</td>
+<td>change of base: log_a b = log b / log a</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>log₁₀ 2 ≈ 0.3010, log₁₀ 3 ≈ 0.4771 → log₁₀ 6 ≈ 0.7781, log₁₀ 8 ≈ 0.9030.</li>
+<li><strong>Rationalising:</strong> 1/(√a + √b) = (√a − √b)/(a − b). If x = 2 + √3, then 1/x = 2 − √3 and x + 1/x = 4.</li>
+</ul>
+<p><em>Worked example:</em> 27^(2/3) = (∛27)² = <strong>9</strong>; log₂ 32 = <strong>5</strong>.</p>
+<hr>
+</section>
+<section class="sec" data-id="11-algebra-equations-and-series" data-rank="3"><h2 id="11-algebra-equations-and-series" data-label="11. Algebra, Equations and Series">11. Algebra, Equations and Series <span class="badge must">★★★ Must-know</span></h2><p><strong>Identities</strong></p>
+<ul>
+<li>(a + b)² = a² + 2ab + b²; (a − b)² = a² − 2ab + b²; a² − b² = (a + b)(a − b)</li>
+<li>(a + b)² + (a − b)² = 2(a² + b²); (a + b)² − (a − b)² = 4ab</li>
+<li>(a + b)³ = a³ + b³ + 3ab(a + b); a³ + b³ = (a + b)(a² − ab + b²)</li>
+<li>If x + 1/x = k: x² + 1/x² = k² − 2; x³ + 1/x³ = k³ − 3k</li>
+<li>If x − 1/x = k: x² + 1/x² = k² + 2</li>
+</ul>
+<p><strong>Quadratics</strong> ax² + bx + c = 0: roots = [−b ± √(b² − 4ac)] / 2a; <strong>sum = −b/a, product = c/a</strong>; real and distinct when b² − 4ac &gt; 0.</p>
+<p><strong>Linear pairs:</strong> add/subtract to eliminate, or substitute the options.</p>
+<p><strong>Series</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>nth term</th>
+<th>Sum of n terms</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Arithmetic (AP), first a, difference d</td>
+<td>a + (n − 1)d</td>
+<td>n/2 × [2a + (n − 1)d] = n/2 × (first + last)</td>
+</tr>
+<tr>
+<td>Geometric (GP), first a, ratio r</td>
+<td>arⁿ⁻¹</td>
+<td>a(rⁿ − 1)/(r − 1); infinite sum a/(1 − r) when −1 &lt; r &lt; 1</td>
+</tr>
+</tbody></table></div>
+<p><em>Worked examples</em></p>
+<ul>
+<li>x + 1/x = 4 → x² + 1/x² = <strong>14</strong>, x³ + 1/x³ = 64 − 12 = <strong>52</strong>.</li>
+<li>AP 3, 7, 11, …: 20th term = 3 + 19 × 4 = <strong>79</strong>; sum of 20 terms = 10 × (3 + 79) = <strong>820</strong>.</li>
+<li>GP 2, 6, 18, …: 6th term = 2 × 3⁵ = <strong>486</strong>.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="12-geometry-and-mensuration" data-rank="3"><h2 id="12-geometry-and-mensuration" data-label="12. Geometry and Mensuration">12. Geometry and Mensuration <span class="badge must">★★★ Must-know</span></h2><p><strong>Angles and polygons</strong></p>
+<ul>
+<li>Sum of interior angles of an n-gon = <strong>(n − 2) × 180°</strong>; each exterior angle of a regular n-gon = <strong>360°/n</strong>.</li>
+<li>Number of diagonals = <strong>n(n − 3)/2</strong>.</li>
+<li>Triangle angles add to 180°; exterior angle = sum of the two opposite interior angles.</li>
+<li><strong>Pythagoras:</strong> c² = a² + b². Common triples: 3-4-5, 5-12-13, 8-15-17, 7-24-25 (and multiples).</li>
+</ul>
+<p><strong>Areas and perimeters</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Shape</th>
+<th>Area</th>
+<th>Perimeter</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Rectangle l × b</td>
+<td>lb</td>
+<td>2(l + b); diagonal √(l² + b²)</td>
+</tr>
+<tr>
+<td>Square side a</td>
+<td>a² = d²/2</td>
+<td>4a; diagonal a√2</td>
+</tr>
+<tr>
+<td>Triangle</td>
+<td>½ × base × height; Heron: √[s(s − a)(s − b)(s − c)]</td>
+<td>a + b + c</td>
+</tr>
+<tr>
+<td>Equilateral triangle side a</td>
+<td>(√3/4)a²</td>
+<td>3a</td>
+</tr>
+<tr>
+<td>Rhombus</td>
+<td>½ d₁ d₂</td>
+<td>4a; side = √[(d₁/2)² + (d₂/2)²]</td>
+</tr>
+<tr>
+<td>Trapezium</td>
+<td>½ (sum of parallel sides) × height</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Circle radius r</td>
+<td>πr²</td>
+<td>2πr</td>
+</tr>
+<tr>
+<td>Sector angle θ</td>
+<td>(θ/360) πr²</td>
+<td>arc = (θ/360) 2πr</td>
+</tr>
+</tbody></table></div>
+<p><strong>Volumes and surface areas</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Solid</th>
+<th>Volume</th>
+<th>Surface area</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cuboid l, b, h</td>
+<td>lbh</td>
+<td>2(lb + bh + hl); diagonal √(l² + b² + h²)</td>
+</tr>
+<tr>
+<td>Cube a</td>
+<td>a³</td>
+<td>6a²</td>
+</tr>
+<tr>
+<td>Cylinder r, h</td>
+<td>πr²h</td>
+<td>curved 2πrh; total 2πr(r + h)</td>
+</tr>
+<tr>
+<td>Cone r, h, slant l</td>
+<td>⅓πr²h</td>
+<td>curved πrl</td>
+</tr>
+<tr>
+<td>Sphere r</td>
+<td>(4/3)πr³</td>
+<td>4πr²</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>Use <strong>π = 22/7</strong> when radii are multiples of 7.</li>
+</ul>
+<p><em>Worked examples</em></p>
+<ul>
+<li>Circle of radius 21 cm: area = 22/7 × 441 = <strong>1,386 cm²</strong>.</li>
+<li>Sector of radius 14 cm, angle 90°: area = ¼ × 22/7 × 196 = <strong>154 cm²</strong>.</li>
+<li>Triangle with sides 13, 14, 15: s = 21, area = √(21 × 8 × 7 × 6) = <strong>84</strong>.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="13-permutations-combinations-and-probability" data-rank="2"><h2 id="13-permutations-combinations-and-probability" data-label="13. Permutations, Combinations and Probability">13. Permutations, Combinations and Probability <span class="badge imp">★★ Important</span></h2><ul>
+<li>n! = n × (n − 1) × … × 1; 0! = 1.</li>
+<li><strong>Arrangements of n distinct items:</strong> n!. With repeats (p alike, q alike): n! / (p! q!).</li>
+<li><strong>Permutations</strong> (order matters): ⁿPᵣ = n! / (n − r)!.</li>
+<li><strong>Combinations</strong> (order does not matter): ⁿCᵣ = n! / [r!(n − r)!]; ⁿCᵣ = ⁿCₙ₋ᵣ.</li>
+<li>Circular arrangement of n people: (n − 1)!.</li>
+<li>Handshakes among n people = ⁿC₂; lines through n points (no three collinear) = ⁿC₂.</li>
+<li><strong>Probability</strong> = favourable / total. P(not A) = 1 − P(A). Independent events: P(A and B) = P(A) × P(B).</li>
+<li>Two dice: 36 outcomes; sum 7 has 6 ways (most likely), sum 2 or 12 has 1 way.</li>
+<li>Deck of 52: 4 suits × 13; 26 red, 26 black; 4 aces; 12 face cards.</li>
+</ul>
+<p><em>Worked examples</em></p>
+<ul>
+<li>Letters of BANKING (7 letters, N twice): 7! / 2! = <strong>2,520</strong> arrangements.</li>
+<li>Choose a committee of 4 from 10: ¹⁰C₄ = <strong>210</strong>.</li>
+<li>Probability of exactly one head in two coin tosses = 2/4 = <strong>1/2</strong>.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="14-basic-statistics" data-rank="1"><h2 id="14-basic-statistics" data-label="14. Basic Statistics">14. Basic Statistics <span class="badge opt">★ Optional</span></h2><ul>
+<li><strong>Mean</strong> = sum / count. <strong>Median</strong> = middle value of sorted data (average of the two middle values if count is even). <strong>Mode</strong> = most frequent value.</li>
+<li><strong>Range</strong> = highest − lowest.</li>
+<li>For moderately skewed data: mode ≈ 3 median − 2 mean.</li>
+<li><strong>Standard deviation</strong> measures spread; if every value is multiplied by k, the SD is multiplied by |k|; adding a constant does not change it.</li>
+</ul>
+<p><em>Worked example:</em> Data 4, 9, 4, 6, 7, 10: mean = 40/6 ≈ <strong>6.67</strong>; sorted 4, 4, 6, 7, 9, 10 → median = (6 + 7)/2 = <strong>6.5</strong>; mode <strong>4</strong>; range <strong>6</strong>.</p>
+<hr>
+</section>
+<section class="sec" data-id="15-formula-sheet-for-the-last-day" data-rank="3"><h2 id="15-formula-sheet-for-the-last-day" data-label="15. Formula Sheet for the Last Day">15. Formula Sheet for the Last Day <span class="badge must">★★★ Must-know</span></h2><ol>
+<li>Successive % change: a + b + ab/100.</li>
+<li>Same SP, ±x% → loss x²/100 %.</li>
+<li>CI − SI (2 years) = P(r/100)².</li>
+<li>Together time = ab/(a + b); average speed = 2uv/(u + v).</li>
+<li>km/h × 5/18 = m/s; trains: add lengths, use relative speed.</li>
+<li>HCF × LCM = product (two numbers).</li>
+<li>x + 1/x = k → x² + 1/x² = k² − 2.</li>
+<li>Sum/product of roots = −b/a, c/a.</li>
+<li>AP sum = n/2 (first + last); GP term = arⁿ⁻¹.</li>
+<li>Interior angle sum (n − 2)180°; diagonals n(n − 3)/2.</li>
+<li>Circle area πr², sector (θ/360)πr²; cylinder πr²h; sphere (4/3)πr³.</li>
+<li>ⁿCᵣ = n!/[r!(n − r)!]; arrangements with repeats n!/(p!q!).</li>
+</ol>
+<hr>
+</section>
+<section class="sec" data-id="sources-and-further-reading" data-rank="0"><h2 id="sources-and-further-reading" data-label="Sources and Further Reading">Sources and Further Reading</h2><p><strong>Past papers</strong></p>
+<ul>
+<li>Satt Academy — Bangladesh Bank maths (গণিত) MCQ question bank, all years: <a href="https://sattacademy.com/question-bank/%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%E0%A6%A6%E0%A7%87%E0%A6%B6-%E0%A6%AC%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%82%E0%A6%95/%E0%A6%97%E0%A6%A3%E0%A6%BF%E0%A6%A4/mcq">https://sattacademy.com/question-bank/বাংলাদেশ-ব্যাংক/গণিত/mcq</a></li>
+</ul>
+<p><strong>Free practice and explanations</strong></p>
+<ul>
+<li>Khan Academy — arithmetic, algebra, geometry, probability and statistics with practice sets: <a href="https://www.khanacademy.org/math">https://www.khanacademy.org/math</a></li>
+<li>IndiaBIX — Aptitude (percentage, profit and loss, interest, time and work, trains, boats, mixtures, permutations): <a href="https://www.indiabix.com/aptitude/questions-and-answers/">https://www.indiabix.com/aptitude/questions-and-answers/</a></li>
+<li>10 Minute School — Bangla video lessons on job-exam maths: <a href="https://10minuteschool.com">https://10minuteschool.com</a></li>
+</ul>
+<p><strong>Books</strong></p>
+<ul>
+<li>NCTB <em>Mathematics</em> and <em>Higher Mathematics</em> (Class 9–10) — the level of almost every Bangladeshi job-exam maths question.</li>
+<li>R. S. Aggarwal, <em>Quantitative Aptitude for Competitive Examinations</em> — the standard bank-exam shortcut book.</li>
+<li>Any Bangladeshi bank-job maths guide (e.g. Khairul&#39;s Basic Math) for past BB and bank questions with solutions — check answers, as guides contain mistakes.</li>
+</ul>
+</section>
+<section class="sec" data-id="mcq-practice" data-rank="0"><h2 id="mcq-practice" data-label="MCQ practice">MCQ practice</h2>
+<p>30 multiple-choice questions on this chapter, grouped by topic. Tap an option to check it straight away; there is no timer and no negative marking here. For exam conditions (30 questions in 30 minutes, −0.25 per wrong answer), take the <a href="../mock-tests.html#m1">timed maths papers</a>.</p>
+<div class="mcq-bar" id="mcq-bar"><span id="mcq-score">0 answered</span><button class="btn" id="mcq-reset" type="button">Clear my answers</button></div><h3 id="mcq-percentage-profit" data-label="Percentage &amp; profit">Percentage &amp; profit</h3><div class="mcq" data-a="1" data-n="1"><p class="mcq-q"><b>1.</b> A price rises by 20% and then falls by 20%. The net change is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>No change</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>4% fall</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>2% fall</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>4% rise</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> a + b + ab/100 = 20 − 20 − 4.</p></div><div class="mcq" data-a="0" data-n="2"><p class="mcq-q"><b>2.</b> A is 25% more than B. By what percentage is B less than A?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>20%</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>15%</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>25%</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>30%</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> 25/125 × 100.</p></div><div class="mcq" data-a="1" data-n="3"><p class="mcq-q"><b>3.</b> Goods marked 40% above cost are sold at a 15% discount. The profit is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>25%</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>19%</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>21%</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>15%</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> 1.40 × 0.85 = 1.19.</p></div><div class="mcq" data-a="3" data-n="4"><p class="mcq-q"><b>4.</b> A dishonest shopkeeper uses a 900 g weight for 1 kg and sells at cost price. His gain is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>10%</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>12.5%</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>9%</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>11.11%</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> 100/900 × 100 = 11.11…%.</p></div><div class="mcq" data-a="0" data-n="5"><p class="mcq-q"><b>5.</b> A salary of Tk 50,000 rises 10% in each of two years. The new salary is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Tk 60,500</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Tk 60,000</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Tk 61,000</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Tk 55,000</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> 50,000 × 1.1².</p></div><h3 id="mcq-interest-ratio-ages" data-label="Interest, ratio &amp; ages">Interest, ratio &amp; ages</h3><div class="mcq" data-a="1" data-n="6"><p class="mcq-q"><b>6.</b> Simple interest on Tk 20,000 at 9% a year for 3 years is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Tk 6,000</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Tk 5,400</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Tk 5,000</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Tk 1,800</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> 20,000 × 9 × 3 / 100.</p></div><div class="mcq" data-a="2" data-n="7"><p class="mcq-q"><b>7.</b> Tk 8,000 at 10% a year compounded half-yearly for 1 year amounts to:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Tk 8,800</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Tk 8,400</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Tk 8,820</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Tk 8,840</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> Rate 5% per half-year, 2 periods: 8,000 × 1.05².</p></div><div class="mcq" data-a="2" data-n="8"><p class="mcq-q"><b>8.</b> The difference between CI and SI on Tk 20,000 at 8% for 2 years is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Tk 160</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Tk 256</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Tk 128</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Tk 64</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> P(r/100)² = 20,000 × 0.0064.</p></div><div class="mcq" data-a="1" data-n="9"><p class="mcq-q"><b>9.</b> A invests Tk 30,000 for 12 months and B Tk 40,000 for 6 months. They share profit in the ratio:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>1 : 1</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>3 : 2</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>3 : 4</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>2 : 3</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> Capital × time: 360,000 : 240,000.</p></div><div class="mcq" data-a="1" data-n="10"><p class="mcq-q"><b>10.</b> Ages of a father and son are in the ratio 7 : 2; in 10 years it will be 9 : 4. The son's present age is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>12</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>10</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>8</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>14</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> (7k + 10)/(2k + 10) = 9/4 → k = 5.</p></div><h3 id="mcq-time-work-speed" data-label="Time, work &amp; speed">Time, work &amp; speed</h3><div class="mcq" data-a="2" data-n="11"><p class="mcq-q"><b>11.</b> A can do a job in 12 days and B in 18 days. Together they need:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>8 days</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>6 days</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>7.2 days</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>15 days</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> 12 × 18 / 30.</p></div><div class="mcq" data-a="0" data-n="12"><p class="mcq-q"><b>12.</b> 15 men build a wall in 24 days. How many days will 20 men take?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>18</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>32</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>20</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>16</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> Man-days 360 / 20.</p></div><div class="mcq" data-a="2" data-n="13"><p class="mcq-q"><b>13.</b> A pipe fills a tank in 6 hours and a leak empties it in 9 hours. With both, the tank fills in:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>3.6 hours</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>15 hours</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>18 hours</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>12 hours</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> 1/6 − 1/9 = 1/18.</p></div><div class="mcq" data-a="2" data-n="14"><p class="mcq-q"><b>14.</b> A 300 m train at 54 km/h crosses a 450 m bridge in:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>20 seconds</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>45 seconds</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>50 seconds</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>30 seconds</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> 750 m at 15 m/s.</p></div><div class="mcq" data-a="0" data-n="15"><p class="mcq-q"><b>15.</b> A boat goes 30 km downstream in 2 hours and returns in 3 hours. The speed of the stream is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>2.5 km/h</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>5 km/h</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>12.5 km/h</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>3 km/h</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> Down 15, up 10; stream = (15 − 10)/2.</p></div><h3 id="mcq-algebra" data-label="Algebra">Algebra</h3><div class="mcq" data-a="0" data-n="16"><p class="mcq-q"><b>16.</b> If x + 1/x = 4, then x³ + 1/x³ is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>52</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>64</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>60</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>48</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> k³ − 3k = 64 − 12.</p></div><div class="mcq" data-a="2" data-n="17"><p class="mcq-q"><b>17.</b> The 20th term of the AP 3, 7, 11, … is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>75</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>80</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>79</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>83</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> 3 + 19 × 4.</p></div><div class="mcq" data-a="3" data-n="18"><p class="mcq-q"><b>18.</b> The 6th term of the GP 2, 6, 18, … is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>324</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>162</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>1,458</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>486</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> 2 × 3⁵.</p></div><div class="mcq" data-a="0" data-n="19"><p class="mcq-q"><b>19.</b> 27^(2/3) equals:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>9</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>6</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>18</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>3</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> (∛27)².</p></div><div class="mcq" data-a="1" data-n="20"><p class="mcq-q"><b>20.</b> The sum of the roots of 2x² − 10x + 7 = 0 is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>−5</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>5</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>10</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>3.5</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> −b/a = 10/2.</p></div><h3 id="mcq-geometry-mensuration" data-label="Geometry &amp; mensuration">Geometry &amp; mensuration</h3><div class="mcq" data-a="3" data-n="21"><p class="mcq-q"><b>21.</b> The area of a circle of radius 21 cm (π = 22/7) is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>132 cm²</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>2,772 cm²</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>693 cm²</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>1,386 cm²</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> 22/7 × 441.</p></div><div class="mcq" data-a="0" data-n="22"><p class="mcq-q"><b>22.</b> A sector of radius 14 cm has an angle of 90°. Its area (π = 22/7) is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>154 cm²</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>616 cm²</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>308 cm²</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>44 cm²</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> ¼ × 22/7 × 196.</p></div><div class="mcq" data-a="3" data-n="23"><p class="mcq-q"><b>23.</b> The area of a triangle with sides 13, 14 and 15 cm is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>105 cm²</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>91 cm²</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>72 cm²</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>84 cm²</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> Heron: s = 21, √(21 × 8 × 7 × 6).</p></div><div class="mcq" data-a="3" data-n="24"><p class="mcq-q"><b>24.</b> How many diagonals does a decagon (10 sides) have?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>40</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>45</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>20</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>35</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> n(n − 3)/2 = 10 × 7 / 2.</p></div><div class="mcq" data-a="3" data-n="25"><p class="mcq-q"><b>25.</b> A sphere has radius 3 cm. Its volume (π = 22/7) is about:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>84.9 cm³</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>37.7 cm³</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>28.3 cm³</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>113.1 cm³</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> 4/3 × 22/7 × 27 = 113.14…</p></div><h3 id="mcq-counting-probability-statistics" data-label="Counting, probability &amp; statistics">Counting, probability &amp; statistics</h3><div class="mcq" data-a="1" data-n="26"><p class="mcq-q"><b>26.</b> In how many ways can the letters of BANKING be arranged?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>5,040</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>2,520</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>720</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>1,260</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> 7 letters with N twice: 7!/2!.</p></div><div class="mcq" data-a="2" data-n="27"><p class="mcq-q"><b>27.</b> A committee of 4 can be chosen from 10 people in how many ways?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>40</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>5,040</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>210</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>120</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> ¹⁰C₄.</p></div><div class="mcq" data-a="0" data-n="28"><p class="mcq-q"><b>28.</b> In how many ways can 6 people sit around a round table?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>120</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>60</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>360</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>720</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> (n − 1)! = 5!.</p></div><div class="mcq" data-a="2" data-n="29"><p class="mcq-q"><b>29.</b> Two dice are thrown. The probability that the sum is 7 is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>7/36</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>5/36</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>1/6</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>1/12</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> 6 favourable outcomes of 36.</p></div><div class="mcq" data-a="3" data-n="30"><p class="mcq-q"><b>30.</b> For the data 4, 9, 4, 6, 7, 10, the median is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>6.67</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>7</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>6</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>6.5</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> Sorted 4, 4, 6, 7, 9, 10 → (6 + 7)/2.</p></div></section>
+
+    <nav class="pager" aria-label="Other chapters"><a class="prev" href="general-knowledge.html"><small>← GK</small>General Knowledge &amp; Current Affairs</a></nav>
+  </main>
+</div>
+<button class="totop" id="totop" aria-label="Back to top" hidden>↑</button>
+
+<script>
+(function () {
+  const KEY = "bbad-ch-MA";
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const secs = [...document.querySelectorAll(".sec")];
+  const links = new Map([...document.querySelectorAll(".toc a")].map(a => [a.getAttribute("href").slice(1), a]));
+  const note = document.getElementById("filter-note");
+
+  // Keep sticky offsets equal to the real header height (it wraps to two rows on phones)
+  const header = document.querySelector(".bar");
+  function setBarH() { document.documentElement.style.setProperty("--bar-h", header.offsetHeight + "px"); }
+  setBarH(); window.addEventListener("resize", setBarH);
+
+  // Priority filter
+  function applyFilter(f) {
+    let shown = 0;
+    secs.forEach(s => { const r = +s.dataset.rank; const hide = r > 0 && r < f; s.hidden = hide; if (!hide) shown++;
+      const a = links.get(s.dataset.id); if (a) a.closest("li").classList.toggle("hide", hide); });
+    document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.f === f)));
+    note.hidden = f === 1;
+    note.textContent = f === 3 ? "Showing only ★★★ Must-know sections. Badges on individual questions inside a section are not filtered." :
+      "Showing ★★★ and ★★ sections; ★ Optional sections are hidden.";
+    const st = store.get(KEY) || {}; st.f = f; store.set(KEY, st);
+  }
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => applyFilter(+b.dataset.f)));
+
+  // Contents drawer (phones)
+  const toc = document.getElementById("toc"), scrim = document.getElementById("scrim"), tb = document.getElementById("tocbtn");
+  const layout = document.querySelector(".layout");
+  const narrow = window.matchMedia("(max-width: 980px)");
+  function drawer(open) { toc.classList.toggle("open", open); scrim.classList.toggle("open", open); document.body.classList.toggle("drawer-open", open); tb.setAttribute("aria-expanded", String(open)); }
+  function rail(show) { layout.classList.toggle("toc-off", !show); tb.setAttribute("aria-expanded", String(show)); store.set("bbad-toc-rail", show); }
+  tb.addEventListener("click", () => { if (narrow.matches) drawer(!toc.classList.contains("open")); else rail(layout.classList.contains("toc-off")); });
+  narrow.addEventListener("change", () => { drawer(false); tb.setAttribute("aria-expanded", String(!narrow.matches && !layout.classList.contains("toc-off"))); });
+  { const show = store.get("bbad-toc-rail"); if (show === false) layout.classList.add("toc-off"); tb.setAttribute("aria-expanded", String(!narrow.matches && show !== false)); }
+
+  // Collapsible sub-topics in the contents
+  function setGroup(btn, open) { btn.setAttribute("aria-expanded", String(open)); document.getElementById(btn.getAttribute("aria-controls")).hidden = !open; btn.setAttribute("aria-label", open ? "Hide sub-topics" : "Show sub-topics"); }
+  const twists = [...toc.querySelectorAll(".tw")];
+  twists.forEach(b => b.addEventListener("click", () => setGroup(b, b.getAttribute("aria-expanded") !== "true")));
+  document.getElementById("exp-all").addEventListener("click", () => twists.forEach(b => setGroup(b, true)));
+  document.getElementById("col-all").addEventListener("click", () => twists.forEach(b => setGroup(b, false)));
+  function revealInToc(a) { const sub = a.closest(".sub"); if (sub && sub.hidden) { const b = toc.querySelector(`.tw[aria-controls="${sub.id}"]`); if (b) setGroup(b, true); } }
+
+  const totop = document.getElementById("totop");
+  totop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+  scrim.addEventListener("click", () => drawer(false));
+  toc.addEventListener("click", e => { if (e.target.closest("a")) drawer(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") drawer(false); });
+
+  // Scroll spy, progress bar, remembered position
+  const heads = secs.map(s => s.querySelector("h2,h3,h4")).filter(Boolean);
+  const bar = document.getElementById("progress");
+  let current = null, saveT = null;
+  function onScroll() {
+    const y = window.scrollY, h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (h > 0 ? Math.min(100, y / h * 100) : 0) + "%";
+    totop.hidden = y < 800;
+    let cur = null;
+    for (const el of heads) { if (el.offsetParent === null) continue; if (el.getBoundingClientRect().top < 120) cur = el; else break; }
+    if (cur !== current) {
+      if (current && links.get(current.id)) links.get(current.id).classList.remove("on");
+      current = cur;
+      if (cur && links.get(cur.id)) { const a = links.get(cur.id); a.classList.add("on"); revealInToc(a); if (!narrow.matches && !layout.classList.contains("toc-off")) { const tr = toc.getBoundingClientRect(), ar = a.getBoundingClientRect(); if (ar.top < tr.top || ar.bottom > tr.bottom) toc.scrollTop += ar.top - tr.top - tr.height / 3; } }
+      clearTimeout(saveT);
+      saveT = setTimeout(() => { if (current) { const st = store.get(KEY) || {}; st.at = current.id; st.t = Date.now(); st.label = current.dataset.label || current.textContent; store.set(KEY, st); } }, 800);
+    }
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  const st = store.get(KEY) || {};
+  applyFilter(st.f || 1);
+  if (st.at && document.getElementById(st.at)) {
+    const r = document.getElementById("resume");
+    document.getElementById("resume-text").textContent = "You were last reading: " + st.label;
+    r.classList.add("show");
+    document.getElementById("resume-go").addEventListener("click", () => { const el = document.getElementById(st.at); const s = el.closest(".sec"); if (s && s.hidden) applyFilter(1); el.scrollIntoView(); r.classList.remove("show"); });
+  }
+
+  // MCQ practice: instant checking, answers remembered per chapter
+  const PKEY = KEY + "-mcq";
+  const mcqs = [...document.querySelectorAll(".mcq")];
+  if (mcqs.length) {
+    const saved = store.get(PKEY) || {};
+    const scoreEl = document.getElementById("mcq-score");
+    function showScore() { const done = Object.keys(saved).length; const right = mcqs.filter(m => saved[m.dataset.n] === +m.dataset.a).length;
+      scoreEl.textContent = done ? `${right} correct out of ${done} answered (of ${mcqs.length})` : `${mcqs.length} questions · none answered yet`; }
+    function mark(m, pick) {
+      const a = +m.dataset.a;
+      m.querySelectorAll(".mcq-o").forEach(b => { const i = +b.dataset.i; b.disabled = true; b.classList.toggle("right", i === a); b.classList.toggle("wrong", i === pick && pick !== a); });
+      m.querySelector(".mcq-e").hidden = false;
+    }
+    function clear(m) { m.querySelectorAll(".mcq-o").forEach(b => { b.disabled = false; b.classList.remove("right", "wrong"); }); m.querySelector(".mcq-e").hidden = true; }
+    mcqs.forEach(m => {
+      if (saved[m.dataset.n] !== undefined) mark(m, saved[m.dataset.n]);
+      m.querySelectorAll(".mcq-o").forEach(b => b.addEventListener("click", () => { const pick = +b.dataset.i; saved[m.dataset.n] = pick; store.set(PKEY, saved); mark(m, pick); showScore(); }));
+    });
+    document.getElementById("mcq-reset").addEventListener("click", () => { for (const k in saved) delete saved[k]; store.set(PKEY, saved); mcqs.forEach(clear); showScore(); });
+    showScore();
+  }
+  onScroll();
+})();
+</script>
+
+</body>
+</html>

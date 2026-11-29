@@ -1,0 +1,1410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>General Knowledge Study Notes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Bengali:wght@400;600&display=swap">
+<style>
+html, body { margin: 0; } [hidden] { display: none !important; } html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Layout: a study-book reader. Sticky bar, contents rail on wide screens (drawer on phones), one readable column. */
+:root {
+  --paper: #fbfcfb; --sheet: #ffffff; --ink: #18211d; --muted: #5a6761; --rule: #d9e1dc; --soft: #eef3f0;
+  --accent: #0b6b4f; --accent-soft: #dcefe7;
+  --must: #b4232c; --must-soft: #fbe4e5; --imp: #9a5b00; --imp-soft: #fbedd4; --opt: #5a6761; --opt-soft: #eceff0;
+  --code-bg: #f2f5f3; --mark: #fff2a8;
+  --f-body: "IBM Plex Sans", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-head: "IBM Plex Sans Condensed", "IBM Plex Sans", "Noto Sans Bengali", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px) + 10px); }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.62; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--sheet); }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--sheet); border-bottom: 1px solid var(--rule);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px; }
+.bar-in { max-width: 1240px; margin: 0 auto; display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
+.bar .crumb { font-family: var(--f-head); font-weight: 600; font-size: 15px; letter-spacing: .01em; flex: 1 1 200px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .crumb small { color: var(--muted); font-weight: 500; margin-right: 6px; letter-spacing: .06em; text-transform: uppercase; font-size: 11.5px; }
+.btn { font: 600 13px var(--f-body); border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 6px; padding: 6px 11px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.seg button { font: 600 12.5px var(--f-body); border: 0; background: transparent; color: var(--muted); padding: 6px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.progress { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--accent); width: 0; }
+
+.layout { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 80px; }
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 70px); align-self: start; max-height: calc(100vh - 90px); overflow: auto; font-size: 13.5px; line-height: 1.4; padding-right: 6px; }
+.toc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.toc h2 { font: 600 11.5px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; flex: 1; }
+.linkbtn { font: 600 12px var(--f-body); color: var(--accent); background: none; border: 0; padding: 4px 2px; cursor: pointer; }
+.linkbtn:hover { text-decoration: underline; }
+.gh { display: flex; align-items: flex-start; }
+.gh a { flex: 1; min-width: 0; }
+.tw, .tw-gap { flex: none; width: 24px; height: 26px; }
+.tw { border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 5px; display: grid; place-items: center; padding: 0; }
+.tw:hover { background: var(--soft); color: var(--ink); }
+.tw svg { width: 10px; height: 10px; transition: transform .15s ease; }
+.tw[aria-expanded="true"] svg { transform: rotate(90deg); }
+.layout.toc-off { grid-template-columns: minmax(0, 1fr); }
+.layout.toc-off .toc { display: none; }
+.layout.toc-off main { margin: 0 auto; }
+.totop { position: fixed; z-index: 15; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,.12); display: grid; place-items: center; font-size: 18px; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; }
+.toc a { display: flex; gap: 6px; align-items: baseline; text-decoration: none; color: var(--ink); padding: 4px 8px; border-radius: 5px; border-left: 2px solid transparent; }
+.toc a:hover { background: var(--soft); }
+.toc a.on { background: var(--accent-soft); border-left-color: var(--accent); }
+.toc .l3 a { padding-left: 32px; color: var(--muted); font-size: 12.5px; }
+.toc .l3.top a { padding-left: 8px; }
+.toc .sub { margin: 1px 0 4px; }
+.toc .l3 a.on { color: var(--ink); }
+.toc .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; transform: translateY(-1px); }
+.dot.must { background: var(--must); } .dot.imp { background: var(--imp); } .dot.opt { background: var(--opt); opacity: .6; }
+.toc li.hide { display: none; }
+
+main { min-width: 0; max-width: 78ch; }
+.hero { border-bottom: 1px solid var(--rule); padding-bottom: 20px; margin-bottom: 8px; }
+.hero .eyebrow { font: 600 12px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.hero h1 { font-family: var(--f-head); font-weight: 700; font-size: clamp(30px, 5vw, 44px); line-height: 1.08; margin: 6px 0 14px; text-wrap: balance; }
+.hero .stats { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hero .stats b { color: var(--ink); }
+.resume { margin-top: 14px; display: none; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; background: var(--soft); border-radius: 8px; padding: 10px 12px; }
+.resume.show { display: flex; }
+
+.sec[hidden] { display: none !important; }
+.prose h2, .prose h3, .prose h4 { font-family: var(--f-head); line-height: 1.2; text-wrap: balance; }
+.prose h2 { font-size: 27px; font-weight: 700; margin: 52px 0 14px; padding-top: 18px; border-top: 2px solid var(--ink); }
+.prose h3 { font-size: 21px; font-weight: 600; margin: 36px 0 10px; }
+.prose h4 { font-size: 17.5px; font-weight: 600; margin: 26px 0 8px; }
+.prose p, .prose li { max-width: 72ch; }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose li + li { margin-top: 3px; }
+.prose blockquote { margin: 18px 0; padding: 12px 16px; background: var(--soft); border-radius: 8px; color: var(--ink); }
+.prose blockquote p { margin: 6px 0; }
+.prose hr { border: 0; border-top: 1px solid var(--rule); margin: 30px 0; }
+.prose code { font-family: var(--f-mono); font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.prose pre { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+.prose pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.tbl { overflow-x: auto; margin: 16px 0; border: 1px solid var(--rule); border-radius: 8px; }
+.prose table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+.prose th { background: var(--soft); font-weight: 600; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose td { font-variant-numeric: tabular-nums; }
+
+.badge { display: inline-block; font: 600 11.5px/1.5 var(--f-body); letter-spacing: .02em; padding: 1px 8px; border-radius: 99px; vertical-align: 3px; white-space: nowrap; margin-left: 4px; }
+p > .badge:first-child, li > .badge:first-child { margin-left: 0; margin-right: 4px; vertical-align: 1px; }
+.badge.must { color: var(--must); background: var(--must-soft); }
+.badge.imp { color: var(--imp); background: var(--imp-soft); }
+.badge.opt { color: var(--opt); background: var(--opt-soft); }
+.mcq { border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; margin: 12px 0; background: var(--sheet); }
+.mcq-q { margin: 0 0 10px; }
+.mcq-opts { display: grid; gap: 6px; }
+.mcq-o { display: flex; gap: 10px; align-items: baseline; text-align: left; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+.mcq-o:hover { border-color: var(--accent); }
+.mcq-o:disabled { cursor: default; }
+.mcq-l { font: 600 12px var(--f-mono); width: 22px; height: 22px; flex: none; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 50%; }
+.mcq-o.right { border-color: var(--accent); background: var(--accent-soft); }
+.mcq-o.right .mcq-l { background: var(--accent); color: var(--sheet); border-color: var(--accent); }
+.mcq-o.wrong { border-color: var(--must); background: var(--must-soft); }
+.mcq-o.wrong .mcq-l { background: var(--must); color: var(--sheet); border-color: var(--must); }
+.mcq-e { margin: 10px 0 0; font-size: 14.5px; color: var(--muted); }
+.mcq-e b { color: var(--ink); }
+.mcq-bar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px)); z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--soft); border-radius: 8px; padding: 8px 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.filter-note { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+.homelink { font: 600 13px var(--f-body); color: var(--accent); text-decoration: none; padding: 6px 4px; white-space: nowrap; }
+.homelink:hover { text-decoration: underline; }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.pager a { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 8px; text-decoration: none; color: var(--ink); min-width: 0; }
+.pager a:hover { border-color: var(--accent); }
+.pager small { color: var(--muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.pager .next { text-align: right; grid-column: 2; }
+body.drawer-open { overflow: hidden; }
+@media (max-width: 600px) { .pager { grid-template-columns: 1fr; } .pager .next { grid-column: 1; } }
+.tocbtn { display: inline-flex; align-items: center; gap: 6px; }
+.tocbtn svg { width: 14px; height: 14px; }
+.scrim { display: none; }
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 20px 70px; }
+  .layout.toc-off .toc { display: block; }
+  .toc a { padding-block: 7px; }
+  .toc { position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: min(86vw, 340px); align-self: stretch; height: 100vh; height: 100dvh; max-height: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--sheet); border-right: 1px solid var(--rule);
+    padding: calc(env(safe-area-inset-top, 0px) + 16px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px) max(14px, env(safe-area-inset-left, 0px)); transform: translateX(-105%); transition: transform .2s ease; }
+  .toc.open { transform: none; box-shadow: 0 0 40px rgba(0,0,0,.25); }
+  .scrim.open { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.35); }
+  .prose h2 { font-size: 23px; } .prose h3 { font-size: 19px; }
+  body { font-size: 15.5px; }
+}
+@media (max-width: 600px) {
+  .bar { padding-block: 8px; }
+  .bar-in { gap: 8px; }
+  .bar .crumb { flex: 1 1 0; font-size: 14px; }
+  .seg { order: 3; width: 100%; }
+  .seg button { flex: 1; padding: 8px 4px; font-size: 12.5px; }
+  .layout { padding-block: 16px 90px; }
+  .hero h1 { font-size: 28px; }
+  .hero .stats { font-size: 12.5px; gap: 4px 12px; }
+  .prose h2 { font-size: 21px; margin-top: 40px; }
+  .prose h3 { font-size: 18px; margin-top: 28px; }
+  .prose h4 { font-size: 16px; }
+  .prose ul, .prose ol { padding-left: 1.15em; }
+  .prose blockquote { padding: 10px 12px; }
+  .prose pre { font-size: 12.5px; padding: 10px; margin-inline: -4px; }
+  .prose table { font-size: 13px; }
+  .prose th, .prose td { padding: 6px 8px; }
+  .badge { font-size: 11px; padding: 1px 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .toc, .tw svg { transition: none; } html { scroll-behavior: auto; } }
+</style>
+
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="homelink" href="../index.html" title="Back to the home page">← Home</a><button class="btn tocbtn" id="tocbtn" aria-controls="toc" aria-expanded="false" title="Show or hide the contents"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 3.5h10M2 7h10M2 10.5h10" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>Contents</button>
+    <div class="crumb"><small>GK</small>General Knowledge &amp; Current Affairs</div>
+    <div class="seg" role="group" aria-label="Show sections by priority">
+      <button id="f3" data-f="3" aria-pressed="false">★★★ only</button>
+      <button id="f2" data-f="2" aria-pressed="false">★★★ + ★★</button>
+      <button id="f1" data-f="1" aria-pressed="true">All</button>
+    </div>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+  <nav class="toc" id="toc" aria-label="Chapter contents">
+    <div class="toc-head"><h2>Contents</h2><button class="linkbtn" id="exp-all">Expand all</button><button class="linkbtn" id="col-all">Collapse all</button></div>
+    <ol><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg1" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#how-to-use-this-chapter"><span class="dot" style="background:transparent"></span><span>How to use this chapter</span></a></div><ol class="sub" id="tg1" hidden><li class="l3"><a href="#priority-badges"><span class="dot" style="background:transparent"></span><span>Priority badges</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#1-bangladesh-land-people-and-national-symbols"><span class="dot imp"></span><span>1. Bangladesh: Land, People and National Symbols</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg3" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#2-history-liberation-war-and-constitution"><span class="dot must"></span><span>2. History, Liberation War and Constitution</span></a></div><ol class="sub" id="tg3" hidden><li class="l3"><a href="#2-1-key-dates"><span class="dot" style="background:transparent"></span><span>2.1 Key dates</span></a></li><li class="l3"><a href="#2-2-constitution"><span class="dot" style="background:transparent"></span><span>2.2 Constitution</span></a></li><li class="l3"><a href="#2-3-bangladesh-in-the-world"><span class="dot" style="background:transparent"></span><span>2.3 Bangladesh in the world</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#3-economy-and-public-finance-concepts"><span class="dot must"></span><span>3. Economy and Public Finance Concepts</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg5" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#4-bangladesh-bank-and-monetary-policy"><span class="dot must"></span><span>4. Bangladesh Bank and Monetary Policy</span></a></div><ol class="sub" id="tg5" hidden><li class="l3"><a href="#4-1-basic-facts"><span class="dot" style="background:transparent"></span><span>4.1 Basic facts</span></a></li><li class="l3"><a href="#4-2-functions-of-a-central-bank"><span class="dot" style="background:transparent"></span><span>4.2 Functions of a central bank</span></a></li><li class="l3"><a href="#4-3-monetary-policy-tools"><span class="dot" style="background:transparent"></span><span>4.3 Monetary policy tools</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg6" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#5-banking-system-payments-and-laws"><span class="dot must"></span><span>5. Banking System, Payments and Laws</span></a></div><ol class="sub" id="tg6" hidden><li class="l3"><a href="#5-1-types-of-banks"><span class="dot" style="background:transparent"></span><span>5.1 Types of banks</span></a></li><li class="l3"><a href="#5-2-payment-systems"><span class="dot" style="background:transparent"></span><span>5.2 Payment systems</span></a></li><li class="l3"><a href="#5-3-laws-and-regulations"><span class="dot" style="background:transparent"></span><span>5.3 Laws and regulations</span></a></li><li class="l3"><a href="#5-4-banking-terms"><span class="dot" style="background:transparent"></span><span>5.4 Banking terms</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg7" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#6-international-organisations-and-the-world"><span class="dot must"></span><span>6. International Organisations and the World</span></a></div><ol class="sub" id="tg7" hidden><li class="l3"><a href="#6-1-headquarters"><span class="dot" style="background:transparent"></span><span>6.1 Headquarters</span></a></li><li class="l3"><a href="#6-2-world-bank-group"><span class="dot" style="background:transparent"></span><span>6.2 World Bank Group</span></a></li><li class="l3"><a href="#6-3-who-publishes-what"><span class="dot" style="background:transparent"></span><span>6.3 Who publishes what</span></a></li><li class="l3"><a href="#6-4-currencies-of-neighbours-and-partners"><span class="dot" style="background:transparent"></span><span>6.4 Currencies of neighbours and partners</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg8" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#7-current-affairs-checked-29-november-2026"><span class="dot must"></span><span>7. Current Affairs — checked 29 November 2026</span></a></div><ol class="sub" id="tg8" hidden><li class="l3"><a href="#7-1-people-in-office"><span class="dot" style="background:transparent"></span><span>7.1 People in office</span></a></li><li class="l3"><a href="#7-2-monetary-policy-and-the-economy"><span class="dot" style="background:transparent"></span><span>7.2 Monetary policy and the economy</span></a></li><li class="l3"><a href="#7-3-budget-fy2026-27-the-bnp-governments-first-budget"><span class="dot" style="background:transparent"></span><span>7.3 Budget FY2026-27 (the BNP government&#39;s first budget)</span></a></li><li class="l3"><a href="#7-4-other-dated-items"><span class="dot" style="background:transparent"></span><span>7.4 Other dated items</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#8-quick-revision-one-liners"><span class="dot must"></span><span>8. Quick Revision One-Liners</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#9-study-plan"><span class="dot imp"></span><span>9. Study Plan</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#sources-and-further-reading"><span class="dot" style="background:transparent"></span><span>Sources and Further Reading</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg12" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#mcq-practice"><span class="dot" style="background:transparent"></span><span>MCQ practice (30)</span></a></div><ol class="sub" id="tg12" hidden><li class="l3"><a href="#mcq-bangladesh"><span class="dot" style="background:transparent"></span><span>Bangladesh</span></a></li><li class="l3"><a href="#mcq-history-constitution"><span class="dot" style="background:transparent"></span><span>History &amp; constitution</span></a></li><li class="l3"><a href="#mcq-economy-budget"><span class="dot" style="background:transparent"></span><span>Economy &amp; budget</span></a></li><li class="l3"><a href="#mcq-banking-bangladesh-bank"><span class="dot" style="background:transparent"></span><span>Banking &amp; Bangladesh Bank</span></a></li><li class="l3"><a href="#mcq-international"><span class="dot" style="background:transparent"></span><span>International</span></a></li><li class="l3"><a href="#mcq-current-affairs-2026"><span class="dot" style="background:transparent"></span><span>Current affairs 2026</span></a></li></ol></li></ol>
+  </nav>
+  <main class="prose" id="main">
+    <div class="hero">
+      <div class="eyebrow">Bangladesh Bank AD (ICT) · Study book</div>
+      <h1>General Knowledge: Bangladesh, Economy, Banking and the World</h1>
+      <div class="stats"><span><b>30</b> sections</span><span><b>7</b> ★★★ Must-know</span><span><b>2</b> ★★ Important</span><span><b>0</b> ★ Optional</span><span>about <b>20</b> min to read</span></div>
+      <div class="resume" id="resume"><span id="resume-text"></span><button class="btn" id="resume-go">Continue</button></div>
+      <p class="filter-note" id="filter-note" hidden></p>
+    </div>
+    <section class="sec" data-id="intro" data-rank="0"><blockquote>
+<p><strong>Bangladesh Bank AD (ICT) — Study Book · General knowledge</strong></p>
+<p>GK in the Bangladesh Bank preliminary is weighted towards <strong>banking and the economy</strong>. In past BB papers the most frequent GK tags were Bangladesh Bank itself, other banks and the banking system, international organisations (NATO, SAARC, World Bank), foreign trade and investment, Bangladesh&#39;s area and borders, and tax and revenue.</p>
+<p>This chapter has two kinds of content:</p>
+<ul>
+<li><p><strong>Stable facts</strong> (§1–§6): history, constitution, geography, economic and banking concepts, international organisations. These do not change before the exam.</p>
+</li>
+<li><p><strong>Current affairs</strong> (§7): office-holders, rates and figures that change. Every item is dated and was checked against at least two news sources on <strong>29 November 2026</strong>. Recheck anything marked ⟳ in the week before the exam.</p>
+</li>
+</ul>
+<p>Every section carries a <strong>priority badge</strong>.</p>
+</blockquote>
+<hr>
+</section>
+<section class="sec" data-id="how-to-use-this-chapter" data-rank="0"><h2 id="how-to-use-this-chapter" data-label="How to use this chapter">How to use this chapter</h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Question type</th>
+<th>How often</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bangladesh Bank: history, functions, tools, governors</td>
+<td>Every paper</td>
+<td>§4</td>
+</tr>
+<tr>
+<td>Banking terms, payment systems, laws</td>
+<td>Every paper</td>
+<td>§4, §5</td>
+</tr>
+<tr>
+<td>Current office-holders, policy rate, budget figures</td>
+<td>Every paper</td>
+<td>§7</td>
+</tr>
+<tr>
+<td>International organisations and headquarters</td>
+<td>Almost every paper</td>
+<td>§6</td>
+</tr>
+<tr>
+<td>Economy and budget concepts</td>
+<td>Often</td>
+<td>§3</td>
+</tr>
+<tr>
+<td>Liberation War, constitution, national facts</td>
+<td>Often</td>
+<td>§1, §2</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="priority-badges" data-rank="0"><h3 id="priority-badges" data-label="Priority badges">Priority badges</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Badge</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong><span class="badge must">★★★ Must-know</span></strong></td>
+<td>Comes up in nearly every paper. Learn it thoroughly.</td>
+</tr>
+<tr>
+<td><strong><span class="badge imp">★★ Important</span></strong></td>
+<td>Asked regularly.</td>
+</tr>
+<tr>
+<td><strong><span class="badge opt">★ Optional</span></strong></td>
+<td>Asked rarely.</td>
+</tr>
+</tbody></table></div>
+<p><strong>GK technique:</strong> GK cannot be reasoned out. With −0.25 per wrong answer, answer only when you can rule out at least two options. Spend your GK time on §4 and §7 first: they give the most marks per hour.</p>
+<hr>
+</section>
+<section class="sec" data-id="1-bangladesh-land-people-and-national-symbols" data-rank="2"><h2 id="1-bangladesh-land-people-and-national-symbols" data-label="1. Bangladesh: Land, People and National Symbols">1. Bangladesh: Land, People and National Symbols <span class="badge imp">★★ Important</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Fact</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Area</td>
+<td>1,47,570 km² (official figure)</td>
+</tr>
+<tr>
+<td>Population (Census 2022, adjusted)</td>
+<td>about 169.8 million</td>
+</tr>
+<tr>
+<td>Administrative divisions</td>
+<td>8 divisions, 64 districts</td>
+</tr>
+<tr>
+<td>Neighbours</td>
+<td>India (west, north, east) and Myanmar (south-east); Bay of Bengal to the south</td>
+</tr>
+<tr>
+<td>Land border with India / Myanmar</td>
+<td>about 4,156 km / about 271 km</td>
+</tr>
+<tr>
+<td>Districts bordering Myanmar</td>
+<td>Rangamati, Bandarban, Cox&#39;s Bazar</td>
+</tr>
+<tr>
+<td>Largest / smallest district by area</td>
+<td>Rangamati / Narayanganj</td>
+</tr>
+<tr>
+<td>Highest peak (official)</td>
+<td>Tajingdong (Bijoy), Bandarban</td>
+</tr>
+<tr>
+<td>Longest sea beach</td>
+<td>Cox&#39;s Bazar (about 120 km)</td>
+</tr>
+<tr>
+<td>Only coral island</td>
+<td>St. Martin&#39;s Island</td>
+</tr>
+<tr>
+<td>UNESCO World Heritage Sites</td>
+<td>Sundarbans (1997), Mosque City of Bagerhat (1985), Ruins of the Buddhist Vihara at Paharpur (1985)</td>
+</tr>
+<tr>
+<td>Largest mangrove forest</td>
+<td>Sundarbans (shared with India)</td>
+</tr>
+<tr>
+<td>Main ports</td>
+<td>Chattogram (largest), Mongla, Payra</td>
+</tr>
+</tbody></table></div>
+<p><strong>National symbols:</strong> anthem <em>Amar Sonar Bangla</em> (Rabindranath Tagore; first 10 lines used); national poet <strong>Kazi Nazrul Islam</strong>; flower <strong>water lily (shapla)</strong>; fruit <strong>jackfruit</strong>; animal <strong>Royal Bengal tiger</strong>; bird <strong>magpie robin (doyel)</strong>; tree <strong>mango tree</strong>; fish <strong>hilsa (ilish)</strong>; the flag&#39;s red disc is slightly off-centre towards the hoist; the flag ratio is <strong>10 : 6</strong>.</p>
+<hr>
+</section>
+<section class="sec" data-id="2-history-liberation-war-and-constitution" data-rank="3"><h2 id="2-history-liberation-war-and-constitution" data-label="2. History, Liberation War and Constitution">2. History, Liberation War and Constitution <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="2-1-key-dates" data-rank="3"><h3 id="2-1-key-dates" data-label="2.1 Key dates">2.1 Key dates</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Event</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>21 February 1952</td>
+<td>Language Movement martyrs; UNESCO declared it <strong>International Mother Language Day</strong> on 17 November 1999 (first observed 2000)</td>
+</tr>
+<tr>
+<td>1954</td>
+<td>United Front (Jukto Front) wins the East Bengal election</td>
+</tr>
+<tr>
+<td>1966</td>
+<td>Six-Point Programme</td>
+</tr>
+<tr>
+<td>1969</td>
+<td>Mass uprising (Gono Obbhuthan)</td>
+</tr>
+<tr>
+<td>7 March 1971</td>
+<td>Historic speech at the Racecourse (Suhrawardy Udyan); UNESCO added it to the Memory of the World Register in 2017</td>
+</tr>
+<tr>
+<td>25 March 1971 (night)</td>
+<td>Operation Searchlight; observed as <strong>Genocide Day</strong></td>
+</tr>
+<tr>
+<td>26 March 1971</td>
+<td><strong>Independence Day</strong></td>
+</tr>
+<tr>
+<td>10 April 1971</td>
+<td>Mujibnagar Government formed; oath taken on <strong>17 April 1971</strong> at Baidyanathtala, Meherpur</td>
+</tr>
+<tr>
+<td>14 December 1971</td>
+<td>Martyred Intellectuals Day</td>
+</tr>
+<tr>
+<td>16 December 1971</td>
+<td><strong>Victory Day</strong>; Pakistani forces surrender at the Racecourse</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>The Liberation War was organised into <strong>11 sectors</strong>.</li>
+<li>The highest gallantry award is <strong>Bir Sreshtho</strong>, given to <strong>7</strong> freedom fighters. The four gallantry awards in order: Bir Sreshtho, Bir Uttom, Bir Bikram, Bir Protik.</li>
+<li><strong>The July 2024 mass uprising</strong> led to the fall of the Awami League government on <strong>5 August 2024</strong> and an interim government under <strong>Professor Muhammad Yunus</strong> (Chief Adviser), which held office until the elected government took over in February 2026.</li>
+</ul>
+</section>
+<section class="sec" data-id="2-2-constitution" data-rank="3"><h3 id="2-2-constitution" data-label="2.2 Constitution">2.2 Constitution</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Fact</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Adopted by the Constituent Assembly</td>
+<td>4 November 1972</td>
+</tr>
+<tr>
+<td>Came into effect</td>
+<td><strong>16 December 1972</strong></td>
+</tr>
+<tr>
+<td>Articles / parts / schedules (original)</td>
+<td>153 articles, 11 parts, 4 schedules (original text)</td>
+</tr>
+<tr>
+<td>Fundamental principles of state policy</td>
+<td>Part II</td>
+</tr>
+<tr>
+<td>Fundamental rights</td>
+<td>Part III (Articles 26–47A)</td>
+</tr>
+<tr>
+<td>Supreme Court</td>
+<td>Part VI: Appellate Division and High Court Division</td>
+</tr>
+<tr>
+<td>Comptroller and Auditor General</td>
+<td>Articles 127–132</td>
+</tr>
+<tr>
+<td>Election Commission</td>
+<td>Article 118</td>
+</tr>
+<tr>
+<td>Public Service Commission</td>
+<td>Article 137</td>
+</tr>
+</tbody></table></div>
+<p>Constitutional reform was a major issue after 2024. If a question asks about the <strong>number of amendments</strong> or the <strong>current text</strong>, check the latest news: the answer may have changed in 2026.</p>
+</section>
+<section class="sec" data-id="2-3-bangladesh-in-the-world" data-rank="3"><h3 id="2-3-bangladesh-in-the-world" data-label="2.3 Bangladesh in the world">2.3 Bangladesh in the world</h3><ul>
+<li>Joined the <strong>United Nations on 17 September 1974</strong> as its 136th member.</li>
+<li>Joined the Commonwealth (1972) and the OIC (1974).</li>
+<li><strong>SAARC</strong> was founded in <strong>Dhaka on 8 December 1985</strong>; its secretariat is in Kathmandu.</li>
+<li><strong>BIMSTEC</strong>&#39;s permanent secretariat is in <strong>Dhaka</strong>.</li>
+<li>Bangladesh is one of the largest contributors of troops to <strong>UN peacekeeping</strong>.</li>
+<li>LDC graduation: originally due in 2026, <strong>rescheduled to 24 November 2029</strong> (see §7).</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="3-economy-and-public-finance-concepts" data-rank="3"><h2 id="3-economy-and-public-finance-concepts" data-label="3. Economy and Public Finance Concepts">3. Economy and Public Finance Concepts <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>GDP</strong></td>
+<td>Market value of all final goods and services produced <strong>inside</strong> a country in a period</td>
+</tr>
+<tr>
+<td><strong>GNI (GNP)</strong></td>
+<td>GDP + net income from abroad (remittances of factor income, etc.); Bangladesh&#39;s <strong>per capita income</strong> figure is per capita GNI</td>
+</tr>
+<tr>
+<td><strong>Fiscal year</strong></td>
+<td>1 July – 30 June in Bangladesh</td>
+</tr>
+<tr>
+<td><strong>Fiscal policy</strong></td>
+<td>Government taxing and spending (Ministry of Finance)</td>
+</tr>
+<tr>
+<td><strong>Monetary policy</strong></td>
+<td>Money supply and interest rates (central bank)</td>
+</tr>
+<tr>
+<td><strong>Budget deficit</strong></td>
+<td>Spending &gt; revenue; financed by borrowing (domestic banks, savings certificates, foreign loans)</td>
+</tr>
+<tr>
+<td><strong>ADP</strong></td>
+<td>Annual Development Programme: the development part of the budget, prepared by the Planning Commission</td>
+</tr>
+<tr>
+<td><strong>Direct tax</strong></td>
+<td>Paid by the person taxed: income tax, corporate tax, wealth surcharge</td>
+</tr>
+<tr>
+<td><strong>Indirect tax</strong></td>
+<td>Passed on to buyers: VAT (standard rate 15%), customs duty, supplementary duty</td>
+</tr>
+<tr>
+<td><strong>NBR</strong></td>
+<td>National Board of Revenue: collects tax and customs revenue</td>
+</tr>
+<tr>
+<td><strong>Inflation</strong></td>
+<td>General rise in prices; measured by the <strong>Consumer Price Index (CPI)</strong> published by <strong>BBS</strong></td>
+</tr>
+<tr>
+<td><strong>Stagflation</strong></td>
+<td>High inflation + stagnant growth + high unemployment</td>
+</tr>
+<tr>
+<td><strong>Deflation / disinflation</strong></td>
+<td>Falling prices / inflation slowing down</td>
+</tr>
+<tr>
+<td><strong>Balance of payments</strong></td>
+<td>Current account (trade, services, primary and secondary income incl. <strong>remittances</strong>) + capital and financial accounts</td>
+</tr>
+<tr>
+<td><strong>Trade deficit</strong></td>
+<td>Imports &gt; exports</td>
+</tr>
+<tr>
+<td><strong>Remittance</strong></td>
+<td>Money sent home by workers abroad; recorded in the current account</td>
+</tr>
+<tr>
+<td><strong>Devaluation</strong></td>
+<td>Lowering the value of the currency against others</td>
+</tr>
+<tr>
+<td><strong>Crawling peg</strong></td>
+<td>Exchange rate allowed to move within a band around a mid-rate; Bangladesh Bank introduced it in May 2024</td>
+</tr>
+<tr>
+<td><strong>Black money / undisclosed income</strong></td>
+<td>Income on which tax has not been paid</td>
+</tr>
+</tbody></table></div>
+<p><strong>Main exports:</strong> ready-made garments (RMG, about 80%+ of export earnings), leather and leather goods, jute goods, frozen fish, pharmaceuticals.
+<strong>Main sources of foreign exchange:</strong> RMG exports and remittances.
+<strong>Statistics bodies:</strong> BBS (Bangladesh Bureau of Statistics) publishes GDP, inflation, census; Export Promotion Bureau (EPB) publishes export data; Bangladesh Bank publishes remittance, reserve and monetary data.</p>
+<hr>
+</section>
+<section class="sec" data-id="4-bangladesh-bank-and-monetary-policy" data-rank="3"><h2 id="4-bangladesh-bank-and-monetary-policy" data-label="4. Bangladesh Bank and Monetary Policy">4. Bangladesh Bank and Monetary Policy <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="4-1-basic-facts" data-rank="3"><h3 id="4-1-basic-facts" data-label="4.1 Basic facts">4.1 Basic facts</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Fact</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Established</td>
+<td>Under the <strong>Bangladesh Bank Order, 1972</strong> (President&#39;s Order No. 127), effective from <strong>16 December 1971</strong></td>
+</tr>
+<tr>
+<td>Head office</td>
+<td><strong>Motijheel, Dhaka</strong></td>
+</tr>
+<tr>
+<td>First governor</td>
+<td><strong>A. N. M. Hamidullah</strong></td>
+</tr>
+<tr>
+<td>Current governor</td>
+<td><strong>Md Mostaqur Rahman</strong>, the <strong>14th governor</strong> (took office 26 February 2026) ⟳</td>
+</tr>
+<tr>
+<td>Branch offices</td>
+<td>10 (Motijheel, Sadarghat, Chattogram, Khulna, Rajshahi, Bogura, Sylhet, Barishal, Rangpur, Mymensingh)</td>
+</tr>
+<tr>
+<td>Agent where BB has no office</td>
+<td><strong>Sonali Bank</strong></td>
+</tr>
+<tr>
+<td>Notes BB does <strong>not</strong> issue</td>
+<td>Tk 1, 2 and 5 notes/coins are government currency (issued by the Ministry of Finance); BB issues Tk 10 and above</td>
+</tr>
+<tr>
+<td>Who signs notes</td>
+<td>The Governor signs BB notes; the Finance Secretary signs government notes</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="4-2-functions-of-a-central-bank" data-rank="3"><h3 id="4-2-functions-of-a-central-bank" data-label="4.2 Functions of a central bank">4.2 Functions of a central bank</h3><ul>
+<li>Issues currency notes; banker to the government; banker&#39;s bank and <strong>lender of last resort</strong>.</li>
+<li>Formulates and implements <strong>monetary policy</strong>; manages <strong>foreign exchange reserves</strong> and the exchange rate.</li>
+<li>Regulates and supervises banks and financial institutions; runs payment systems.</li>
+<li>Hosts the <strong>Bangladesh Financial Intelligence Unit (BFIU)</strong> for anti-money-laundering, and the <strong>Credit Information Bureau (CIB)</strong>.</li>
+<li>Monetary policy now comes out <strong>quarterly</strong> (from October 2026; previously half-yearly) ⟳.</li>
+</ul>
+</section>
+<section class="sec" data-id="4-3-monetary-policy-tools" data-rank="3"><h3 id="4-3-monetary-policy-tools" data-label="4.3 Monetary policy tools">4.3 Monetary policy tools</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Type</th>
+<th>How it works</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Policy rate (repo rate)</strong></td>
+<td>Quantitative</td>
+<td>Rate at which BB lends to banks overnight against securities. Higher rate → tighter money → lower inflation</td>
+</tr>
+<tr>
+<td><strong>Standing Lending Facility (SLF)</strong></td>
+<td>Corridor ceiling</td>
+<td>Rate for banks borrowing from BB; upper edge of the interest-rate corridor</td>
+</tr>
+<tr>
+<td><strong>Standing Deposit Facility (SDF)</strong></td>
+<td>Corridor floor</td>
+<td>Rate BB pays banks on surplus funds; lower edge of the corridor</td>
+</tr>
+<tr>
+<td><strong>Cash Reserve Ratio (CRR)</strong></td>
+<td>Quantitative</td>
+<td>Share of deposits banks must keep as balances with BB (4% on bi-weekly average for conventional banks, as last set) ⟳</td>
+</tr>
+<tr>
+<td><strong>Statutory Liquidity Ratio (SLR)</strong></td>
+<td>Quantitative</td>
+<td>Share of deposits kept in cash, gold or approved securities (13% for conventional banks) ⟳</td>
+</tr>
+<tr>
+<td><strong>Open market operations (OMO)</strong></td>
+<td>Quantitative</td>
+<td>Buying/selling government securities; selling absorbs money</td>
+</tr>
+<tr>
+<td><strong>Bank rate</strong></td>
+<td>Quantitative</td>
+<td>Rate at which BB rediscounts bills for banks</td>
+</tr>
+<tr>
+<td><strong>Moral suasion, selective credit control</strong></td>
+<td>Qualitative</td>
+<td>Persuasion and directed lending rules</td>
+</tr>
+</tbody></table></div>
+<p><strong>Direction of effects:</strong> to <strong>fight inflation</strong>, the central bank <strong>raises</strong> the policy rate, <strong>raises</strong> CRR/SLR, or <strong>sells</strong> securities (contractionary). To support growth it does the opposite.</p>
+<hr>
+</section>
+<section class="sec" data-id="5-banking-system-payments-and-laws" data-rank="3"><h2 id="5-banking-system-payments-and-laws" data-label="5. Banking System, Payments and Laws">5. Banking System, Payments and Laws <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="5-1-types-of-banks" data-rank="3"><h3 id="5-1-types-of-banks" data-label="5.1 Types of banks">5.1 Types of banks</h3><ul>
+<li><strong>Scheduled banks</strong> (listed under the Bangladesh Bank Order) and non-scheduled banks.</li>
+<li><strong>State-owned commercial banks:</strong> Sonali (largest), Janata, Agrani, Rupali, plus BASIC and BDBL.</li>
+<li><strong>Specialised (state) banks:</strong> Bangladesh Krishi Bank (BKB), Rajshahi Krishi Unnayan Bank (RAKUB), Probashi Kallyan Bank.</li>
+<li><strong>Islamic banks</strong>, private commercial banks, foreign banks (e.g. Standard Chartered, HSBC).</li>
+<li><strong>Grameen Bank</strong> was set up under its own ordinance (1983); <strong>Muhammad Yunus and Grameen Bank</strong> won the <strong>Nobel Peace Prize in 2006</strong>.</li>
+</ul>
+</section>
+<section class="sec" data-id="5-2-payment-systems" data-rank="3"><h3 id="5-2-payment-systems" data-label="5.2 Payment systems">5.2 Payment systems</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>System</th>
+<th>What it does</th>
+<th>Launched</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>BACH</strong> (Bangladesh Automated Clearing House)</td>
+<td>Umbrella for BACPS + BEFTN</td>
+<td>2010–2011</td>
+</tr>
+<tr>
+<td><strong>BACPS</strong></td>
+<td>Automated cheque clearing</td>
+<td>2010</td>
+</tr>
+<tr>
+<td><strong>BEFTN</strong></td>
+<td>Electronic fund transfer (salaries, bulk payments; not real time)</td>
+<td>2011</td>
+</tr>
+<tr>
+<td><strong>NPSB</strong> (National Payment Switch Bangladesh)</td>
+<td>Interbank card, ATM, POS and internet transfers</td>
+<td>2012</td>
+</tr>
+<tr>
+<td><strong>BD-RTGS</strong></td>
+<td>Real-time gross settlement of high-value payments</td>
+<td>2015</td>
+</tr>
+<tr>
+<td><strong>Binimoy</strong></td>
+<td>Interoperable digital transaction platform (banks + MFS)</td>
+<td>2022</td>
+</tr>
+<tr>
+<td><strong>MFS</strong></td>
+<td>Mobile financial services (bKash, Nagad, Rocket…) regulated by BB</td>
+<td>2011 onward</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="5-3-laws-and-regulations" data-rank="3"><h3 id="5-3-laws-and-regulations" data-label="5.3 Laws and regulations">5.3 Laws and regulations</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Law</th>
+<th>Year</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bangladesh Bank Order</td>
+<td>1972</td>
+</tr>
+<tr>
+<td>Bank Company Act</td>
+<td>1991 (amended several times)</td>
+</tr>
+<tr>
+<td>Financial Institutions Act (replaced the 1993 Act)</td>
+<td>2023</td>
+</tr>
+<tr>
+<td>Money Laundering Prevention Act</td>
+<td>2012</td>
+</tr>
+<tr>
+<td>Anti-Terrorism Act</td>
+<td>2009</td>
+</tr>
+<tr>
+<td>Bangladesh Payment and Settlement Systems Act</td>
+<td>2024</td>
+</tr>
+<tr>
+<td>Bank Resolution Ordinance (powers to restructure or merge weak banks)</td>
+<td>2025</td>
+</tr>
+<tr>
+<td>Foreign Exchange Regulation Act</td>
+<td>1947</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="5-4-banking-terms" data-rank="3"><h3 id="5-4-banking-terms" data-label="5.4 Banking terms">5.4 Banking terms</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>CRAR (capital adequacy ratio)</strong></td>
+<td>Capital ÷ risk-weighted assets. Under Basel III in Bangladesh: minimum 10% + 2.5% conservation buffer = <strong>12.5%</strong></td>
+</tr>
+<tr>
+<td><strong>Basel Accords</strong></td>
+<td>Basel I (1988), Basel II (2004, three pillars), Basel III (2010, adds LCR and NSFR); set by the <strong>Basel Committee</strong> at the <strong>BIS</strong></td>
+</tr>
+<tr>
+<td><strong>CAMELS rating</strong></td>
+<td>Capital, Asset quality, Management, Earnings, Liquidity, Sensitivity to market risk</td>
+</tr>
+<tr>
+<td><strong>NPL / classified loan</strong></td>
+<td>Loan whose repayment is overdue beyond set limits</td>
+</tr>
+<tr>
+<td><strong>Provisioning</strong></td>
+<td>Money set aside against expected loan losses</td>
+</tr>
+<tr>
+<td><strong>Call money</strong></td>
+<td>Overnight interbank lending</td>
+</tr>
+<tr>
+<td><strong>Letter of credit (L/C)</strong></td>
+<td>Bank&#39;s promise to pay an exporter on behalf of an importer</td>
+</tr>
+<tr>
+<td><strong>SWIFT</strong></td>
+<td>Network for cross-border payment messages (HQ: La Hulpe, Belgium)</td>
+</tr>
+<tr>
+<td><strong>KYC</strong></td>
+<td>Know Your Customer: verifying identity</td>
+</tr>
+<tr>
+<td><strong>Agent banking</strong></td>
+<td>Limited banking services through contracted agents (introduced 2013)</td>
+</tr>
+<tr>
+<td><strong>Sukuk</strong></td>
+<td>Islamic bond, asset-backed</td>
+</tr>
+<tr>
+<td><strong>Treasury bill / bond</strong></td>
+<td>Short-term (91, 182, 364 days) / long-term (2–20 years) government securities</td>
+</tr>
+<tr>
+<td><strong>Mudaraba / Musharaka / Murabaha / Ijara</strong></td>
+<td>Profit-sharing / joint partnership / cost-plus sale / leasing</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="6-international-organisations-and-the-world" data-rank="3"><h2 id="6-international-organisations-and-the-world" data-label="6. International Organisations and the World">6. International Organisations and the World <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="6-1-headquarters" data-rank="3"><h3 id="6-1-headquarters" data-label="6.1 Headquarters">6.1 Headquarters</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Organisation</th>
+<th>Headquarters</th>
+<th>Founded</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>United Nations</strong></td>
+<td>New York</td>
+<td>1945 (193 members)</td>
+</tr>
+<tr>
+<td>UNESCO</td>
+<td>Paris</td>
+<td>1945</td>
+</tr>
+<tr>
+<td>WHO</td>
+<td>Geneva</td>
+<td>1948</td>
+</tr>
+<tr>
+<td>ILO</td>
+<td>Geneva</td>
+<td>1919</td>
+</tr>
+<tr>
+<td>FAO</td>
+<td>Rome</td>
+<td>1945</td>
+</tr>
+<tr>
+<td>UNICEF / UNDP</td>
+<td>New York</td>
+<td>1946 / 1965</td>
+</tr>
+<tr>
+<td>UNHCR</td>
+<td>Geneva</td>
+<td>1950</td>
+</tr>
+<tr>
+<td>IAEA</td>
+<td>Vienna</td>
+<td>1957</td>
+</tr>
+<tr>
+<td>ICJ (International Court of Justice)</td>
+<td>The Hague</td>
+<td>1945</td>
+</tr>
+<tr>
+<td><strong>IMF</strong></td>
+<td>Washington, D.C.</td>
+<td>1944 (Bretton Woods)</td>
+</tr>
+<tr>
+<td><strong>World Bank</strong></td>
+<td>Washington, D.C.</td>
+<td>1944</td>
+</tr>
+<tr>
+<td><strong>WTO</strong></td>
+<td>Geneva</td>
+<td>1995 (replaced GATT)</td>
+</tr>
+<tr>
+<td><strong>ADB</strong></td>
+<td>Manila</td>
+<td>1966</td>
+</tr>
+<tr>
+<td>AIIB</td>
+<td>Beijing</td>
+<td>2016</td>
+</tr>
+<tr>
+<td>New Development Bank (BRICS)</td>
+<td>Shanghai</td>
+<td>2015</td>
+</tr>
+<tr>
+<td><strong>IsDB</strong></td>
+<td>Jeddah</td>
+<td>1975</td>
+</tr>
+<tr>
+<td><strong>BIS</strong></td>
+<td>Basel</td>
+<td>1930</td>
+</tr>
+<tr>
+<td>OPEC</td>
+<td>Vienna</td>
+<td>1960</td>
+</tr>
+<tr>
+<td>OIC</td>
+<td>Jeddah</td>
+<td>1969</td>
+</tr>
+<tr>
+<td><strong>SAARC</strong></td>
+<td>Kathmandu</td>
+<td>1985 (founded in Dhaka)</td>
+</tr>
+<tr>
+<td>ASEAN</td>
+<td>Jakarta</td>
+<td>1967</td>
+</tr>
+<tr>
+<td><strong>BIMSTEC</strong></td>
+<td>Dhaka</td>
+<td>1997</td>
+</tr>
+<tr>
+<td>D-8</td>
+<td>Istanbul</td>
+<td>1997</td>
+</tr>
+<tr>
+<td>Commonwealth</td>
+<td>London</td>
+<td>1949 (modern form)</td>
+</tr>
+<tr>
+<td>NATO (military alliance)</td>
+<td>Brussels</td>
+<td>1949</td>
+</tr>
+<tr>
+<td>European Union</td>
+<td>Brussels</td>
+<td>1993 (Maastricht)</td>
+</tr>
+<tr>
+<td>Interpol</td>
+<td>Lyon</td>
+<td>1923</td>
+</tr>
+<tr>
+<td>Amnesty International</td>
+<td>London</td>
+<td>1961</td>
+</tr>
+<tr>
+<td>Transparency International</td>
+<td>Berlin</td>
+<td>1993</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="6-2-world-bank-group" data-rank="3"><h3 id="6-2-world-bank-group" data-label="6.2 World Bank Group">6.2 World Bank Group</h3><p>IBRD, <strong>IDA</strong> (concessional loans to poorer countries — Bangladesh is one of IDA&#39;s largest borrowers), <strong>IFC</strong> (private sector), <strong>MIGA</strong> (investment guarantees), <strong>ICSID</strong> (investment disputes).</p>
+</section>
+<section class="sec" data-id="6-3-who-publishes-what" data-rank="3"><h3 id="6-3-who-publishes-what" data-label="6.3 Who publishes what">6.3 Who publishes what</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Report / index</th>
+<th>Publisher</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>World Economic Outlook, Global Financial Stability Report</td>
+<td>IMF</td>
+</tr>
+<tr>
+<td>World Development Report, Global Economic Prospects</td>
+<td>World Bank</td>
+</tr>
+<tr>
+<td>Human Development Report / HDI</td>
+<td>UNDP</td>
+</tr>
+<tr>
+<td>World Investment Report</td>
+<td>UNCTAD</td>
+</tr>
+<tr>
+<td>Global Gender Gap Report</td>
+<td>World Economic Forum</td>
+</tr>
+<tr>
+<td>Corruption Perceptions Index</td>
+<td>Transparency International</td>
+</tr>
+<tr>
+<td>World Happiness Report</td>
+<td>Wellbeing Research Centre (Oxford) with Gallup and UN SDSN</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="6-4-currencies-of-neighbours-and-partners" data-rank="3"><h3 id="6-4-currencies-of-neighbours-and-partners" data-label="6.4 Currencies of neighbours and partners">6.4 Currencies of neighbours and partners</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Country</th>
+<th>Currency</th>
+<th>Country</th>
+<th>Currency</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>India, Pakistan, Nepal, Sri Lanka</td>
+<td>rupee</td>
+<td>Bhutan</td>
+<td>ngultrum</td>
+</tr>
+<tr>
+<td>Maldives</td>
+<td>rufiyaa</td>
+<td>Myanmar</td>
+<td>kyat</td>
+</tr>
+<tr>
+<td>China</td>
+<td>yuan (renminbi)</td>
+<td>Japan</td>
+<td>yen</td>
+</tr>
+<tr>
+<td>Saudi Arabia</td>
+<td>riyal</td>
+<td>UAE</td>
+<td>dirham</td>
+</tr>
+<tr>
+<td>Malaysia</td>
+<td>ringgit</td>
+<td>Thailand</td>
+<td>baht</td>
+</tr>
+<tr>
+<td>South Korea</td>
+<td>won</td>
+<td>Afghanistan</td>
+<td>afghani</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="7-current-affairs-checked-29-november-2026" data-rank="3"><h2 id="7-current-affairs-checked-29-november-2026" data-label="7. Current Affairs — checked 29 November 2026">7. Current Affairs — checked 29 November 2026 <span class="badge must">★★★ Must-know</span></h2><p>⟳ = can change before the exam; recheck in the last week.</p>
+</section>
+<section class="sec" data-id="7-1-people-in-office" data-rank="3"><h3 id="7-1-people-in-office" data-label="7.1 People in office">7.1 People in office</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Office</th>
+<th>Holder</th>
+<th>Since</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>President</td>
+<td><strong>Mirza Fakhrul Islam Alamgir</strong> (23rd president) ⟳</td>
+<td>21 August 2026</td>
+</tr>
+<tr>
+<td>Prime Minister</td>
+<td><strong>Tarique Rahman</strong> (BNP) ⟳</td>
+<td>17 February 2026</td>
+</tr>
+<tr>
+<td>Speaker, 13th Jatiya Sangsad</td>
+<td><strong>Hafiz Uddin Ahmed, Bir Bikram</strong> ⟳</td>
+<td>12 March 2026</td>
+</tr>
+<tr>
+<td>Chief Justice</td>
+<td><strong>Zubayer Rahman Chowdhury</strong> (26th) ⟳</td>
+<td>28 December 2025</td>
+</tr>
+<tr>
+<td>Finance Minister</td>
+<td><strong>Amir Khasru Mahmud Chowdhury</strong> ⟳</td>
+<td>February 2026</td>
+</tr>
+<tr>
+<td>Foreign Minister</td>
+<td><strong>Khalilur Rahman</strong> ⟳</td>
+<td>17 February 2026</td>
+</tr>
+<tr>
+<td>Bangladesh Bank Governor</td>
+<td><strong>Md Mostaqur Rahman</strong> (14th) ⟳</td>
+<td>26 February 2026</td>
+</tr>
+<tr>
+<td>President of the 81st UN General Assembly</td>
+<td><strong>Khalilur Rahman</strong> (Bangladesh) — elected 2 June 2026 by 99 votes to 91; Bangladesh&#39;s second UNGA president after Humayun Rasheed Choudhury (41st session, 1986)</td>
+<td>session opened 8 September 2026</td>
+</tr>
+<tr>
+<td>UN Secretary-General</td>
+<td><strong>António Guterres</strong> until 31 December 2026; successor not yet chosen as of 29 November ⟳</td>
+<td>—</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>The <strong>13th parliamentary election</strong> was held on <strong>12 February 2026</strong>; BNP won a large majority.</li>
+<li>Mohammed Shahabuddin (22nd president) stepped down on 24 July 2026.</li>
+</ul>
+</section>
+<section class="sec" data-id="7-2-monetary-policy-and-the-economy" data-rank="3"><h3 id="7-2-monetary-policy-and-the-economy" data-label="7.2 Monetary policy and the economy">7.2 Monetary policy and the economy</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Figure</th>
+<th>Date / source</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Policy (repo) rate</td>
+<td><strong>9.50%</strong> (cut from 10% — the first cut in about two years) ⟳</td>
+<td>effective August 2026; kept at 9.50% in the first quarterly MPS (Oct–Dec 2026)</td>
+</tr>
+<tr>
+<td>SDF / SLF (corridor)</td>
+<td><strong>7.50% / 11.00%</strong> ⟳</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Monetary policy frequency</td>
+<td><strong>Quarterly</strong> from October 2026 (an IMF programme condition)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Inflation (point-to-point)</td>
+<td><strong>8.27%</strong> in October 2026 (food 6.40%) ⟳</td>
+<td>BBS, November 2026</td>
+</tr>
+<tr>
+<td>Forex reserves</td>
+<td>about <strong>$30 billion</strong> (BPM6), about <strong>$35 billion</strong> gross ⟳</td>
+<td>Bangladesh Bank, 6 November 2026</td>
+</tr>
+<tr>
+<td>GDP growth FY2025-26</td>
+<td><strong>4.14%</strong> (provisional)</td>
+<td>BBS, June 2026</td>
+</tr>
+<tr>
+<td>Per capita income FY2025-26</td>
+<td><strong>$3,020</strong> (per capita GNI; first time above $3,000)</td>
+<td>BBS, June 2026</td>
+</tr>
+<tr>
+<td>Economy size</td>
+<td>GDP crossed <strong>half a trillion US dollars</strong></td>
+<td>BBS, June 2026</td>
+</tr>
+<tr>
+<td>Remittances FY2025-26</td>
+<td>record <strong>$35.56 billion</strong> (+17.3%)</td>
+<td>Bangladesh Bank, July 2026</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="7-3-budget-fy2026-27-the-bnp-governments-first-budget" data-rank="3"><h3 id="7-3-budget-fy2026-27-the-bnp-governments-first-budget" data-label="7.3 Budget FY2026-27 (the BNP government's first budget)">7.3 Budget FY2026-27 (the BNP government&#39;s first budget)</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Figure</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Total size</td>
+<td><strong>Tk 9.38 lakh crore</strong> (Tk 9.38 trillion)</td>
+</tr>
+<tr>
+<td>Presented by</td>
+<td>Finance Minister Amir Khasru Mahmud Chowdhury</td>
+</tr>
+<tr>
+<td>Passed by parliament</td>
+<td>30 June 2026</td>
+</tr>
+<tr>
+<td>ADP</td>
+<td><strong>Tk 3 lakh crore</strong> (about 4.4% of GDP)</td>
+</tr>
+<tr>
+<td>Overall deficit</td>
+<td>about <strong>Tk 2.43 lakh crore = 3.6% of GDP</strong></td>
+</tr>
+<tr>
+<td>GDP growth target</td>
+<td><strong>6.5%</strong></td>
+</tr>
+<tr>
+<td>Inflation target</td>
+<td><strong>7.5%</strong></td>
+</tr>
+<tr>
+<td>Medium-term goals (by FY2030-31)</td>
+<td>inflation 5%, growth 8.5%</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="7-4-other-dated-items" data-rank="3"><h3 id="7-4-other-dated-items" data-label="7.4 Other dated items">7.4 Other dated items</h3><ul>
+<li><strong>LDC graduation</strong> rescheduled to <strong>24 November 2029</strong> (originally 24 November 2026).</li>
+<li><strong>COP31</strong> (UN climate conference): <strong>Antalya, Türkiye</strong>, 9–20 November 2026; COP30 was held in <strong>Belém, Brazil</strong> (2025); COP29 in <strong>Baku, Azerbaijan</strong> (2024).</li>
+<li><strong>FIFA World Cup 2026</strong>: hosted jointly by the <strong>USA, Canada and Mexico</strong> (48 teams, first time).</li>
+<li>UN Secretary-General selection for the term starting <strong>1 January 2027</strong> is under way in the Security Council ⟳.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="8-quick-revision-one-liners" data-rank="3"><h2 id="8-quick-revision-one-liners" data-label="8. Quick Revision One-Liners">8. Quick Revision One-Liners <span class="badge must">★★★ Must-know</span></h2><ol>
+<li>BB Order 1972, effective 16 December 1971; head office Motijheel; first governor A. N. M. Hamidullah; current (14th) Md Mostaqur Rahman.</li>
+<li>To cut inflation: raise the policy rate, raise CRR, sell securities.</li>
+<li>Policy rate 9.50%, SDF 7.50%, SLF 11% (as of November 2026); monetary policy is now quarterly.</li>
+<li>BACPS 2010, BEFTN 2011, NPSB 2012, RTGS 2015, Binimoy 2022.</li>
+<li>CRAR minimum under Basel III in Bangladesh: 12.5% including the conservation buffer.</li>
+<li>Money Laundering Prevention Act 2012; Anti-Terrorism Act 2009; BFIU sits in Bangladesh Bank.</li>
+<li>IMF/World Bank: Washington; WTO, WHO, ILO: Geneva; UNESCO: Paris; FAO: Rome; ADB: Manila; IsDB: Jeddah; AIIB: Beijing; NDB: Shanghai; BIS: Basel; SAARC: Kathmandu; BIMSTEC: Dhaka.</li>
+<li>Fiscal year 1 July – 30 June; ADP by the Planning Commission; VAT standard rate 15%.</li>
+<li>Constitution effective 16 December 1972; UN membership 17 September 1974 (136th).</li>
+<li>Per capita income $3,020 and growth 4.14% (FY26); remittances $35.56 billion (FY26 record).</li>
+<li>FY27 budget Tk 9.38 lakh crore; growth target 6.5%; inflation target 7.5%; deficit 3.6% of GDP.</li>
+<li>President Mirza Fakhrul (23rd); Speaker Hafiz Uddin Ahmed; Chief Justice Zubayer Rahman Chowdhury (26th); Foreign Minister Khalilur Rahman = 81st UNGA President.</li>
+</ol>
+<hr>
+</section>
+<section class="sec" data-id="9-study-plan" data-rank="2"><h2 id="9-study-plan" data-label="9. Study Plan">9. Study Plan <span class="badge imp">★★ Important</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Day</th>
+<th>Focus</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>§4 Bangladesh Bank + §5 banking system (highest yield)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>§7 current affairs (make a one-page summary and keep updating it)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>§6 international organisations + §3 economy concepts</td>
+</tr>
+<tr>
+<td>4</td>
+<td>§1–§2 Bangladesh, history and constitution; then the timed GK test</td>
+</tr>
+<tr>
+<td>Exam week</td>
+<td>Recheck every ⟳ item on the Bangladesh Bank website and in two newspapers</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="sources-and-further-reading" data-rank="0"><h2 id="sources-and-further-reading" data-label="Sources and Further Reading">Sources and Further Reading</h2><p><strong>Official</strong></p>
+<ul>
+<li>Bangladesh Bank — monetary policy statements, press releases, Bangladesh Bank Order, history and governors: <a href="https://www.bb.org.bd">https://www.bb.org.bd</a></li>
+<li>Ministry of Finance — budget speech and budget documents FY2026-27: <a href="https://mof.gov.bd">https://mof.gov.bd</a></li>
+<li>Bangladesh Bureau of Statistics — GDP, per capita income, CPI inflation, census: <a href="https://bbs.gov.bd">https://bbs.gov.bd</a></li>
+<li>Bangladesh National Portal and the Constitution (Laws of Bangladesh, Legislative Division): <a href="http://bdlaws.minlaw.gov.bd">http://bdlaws.minlaw.gov.bd</a></li>
+<li>Banglapedia — history, geography and national facts: <a href="https://en.banglapedia.org">https://en.banglapedia.org</a></li>
+<li>United Nations, IMF, World Bank, UNFCCC (COP31) official sites for international bodies: <a href="https://www.un.org">https://www.un.org</a>, <a href="https://www.imf.org">https://www.imf.org</a>, <a href="https://www.worldbank.org">https://www.worldbank.org</a>, <a href="https://unfccc.int/cop31">https://unfccc.int/cop31</a></li>
+</ul>
+<p><strong>News reports used for §7 (checked 29 November 2026)</strong></p>
+<ul>
+<li>President&#39;s oath: Prothom Alo, &quot;Mirza Fakhrul sworn in as 23rd president of Bangladesh&quot; — <a href="https://en.prothomalo.com/bangladesh/government/whhn66sqaq">https://en.prothomalo.com/bangladesh/government/whhn66sqaq</a> ; Dhaka Tribune — <a href="https://www.dhakatribune.com/bangladesh/418022/mirza-fakhrul-islam-alamgir-%C2%A0takes-oath-as-23rd">https://www.dhakatribune.com/bangladesh/418022/mirza-fakhrul-islam-alamgir-%C2%A0takes-oath-as-23rd</a></li>
+<li>Speaker: Prothom Alo — <a href="https://en.prothomalo.com/bangladesh/parliament/3fu6md122x">https://en.prothomalo.com/bangladesh/parliament/3fu6md122x</a></li>
+<li>Chief Justice: Dhaka Tribune — <a href="https://www.dhakatribune.com/bangladesh/court/399440/zubayer-rahman-chowdhury-appointed-26th-chief">https://www.dhakatribune.com/bangladesh/court/399440/zubayer-rahman-chowdhury-appointed-26th-chief</a></li>
+<li>UNGA presidency: UN News — <a href="https://news.un.org/en/story/2026/06/1167626">https://news.un.org/en/story/2026/06/1167626</a> ; Al Jazeera — <a href="https://www.aljazeera.com/news/2026/6/3/bangladeshs-rahman-elected-un-general-assembly-president-in-tight-race">https://www.aljazeera.com/news/2026/6/3/bangladeshs-rahman-elected-un-general-assembly-president-in-tight-race</a></li>
+<li>Monetary policy (quarterly MPS, 9.50%): Dhaka Tribune — <a href="https://www.dhakatribune.com/business/banks/421028/bb-retains-policy-rate-at-9.50%25-in-latest-mps">https://www.dhakatribune.com/business/banks/421028/bb-retains-policy-rate-at-9.50%25-in-latest-mps</a> ; UNB — <a href="https://unb.com.bd/category/Business/bb-unveils-first-quarterly-monetary-policy-keeps-policy-rate-unchanged-at-95/196649">https://unb.com.bd/category/Business/bb-unveils-first-quarterly-monetary-policy-keeps-policy-rate-unchanged-at-95/196649</a></li>
+<li>Inflation October 2026: Financial Express — <a href="https://thefinancialexpress.com.bd/economy/inflation-dips-to-827pc-in-october-as-food-prices-ease">https://thefinancialexpress.com.bd/economy/inflation-dips-to-827pc-in-october-as-food-prices-ease</a> ; UNB — <a href="https://unb.com.bd/category/Business/inflation-dips-to-827pc-in-october-as-food-prices-ease/199903">https://unb.com.bd/category/Business/inflation-dips-to-827pc-in-october-as-food-prices-ease/199903</a></li>
+<li>Reserves: bdnews24, 6 November 2026 — <a href="https://bdnews24.com/economy/7nx8a8fxp0">https://bdnews24.com/economy/7nx8a8fxp0</a></li>
+<li>Budget FY27: CPD Budget Analysis — <a href="https://cpd.org.bd/resources/2026/06/CPD-Budget-Analysis-FY2027.pdf">https://cpd.org.bd/resources/2026/06/CPD-Budget-Analysis-FY2027.pdf</a> ; UNB — <a href="https://unb.com.bd/category/bangladesh/tarique-led-bnp-govts-first-budget-resumes-expansionary-streak-reforms-investment-led-growth-and-national-unity-stressed/187983">https://unb.com.bd/category/bangladesh/tarique-led-bnp-govts-first-budget-resumes-expansionary-streak-reforms-investment-led-growth-and-national-unity-stressed/187983</a></li>
+<li>GDP and per capita income: BSS — <a href="https://www.bssnews.net/news-flash/394314">https://www.bssnews.net/news-flash/394314</a> ; Prothom Alo — <a href="https://en.prothomalo.com/business/xonri1219j">https://en.prothomalo.com/business/xonri1219j</a></li>
+<li>Remittances: Prothom Alo — <a href="https://en.prothomalo.com/business/local/2m49au9o3r">https://en.prothomalo.com/business/local/2m49au9o3r</a></li>
+<li>COP31: UNFCCC — <a href="https://unfccc.int/cop31">https://unfccc.int/cop31</a></li>
+<li>UN Secretary-General selection: UN — <a href="https://www.un.org/en/sg-selection-and-appointment">https://www.un.org/en/sg-selection-and-appointment</a></li>
+</ul>
+<p><strong>Books and guides</strong></p>
+<ul>
+<li>Any recent <em>Current Affairs</em> monthly (Bangla or English) for the last six months of news.</li>
+<li>Bangladesh Economic Review (Ministry of Finance, published with each budget) — the official summary of the economy.</li>
+</ul>
+</section>
+<section class="sec" data-id="mcq-practice" data-rank="0"><h2 id="mcq-practice" data-label="MCQ practice">MCQ practice</h2>
+<p>30 multiple-choice questions on this chapter, grouped by topic. Tap an option to check it straight away; there is no timer and no negative marking here. For exam conditions (30 questions in 20 minutes, −0.25 per wrong answer), take the <a href="../mock-tests.html#cGK">timed test</a>.</p>
+<div class="mcq-bar" id="mcq-bar"><span id="mcq-score">0 answered</span><button class="btn" id="mcq-reset" type="button">Clear my answers</button></div><h3 id="mcq-bangladesh" data-label="Bangladesh">Bangladesh</h3><div class="mcq" data-a="0" data-n="1"><p class="mcq-q"><b>1.</b> Which district of Bangladesh is the largest by area?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Rangamati</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Sylhet</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Bandarban</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Khulna</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> Rangamati is the largest; Narayanganj the smallest.</p></div><div class="mcq" data-a="0" data-n="2"><p class="mcq-q"><b>2.</b> Which of these districts does NOT border Myanmar?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Khagrachhari</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Rangamati</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Cox's Bazar</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Bandarban</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> Only Rangamati, Bandarban and Cox's Bazar border Myanmar.</p></div><div class="mcq" data-a="2" data-n="3"><p class="mcq-q"><b>3.</b> The national fish of Bangladesh is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Koi</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Pangas</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Hilsa</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Rui</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> Hilsa (ilish).</p></div><div class="mcq" data-a="2" data-n="4"><p class="mcq-q"><b>4.</b> Which is NOT a UNESCO World Heritage Site in Bangladesh?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Mosque City of Bagerhat</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Paharpur Buddhist Vihara</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Lalbagh Fort</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Sundarbans</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> Lalbagh Fort is a protected monument but not a World Heritage Site.</p></div><div class="mcq" data-a="0" data-n="5"><p class="mcq-q"><b>5.</b> The ratio of length to width of the national flag is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>10 : 6</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>5 : 3</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>4 : 3</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>3 : 2</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> 10 : 6, with the red disc set slightly towards the hoist.</p></div><h3 id="mcq-history-constitution" data-label="History &amp; constitution">History &amp; constitution</h3><div class="mcq" data-a="3" data-n="6"><p class="mcq-q"><b>6.</b> The Constitution of Bangladesh came into effect on:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>21 February 1973</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>4 November 1972</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>26 March 1972</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>16 December 1972</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> Adopted 4 November 1972, effective 16 December 1972.</p></div><div class="mcq" data-a="3" data-n="7"><p class="mcq-q"><b>7.</b> How many sectors was the Liberation War divided into?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>12</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>7</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>9</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>11</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> 11 sectors.</p></div><div class="mcq" data-a="2" data-n="8"><p class="mcq-q"><b>8.</b> Bangladesh became a member of the UN on:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>26 March 1973</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>16 December 1972</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>17 September 1974</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>8 August 1975</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> 17 September 1974, as the 136th member.</p></div><div class="mcq" data-a="3" data-n="9"><p class="mcq-q"><b>9.</b> 21 February was declared International Mother Language Day by UNESCO in:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>1952</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>2000</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>1971</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>1999</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> Declared 17 November 1999; first observed in 2000.</p></div><div class="mcq" data-a="0" data-n="10"><p class="mcq-q"><b>10.</b> SAARC was founded in 1985 in:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Dhaka</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Kathmandu</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Islamabad</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>New Delhi</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> Founded in Dhaka; its secretariat is in Kathmandu.</p></div><h3 id="mcq-economy-budget" data-label="Economy &amp; budget">Economy &amp; budget</h3><div class="mcq" data-a="3" data-n="11"><p class="mcq-q"><b>11.</b> The fiscal year of Bangladesh runs from:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>1 April to 31 March</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>1 October to 30 September</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>1 January to 31 December</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>1 July to 30 June</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> July–June.</p></div><div class="mcq" data-a="1" data-n="12"><p class="mcq-q"><b>12.</b> Inflation in Bangladesh is measured and published by:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>NBR</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>BBS, using the Consumer Price Index</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Ministry of Commerce</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Bangladesh Bank</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> BBS publishes CPI inflation.</p></div><div class="mcq" data-a="2" data-n="13"><p class="mcq-q"><b>13.</b> Which is an indirect tax?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Wealth surcharge</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Corporate tax</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>VAT</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Income tax</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> VAT is passed on to the buyer.</p></div><div class="mcq" data-a="1" data-n="14"><p class="mcq-q"><b>14.</b> The Annual Development Programme (ADP) is prepared by the:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Bangladesh Bank</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Planning Commission</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Election Commission</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>NBR</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> The Planning Commission prepares the ADP.</p></div><div class="mcq" data-a="2" data-n="15"><p class="mcq-q"><b>15.</b> Remittances are recorded in the balance of payments under the:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Capital account</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Reserve assets only</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Current account</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Financial account</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> Secondary income in the current account.</p></div><h3 id="mcq-banking-bangladesh-bank" data-label="Banking &amp; Bangladesh Bank">Banking &amp; Bangladesh Bank</h3><div class="mcq" data-a="2" data-n="16"><p class="mcq-q"><b>16.</b> Bangladesh Bank was established under:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Bank Company Act 1991</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Banking Companies Ordinance 1962</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Bangladesh Bank Order 1972</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Financial Institutions Act 2023</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> President's Order No. 127 of 1972, effective 16 December 1971.</p></div><div class="mcq" data-a="2" data-n="17"><p class="mcq-q"><b>17.</b> The first governor of Bangladesh Bank was:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Salehuddin Ahmed</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Mohammed Farashuddin</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>A. N. M. Hamidullah</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Atiur Rahman</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> A. N. M. Hamidullah.</p></div><div class="mcq" data-a="0" data-n="18"><p class="mcq-q"><b>18.</b> To reduce inflation, a central bank usually:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Raises the policy rate</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Buys government securities</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Cuts the policy rate</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Lowers CRR</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> Tight policy: raise rates, raise CRR, sell securities.</p></div><div class="mcq" data-a="0" data-n="19"><p class="mcq-q"><b>19.</b> BEFTN is used for:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Electronic fund transfers such as salaries (not real time)</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Real-time high-value payments</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Cheque clearing</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Card payments only</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> BEFTN (2011) is batch-based; RTGS is real time; BACPS clears cheques.</p></div><div class="mcq" data-a="1" data-n="20"><p class="mcq-q"><b>20.</b> Under Basel III in Bangladesh, minimum CRAR including the conservation buffer is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>10%</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>12.5%</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>15%</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>8%</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> 10% minimum + 2.5% capital conservation buffer.</p></div><h3 id="mcq-international" data-label="International">International</h3><div class="mcq" data-a="3" data-n="21"><p class="mcq-q"><b>21.</b> The headquarters of the Asian Development Bank is in:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Bangkok</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Tokyo</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Jakarta</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Manila</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> Manila (founded 1966).</p></div><div class="mcq" data-a="2" data-n="22"><p class="mcq-q"><b>22.</b> The Islamic Development Bank is headquartered in:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Dubai</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Doha</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Jeddah</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Riyadh</span></button></div><p class="mcq-e" hidden><b>Answer C.</b> Jeddah.</p></div><div class="mcq" data-a="0" data-n="23"><p class="mcq-q"><b>23.</b> The World Economic Outlook is published by the:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>IMF</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>World Bank</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>UNDP</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>WTO</span></button></div><p class="mcq-e" hidden><b>Answer A.</b> IMF (twice a year).</p></div><div class="mcq" data-a="1" data-n="24"><p class="mcq-q"><b>24.</b> NATO is a:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>UN agency</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Military alliance</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Development bank</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Trade bloc</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> North Atlantic Treaty Organization, Brussels, 1949.</p></div><div class="mcq" data-a="3" data-n="25"><p class="mcq-q"><b>25.</b> The permanent secretariat of BIMSTEC is in:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Kathmandu</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Colombo</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Bangkok</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Dhaka</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> Dhaka.</p></div><h3 id="mcq-current-affairs-2026" data-label="Current affairs 2026">Current affairs 2026</h3><div class="mcq" data-a="1" data-n="26"><p class="mcq-q"><b>26.</b> Who took oath as the 23rd President of Bangladesh on 21 August 2026?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Amir Khasru Mahmud Chowdhury</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Mirza Fakhrul Islam Alamgir</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Mohammed Shahabuddin</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Hafiz Uddin Ahmed</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> Mirza Fakhrul Islam Alamgir succeeded Mohammed Shahabuddin.</p></div><div class="mcq" data-a="1" data-n="27"><p class="mcq-q"><b>27.</b> Who is the 14th Governor of Bangladesh Bank (appointed February 2026)?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Ahsan H. Mansur</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Md Mostaqur Rahman</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Fazle Kabir</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Abdur Rouf Talukder</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> Md Mostaqur Rahman took office on 26 February 2026.</p></div><div class="mcq" data-a="1" data-n="28"><p class="mcq-q"><b>28.</b> Bangladesh Bank's policy rate after the August 2026 cut (kept in the first quarterly MPS) is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>8.50%</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>9.50%</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>10.00%</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>9.00%</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> 9.50%; SDF 7.50%, SLF 11%.</p></div><div class="mcq" data-a="3" data-n="29"><p class="mcq-q"><b>29.</b> Bangladesh's per capita income for FY2025-26 (BBS provisional) is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>$2,769</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>$3,200</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>$2,866</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>$3,020</span></button></div><p class="mcq-e" hidden><b>Answer D.</b> $3,020 (per capita GNI), the first time above $3,000.</p></div><div class="mcq" data-a="1" data-n="30"><p class="mcq-q"><b>30.</b> Which Bangladeshi was elected President of the 81st UN General Assembly in June 2026?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Muhammad Yunus</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Khalilur Rahman</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Tarique Rahman</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Touhid Hossain</span></button></div><p class="mcq-e" hidden><b>Answer B.</b> Foreign Minister Khalilur Rahman, 99 votes to 91.</p></div></section>
+
+    <nav class="pager" aria-label="Other chapters"><a class="prev" href="bangla.html"><small>← বাংলা</small>বাংলা ব্যাকরণ ও সাহিত্য</a><a class="next" href="mathematics.html"><small>Maths →</small>Mathematics</a></nav>
+  </main>
+</div>
+<button class="totop" id="totop" aria-label="Back to top" hidden>↑</button>
+
+<script>
+(function () {
+  const KEY = "bbad-ch-GK";
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const secs = [...document.querySelectorAll(".sec")];
+  const links = new Map([...document.querySelectorAll(".toc a")].map(a => [a.getAttribute("href").slice(1), a]));
+  const note = document.getElementById("filter-note");
+
+  // Keep sticky offsets equal to the real header height (it wraps to two rows on phones)
+  const header = document.querySelector(".bar");
+  function setBarH() { document.documentElement.style.setProperty("--bar-h", header.offsetHeight + "px"); }
+  setBarH(); window.addEventListener("resize", setBarH);
+
+  // Priority filter
+  function applyFilter(f) {
+    let shown = 0;
+    secs.forEach(s => { const r = +s.dataset.rank; const hide = r > 0 && r < f; s.hidden = hide; if (!hide) shown++;
+      const a = links.get(s.dataset.id); if (a) a.closest("li").classList.toggle("hide", hide); });
+    document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.f === f)));
+    note.hidden = f === 1;
+    note.textContent = f === 3 ? "Showing only ★★★ Must-know sections. Badges on individual questions inside a section are not filtered." :
+      "Showing ★★★ and ★★ sections; ★ Optional sections are hidden.";
+    const st = store.get(KEY) || {}; st.f = f; store.set(KEY, st);
+  }
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => applyFilter(+b.dataset.f)));
+
+  // Contents drawer (phones)
+  const toc = document.getElementById("toc"), scrim = document.getElementById("scrim"), tb = document.getElementById("tocbtn");
+  const layout = document.querySelector(".layout");
+  const narrow = window.matchMedia("(max-width: 980px)");
+  function drawer(open) { toc.classList.toggle("open", open); scrim.classList.toggle("open", open); document.body.classList.toggle("drawer-open", open); tb.setAttribute("aria-expanded", String(open)); }
+  function rail(show) { layout.classList.toggle("toc-off", !show); tb.setAttribute("aria-expanded", String(show)); store.set("bbad-toc-rail", show); }
+  tb.addEventListener("click", () => { if (narrow.matches) drawer(!toc.classList.contains("open")); else rail(layout.classList.contains("toc-off")); });
+  narrow.addEventListener("change", () => { drawer(false); tb.setAttribute("aria-expanded", String(!narrow.matches && !layout.classList.contains("toc-off"))); });
+  { const show = store.get("bbad-toc-rail"); if (show === false) layout.classList.add("toc-off"); tb.setAttribute("aria-expanded", String(!narrow.matches && show !== false)); }
+
+  // Collapsible sub-topics in the contents
+  function setGroup(btn, open) { btn.setAttribute("aria-expanded", String(open)); document.getElementById(btn.getAttribute("aria-controls")).hidden = !open; btn.setAttribute("aria-label", open ? "Hide sub-topics" : "Show sub-topics"); }
+  const twists = [...toc.querySelectorAll(".tw")];
+  twists.forEach(b => b.addEventListener("click", () => setGroup(b, b.getAttribute("aria-expanded") !== "true")));
+  document.getElementById("exp-all").addEventListener("click", () => twists.forEach(b => setGroup(b, true)));
+  document.getElementById("col-all").addEventListener("click", () => twists.forEach(b => setGroup(b, false)));
+  function revealInToc(a) { const sub = a.closest(".sub"); if (sub && sub.hidden) { const b = toc.querySelector(`.tw[aria-controls="${sub.id}"]`); if (b) setGroup(b, true); } }
+
+  const totop = document.getElementById("totop");
+  totop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+  scrim.addEventListener("click", () => drawer(false));
+  toc.addEventListener("click", e => { if (e.target.closest("a")) drawer(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") drawer(false); });
+
+  // Scroll spy, progress bar, remembered position
+  const heads = secs.map(s => s.querySelector("h2,h3,h4")).filter(Boolean);
+  const bar = document.getElementById("progress");
+  let current = null, saveT = null;
+  function onScroll() {
+    const y = window.scrollY, h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (h > 0 ? Math.min(100, y / h * 100) : 0) + "%";
+    totop.hidden = y < 800;
+    let cur = null;
+    for (const el of heads) { if (el.offsetParent === null) continue; if (el.getBoundingClientRect().top < 120) cur = el; else break; }
+    if (cur !== current) {
+      if (current && links.get(current.id)) links.get(current.id).classList.remove("on");
+      current = cur;
+      if (cur && links.get(cur.id)) { const a = links.get(cur.id); a.classList.add("on"); revealInToc(a); if (!narrow.matches && !layout.classList.contains("toc-off")) { const tr = toc.getBoundingClientRect(), ar = a.getBoundingClientRect(); if (ar.top < tr.top || ar.bottom > tr.bottom) toc.scrollTop += ar.top - tr.top - tr.height / 3; } }
+      clearTimeout(saveT);
+      saveT = setTimeout(() => { if (current) { const st = store.get(KEY) || {}; st.at = current.id; st.t = Date.now(); st.label = current.dataset.label || current.textContent; store.set(KEY, st); } }, 800);
+    }
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  const st = store.get(KEY) || {};
+  applyFilter(st.f || 1);
+  if (st.at && document.getElementById(st.at)) {
+    const r = document.getElementById("resume");
+    document.getElementById("resume-text").textContent = "You were last reading: " + st.label;
+    r.classList.add("show");
+    document.getElementById("resume-go").addEventListener("click", () => { const el = document.getElementById(st.at); const s = el.closest(".sec"); if (s && s.hidden) applyFilter(1); el.scrollIntoView(); r.classList.remove("show"); });
+  }
+
+  // MCQ practice: instant checking, answers remembered per chapter
+  const PKEY = KEY + "-mcq";
+  const mcqs = [...document.querySelectorAll(".mcq")];
+  if (mcqs.length) {
+    const saved = store.get(PKEY) || {};
+    const scoreEl = document.getElementById("mcq-score");
+    function showScore() { const done = Object.keys(saved).length; const right = mcqs.filter(m => saved[m.dataset.n] === +m.dataset.a).length;
+      scoreEl.textContent = done ? `${right} correct out of ${done} answered (of ${mcqs.length})` : `${mcqs.length} questions · none answered yet`; }
+    function mark(m, pick) {
+      const a = +m.dataset.a;
+      m.querySelectorAll(".mcq-o").forEach(b => { const i = +b.dataset.i; b.disabled = true; b.classList.toggle("right", i === a); b.classList.toggle("wrong", i === pick && pick !== a); });
+      m.querySelector(".mcq-e").hidden = false;
+    }
+    function clear(m) { m.querySelectorAll(".mcq-o").forEach(b => { b.disabled = false; b.classList.remove("right", "wrong"); }); m.querySelector(".mcq-e").hidden = true; }
+    mcqs.forEach(m => {
+      if (saved[m.dataset.n] !== undefined) mark(m, saved[m.dataset.n]);
+      m.querySelectorAll(".mcq-o").forEach(b => b.addEventListener("click", () => { const pick = +b.dataset.i; saved[m.dataset.n] = pick; store.set(PKEY, saved); mark(m, pick); showScore(); }));
+    });
+    document.getElementById("mcq-reset").addEventListener("click", () => { for (const k in saved) delete saved[k]; store.set(PKEY, saved); mcqs.forEach(clear); showScore(); });
+    showScore();
+  }
+  onScroll();
+})();
+</script>
+
+</body>
+</html>
