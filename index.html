@@ -46,7 +46,8 @@ h1, h2, h3 { font-family: var(--f-head); line-height: 1.15; text-wrap: balance; 
 .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
 .intro h1 { font-size: clamp(32px, 5vw, 48px); margin: 8px 0 12px; }
 .intro p { color: var(--muted); max-width: 60ch; margin: 0; }
-.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+.actions { display: none; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+@media (max-width: 760px) { .actions { display: flex; } } /* shortcuts only on phones, where the tests and chapters are far down */
 .btn { display: inline-flex; align-items: center; gap: 6px; font: 600 14px var(--f-body); padding: 10px 16px; border-radius: 8px; text-decoration: none; border: 1px solid var(--rule); color: var(--ink); background: var(--sheet); }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .btn:hover { border-color: var(--accent); }
