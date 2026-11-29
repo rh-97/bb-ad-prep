@@ -72,6 +72,9 @@ section.shelf { padding-block: 32px 8px; }
 .paper { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 14px; text-decoration: none; color: var(--ink); display: grid; gap: 4px; }
 .paper:hover { border-color: var(--accent); }
 .paper b { font-family: var(--f-head); font-size: 17px; }
+.paper .sub { font-size: 13px; color: var(--ink); line-height: 1.3; }
+.sub-h { font-size: 17px; margin: 22px 0 10px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.sub-h span { font: 400 13px var(--f-body); color: var(--muted); }
 .paper small { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
 
 .chapters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -138,6 +141,8 @@ footer p { margin: 4px 0; max-width: 80ch; }
   <section class="shelf" id="tests">
     <div class="shelf-head"><h2>Mock tests</h2><p>100 questions · 60 minutes · −0.25 per wrong answer</p></div>
     <div class="papers"><a class="paper" href="mock-tests.html" data-paper="t1"><b>Paper 1</b><small>Not attempted</small></a><a class="paper" href="mock-tests.html" data-paper="t2"><b>Paper 2</b><small>Not attempted</small></a><a class="paper" href="mock-tests.html" data-paper="t3"><b>Paper 3</b><small>Not attempted</small></a><a class="paper" href="mock-tests.html" data-paper="t4"><b>Paper 4</b><small>Not attempted</small></a><a class="paper" href="mock-tests.html" data-paper="t5"><b>Paper 5</b><small>Not attempted</small></a><a class="paper" href="mock-tests.html" data-paper="t6"><b>Paper 6</b><small>Not attempted</small></a></div>
+    <h3 class="sub-h">Chapter tests <span>30 questions · 20 minutes each</span></h3>
+    <div class="papers"><a class="paper" href="mock-tests.html#c03" data-paper="c03"><b>Ch 03</b><span class="sub">Programming in C</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#c05" data-paper="c05"><b>Ch 05</b><span class="sub">Data Structures &amp; Algorithms</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#c06" data-paper="c06"><b>Ch 06</b><span class="sub">Database Management Systems</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#c07" data-paper="c07"><b>Ch 07</b><span class="sub">Data Communication &amp; Networking</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#c09" data-paper="c09"><b>Ch 09</b><span class="sub">Operating Systems</span><small>Not attempted</small></a><a class="paper" href="mock-tests.html#c17" data-paper="c17"><b>Ch 17</b><span class="sub">Cyber Security</span><small>Not attempted</small></a></div>
   </section>
 
   <section class="shelf" id="chapters">
