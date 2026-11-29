@@ -196,6 +196,12 @@ var QS = (function () {
   }
   function all() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
   function save(m) { try { localStorage.setItem(KEY, JSON.stringify(m)); return true; } catch (e) { return false; } }
+  // Delete markers ("tombstones"): when something is removed on purpose, remember what and when,
+  // so merging a backup or syncing another device does not bring it back. Kind: mis (mistake), star (saved), att (test).
+  var DKEY = "bbad-deleted";
+  function deleted() { try { return JSON.parse(localStorage.getItem(DKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function forget(kind, k) { var d = deleted(); d[kind + ":" + k] = Date.now(); try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} }
+  function unforget(kind, k) { var d = deleted(); if (d[kind + ":" + k]) { delete d[kind + ":" + k]; try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} } }
   // A wrong answer adds (or re-opens) the question; two correct answers in a row clear it.
   function wrong(q, subject, src) {
     var m = all(), k = id(q);
@@ -229,7 +235,7 @@ var QS = (function () {
   function isStar(q) { return !!saved()[id(q)]; }
   function toggleStar(q, subject, src) {
     var m = saved(), k = id(q);
-    if (m[k]) delete m[k]; else m[k] = { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", t: Date.now() };
+    if (m[k]) { delete m[k]; forget("star", k); } else { m[k] = { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", t: Date.now() }; unforget("star", k); }
     try { localStorage.setItem(SKEY, JSON.stringify(m)); } catch (e) {}
     return !!m[k];
   }
@@ -240,22 +246,39 @@ var QS = (function () {
     return { app: "bb-ad-prep", version: 1, saved: new Date().toISOString(), data: data };
   }
   // Restore merges: mistakes/saved by newest entry, tests by id, seen counts by max; other settings only fill gaps.
+  // Delete markers from either side win over entries that are not newer than the deletion.
+  // Returns the number of keys whose stored value actually changed.
   function restore(obj) {
     if (!obj || obj.app !== "bb-ad-prep" || !obj.data) throw new Error("not a backup");
     var n = 0, parse = function (s, d) { try { return JSON.parse(s); } catch (e) { return d; } };
-    Object.keys(obj.data).forEach(function (k) {
-      if (k.indexOf("bbad-") !== 0) return;
-      var inc = parse(obj.data[k], null), cur = parse(localStorage.getItem(k), null), out;
-      if (cur == null) out = inc;
-      else if (k === KEY || k === SKEY) { out = cur; for (var x in inc) if (!cur[x] || (inc[x].t || 0) > (cur[x].t || 0)) out[x] = inc[x]; }
-      else if (k === "bbad-attempts") { var ids = {}; cur.forEach(function (a) { ids[a.id] = 1; }); out = cur.concat(inc.filter(function (a) { return !ids[a.id]; })).sort(function (a, b) { return b.at - a.at; }).slice(0, 50); }
-      else if (k === "bbad-seen") { out = cur; for (var y in inc) out[y] = Math.max(out[y] || 0, inc[y]); }
-      else out = cur;
-      try { localStorage.setItem(k, JSON.stringify(out)); n++; } catch (e) {}
+    var inD = parse(obj.data[DKEY], {}) || {}, del = deleted();
+    for (var dk in inD) if (!del[dk] || inD[dk] > del[dk]) del[dk] = inD[dk];
+    var gone = function (kind, k, t) { var w = del[kind + ":" + k]; return w != null && (t || 0) <= w; };
+    var keys = {}; Object.keys(obj.data).forEach(function (k) { keys[k] = 1; }); [KEY, SKEY, "bbad-attempts"].forEach(function (k) { keys[k] = 1; });
+    Object.keys(keys).forEach(function (k) {
+      if (k.indexOf("bbad-") !== 0 || k === DKEY) return;
+      var before = localStorage.getItem(k), inc = parse(obj.data[k], null), cur = parse(before, null), out;
+      if (k === KEY || k === SKEY) {
+        var kind = k === KEY ? "mis" : "star"; out = {};
+        [cur || {}, inc || {}].forEach(function (src) { for (var x in src) if (!gone(kind, x, src[x].t) && (!out[x] || (src[x].t || 0) > (out[x].t || 0))) out[x] = src[x]; });
+      } else if (k === "bbad-attempts") {
+        var seen = {}; out = [];
+        (cur || []).concat(inc || []).forEach(function (a) { if (a && !seen[a.id] && !gone("att", a.id, 0)) { seen[a.id] = 1; out.push(a); } });
+        out.sort(function (a, b) { return b.at - a.at; }); out = out.slice(0, 50);
+      } else if (k === "bbad-seen") { out = cur || {}; inc = inc || {}; for (var y in inc) out[y] = Math.max(out[y] || 0, inc[y]); }
+      else {  // any other setting (some are plain strings, e.g. the theme): copy only if this device has none
+        if (before == null && obj.data[k] != null) { try { localStorage.setItem(k, obj.data[k]); n++; } catch (e) {} }
+        return;
+      }
+      if (out == null) return;
+      var str = JSON.stringify(out);
+      if (str !== before) { try { localStorage.setItem(k, str); n++; } catch (e) {} }
     });
+    var dstr = JSON.stringify(del);
+    if (dstr !== (localStorage.getItem(DKEY) || "{}")) { try { localStorage.setItem(DKEY, dstr); } catch (e) {} }
     return n;
   }
-  return { KEY: KEY, id: id, all: all, save: save, wrong: wrong, right: right, open: open, report: report, suggest: suggest, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore };
+  return { KEY: KEY, id: id, all: all, save: save, wrong: wrong, right: right, open: open, report: report, suggest: suggest, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore, forget: forget, deleted: deleted };
 })();
 
 </script>
@@ -452,7 +475,7 @@ var QS = (function () {
     var dc = document.getElementById("discard"); if (dc) dc.onclick = function () { del(K_LIVE); setup(cfg); };
     app.querySelectorAll("[data-review]").forEach(function (b) { b.onclick = function () { review(get(K_ATT, [])[+b.dataset.review]); }; });
     app.querySelectorAll("[data-retake]").forEach(function (b) { b.onclick = function () { var a = get(K_ATT, [])[+b.dataset.retake]; start(a.cfg, a.qs.map(function (q) { return q.id; }), a.title); }; });
-    app.querySelectorAll("[data-del]").forEach(function (b) { b.onclick = function () { var all = get(K_ATT, []); all.splice(+b.dataset.del, 1); set(K_ATT, all); setup(cfg); }; });
+    app.querySelectorAll("[data-del]").forEach(function (b) { b.onclick = function () { var all = get(K_ATT, []), gone = all.splice(+b.dataset.del, 1)[0]; set(K_ATT, all); if (gone && window.QS && QS.forget) QS.forget("att", gone.id); setup(cfg); }; });
   }
 
   function titleFor(cfg, n) {
