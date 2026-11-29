@@ -421,7 +421,7 @@ var QS = (function () {
         return '<div class="hrow"><div class="what"><b>' + esc(a.title) + '</b><small>' + new Date(a.at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + ' · ' + a.qs.length + ' questions · ' + (a.cfg.timed ? "timed" : "untimed") + '</small></div>' +
           '<span class="sc">' + a.score.toFixed(2) + ' / ' + a.qs.length + '</span><button class="linkbtn" data-review="' + i + '">Review</button><button class="linkbtn" data-retake="' + i + '">Retake</button><button class="linkbtn" data-del="' + i + '">Delete</button></div>'; }).join("") + '</div>'
         : '<p class="note">No tests yet. Finished tests appear here, with every question, your answers and the explanations.</p>') + oldScores() +
-      '<p class="note" style="margin-top:14px">' + (SITE ? 'Your tests, mistakes and saved questions are stored only in this browser. <a href="index.html#backup">Save a backup file</a> to keep them safe or move them to another device.' : 'Your tests are stored only in this browser.') + '</p>';
+      (SITE ? '' : '<p class="note" style="margin-top:14px">Your tests are stored only in this browser.</p>');
     preview(cfg);
     bindSetup(cfg);
     window.scrollTo(0, 0);
