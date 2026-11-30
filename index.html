@@ -170,6 +170,10 @@ section.shelf { padding-block: 32px 8px; }
 .shelf-head h2 { font-size: 26px; flex: 1; }
 .shelf-head p { margin: 0; color: var(--muted); font-size: 14px; }
 
+.pp-link { margin-top: 10px; display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: baseline; padding: 12px 14px; border: 1px dashed var(--rule); border-radius: 10px; text-decoration: none; color: var(--ink); background: var(--sheet); }
+.pp-link span { color: var(--muted); font-size: 14px; flex: 1 1 260px; }
+.pp-link em { font-style: normal; color: var(--accent); font-weight: 600; }
+.pp-link:hover { border-color: var(--accent); }
 .papers { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
 .paper { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 14px; text-decoration: none; color: var(--ink); display: grid; gap: 4px; }
 .paper:hover { border-color: var(--accent); }
@@ -219,7 +223,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
 <header class="top">
   <div class="wrap">
     <a class="brand" href="index.html">BB AD <span>(ICT)</span> Prep</a>
-    <nav aria-label="Sections"><a href="quiz.html">Quick quiz</a><a href="notebook.html">Mistakes <span id="nb-count"></span></a><a href="mock-tests.html">Mock tests</a><a href="revision.html">Revision</a><a href="#general">General</a><a href="#chapters">ICT chapters</a><a href="#syllabus">Syllabus</a></nav>
+    <nav aria-label="Sections"><a href="quiz.html">Quick quiz</a><a href="notebook.html">Mistakes <span id="nb-count"></span></a><a href="mock-tests.html">Mock tests</a><a href="past-papers.html">Past papers</a><a href="revision.html">Revision</a><a href="#general">General</a><a href="#chapters">ICT chapters</a><a href="#syllabus">Syllabus</a></nav>
   </div>
 </header>
 
@@ -228,7 +232,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
     <div>
       <div class="eyebrow">Bangladesh Bank · Assistant Director (ICT)</div>
       <h1>Study book and mock tests</h1>
-      <p>11 ICT chapters, plus English, Bangla, GK, Analytical and Maths chapters with priority badges, worked examples and practice questions, and a mock-test builder that draws fresh timed or untimed tests from 2,458 questions.</p>
+      <p>11 ICT chapters, plus English, Bangla, GK, Analytical and Maths chapters with priority badges, worked examples and practice questions, and a mock-test builder that draws fresh timed or untimed tests from 2,615 questions.</p>
       <div class="install" id="install" hidden></div>
       <div class="actions">
         <a class="btn primary" href="#tests">Mock tests</a>
@@ -260,6 +264,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
       <a class="paper" href="mock-tests.html#maths"><b>Maths + Analytical</b><small>25 questions</small></a>
       <a class="paper" href="mock-tests.html"><b>Build your own</b><small>Choose sections, chapters, size, mode</small></a>
     </div>
+    <a class="pp-link" href="past-papers.html"><b>Past papers</b><span>Real questions from Bangladesh Bank exams (2016–2026) — read them with answers or take them as timed tests</span><em>Open →</em></a>
     <div id="recent" hidden><h3 class="sub-h">Your recent tests <span><a href="mock-tests.html">all tests and reviews</a></span></h3><div class="recent" id="recent-list"></div></div>
   </section>
 
