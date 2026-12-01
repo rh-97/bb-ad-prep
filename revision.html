@@ -139,6 +139,33 @@ textarea { width: 100%; min-height: 90px; font: 13px var(--f-mono); background: 
 .prose { font-size: 15px; } .prose ol, .prose ul { padding-left: 1.3em; } .prose li { margin: 3px 0; } .prose code { font-family: var(--f-mono); font-size: .9em; background: var(--soft); padding: 1px 4px; border-radius: 4px; }
 .prose table { font-size: 13.5px; } @media (min-width: 1300px) { .prose > ol, .prose > ul { columns: 2; column-gap: 40px; } .prose li { break-inside: avoid; } } .tbl { overflow-x: auto; margin: 10px 0; } .bar2 { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; }
 @media print { .top, .bar2, .go { display: none !important; } body { background: #fff; color: #000; } .card { border: 0; padding: 0; } details { page-break-inside: auto; } }
+
+.dg { margin: 18px 0 20px; }
+.dg .dg-box { text-align: center; padding: 4px 0; }
+.dg .dg-hint { display: none; margin-top: 2px; font-size: 12.5px; color: var(--accent); text-align: center; }
+.dg.can-zoom .dg-box { cursor: zoom-in; } .dg.can-zoom .dg-hint { display: block; }
+.dg-ov { position: fixed; inset: 0; z-index: 1000; margin: 0; background: var(--paper); overflow: auto; padding: 56px 14px 28px; }
+.dg-ov .dg-box { text-align: left; } .dg-ov .dg-box svg { max-width: none !important; }
+.dg-ov .dg-x { position: fixed; top: 10px; right: 12px; z-index: 1; font: 600 14px var(--f-body); padding: 8px 14px; border-radius: 99px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
+@media print { .dg .dg-hint { display: none !important; } .dg svg { max-width: 100% !important; } }
+.dg svg { height: auto; display: inline-block; vertical-align: top; }
+.dg svg text { font-family: Helvetica, Arial, sans-serif; white-space: pre; }
+.dg figcaption { margin-top: 6px; font-size: 13.5px; color: var(--muted); text-align: center; line-height: 1.45; }
+.dg [fill="#010101"]{fill:var(--ink)}.dg [stroke="#010101"]{stroke:var(--ink)}
+.dg [fill="#020202"]{fill:var(--muted)}.dg [stroke="#020202"]{stroke:var(--muted)}
+.dg [fill="#030303"]{fill:var(--accent)}.dg [stroke="#030303"]{stroke:var(--accent)}
+.dg [fill="#040404"]{fill:var(--soft)}.dg [stroke="#040404"]{stroke:var(--soft)}
+.dg [fill="#050505"]{fill:var(--accent-soft)}.dg [stroke="#050505"]{stroke:var(--accent-soft)}
+.dg [fill="#060606"]{fill:var(--sheet)}.dg [stroke="#060606"]{stroke:var(--sheet)}
+.dg [fill="#070707"]{fill:var(--rule)}.dg [stroke="#070707"]{stroke:var(--rule)}
+.dg [fill="#080808"]{fill:var(--must)}.dg [stroke="#080808"]{stroke:var(--must)}
+.dg [fill="#090909"]{fill:var(--must-soft)}.dg [stroke="#090909"]{stroke:var(--must-soft)}
+.dg [fill="#0a0a0a"]{fill:var(--imp)}.dg [stroke="#0a0a0a"]{stroke:var(--imp)}
+.dg [fill="#0b0b0b"]{fill:var(--imp-soft)}.dg [stroke="#0b0b0b"]{stroke:var(--imp-soft)}
+.dg [fill="#0c0c0c"]{fill:var(--paper)}.dg [stroke="#0c0c0c"]{stroke:var(--paper)}
+.dg [fill="#0d0d0d"]{fill:var(--code-bg)}.dg [stroke="#0d0d0d"]{stroke:var(--code-bg)}
+.dg [fill="white"]{fill:var(--sheet)}.dg [fill="black"]{fill:var(--ink)}.dg [stroke="black"]{stroke:var(--ink)}
+
 </style>
 </head>
 <body>

@@ -243,6 +243,32 @@ body.drawer-open { overflow: hidden; }
   .badge { font-size: 11px; padding: 1px 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .toc, .tw svg { transition: none; } html { scroll-behavior: auto; } }
+
+.dg { margin: 18px 0 20px; }
+.dg .dg-box { text-align: center; padding: 4px 0; }
+.dg .dg-hint { display: none; margin-top: 2px; font-size: 12.5px; color: var(--accent); text-align: center; }
+.dg.can-zoom .dg-box { cursor: zoom-in; } .dg.can-zoom .dg-hint { display: block; }
+.dg-ov { position: fixed; inset: 0; z-index: 1000; margin: 0; background: var(--paper); overflow: auto; padding: 56px 14px 28px; }
+.dg-ov .dg-box { text-align: left; } .dg-ov .dg-box svg { max-width: none !important; }
+.dg-ov .dg-x { position: fixed; top: 10px; right: 12px; z-index: 1; font: 600 14px var(--f-body); padding: 8px 14px; border-radius: 99px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
+@media print { .dg .dg-hint { display: none !important; } .dg svg { max-width: 100% !important; } }
+.dg svg { height: auto; display: inline-block; vertical-align: top; }
+.dg svg text { font-family: Helvetica, Arial, sans-serif; white-space: pre; }
+.dg figcaption { margin-top: 6px; font-size: 13.5px; color: var(--muted); text-align: center; line-height: 1.45; }
+.dg [fill="#010101"]{fill:var(--ink)}.dg [stroke="#010101"]{stroke:var(--ink)}
+.dg [fill="#020202"]{fill:var(--muted)}.dg [stroke="#020202"]{stroke:var(--muted)}
+.dg [fill="#030303"]{fill:var(--accent)}.dg [stroke="#030303"]{stroke:var(--accent)}
+.dg [fill="#040404"]{fill:var(--soft)}.dg [stroke="#040404"]{stroke:var(--soft)}
+.dg [fill="#050505"]{fill:var(--accent-soft)}.dg [stroke="#050505"]{stroke:var(--accent-soft)}
+.dg [fill="#060606"]{fill:var(--sheet)}.dg [stroke="#060606"]{stroke:var(--sheet)}
+.dg [fill="#070707"]{fill:var(--rule)}.dg [stroke="#070707"]{stroke:var(--rule)}
+.dg [fill="#080808"]{fill:var(--must)}.dg [stroke="#080808"]{stroke:var(--must)}
+.dg [fill="#090909"]{fill:var(--must-soft)}.dg [stroke="#090909"]{stroke:var(--must-soft)}
+.dg [fill="#0a0a0a"]{fill:var(--imp)}.dg [stroke="#0a0a0a"]{stroke:var(--imp)}
+.dg [fill="#0b0b0b"]{fill:var(--imp-soft)}.dg [stroke="#0b0b0b"]{stroke:var(--imp-soft)}
+.dg [fill="#0c0c0c"]{fill:var(--paper)}.dg [stroke="#0c0c0c"]{stroke:var(--paper)}
+.dg [fill="#0d0d0d"]{fill:var(--code-bg)}.dg [stroke="#0d0d0d"]{stroke:var(--code-bg)}
+.dg [fill="white"]{fill:var(--sheet)}.dg [fill="black"]{fill:var(--ink)}.dg [stroke="black"]{stroke:var(--ink)}
 </style>
 
 </head>
@@ -524,6 +550,12 @@ Reverse position = 27 − position (A ↔ Z, B ↔ Y, … M ↔ N).</p>
 <hr>
 </section>
 <section class="sec" data-id="6-syllogisms" data-rank="3"><h2 id="6-syllogisms" data-label="6. Syllogisms">6. Syllogisms <span class="badge must">★★★ Must-know</span></h2><p>Draw Venn diagrams. A conclusion is valid only if it is true in <strong>every</strong> possible diagram.</p>
+<figure class="dg"><div class="dg-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 528 150" data-font="12" width="634" role="img" aria-label="The three basic pictures. “Some A are B” only promises the overlap is not empty — A might still be wholly inside B." style="width:100%;max-width:634px">
+<g transform="translate(0 0)"><circle cx="88" cy="56" r="46" fill="#0b0b0b" fill-opacity=".55" stroke="#010101" stroke-width="1.4"/><text x="88" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#010101">B</text><circle cx="88" cy="68" r="22" fill="#050505" fill-opacity=".55" stroke="#010101" stroke-width="1.4"/><text x="88" y="73" text-anchor="middle" font-size="13" font-weight="700" fill="#010101">A</text><text x="88" y="124" text-anchor="middle" font-size="13" font-weight="700" fill="#010101">All A are B</text><text x="88" y="141" text-anchor="middle" font-size="11.5" fill="#020202">A lies wholly inside B</text></g>
+<g transform="translate(176 0)"><circle cx="68" cy="56" r="34" fill="#050505" fill-opacity=".55" stroke="#010101" stroke-width="1.4"/><text x="54" y="61" text-anchor="middle" font-size="13" font-weight="700" fill="#010101">A</text><circle cx="108" cy="56" r="34" fill="#0b0b0b" fill-opacity=".55" stroke="#010101" stroke-width="1.4"/><text x="122" y="61" text-anchor="middle" font-size="13" font-weight="700" fill="#010101">B</text><text x="88" y="124" text-anchor="middle" font-size="13" font-weight="700" fill="#010101">Some A are B</text><text x="88" y="141" text-anchor="middle" font-size="11.5" fill="#020202">the circles overlap</text></g>
+<g transform="translate(352 0)"><circle cx="48" cy="56" r="30" fill="#050505" fill-opacity=".55" stroke="#010101" stroke-width="1.4"/><text x="48" y="61" text-anchor="middle" font-size="13" font-weight="700" fill="#010101">A</text><circle cx="128" cy="56" r="30" fill="#0b0b0b" fill-opacity=".55" stroke="#010101" stroke-width="1.4"/><text x="128" y="61" text-anchor="middle" font-size="13" font-weight="700" fill="#010101">B</text><text x="88" y="124" text-anchor="middle" font-size="13" font-weight="700" fill="#010101">No A is B</text><text x="88" y="141" text-anchor="middle" font-size="11.5" fill="#020202">the circles never touch</text></g>
+</svg>
+</div><div class="dg-hint">Tap the diagram to enlarge</div><figcaption>The three basic pictures. “Some A are B” only promises the overlap is not empty — A might still be wholly inside B.</figcaption></figure>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -936,6 +968,22 @@ var QS = (function () {
 })();
 </script>
 
+<script>(function () {
+  function mark() { document.querySelectorAll("figure.dg:not(.dg-ov)").forEach(function (f) {
+    var s = f.querySelector("svg"); f.classList.toggle("can-zoom", s.getBoundingClientRect().width < +s.getAttribute("width") * 0.8); }); }
+  mark(); addEventListener("resize", mark); addEventListener("load", mark);
+  function close(ov) { ov.remove(); document.documentElement.style.overflow = ""; }
+  document.addEventListener("click", function (e) {
+    var x = e.target.closest(".dg-x"); if (x) { close(x.closest(".dg-ov")); return; }
+    var f = e.target.closest("figure.dg.can-zoom"); if (!f || f.classList.contains("dg-ov")) return;
+    var ov = document.createElement("figure"); ov.className = "dg dg-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+    ov.innerHTML = '<button class="dg-x" type="button">Close</button><div class="dg-box"></div>';
+    var s = f.querySelector("svg").cloneNode(true); s.style.width = s.getAttribute("width") + "px"; ov.querySelector(".dg-box").appendChild(s);
+    var c = f.querySelector("figcaption"); if (c) ov.appendChild(c.cloneNode(true));
+    document.body.appendChild(ov); document.documentElement.style.overflow = "hidden"; ov.querySelector(".dg-x").focus();
+  });
+  document.addEventListener("keydown", function (e) { var ov = document.querySelector(".dg-ov"); if (ov && e.key === "Escape") close(ov); });
+})();</script>
 <script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("../sw.js").catch(() => {}));</script>
 <script src="../sync.js" defer></script>
 </body>

@@ -243,6 +243,32 @@ body.drawer-open { overflow: hidden; }
   .badge { font-size: 11px; padding: 1px 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .toc, .tw svg { transition: none; } html { scroll-behavior: auto; } }
+
+.dg { margin: 18px 0 20px; }
+.dg .dg-box { text-align: center; padding: 4px 0; }
+.dg .dg-hint { display: none; margin-top: 2px; font-size: 12.5px; color: var(--accent); text-align: center; }
+.dg.can-zoom .dg-box { cursor: zoom-in; } .dg.can-zoom .dg-hint { display: block; }
+.dg-ov { position: fixed; inset: 0; z-index: 1000; margin: 0; background: var(--paper); overflow: auto; padding: 56px 14px 28px; }
+.dg-ov .dg-box { text-align: left; } .dg-ov .dg-box svg { max-width: none !important; }
+.dg-ov .dg-x { position: fixed; top: 10px; right: 12px; z-index: 1; font: 600 14px var(--f-body); padding: 8px 14px; border-radius: 99px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
+@media print { .dg .dg-hint { display: none !important; } .dg svg { max-width: 100% !important; } }
+.dg svg { height: auto; display: inline-block; vertical-align: top; }
+.dg svg text { font-family: Helvetica, Arial, sans-serif; white-space: pre; }
+.dg figcaption { margin-top: 6px; font-size: 13.5px; color: var(--muted); text-align: center; line-height: 1.45; }
+.dg [fill="#010101"]{fill:var(--ink)}.dg [stroke="#010101"]{stroke:var(--ink)}
+.dg [fill="#020202"]{fill:var(--muted)}.dg [stroke="#020202"]{stroke:var(--muted)}
+.dg [fill="#030303"]{fill:var(--accent)}.dg [stroke="#030303"]{stroke:var(--accent)}
+.dg [fill="#040404"]{fill:var(--soft)}.dg [stroke="#040404"]{stroke:var(--soft)}
+.dg [fill="#050505"]{fill:var(--accent-soft)}.dg [stroke="#050505"]{stroke:var(--accent-soft)}
+.dg [fill="#060606"]{fill:var(--sheet)}.dg [stroke="#060606"]{stroke:var(--sheet)}
+.dg [fill="#070707"]{fill:var(--rule)}.dg [stroke="#070707"]{stroke:var(--rule)}
+.dg [fill="#080808"]{fill:var(--must)}.dg [stroke="#080808"]{stroke:var(--must)}
+.dg [fill="#090909"]{fill:var(--must-soft)}.dg [stroke="#090909"]{stroke:var(--must-soft)}
+.dg [fill="#0a0a0a"]{fill:var(--imp)}.dg [stroke="#0a0a0a"]{stroke:var(--imp)}
+.dg [fill="#0b0b0b"]{fill:var(--imp-soft)}.dg [stroke="#0b0b0b"]{stroke:var(--imp-soft)}
+.dg [fill="#0c0c0c"]{fill:var(--paper)}.dg [stroke="#0c0c0c"]{stroke:var(--paper)}
+.dg [fill="#0d0d0d"]{fill:var(--code-bg)}.dg [stroke="#0d0d0d"]{stroke:var(--code-bg)}
+.dg [fill="white"]{fill:var(--sheet)}.dg [fill="black"]{fill:var(--ink)}.dg [stroke="black"]{stroke:var(--ink)}
 </style>
 
 </head>
@@ -540,6 +566,39 @@ body.drawer-open { overflow: hidden; }
 <p>(Sequence, communication, timing and interaction overview are together called <strong>interaction diagrams</strong>.)</p>
 <ul>
 <li><strong>Class-diagram relationships:</strong> <strong>association</strong> (plain line), <strong>aggregation</strong> (hollow diamond — &quot;has-a&quot;, parts can exist alone, e.g. department–employee), <strong>composition</strong> (filled diamond — strong ownership, parts die with the whole, e.g. house–room), <strong>generalisation/inheritance</strong> (hollow triangle — &quot;is-a&quot;), <strong>dependency</strong> (dashed arrow), <strong>realisation</strong> (dashed line + hollow triangle, class implements interface).</li>
+</ul>
+<figure class="dg"><div class="dg-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 284" data-font="12" width="672" role="img" aria-label="Class-diagram relationship notation (the symbol sits at the whole / parent / interface end)" style="width:100%;max-width:672px">
+<line x1="14" y1="26" x2="150" y2="26" stroke="#010101" stroke-width="1.6"/>
+<text x="168" y="23" font-size="13" font-weight="700" fill="#010101">Association</text>
+<text x="168" y="39" font-size="11.5" fill="#020202">plain line — the classes are linked</text>
+<line x1="8" y1="49" x2="552" y2="49" stroke="#070707"/>
+<line x1="14" y1="72" x2="128" y2="72" stroke="#010101" stroke-width="1.6"/>
+<path d="M150 72 L139 65 L128 72 L139 79 Z" fill="#060606" stroke="#010101" stroke-width="1.6"/>
+<text x="168" y="69" font-size="13" font-weight="700" fill="#010101">Aggregation</text>
+<text x="168" y="85" font-size="11.5" fill="#020202">hollow diamond at the whole; parts live on (dept – employee)</text>
+<line x1="8" y1="95" x2="552" y2="95" stroke="#070707"/>
+<line x1="14" y1="118" x2="128" y2="118" stroke="#010101" stroke-width="1.6"/>
+<path d="M150 118 L139 111 L128 118 L139 125 Z" fill="#010101" stroke="#010101" stroke-width="1.6"/>
+<text x="168" y="115" font-size="13" font-weight="700" fill="#010101">Composition</text>
+<text x="168" y="131" font-size="11.5" fill="#020202">filled diamond at the whole; parts die with it (house – room)</text>
+<line x1="8" y1="141" x2="552" y2="141" stroke="#070707"/>
+<line x1="14" y1="164" x2="136" y2="164" stroke="#010101" stroke-width="1.6"/>
+<path d="M150 164 L136 156 L136 172 Z" fill="#060606" stroke="#010101" stroke-width="1.6"/>
+<text x="168" y="161" font-size="13" font-weight="700" fill="#010101">Generalisation</text>
+<text x="168" y="177" font-size="11.5" fill="#020202">hollow triangle at the parent — “is-a”, inheritance</text>
+<line x1="8" y1="187" x2="552" y2="187" stroke="#070707"/>
+<line x1="14" y1="210" x2="150" y2="210" stroke="#010101" stroke-width="1.6" stroke-dasharray="6 4"/>
+<path d="M138 203 L150 210 L138 217" fill="none" stroke="#010101" stroke-width="1.6"/>
+<text x="168" y="207" font-size="13" font-weight="700" fill="#010101">Dependency</text>
+<text x="168" y="223" font-size="11.5" fill="#020202">dashed line, open arrow — one class uses another</text>
+<line x1="8" y1="233" x2="552" y2="233" stroke="#070707"/>
+<line x1="14" y1="256" x2="136" y2="256" stroke="#010101" stroke-width="1.6" stroke-dasharray="6 4"/>
+<path d="M150 256 L136 248 L136 264 Z" fill="#060606" stroke="#010101" stroke-width="1.6"/>
+<text x="168" y="253" font-size="13" font-weight="700" fill="#010101">Realisation</text>
+<text x="168" y="269" font-size="11.5" fill="#020202">dashed line, hollow triangle — class implements interface</text>
+</svg>
+</div><div class="dg-hint">Tap the diagram to enlarge</div><figcaption>Class-diagram relationship notation (the symbol sits at the whole / parent / interface end)</figcaption></figure>
+<ul>
 <li><strong>Use-case relationships:</strong> <strong>«include»</strong> (always performed, e.g. &quot;Withdraw cash&quot; includes &quot;Verify PIN&quot;) and <strong>«extend»</strong> (optional/conditional, e.g. &quot;Print receipt&quot;).</li>
 <li><strong>DFD (data flow diagram):</strong> processes, data flows, data stores, external entities; <strong>Level 0 = context diagram</strong> (whole system as one process). DFDs show <strong>data movement, not control or timing</strong>.</li>
 <li><strong>ER diagram</strong> for data; <strong>flowchart</strong> for algorithms; <strong>structure chart</strong> for module hierarchy; <strong>state-transition diagram</strong> for behaviour.</li>
@@ -1125,6 +1184,22 @@ var QS = (function () {
 })();
 </script>
 
+<script>(function () {
+  function mark() { document.querySelectorAll("figure.dg:not(.dg-ov)").forEach(function (f) {
+    var s = f.querySelector("svg"); f.classList.toggle("can-zoom", s.getBoundingClientRect().width < +s.getAttribute("width") * 0.8); }); }
+  mark(); addEventListener("resize", mark); addEventListener("load", mark);
+  function close(ov) { ov.remove(); document.documentElement.style.overflow = ""; }
+  document.addEventListener("click", function (e) {
+    var x = e.target.closest(".dg-x"); if (x) { close(x.closest(".dg-ov")); return; }
+    var f = e.target.closest("figure.dg.can-zoom"); if (!f || f.classList.contains("dg-ov")) return;
+    var ov = document.createElement("figure"); ov.className = "dg dg-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+    ov.innerHTML = '<button class="dg-x" type="button">Close</button><div class="dg-box"></div>';
+    var s = f.querySelector("svg").cloneNode(true); s.style.width = s.getAttribute("width") + "px"; ov.querySelector(".dg-box").appendChild(s);
+    var c = f.querySelector("figcaption"); if (c) ov.appendChild(c.cloneNode(true));
+    document.body.appendChild(ov); document.documentElement.style.overflow = "hidden"; ov.querySelector(".dg-x").focus();
+  });
+  document.addEventListener("keydown", function (e) { var ov = document.querySelector(".dg-ov"); if (ov && e.key === "Escape") close(ov); });
+})();</script>
 <script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("../sw.js").catch(() => {}));</script>
 <script src="../sync.js" defer></script>
 </body>

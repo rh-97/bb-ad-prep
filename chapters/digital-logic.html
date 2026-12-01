@@ -243,6 +243,32 @@ body.drawer-open { overflow: hidden; }
   .badge { font-size: 11px; padding: 1px 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .toc, .tw svg { transition: none; } html { scroll-behavior: auto; } }
+
+.dg { margin: 18px 0 20px; }
+.dg .dg-box { text-align: center; padding: 4px 0; }
+.dg .dg-hint { display: none; margin-top: 2px; font-size: 12.5px; color: var(--accent); text-align: center; }
+.dg.can-zoom .dg-box { cursor: zoom-in; } .dg.can-zoom .dg-hint { display: block; }
+.dg-ov { position: fixed; inset: 0; z-index: 1000; margin: 0; background: var(--paper); overflow: auto; padding: 56px 14px 28px; }
+.dg-ov .dg-box { text-align: left; } .dg-ov .dg-box svg { max-width: none !important; }
+.dg-ov .dg-x { position: fixed; top: 10px; right: 12px; z-index: 1; font: 600 14px var(--f-body); padding: 8px 14px; border-radius: 99px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
+@media print { .dg .dg-hint { display: none !important; } .dg svg { max-width: 100% !important; } }
+.dg svg { height: auto; display: inline-block; vertical-align: top; }
+.dg svg text { font-family: Helvetica, Arial, sans-serif; white-space: pre; }
+.dg figcaption { margin-top: 6px; font-size: 13.5px; color: var(--muted); text-align: center; line-height: 1.45; }
+.dg [fill="#010101"]{fill:var(--ink)}.dg [stroke="#010101"]{stroke:var(--ink)}
+.dg [fill="#020202"]{fill:var(--muted)}.dg [stroke="#020202"]{stroke:var(--muted)}
+.dg [fill="#030303"]{fill:var(--accent)}.dg [stroke="#030303"]{stroke:var(--accent)}
+.dg [fill="#040404"]{fill:var(--soft)}.dg [stroke="#040404"]{stroke:var(--soft)}
+.dg [fill="#050505"]{fill:var(--accent-soft)}.dg [stroke="#050505"]{stroke:var(--accent-soft)}
+.dg [fill="#060606"]{fill:var(--sheet)}.dg [stroke="#060606"]{stroke:var(--sheet)}
+.dg [fill="#070707"]{fill:var(--rule)}.dg [stroke="#070707"]{stroke:var(--rule)}
+.dg [fill="#080808"]{fill:var(--must)}.dg [stroke="#080808"]{stroke:var(--must)}
+.dg [fill="#090909"]{fill:var(--must-soft)}.dg [stroke="#090909"]{stroke:var(--must-soft)}
+.dg [fill="#0a0a0a"]{fill:var(--imp)}.dg [stroke="#0a0a0a"]{stroke:var(--imp)}
+.dg [fill="#0b0b0b"]{fill:var(--imp-soft)}.dg [stroke="#0b0b0b"]{stroke:var(--imp-soft)}
+.dg [fill="#0c0c0c"]{fill:var(--paper)}.dg [stroke="#0c0c0c"]{stroke:var(--paper)}
+.dg [fill="#0d0d0d"]{fill:var(--code-bg)}.dg [stroke="#0d0d0d"]{stroke:var(--code-bg)}
+.dg [fill="white"]{fill:var(--sheet)}.dg [fill="black"]{fill:var(--ink)}.dg [stroke="black"]{stroke:var(--ink)}
 </style>
 
 </head>
@@ -382,6 +408,57 @@ body.drawer-open { overflow: hidden; }
 <td>inputs are <strong>equal</strong> (equivalence gate)</td>
 </tr>
 </tbody></table></div>
+<figure class="dg"><div class="dg-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 528 236" data-font="12" width="634" role="img" aria-label="Standard (ANSI) gate symbols — a small circle on the output means the result is inverted" style="width:100%;max-width:634px">
+<g transform="translate(0 0)">
+<line x1="12" y1="30" x2="40" y2="30" stroke="#010101" stroke-width="1.6"/><line x1="12" y1="50" x2="40" y2="50" stroke="#010101" stroke-width="1.6"/>
+<text x="7" y="34" font-size="11" fill="#020202" text-anchor="middle">A</text><text x="7" y="54" font-size="11" fill="#020202" text-anchor="middle">B</text>
+<path d="M40 20 H62 A20 20 0 0 1 62 60 H40 Z" fill="#050505" stroke="#010101" stroke-width="1.6"/>
+<line x1="82" y1="40" x2="114" y2="40" stroke="#010101" stroke-width="1.6"/><text x="121" y="44" font-size="11" fill="#020202" text-anchor="middle">Y</text>
+<text x="64" y="84" text-anchor="middle" font-size="13.5" font-weight="700" fill="#010101">AND</text><text x="64" y="101" text-anchor="middle" font-size="12" fill="#020202">Y = A·B</text></g>
+<g transform="translate(132 0)">
+<line x1="12" y1="30" x2="43" y2="30" stroke="#010101" stroke-width="1.6"/><line x1="12" y1="50" x2="43" y2="50" stroke="#010101" stroke-width="1.6"/>
+<text x="7" y="34" font-size="11" fill="#020202" text-anchor="middle">A</text><text x="7" y="54" font-size="11" fill="#020202" text-anchor="middle">B</text>
+<path d="M37 20 Q 52 40 37 60 Q 74 60 92 40 Q 74 20 37 20 Z" fill="#050505" stroke="#010101" stroke-width="1.6"/>
+<line x1="92" y1="40" x2="114" y2="40" stroke="#010101" stroke-width="1.6"/><text x="121" y="44" font-size="11" fill="#020202" text-anchor="middle">Y</text>
+<text x="64" y="84" text-anchor="middle" font-size="13.5" font-weight="700" fill="#010101">OR</text><text x="64" y="101" text-anchor="middle" font-size="12" fill="#020202">Y = A + B</text></g>
+<g transform="translate(264 0)">
+<line x1="12" y1="40" x2="40" y2="40" stroke="#010101" stroke-width="1.6"/><text x="8" y="44" font-size="11" fill="#020202" text-anchor="middle">A</text>
+<path d="M40 22 L78 40 L40 58 Z" fill="#050505" stroke="#010101" stroke-width="1.6"/>
+<circle cx="82" cy="40" r="4" fill="#060606" stroke="#010101" stroke-width="1.6"/>
+<line x1="86" y1="40" x2="114" y2="40" stroke="#010101" stroke-width="1.6"/><text x="121" y="44" font-size="11" fill="#020202" text-anchor="middle">Y</text>
+<text x="64" y="84" text-anchor="middle" font-size="13.5" font-weight="700" fill="#010101">NOT</text><text x="64" y="101" text-anchor="middle" font-size="12" fill="#020202">Y = A′</text></g>
+<g transform="translate(396 0)">
+<line x1="12" y1="30" x2="40" y2="30" stroke="#010101" stroke-width="1.6"/><line x1="12" y1="50" x2="40" y2="50" stroke="#010101" stroke-width="1.6"/>
+<text x="7" y="34" font-size="11" fill="#020202" text-anchor="middle">A</text><text x="7" y="54" font-size="11" fill="#020202" text-anchor="middle">B</text>
+<path d="M40 20 H62 A20 20 0 0 1 62 60 H40 Z" fill="#050505" stroke="#010101" stroke-width="1.6"/>
+<circle cx="86" cy="40" r="4" fill="#060606" stroke="#010101" stroke-width="1.6"/>
+<line x1="90" y1="40" x2="114" y2="40" stroke="#010101" stroke-width="1.6"/><text x="121" y="44" font-size="11" fill="#020202" text-anchor="middle">Y</text>
+<text x="64" y="84" text-anchor="middle" font-size="13.5" font-weight="700" fill="#010101">NAND</text><text x="64" y="101" text-anchor="middle" font-size="12" fill="#020202">Y = (A·B)′</text></g>
+<g transform="translate(0 118)">
+<line x1="12" y1="30" x2="43" y2="30" stroke="#010101" stroke-width="1.6"/><line x1="12" y1="50" x2="43" y2="50" stroke="#010101" stroke-width="1.6"/>
+<text x="7" y="34" font-size="11" fill="#020202" text-anchor="middle">A</text><text x="7" y="54" font-size="11" fill="#020202" text-anchor="middle">B</text>
+<path d="M37 20 Q 52 40 37 60 Q 74 60 92 40 Q 74 20 37 20 Z" fill="#050505" stroke="#010101" stroke-width="1.6"/>
+<circle cx="96" cy="40" r="4" fill="#060606" stroke="#010101" stroke-width="1.6"/>
+<line x1="100" y1="40" x2="114" y2="40" stroke="#010101" stroke-width="1.6"/><text x="121" y="44" font-size="11" fill="#020202" text-anchor="middle">Y</text>
+<text x="64" y="84" text-anchor="middle" font-size="13.5" font-weight="700" fill="#010101">NOR</text><text x="64" y="101" text-anchor="middle" font-size="12" fill="#020202">Y = (A + B)′</text></g>
+<g transform="translate(132 118)">
+<line x1="12" y1="30" x2="37" y2="30" stroke="#010101" stroke-width="1.6"/><line x1="12" y1="50" x2="37" y2="50" stroke="#010101" stroke-width="1.6"/>
+<text x="7" y="34" font-size="11" fill="#020202" text-anchor="middle">A</text><text x="7" y="54" font-size="11" fill="#020202" text-anchor="middle">B</text>
+<path d="M31 20 Q 46 40 31 60" fill="none" stroke="#010101" stroke-width="1.6"/>
+<path d="M37 20 Q 52 40 37 60 Q 74 60 92 40 Q 74 20 37 20 Z" fill="#050505" stroke="#010101" stroke-width="1.6"/>
+<line x1="92" y1="40" x2="114" y2="40" stroke="#010101" stroke-width="1.6"/><text x="121" y="44" font-size="11" fill="#020202" text-anchor="middle">Y</text>
+<text x="64" y="84" text-anchor="middle" font-size="13.5" font-weight="700" fill="#010101">XOR</text><text x="64" y="101" text-anchor="middle" font-size="12" fill="#020202">Y = A ⊕ B</text></g>
+<g transform="translate(264 118)">
+<line x1="12" y1="30" x2="37" y2="30" stroke="#010101" stroke-width="1.6"/><line x1="12" y1="50" x2="37" y2="50" stroke="#010101" stroke-width="1.6"/>
+<text x="7" y="34" font-size="11" fill="#020202" text-anchor="middle">A</text><text x="7" y="54" font-size="11" fill="#020202" text-anchor="middle">B</text>
+<path d="M31 20 Q 46 40 31 60" fill="none" stroke="#010101" stroke-width="1.6"/>
+<path d="M37 20 Q 52 40 37 60 Q 74 60 92 40 Q 74 20 37 20 Z" fill="#050505" stroke="#010101" stroke-width="1.6"/>
+<circle cx="96" cy="40" r="4" fill="#060606" stroke="#010101" stroke-width="1.6"/>
+<line x1="100" y1="40" x2="114" y2="40" stroke="#010101" stroke-width="1.6"/><text x="121" y="44" font-size="11" fill="#020202" text-anchor="middle">Y</text>
+<text x="64" y="84" text-anchor="middle" font-size="13.5" font-weight="700" fill="#010101">XNOR</text><text x="64" y="101" text-anchor="middle" font-size="12" fill="#020202">Y = (A ⊕ B)′</text></g>
+<g transform="translate(396 118)"><circle cx="30" cy="40" r="5" fill="#060606" stroke="#010101" stroke-width="1.6"/><text x="42" y="44" font-size="12" fill="#010101">bubble = NOT</text><text x="64" y="84" text-anchor="middle" font-size="12" fill="#020202">NAND, NOR are the</text><text x="64" y="100" text-anchor="middle" font-size="12" fill="#020202">universal gates</text></g>
+</svg>
+</div><div class="dg-hint">Tap the diagram to enlarge</div><figcaption>Standard (ANSI) gate symbols — a small circle on the output means the result is inverted</figcaption></figure>
 <p><strong>Truth table (two inputs)</strong></p>
 <div class="tbl"><table>
 <thead>
@@ -968,6 +1045,22 @@ var QS = (function () {
 })();
 </script>
 
+<script>(function () {
+  function mark() { document.querySelectorAll("figure.dg:not(.dg-ov)").forEach(function (f) {
+    var s = f.querySelector("svg"); f.classList.toggle("can-zoom", s.getBoundingClientRect().width < +s.getAttribute("width") * 0.8); }); }
+  mark(); addEventListener("resize", mark); addEventListener("load", mark);
+  function close(ov) { ov.remove(); document.documentElement.style.overflow = ""; }
+  document.addEventListener("click", function (e) {
+    var x = e.target.closest(".dg-x"); if (x) { close(x.closest(".dg-ov")); return; }
+    var f = e.target.closest("figure.dg.can-zoom"); if (!f || f.classList.contains("dg-ov")) return;
+    var ov = document.createElement("figure"); ov.className = "dg dg-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+    ov.innerHTML = '<button class="dg-x" type="button">Close</button><div class="dg-box"></div>';
+    var s = f.querySelector("svg").cloneNode(true); s.style.width = s.getAttribute("width") + "px"; ov.querySelector(".dg-box").appendChild(s);
+    var c = f.querySelector("figcaption"); if (c) ov.appendChild(c.cloneNode(true));
+    document.body.appendChild(ov); document.documentElement.style.overflow = "hidden"; ov.querySelector(".dg-x").focus();
+  });
+  document.addEventListener("keydown", function (e) { var ov = document.querySelector(".dg-ov"); if (ov && e.key === "Escape") close(ov); });
+})();</script>
 <script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("../sw.js").catch(() => {}));</script>
 <script src="../sync.js" defer></script>
 </body>
