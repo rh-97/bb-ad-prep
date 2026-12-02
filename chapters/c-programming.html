@@ -269,7 +269,14 @@ body.drawer-open { overflow: hidden; }
 .dg [fill="#0c0c0c"]{fill:var(--paper)}.dg [stroke="#0c0c0c"]{stroke:var(--paper)}
 .dg [fill="#0d0d0d"]{fill:var(--code-bg)}.dg [stroke="#0d0d0d"]{stroke:var(--code-bg)}
 .dg [fill="white"]{fill:var(--sheet)}.dg [fill="black"]{fill:var(--ink)}.dg [stroke="black"]{stroke:var(--ink)}
+
+.mathblock { margin: 14px 0; overflow-x: auto; overflow-y: hidden; }
+.mathblock .katex-display { margin: 0; }
+.mathblock figcaption { font-size: 13px; color: var(--muted); text-align: center; margin-top: 4px; }
+.katex { font-size: 1.05em; }
+td .katex, th .katex { font-size: 1.12em; }
 </style>
+<link rel="stylesheet" href="../katex/katex.min.css">
 
 </head>
 <body>
@@ -4142,7 +4149,7 @@ int main(void) {
 <pre><code>58 64
 139 154
 </code></pre>
-<p><em>Notes:</em> C[i][j] = Σ A[i][k] × B[k][j]; columns of A must equal rows of B.</p>
+<p><em>Notes:</em> <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mopen">[</span><span class="mord mathnormal">i</span><span class="mclose">]</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0497em;vertical-align:-0.2997em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1864em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">A</span><span class="mopen">[</span><span class="mord mathnormal">i</span><span class="mclose">]</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mclose">]</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mclose">]</span></span></span></span>; columns of A must equal rows of B.</p>
 <p><strong>Program 16. Transpose of a matrix</strong> <span class="badge imp">★★ Important</span></p>
 <pre><code class="language-c">#include &lt;stdio.h&gt;
 int main(void) {
@@ -4535,7 +4542,7 @@ int main(void) {
 <li>Compilation stages: <strong>preprocessing → compiling → assembling → linking</strong>; then the loader runs the program.</li>
 <li><code>#include</code> and <code>#define</code> are handled by the <strong>preprocessor</strong>.</li>
 <li>Typical 64-bit sizes: char <strong>1</strong>, short <strong>2</strong>, int <strong>4</strong>, long <strong>8</strong> (4 on Windows), float <strong>4</strong>, double <strong>8</strong>, pointer <strong>8</strong>.</li>
-<li>A signed n-bit integer ranges from <strong>−2ⁿ⁻¹ to 2ⁿ⁻¹ − 1</strong>; a 4-byte int: −2,147,483,648 to 2,147,483,647.</li>
+<li>A signed n-bit integer ranges from <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span></span></span></span> to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>; a 4-byte int: −2,147,483,648 to 2,147,483,647.</li>
 <li>Format specifiers: <code>%d</code> int, <code>%u</code> unsigned, <code>%ld</code> long, <code>%lld</code> long long, <code>%f</code> float/double, <code>%lf</code> double in scanf, <code>%c</code> char, <code>%s</code> string, <code>%p</code> pointer, <code>%x</code> hex, <code>%o</code> octal, <code>%zu</code> size_t, <code>%%</code> percent.</li>
 <li>ASCII: <code>&#39;0&#39;</code> = <strong>48</strong>, <code>&#39;A&#39;</code> = <strong>65</strong>, <code>&#39;a&#39;</code> = <strong>97</strong>, space = 32.</li>
 <li>A leading <strong>0</strong> makes an <strong>octal</strong> literal (<code>010</code> = 8); <strong>0x</strong> makes a hex literal.</li>
