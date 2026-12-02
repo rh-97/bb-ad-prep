@@ -183,6 +183,7 @@ section.shelf { padding-block: 32px 8px; }
 .sub-h span { font: 400 13px var(--f-body); color: var(--muted); }
 .paper small { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
 
+.sub-h.part:first-of-type { margin-top: 4px; }
 .chapters { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
 .ch { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 18px; text-decoration: none; color: var(--ink); display: grid; gap: 8px; align-content: start; }
 .ch:hover { border-color: var(--accent); }
@@ -232,7 +233,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
     <div>
       <div class="eyebrow">Bangladesh Bank · Assistant Director (ICT)</div>
       <h1>Study book and mock tests</h1>
-      <p>11 ICT chapters, plus English, Bangla, GK, Analytical and Maths chapters with priority badges, worked examples and practice questions, and a mock-test builder that draws fresh timed or untimed tests from 2,675 questions.</p>
+      <p>15 ICT chapters, plus English, Bangla, GK, Analytical and Maths chapters with priority badges, worked examples and practice questions, and a mock-test builder that draws fresh timed or untimed tests from 2,915 questions.</p>
       <div class="install" id="install" hidden></div>
       <div class="actions">
         <a class="btn primary" href="#tests">Mock tests</a>
@@ -300,39 +301,60 @@ footer p { margin: 4px 0; max-width: 80ch; }
 
   <section class="shelf" id="chapters">
     <div class="shelf-head"><h2>ICT chapters</h2><p>Every topic has a priority badge: ★★★ Must-know, ★★ Important, ★ Optional</p></div>
-    <div class="chapters"><a class="ch" href="chapters/computer-fundamentals.html" data-ch="01">
+    <h3 class="sub-h part">Foundations <span>how a computer works, from bits to gates</span></h3>
+<div class="chapters"><a class="ch" href="chapters/computer-fundamentals.html" data-ch="01">
   <span class="num">Chapter 01</span><h3>Computer Fundamentals</h3>
   <span class="meta"><span>12 sections</span><span class="must">6 ★★★</span><span>3 ★★</span><span>~10 min</span></span>
   <span class="last">Not started</span></a>
-<a class="ch" href="chapters/c-programming.html" data-ch="03">
+<a class="ch" href="chapters/digital-logic.html" data-ch="11">
+  <span class="num">Chapter 11</span><h3>Digital Logic Design</h3>
+  <span class="meta"><span>11 sections</span><span class="must">5 ★★★</span><span>2 ★★</span><span>~10 min</span></span>
+  <span class="last">Not started</span></a></div>
+<h3 class="sub-h part">Programming <span>C, then objects, data structures and how software is engineered</span></h3>
+<div class="chapters"><a class="ch" href="chapters/c-programming.html" data-ch="03">
   <span class="num">Chapter 03</span><h3>Programming in C</h3>
   <span class="meta"><span>77 sections</span><span class="must">60 ★★★</span><span>13 ★★</span><span>~115 min</span></span>
+  <span class="last">Not started</span></a>
+<a class="ch" href="chapters/oop.html" data-ch="04">
+  <span class="num">Chapter 04</span><h3>Object-Oriented Programming (C++/Java)</h3>
+  <span class="meta"><span>94 sections</span><span class="must">61 ★★★</span><span>27 ★★</span><span>~85 min</span></span>
   <span class="last">Not started</span></a>
 <a class="ch" href="chapters/data-structures-algorithms.html" data-ch="05">
   <span class="num">Chapter 05</span><h3>Data Structures &amp; Algorithms</h3>
   <span class="meta"><span>57 sections</span><span class="must">43 ★★★</span><span>9 ★★</span><span>~80 min</span></span>
   <span class="last">Not started</span></a>
-<a class="ch" href="chapters/dbms.html" data-ch="06">
-  <span class="num">Chapter 06</span><h3>Database Management Systems</h3>
-  <span class="meta"><span>99 sections</span><span class="must">57 ★★★</span><span>36 ★★</span><span>~120 min</span></span>
+<a class="ch" href="chapters/software-engineering.html" data-ch="13">
+  <span class="num">Chapter 13</span><h3>Software Engineering</h3>
+  <span class="meta"><span>22 sections</span><span class="must">9 ★★★</span><span>4 ★★</span><span>~15 min</span></span>
+  <span class="last">Not started</span></a></div>
+<h3 class="sub-h part">Systems <span>operating systems, Linux, networks and databases</span></h3>
+<div class="chapters"><a class="ch" href="chapters/operating-systems.html" data-ch="09">
+  <span class="num">Chapter 09</span><h3>Operating Systems</h3>
+  <span class="meta"><span>114 sections</span><span class="must">49 ★★★</span><span>49 ★★</span><span>~135 min</span></span>
+  <span class="last">Not started</span></a>
+<a class="ch" href="chapters/linux.html" data-ch="10">
+  <span class="num">Chapter 10</span><h3>Basic Linux</h3>
+  <span class="meta"><span>70 sections</span><span class="must">53 ★★★</span><span>13 ★★</span><span>~70 min</span></span>
   <span class="last">Not started</span></a>
 <a class="ch" href="chapters/networking.html" data-ch="07">
   <span class="num">Chapter 07</span><h3>Data Communication &amp; Networking</h3>
   <span class="meta"><span>95 sections</span><span class="must">49 ★★★</span><span>37 ★★</span><span>~110 min</span></span>
   <span class="last">Not started</span></a>
-<a class="ch" href="chapters/operating-systems.html" data-ch="09">
-  <span class="num">Chapter 09</span><h3>Operating Systems</h3>
-  <span class="meta"><span>114 sections</span><span class="must">49 ★★★</span><span>49 ★★</span><span>~135 min</span></span>
+<a class="ch" href="chapters/dbms.html" data-ch="06">
+  <span class="num">Chapter 06</span><h3>Database Management Systems</h3>
+  <span class="meta"><span>99 sections</span><span class="must">57 ★★★</span><span>36 ★★</span><span>~120 min</span></span>
+  <span class="last">Not started</span></a></div>
+<h3 class="sub-h part">Theory of computing <span>read Automata Theory before Compiler Design</span></h3>
+<div class="chapters"><a class="ch" href="chapters/automata-theory.html" data-ch="22">
+  <span class="num">Chapter 22</span><h3>Automata Theory</h3>
+  <span class="meta"><span>54 sections</span><span class="must">37 ★★★</span><span>14 ★★</span><span>~50 min</span></span>
   <span class="last">Not started</span></a>
-<a class="ch" href="chapters/digital-logic.html" data-ch="11">
-  <span class="num">Chapter 11</span><h3>Digital Logic Design</h3>
-  <span class="meta"><span>11 sections</span><span class="must">5 ★★★</span><span>2 ★★</span><span>~10 min</span></span>
-  <span class="last">Not started</span></a>
-<a class="ch" href="chapters/software-engineering.html" data-ch="13">
-  <span class="num">Chapter 13</span><h3>Software Engineering</h3>
-  <span class="meta"><span>22 sections</span><span class="must">9 ★★★</span><span>4 ★★</span><span>~15 min</span></span>
-  <span class="last">Not started</span></a>
-<a class="ch" href="chapters/cyber-security.html" data-ch="17">
+<a class="ch" href="chapters/compiler-design.html" data-ch="23">
+  <span class="num">Chapter 23</span><h3>Compiler Design</h3>
+  <span class="meta"><span>55 sections</span><span class="must">31 ★★★</span><span>19 ★★</span><span>~50 min</span></span>
+  <span class="last">Not started</span></a></div>
+<h3 class="sub-h part">Security &amp; applied ICT <span>security, AI and ICT in banking</span></h3>
+<div class="chapters"><a class="ch" href="chapters/cyber-security.html" data-ch="17">
   <span class="num">Chapter 17</span><h3>Cyber Security</h3>
   <span class="meta"><span>58 sections</span><span class="must">39 ★★★</span><span>16 ★★</span><span>~95 min</span></span>
   <span class="last">Not started</span></a>
@@ -347,8 +369,8 @@ footer p { margin: 4px 0; max-width: 80ch; }
   </section>
 
   <section class="shelf" id="syllabus">
-    <div class="shelf-head"><h2>ICT syllabus</h2><p>11 of 31 ICT chapters written, following the standard bank ICT syllabus</p></div>
-    <ul class="syl"><li class="isdone"><span class="n">01</span><span class="t"><a href="chapters/computer-fundamentals.html">Computer Fundamentals</a></span><span class="st done">Ready</span></li><li class=""><span class="n">02</span><span class="t">Computer Organization &amp; Architecture</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">03</span><span class="t"><a href="chapters/c-programming.html">Programming in C</a></span><span class="st done">Ready</span></li><li class=""><span class="n">04</span><span class="t">Object-Oriented Programming — C++/Java</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">05</span><span class="t"><a href="chapters/data-structures-algorithms.html">Data Structure and Algorithm</a></span><span class="st done">Ready</span></li><li class="isdone"><span class="n">06</span><span class="t"><a href="chapters/dbms.html">Database Management System</a></span><span class="st done">Ready</span></li><li class="isdone"><span class="n">07</span><span class="t"><a href="chapters/networking.html">Data Communication &amp; Computer Networking</a></span><span class="st done">Ready</span></li><li class=""><span class="n">08</span><span class="t">Telecommunication</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">09</span><span class="t"><a href="chapters/operating-systems.html">Operating System</a></span><span class="st done">Ready</span></li><li class=""><span class="n">10</span><span class="t">Basic Linux</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">11</span><span class="t"><a href="chapters/digital-logic.html">Digital Logic Design</a></span><span class="st done">Ready</span></li><li class=""><span class="n">12</span><span class="t">Microprocessor &amp; Assembly Language</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">13</span><span class="t"><a href="chapters/software-engineering.html">Software Engineering</a></span><span class="st done">Ready</span></li><li class=""><span class="n">14</span><span class="t">Discrete Mathematics</span><span class="st todo">Not yet</span></li><li class=""><span class="n">15</span><span class="t">Web Technology</span><span class="st todo">Not yet</span></li><li class=""><span class="n">16</span><span class="t">Internet of Things</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">17</span><span class="t"><a href="chapters/cyber-security.html">Cyber Security</a></span><span class="st done">Ready</span></li><li class=""><span class="n">18</span><span class="t">Cloud Computing</span><span class="st todo">Not yet</span></li><li class=""><span class="n">19</span><span class="t">Information Security</span><span class="st todo">Not yet</span></li><li class=""><span class="n">20</span><span class="t">Big Data</span><span class="st todo">Not yet</span></li><li class=""><span class="n">21</span><span class="t">Data Center</span><span class="st todo">Not yet</span></li><li class=""><span class="n">22</span><span class="t">Compiler Design</span><span class="st todo">Not yet</span></li><li class=""><span class="n">23</span><span class="t">Automata Theory</span><span class="st todo">Not yet</span></li><li class=""><span class="n">24</span><span class="t">VLSI</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">25</span><span class="t"><a href="chapters/artificial-intelligence.html">Artificial Intelligence</a></span><span class="st done">Ready</span></li><li class=""><span class="n">26</span><span class="t">E-Commerce &amp; Digital Marketing</span><span class="st todo">Not yet</span></li><li class=""><span class="n">27</span><span class="t">Circuit Analysis</span><span class="st todo">Not yet</span></li><li class=""><span class="n">28</span><span class="t">Miscellaneous — Data Science, Blockchain</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">29</span><span class="t"><a href="chapters/ict-in-banking.html">ICT in Banking Sector</a></span><span class="st done">Ready</span></li><li class=""><span class="n">30</span><span class="t">Numerical Analysis</span><span class="st todo">Not yet</span></li><li class=""><span class="n">31</span><span class="t">Previous-year questions — Bank pattern</span><span class="st todo">Not yet</span></li></ul>
+    <div class="shelf-head"><h2>ICT syllabus</h2><p>15 of 31 ICT chapters written, following the standard bank ICT syllabus</p></div>
+    <ul class="syl"><li class="isdone"><span class="n">01</span><span class="t"><a href="chapters/computer-fundamentals.html">Computer Fundamentals</a></span><span class="st done">Ready</span></li><li class=""><span class="n">02</span><span class="t">Computer Organization &amp; Architecture</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">03</span><span class="t"><a href="chapters/c-programming.html">Programming in C</a></span><span class="st done">Ready</span></li><li class="isdone"><span class="n">04</span><span class="t"><a href="chapters/oop.html">Object-Oriented Programming — C++/Java</a></span><span class="st done">Ready</span></li><li class="isdone"><span class="n">05</span><span class="t"><a href="chapters/data-structures-algorithms.html">Data Structure and Algorithm</a></span><span class="st done">Ready</span></li><li class="isdone"><span class="n">06</span><span class="t"><a href="chapters/dbms.html">Database Management System</a></span><span class="st done">Ready</span></li><li class="isdone"><span class="n">07</span><span class="t"><a href="chapters/networking.html">Data Communication &amp; Computer Networking</a></span><span class="st done">Ready</span></li><li class=""><span class="n">08</span><span class="t">Telecommunication</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">09</span><span class="t"><a href="chapters/operating-systems.html">Operating System</a></span><span class="st done">Ready</span></li><li class="isdone"><span class="n">10</span><span class="t"><a href="chapters/linux.html">Basic Linux</a></span><span class="st done">Ready</span></li><li class="isdone"><span class="n">11</span><span class="t"><a href="chapters/digital-logic.html">Digital Logic Design</a></span><span class="st done">Ready</span></li><li class=""><span class="n">12</span><span class="t">Microprocessor &amp; Assembly Language</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">13</span><span class="t"><a href="chapters/software-engineering.html">Software Engineering</a></span><span class="st done">Ready</span></li><li class=""><span class="n">14</span><span class="t">Discrete Mathematics</span><span class="st todo">Not yet</span></li><li class=""><span class="n">15</span><span class="t">Web Technology</span><span class="st todo">Not yet</span></li><li class=""><span class="n">16</span><span class="t">Internet of Things</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">17</span><span class="t"><a href="chapters/cyber-security.html">Cyber Security</a></span><span class="st done">Ready</span></li><li class=""><span class="n">18</span><span class="t">Cloud Computing</span><span class="st todo">Not yet</span></li><li class=""><span class="n">19</span><span class="t">Information Security</span><span class="st todo">Not yet</span></li><li class=""><span class="n">20</span><span class="t">Big Data</span><span class="st todo">Not yet</span></li><li class=""><span class="n">21</span><span class="t">Data Center</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">22</span><span class="t"><a href="chapters/automata-theory.html">Automata Theory</a></span><span class="st done">Ready</span></li><li class="isdone"><span class="n">23</span><span class="t"><a href="chapters/compiler-design.html">Compiler Design</a></span><span class="st done">Ready</span></li><li class=""><span class="n">24</span><span class="t">VLSI</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">25</span><span class="t"><a href="chapters/artificial-intelligence.html">Artificial Intelligence</a></span><span class="st done">Ready</span></li><li class=""><span class="n">26</span><span class="t">E-Commerce &amp; Digital Marketing</span><span class="st todo">Not yet</span></li><li class=""><span class="n">27</span><span class="t">Circuit Analysis</span><span class="st todo">Not yet</span></li><li class=""><span class="n">28</span><span class="t">Miscellaneous — Data Science, Blockchain</span><span class="st todo">Not yet</span></li><li class="isdone"><span class="n">29</span><span class="t"><a href="chapters/ict-in-banking.html">ICT in Banking Sector</a></span><span class="st done">Ready</span></li><li class=""><span class="n">30</span><span class="t">Numerical Analysis</span><span class="st todo">Not yet</span></li><li class=""><span class="n">31</span><span class="t">Previous-year questions — Bank pattern</span><span class="st todo">Not yet</span></li></ul>
     <div class="suggest-box"><div><b>Missed a topic?</b><p>If something likely to come up in the exam is not covered — a topic, a question type, a recent fact — tell us and it will be added.</p></div><a class="btn" id="suggest-home" href="https://github.com/rh-97/bb-ad-prep/issues/new" target="_blank" rel="noopener">Suggest a topic</a></div>
   </section>
 </main>
