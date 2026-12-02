@@ -5290,6 +5290,12 @@ var QS = (function () {
     for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
     return (h >>> 0).toString(36);
   }
+  // Link to the chapter section that explains a question (r = [href from the site root, section label]).
+  function ref(q, rel) {
+    var r = q && q.r; if (!r) return "";
+    var e = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    return '<a class="secref" href="' + e((rel || "") + r[0]) + '">📖 Read: ' + e(r[1]) + '</a>';
+  }
   function all() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
   function save(m) { try { localStorage.setItem(KEY, JSON.stringify(m)); return true; } catch (e) { return false; } }
   // Delete markers ("tombstones"): when something is removed on purpose, remember what and when,
@@ -5303,6 +5309,7 @@ var QS = (function () {
   function wrong(q, subject, src) {
     var m = all(), k = id(q);
     var e = m[k] || { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", n: 0, ok: 0, first: Date.now() };
+    if (q.r) e.r = q.r;
     e.n = (e.n || 0) + 1; e.ok = 0; e.t = Date.now(); m[k] = e; save(m);
   }
   function right(q) {
@@ -5332,7 +5339,7 @@ var QS = (function () {
   function isStar(q) { return !!saved()[id(q)]; }
   function toggleStar(q, subject, src) {
     var m = saved(), k = id(q);
-    if (m[k]) { delete m[k]; forget("star", k); } else { m[k] = { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", t: Date.now() }; unforget("star", k); }
+    if (m[k]) { delete m[k]; forget("star", k); } else { m[k] = { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", t: Date.now() }; if (q.r) m[k].r = q.r; unforget("star", k); }
     try { localStorage.setItem(SKEY, JSON.stringify(m)); } catch (e) {}
     return !!m[k];
   }
@@ -5447,7 +5454,7 @@ var QS = (function () {
     if (dstr !== (localStorage.getItem(DKEY) || "{}")) { try { localStorage.setItem(DKEY, dstr); } catch (e) {} }
     return n;
   }
-  return { KEY: KEY, id: id, all: all, save: save, wrong: wrong, right: right, open: open, report: report, suggest: suggest, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore, forget: forget, forgetMany: forgetMany, deleted: deleted,
+  return { KEY: KEY, id: id, ref: ref, all: all, save: save, wrong: wrong, right: right, open: open, report: report, suggest: suggest, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore, forget: forget, forgetMany: forgetMany, deleted: deleted,
     trash: trash, toTrash: toTrash, restoreTrash: restoreTrash, purgeTrash: purgeTrash, removeMistakes: removeMistakes, removeSaved: removeSaved, toast: toast, TRASH_DAYS: TDAYS };
 })();
 
@@ -5473,7 +5480,8 @@ var QS = (function () {
 
   // Open folded guides when something inside them is targeted (contents link, #hash, resume)
   function openTo(el) { for (let d = el && el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true; }
-  function openHash() { const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) { openTo(t); t.scrollIntoView(); } }
+  // A link to a section hidden by the priority filter (e.g. from a question's "Read" link) shows all sections first.
+  function openHash() { const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) { const s = t.closest("section.sec"); if (s && s.hidden) applyFilter(1); openTo(t); t.scrollIntoView(); } }
   window.addEventListener("hashchange", openHash);
   document.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const t = document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1))); if (t) openTo(t); });
   if (location.hash) setTimeout(openHash, 0);

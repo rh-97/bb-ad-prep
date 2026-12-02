@@ -120,6 +120,7 @@ h1 { font-size: clamp(26px, 5vw, 34px); }
 .expl { margin-top: 12px; font-size: 14.5px; color: var(--muted); }
 .expl b { color: var(--ink); }
 .report { font-size: 12.5px; color: var(--muted); }
+.secref { display: inline-block; margin-top: 6px; font-size: 13.5px; font-weight: 500; }
 .big { font-family: var(--f-mono); font-size: 40px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
 .bar { height: 6px; background: var(--soft); border-radius: 99px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--accent); }
@@ -154,6 +155,12 @@ var QS = (function () {
     for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
     return (h >>> 0).toString(36);
   }
+  // Link to the chapter section that explains a question (r = [href from the site root, section label]).
+  function ref(q, rel) {
+    var r = q && q.r; if (!r) return "";
+    var e = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    return '<a class="secref" href="' + e((rel || "") + r[0]) + '">📖 Read: ' + e(r[1]) + '</a>';
+  }
   function all() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
   function save(m) { try { localStorage.setItem(KEY, JSON.stringify(m)); return true; } catch (e) { return false; } }
   // Delete markers ("tombstones"): when something is removed on purpose, remember what and when,
@@ -167,6 +174,7 @@ var QS = (function () {
   function wrong(q, subject, src) {
     var m = all(), k = id(q);
     var e = m[k] || { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", n: 0, ok: 0, first: Date.now() };
+    if (q.r) e.r = q.r;
     e.n = (e.n || 0) + 1; e.ok = 0; e.t = Date.now(); m[k] = e; save(m);
   }
   function right(q) {
@@ -196,7 +204,7 @@ var QS = (function () {
   function isStar(q) { return !!saved()[id(q)]; }
   function toggleStar(q, subject, src) {
     var m = saved(), k = id(q);
-    if (m[k]) { delete m[k]; forget("star", k); } else { m[k] = { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", t: Date.now() }; unforget("star", k); }
+    if (m[k]) { delete m[k]; forget("star", k); } else { m[k] = { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", t: Date.now() }; if (q.r) m[k].r = q.r; unforget("star", k); }
     try { localStorage.setItem(SKEY, JSON.stringify(m)); } catch (e) {}
     return !!m[k];
   }
@@ -311,7 +319,7 @@ var QS = (function () {
     if (dstr !== (localStorage.getItem(DKEY) || "{}")) { try { localStorage.setItem(DKEY, dstr); } catch (e) {} }
     return n;
   }
-  return { KEY: KEY, id: id, all: all, save: save, wrong: wrong, right: right, open: open, report: report, suggest: suggest, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore, forget: forget, forgetMany: forgetMany, deleted: deleted,
+  return { KEY: KEY, id: id, ref: ref, all: all, save: save, wrong: wrong, right: right, open: open, report: report, suggest: suggest, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore, forget: forget, forgetMany: forgetMany, deleted: deleted,
     trash: trash, toTrash: toTrash, restoreTrash: restoreTrash, purgeTrash: purgeTrash, removeMistakes: removeMistakes, removeSaved: removeSaved, toast: toast, TRASH_DAYS: TDAYS };
 })();
 
@@ -369,7 +377,7 @@ var QS = (function () {
       '<div class="card"><p class="q">' + esc(q.q) + '</p><div class="opts">' + q.o.map(function (o, i) {
         var cls = done ? (i === q.a ? " right" : (i === pick ? " wrong" : "")) : "";
         return '<button class="opt' + cls + '" data-i="' + i + '"' + (done ? " disabled" : "") + '><span class="l">' + L[i] + '</span><span>' + esc(o) + '</span></button>'; }).join("") + '</div>' +
-      (done ? '<p class="expl"><b>' + (pick === q.a ? "Correct." : "Wrong.") + ' Answer ' + L[q.a] + '.</b> ' + esc(q.e || "") + '<br><a class="report" target="_blank" rel="noopener" href="' + QS.report(q, "Quick quiz") + '">Report a problem with this question</a></p>' : "") +
+      (done ? '<p class="expl"><b>' + (pick === q.a ? "Correct." : "Wrong.") + ' Answer ' + L[q.a] + '.</b> ' + esc(q.e || "") + (q.r ? '<br>' + QS.ref(q) : '') + '<br><a class="report" target="_blank" rel="noopener" href="' + QS.report(q, "Quick quiz") + '">Report a problem with this question</a></p>' : "") +
       '</div><div class="row" style="margin-top:14px">' + (done ? '<button class="btn primary" id="next">' + (st.i + 1 < st.qs.length ? "Next question" : "See result") + '</button>' : '<button class="btn" id="skip">Skip</button>') + '<button class="btn" id="quit">End quiz</button></div>';
     app.querySelectorAll(".opt").forEach(function (b) { b.onclick = function () {
       var i = +b.dataset.i; st.ans[st.i] = i;
