@@ -386,6 +386,201 @@ var QS = (function () {
     trash: trash, toTrash: toTrash, restoreTrash: restoreTrash, purgeTrash: purgeTrash, removeMistakes: removeMistakes, removeSaved: removeSaved, toast: toast, TRASH_DAYS: TDAYS };
 })();
 
+// Site search: plain word matching, no AI, no server. The same code runs at build time (Node, to make
+// search.json) and in the browser (home page search box, and the mock-test builder's "#search=" filter),
+// so a query finds the same things everywhere.
+//
+// Words are folded to lower case, British spellings mapped to American ones, and a small stemmer strips
+// plural/-ing/-ed endings, on both the indexed text and the query. A query word also matches longer words
+// that start with it (3+ letters: "norm" → normalization), and, when nothing matches, words one or two
+// letters off (typos). Common abbreviations match their full forms ("OS" ↔ "operating system").
+(function (root) {
+  "use strict";
+
+  var STOP = " a an the of in on at to for and or nor is are was were be been being by with as from that this these those it its into than then there their what which who whom whose how why when where do does did can could will would should shall may might must not no yes vs versus about also any all each per via ";
+  // Words that help ranking but are not required to match ("difference between TCP and UDP").
+  var SOFT = " difference differences different between define definition explain example examples meaning type types advantage advantages disadvantage disadvantages function functions use uses used work works working ";
+  var SPELL = { centre: "center", metre: "meter", litre: "liter", fibre: "fiber", theatre: "theater", kilometre: "kilometer", programme: "program", programmes: "programs",
+    licence: "license", defence: "defense", offence: "offense", catalogue: "catalog", dialogue: "dialog", analogue: "analog", grey: "gray", cheque: "check", cheques: "checks",
+    enrol: "enroll", travelling: "traveling", travelled: "traveled", modelling: "modeling", labelled: "labeled", cancelled: "canceled", signalling: "signaling", tonne: "ton" };
+  // Abbreviation → full form. A text that contains the full form also counts as containing the abbreviation.
+  var ABBR = {
+    os: "operating system", dbms: "database management system", rdbms: "relational database management system", oop: "object oriented programming",
+    dsa: "data structure algorithm", osi: "open systems interconnection", tcp: "transmission control protocol", udp: "user datagram protocol",
+    ip: "internet protocol", dns: "domain name system", dhcp: "dynamic host configuration protocol", http: "hypertext transfer protocol",
+    ftp: "file transfer protocol", smtp: "simple mail transfer protocol", lan: "local area network", wan: "wide area network", man: "metropolitan area network",
+    vpn: "virtual private network", nat: "network address translation", arp: "address resolution protocol", mac: "media access control",
+    cpu: "central processing unit", alu: "arithmetic logic unit", ram: "random access memory", rom: "read only memory", gpu: "graphics processing unit",
+    sql: "structured query language", ddl: "data definition language", dml: "data manipulation language", erd: "entity relationship diagram",
+    acid: "atomicity consistency isolation durability", sdlc: "software development life cycle", uml: "unified modeling language",
+    srs: "software requirements specification", ai: "artificial intelligence", ml: "machine learning", nlp: "natural language processing",
+    dfa: "deterministic finite automaton", nfa: "nondeterministic finite automaton", pda: "pushdown automaton", tm: "turing machine",
+    cfg: "context free grammar", fcfs: "first come first served", sjf: "shortest job first", rr: "round robin", lru: "least recently used",
+    fifo: "first in first out", lifo: "last in first out", bfs: "breadth first search", dfs: "depth first search", mst: "minimum spanning tree",
+    dos: "denial of service", ddos: "distributed denial of service", xss: "cross site scripting", csrf: "cross site request forgery",
+    mitm: "man in the middle", ids: "intrusion detection system", ips: "intrusion prevention system", pki: "public key infrastructure",
+    otp: "one time password", mfa: "multi factor authentication", "2fa": "two factor authentication", cbs: "core banking system",
+    atm: "automated teller machine", pos: "point of sale", rtgs: "real time gross settlement", beftn: "bangladesh electronic funds transfer network",
+    npsb: "national payment switch bangladesh", kyc: "know your customer", aml: "anti money laundering", mfs: "mobile financial service",
+    bb: "bangladesh bank", gdp: "gross domestic product", lcm: "least common multiple", gcd: "greatest common divisor", hcf: "highest common factor",
+    iot: "internet of things", isp: "internet service provider", url: "uniform resource locator", html: "hypertext markup language",
+    api: "application programming interface", ssl: "secure sockets layer", tls: "transport layer security", gui: "graphical user interface",
+    cli: "command line interface", bios: "basic input output system", raid: "redundant array of independent disks", ssd: "solid state drive",
+    hdd: "hard disk drive", pc: "program counter", ir: "instruction register", ocr: "optical character recognition", ups: "uninterruptible power supply"
+  };
+  var ABBR_T = null;   // full forms as token lists (filled on first use)
+
+  function fold(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKD").replace(/[̀-ͯ]/g, "");
+    return s.toLowerCase().replace(/c\+\+/g, " cpp ").replace(/c#/g, " csharp ").replace(/\.net\b/g, " dotnet ").replace(/f#/g, " fsharp ");
+  }
+  function stem(w) {
+    if (/[0-9ঀ-৿]/.test(w) || w.length < 4) return w;
+    if (Object.prototype.hasOwnProperty.call(SPELL, w)) w = SPELL[w];
+    w = w.replace(/isation/, "ization").replace(/yse(s|d)?$/, "yze$1").replace(/ysing$/, "yzing");
+    if (w.length > 5) w = w.replace(/is(e|ed|es|ing|er|ers)$/, "iz$1");
+    if (w.length > 5) w = w.replace(/our(s|ed|ing)?$/, "or$1");
+    if (/ies$/.test(w) && w.length > 4) w = w.slice(0, -3) + "y";
+    else if (/(ss|x|ch|sh)es$/.test(w)) w = w.slice(0, -2);
+    else if (/s$/.test(w) && !/(ss|us|is)$/.test(w)) w = w.slice(0, -1);
+    if (/ing$/.test(w) && w.length >= 7) w = w.slice(0, -3);
+    else if (/ed$/.test(w) && !/eed$/.test(w) && w.length >= 5) w = w.slice(0, -2);
+    if (/e$/.test(w) && w.length >= 4) w = w.slice(0, -1);
+    if (/([b-df-hj-np-tv-z])\1$/.test(w) && w.length >= 4) w = w.slice(0, -1);
+    return w;
+  }
+  function words(s) { return fold(s).match(/[a-z0-9ঀ-৿]+/g) || []; }
+  // All tokens of a text (stop words dropped), plus abbreviations whose full form appears in it.
+  function tokens(s) {
+    var raw = words(s), out = [];
+    for (var i = 0; i < raw.length; i++) if (STOP.indexOf(" " + raw[i] + " ") < 0) out.push(stem(raw[i]));
+    if (!ABBR_T) { ABBR_T = {}; for (var k in ABBR) ABBR_T[k] = words(ABBR[k]).map(stem); }
+    var joined = " " + out.join(" ") + " ";
+    for (var a in ABBR_T) if (joined.indexOf(" " + ABBR_T[a].join(" ") + " ") >= 0) out.push(stem(a));
+    return out;
+  }
+  function uniq(a) { var seen = {}, out = []; for (var i = 0; i < a.length; i++) if (!seen[a[i]]) { seen[a[i]] = 1; out.push(a[i]); } return out; }
+
+  // A query → { req: required terms, soft: optional terms, raw }. Full forms in the query become the abbreviation.
+  function parse(q) {
+    var raw = words(q), req = [], soft = [];
+    if (!ABBR_T) tokens("");
+    var st = []; for (var i = 0; i < raw.length; i++) if (STOP.indexOf(" " + raw[i] + " ") < 0) st.push({ w: raw[i], t: stem(raw[i]) });
+    var ts = st.map(function (x) { return x.t; }).join(" ");
+    for (var a in ABBR_T) {
+      var full = ABBR_T[a].join(" ");
+      if (ABBR_T[a].length > 1 && (" " + ts + " ").indexOf(" " + full + " ") >= 0) {
+        ts = (" " + ts + " ").replace(" " + full + " ", " " + stem(a) + " ").trim();
+      }
+    }
+    var tl = ts ? ts.split(" ") : [];
+    for (var j = 0; j < tl.length; j++) {
+      var orig = null; for (var m = 0; m < st.length; m++) if (st[m].t === tl[j]) { orig = st[m].w; break; }
+      if (orig && SOFT.indexOf(" " + orig + " ") >= 0) soft.push(tl[j]); else req.push(tl[j]);
+    }
+    if (!req.length && soft.length) { req = soft; soft = []; }
+    return { req: uniq(req), soft: uniq(soft), raw: fold(q).replace(/\s+/g, " ").trim() };
+  }
+
+  function edits(a, b, max) {   // Levenshtein distance, stopping early past max
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    var prev = [], cur, i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur = [i]; var best = i;
+      for (j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (cur[j] < best) best = cur[j];
+      }
+      if (best > max) return max + 1;
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+
+  // An index over documents, each { fields: [[text-or-token-array, weight], ...] }.
+  function Index(docs) {
+    var post = {}, vocab = [];
+    docs.forEach(function (d, i) {
+      d.fields.forEach(function (f) {
+        var ts = typeof f[0] === "string" ? tokens(f[0]) : f[0];
+        for (var k = 0; k < ts.length; k++) {
+          var p = post[ts[k]]; if (!p) { p = post[ts[k]] = {}; vocab.push(ts[k]); }
+          if (!p[i] || p[i] < f[1]) p[i] = f[1];
+        }
+      });
+    });
+    this.post = post; this.vocab = vocab; this.n = docs.length;
+  }
+  // Which indexed words a query term matches, with a weight (exact 1, prefix 0.8, typo 0.5).
+  Index.prototype.expand = function (t) {
+    var out = {}, v = this.vocab, i;
+    if (this.post[t]) out[t] = 1;
+    if (t.length >= 4 && !/^[0-9]+$/.test(t)) for (i = 0; i < v.length; i++) if (v[i] !== t && v[i].indexOf(t) === 0) out[v[i]] = 0.8;
+    var any = false; for (var k in out) { any = true; break; }   // typo matching only when nothing else matched
+    if (!any && t.length >= 5 && !/[0-9]/.test(t)) {
+      var max = t.length >= 8 ? 2 : 1;
+      for (i = 0; i < v.length; i++) if (edits(t, v[i].length > t.length + max ? v[i].slice(0, t.length + max) : v[i], max) <= max) out[v[i]] = 0.5;
+    }
+    return out;
+  };
+  // Score of each document for one term: best field weight × match weight.
+  Index.prototype.termScores = function (t) {
+    var ex = this.expand(t), sc = {};
+    for (var w in ex) { var p = this.post[w]; for (var d in p) { var s = p[d] * ex[w]; if (!sc[d] || sc[d] < s) sc[d] = s; } }
+    return sc;
+  };
+  // → [{ i, score, partial }] best first. All required terms must match; if nothing does, documents that miss one are returned as partial.
+  Index.prototype.search = function (q, opt) {
+    opt = opt || {};
+    var pq = typeof q === "string" ? parse(q) : q;
+    if (!pq.req.length) return [];
+    var per = pq.req.map(this.termScores, this), soft = pq.soft.map(this.termScores, this);
+    var hits = {}, d, k;
+    for (k = 0; k < per.length; k++) for (d in per[k]) { hits[d] = hits[d] || { n: 0, s: 0 }; hits[d].n++; hits[d].s += per[k][d]; }
+    var need = per.length, out = [];
+    for (d in hits) if (hits[d].n === need) out.push({ i: +d, score: hits[d].s, partial: false });
+    if (!out.length && need >= 2 && !opt.strict) for (d in hits) if (hits[d].n === need - 1) out.push({ i: +d, score: hits[d].s * 0.6, partial: true });
+    out.forEach(function (r) { for (var j = 0; j < soft.length; j++) if (soft[j][r.i]) r.score += soft[j][r.i] * 0.3; if (opt.boost) r.score += opt.boost(r.i, pq) || 0; });
+    out.sort(function (a, b) { return b.score - a.score || a.i - b.i; });
+    return out;
+  };
+
+  // Question bank: a question matches by its text, correct answer and explanation (not the wrong options).
+  function questionDocs(pool) {
+    return pool.map(function (q) { return { fields: [[q.q, 3], [(q.o && q.o[q.a]) || "", 2], [q.e || "", 1]] }; });
+  }
+  function matchQuestions(pool, query, idx) {
+    idx = idx || new Index(questionDocs(pool));
+    return idx.search(query, { strict: true }).map(function (r) { return pool[r.i]; });
+  }
+
+  // Chapter sections (search.json): title words count most, then bold terms, the parent section's title, the chapter name, then the text.
+  function sectionIndex(data) {
+    var sp = function (x) { return x ? x.split(" ") : []; };
+    var chT = data.chapters.map(function (c) { return tokens(c.s); });
+    var idx = new Index(data.entries.map(function (e) { return { fields: [[sp(e.T), 8], [sp(e.K), 4], [tokens(e.p), 2], [chT[e.c], 1.5], [sp(e.W), 1]] }; }));
+    idx.data = data;
+    return idx;
+  }
+  var BADGE = [0, 0.2, 0.7, 1.5];
+  var GENERIC = /Key Differences|One-Line Facts|Practice Written Questions|Quick Revision|Common mistakes|এক নজরে/i;
+  function searchSections(idx, q) {
+    var E = idx.data.entries;
+    return idx.search(q, { boost: function (i, pq) {
+      var e = E[i], b = BADGE[e.b] || 0, t = fold(e.t);
+      if (pq.raw.length >= 3 && t.indexOf(pq.raw) >= 0) b += 6;           // the words, as typed, in the title
+      if (pq.raw.length >= 3 && fold(e.p).indexOf(pq.raw) >= 0) b += 2;
+      if (GENERIC.test(e.t)) b -= 4;                                       // round-up sections mention everything: rank them lower
+      return b;
+    } }).map(function (r) { return { e: E[r.i], score: r.score, partial: r.partial }; });
+  }
+
+  var api = { sectionIndex: sectionIndex, searchSections: searchSections, fold: fold, stem: stem, tokens: tokens, parse: parse, Index: Index, questionDocs: questionDocs, matchQuestions: matchQuestions, edits: edits };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.BBADSearch = api;
+})(typeof window !== "undefined" ? window : this);
+
 </script>
 <script>
 (function () {
@@ -408,7 +603,17 @@ var QS = (function () {
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function fmt(s) { s = Math.max(0, Math.round(s)); var m = Math.floor(s / 60), r = s % 60; return m + ":" + (r < 10 ? "0" : "") + r; }
   function chName(k) { for (var i = 0; i < CHAPTERS.length; i++) if (CHAPTERS[i][0] === k) return CHAPTERS[i][1]; return k; }
-  function count(subj, chs, src) { return POOL.filter(function (q) { return q.subject === subj && (!src || q.src === src) && (subj !== "ICT" || !chs || chs.indexOf(q.ch) >= 0); }).length; }
+  function count(subj, chs, f) { return POOL.filter(function (q) { return q.subject === subj && topicOk(q, f) && (subj !== "ICT" || !chs || chs.indexOf(q.ch) >= 0); }).length; }
+  // Topic filters: f.src = one question set (e.g. the July 2024 uprising); f.q = a search from the home page ("#search=…").
+  var qIndex = null, qCache = {};
+  function searchIds(query) {
+    if (qCache[query]) return qCache[query];
+    if (!qIndex) qIndex = new BBADSearch.Index(BBADSearch.questionDocs(POOL));
+    var ids = {}; BBADSearch.matchQuestions(POOL, query, qIndex).forEach(function (q) { ids[q.id] = 1; });
+    return (qCache[query] = ids);
+  }
+  function topicOk(q, f) { return !f || ((!f.src || q.src === f.src) && (!f.q || !!searchIds(f.q)[q.id])); }
+  function topicName(cfg) { return cfg.q ? "“" + cfg.q + "”" : cfg.src ? cfg.src.split(" · ").pop() : ""; }
 
   // Largest-remainder split of n over weights, capped by availability; leftovers flow to groups that still have room.
   function split(n, weights, caps) {
@@ -429,13 +634,13 @@ var QS = (function () {
 
   function plan(cfg) {
     var caps = {}, w = {};
-    cfg.subjects.forEach(function (s) { caps[s] = count(s, cfg.chapters, cfg.src); w[s] = WEIGHT[s]; });
+    cfg.subjects.forEach(function (s) { caps[s] = count(s, cfg.chapters, cfg); w[s] = WEIGHT[s]; });
     var bySubj = split(cfg.n, w, caps), buckets = [];
     Object.keys(bySubj).forEach(function (s) {
       if (!bySubj[s]) return;
       if (s !== "ICT") { buckets.push({ subj: s, ch: null, n: bySubj[s] }); return; }
       var cw = {}, cc = {};
-      cfg.chapters.forEach(function (c) { cc[c] = count("ICT", [c], cfg.src); cw[c] = cc[c]; });
+      cfg.chapters.forEach(function (c) { cc[c] = count("ICT", [c], cfg); cw[c] = cc[c]; });
       var byCh = split(bySubj[s], cw, cc);
       Object.keys(byCh).forEach(function (c) { if (byCh[c]) buckets.push({ subj: "ICT", ch: c, n: byCh[c] }); });
     });
@@ -445,7 +650,7 @@ var QS = (function () {
   function draw(cfg) {
     var p = plan(cfg), seen = get(K_SEEN, {}), picked = [];
     p.buckets.forEach(function (b) {
-      var cand = shuffle(POOL.filter(function (q) { return q.subject === b.subj && (!cfg.src || q.src === cfg.src) && (!b.ch || q.ch === b.ch); }));
+      var cand = shuffle(POOL.filter(function (q) { return q.subject === b.subj && topicOk(q, cfg) && (!b.ch || q.ch === b.ch); }));
       if (cfg.unseen) cand.sort(function (x, y) { return (seen[x.id] || 0) - (seen[y.id] || 0); });
       picked = picked.concat(cand.slice(0, b.n));
     });
@@ -494,6 +699,12 @@ var QS = (function () {
     var map = { cEN: "English", cBN: "Bangla", cGK: "GK", cAN: "Analytical" };
     if (map[h]) return Object.assign(d, { subjects: [map[h]], n: 30 });
     if (h.indexOf("pp-") === 0) return null;
+    if (h.indexOf("search=") === 0) {
+      var sq = ""; try { sq = decodeURIComponent(h.slice(7)).replace(/\s+/g, " ").trim().slice(0, 80); } catch (e) {}
+      if (!sq) return null;
+      var nq = Object.keys(searchIds(sq)).length;
+      return Object.assign(d, { subjects: SUBJECTS.slice(), q: sq, n: Math.max(1, Math.min(30, nq)), timed: false, instant: true });
+    }
     if (/^c\d+$/.test(h) && CHAPTERS.some(function (c) { return c[0] === h; })) return Object.assign(d, { subjects: ["ICT"], chapters: [h], n: 30 });
     return null;
   }
@@ -510,9 +721,9 @@ var QS = (function () {
       (live && live.qs ? '<div class="card resume"><b>Unfinished test: ' + esc(live.title) + '</b><small>' + Object.keys(live.ans).length + ' of ' + live.qs.length + ' answered' + (live.cfg.timed ? ' · ' + fmt(Math.max(0, live.limit - live.el)) + ' left on the clock (paused while you were away)' : '') + '</small><div class="row"><button class="btn primary" id="resume">Resume test</button><button class="btn" id="discard">Discard it</button></div></div>' : '') +
       '<h1>Mock test builder</h1><p class="lede">Every test is drawn fresh from the full question bank (' + POOL.length.toLocaleString() + ' questions), with questions and options shuffled each time. Pick a preset or choose your own sections, then take it timed or untimed. Each finished test is saved on this device so you can review it later.</p>' +
       '<div class="presets">' + Object.keys(PRESETS).map(function (k) { return '<button class="preset" data-preset="' + k + '"><b>' + PRESETS[k].label + '</b><span>' + PRESETS[k].sub + '</span></button>'; }).join("") + '</div>' +
-      '<div class="card stack" style="margin-top:16px">' + (cfg.src ? '<p style="margin:0">Only questions on <b>' + esc(cfg.src.split(" · ").pop()) + '</b> · <button type="button" class="toggle-ch" id="clear-src">Show all topics</button></p>' : '') + '<div class="label">Sections</div><div>' + SUBJECTS.map(function (s) {
+      '<div class="card stack" style="margin-top:16px">' + (cfg.src || cfg.q ? '<p style="margin:0">' + (cfg.q ? 'Only questions matching your search <b>' + esc(topicName(cfg)) + '</b> (' + Object.keys(searchIds(cfg.q)).length + ')' : 'Only questions on <b>' + esc(topicName(cfg)) + '</b>') + ' · <button type="button" class="toggle-ch" id="clear-src">Show all topics</button></p>' : '') + '<div class="label">Sections</div><div>' + SUBJECTS.map(function (s) {
         var on = cfg.subjects.indexOf(s) >= 0;
-        var h = '<div class="subj"><label><input type="checkbox" data-subj="' + s + '"' + (on ? " checked" : "") + '> ' + s + ' <small>' + count(s, null, cfg.src) + ' questions</small>' +
+        var h = '<div class="subj"><label><input type="checkbox" data-subj="' + s + '"' + (on ? " checked" : "") + '> ' + s + ' <small>' + count(s, null, cfg) + ' questions</small>' +
           (s === "ICT" ? '<button type="button" class="toggle-ch" id="toggle-ch">' + (openCh ? "Hide chapters" : (allCh ? "All chapters · choose" : cfg.chapters.length + " of " + CHAPTERS.length + " chapters · change")) + '</button>' : '') + '</label>';
         if (s === "ICT" && openCh) h += '<div class="sub"><div class="chips">' + CHAPTERS.map(function (c) {
           var cOn = cfg.chapters.indexOf(c[0]) >= 0;
@@ -568,7 +779,7 @@ var QS = (function () {
   }
   function bindSetup(cfg) {
     var refresh = function () { cfg = readCfg(cfg); preview(cfg); };
-    var cs = document.getElementById("clear-src"); if (cs) cs.onclick = function () { delete cfg.src; setup(cfg); };
+    var cs = document.getElementById("clear-src"); if (cs) cs.onclick = function () { delete cfg.src; delete cfg.q; setup(cfg); };
     app.querySelectorAll("[data-preset]").forEach(function (b) { b.onclick = function () { var d = defaults(); var pr = PRESETS[b.dataset.preset].cfg; openCh = false; setup(Object.assign(d, { neg: cfg.neg, conf: cfg.conf, unseen: cfg.unseen }, pr)); }; });
     app.querySelectorAll("[data-subj]").forEach(function (x) { x.onchange = function () { if (x.dataset.subj === "ICT" && x.checked && !cfg.chapters.length) cfg.chapters = CHAPTERS.map(function (c) { return c[0]; }); refresh(); }; });
     app.querySelectorAll("[data-ch]").forEach(function (x) { x.onchange = function () {
@@ -582,7 +793,7 @@ var QS = (function () {
     document.getElementById("start").onclick = function () {
       cfg = readCfg(cfg);
       if (!cfg.subjects.length) { document.getElementById("msg").textContent = "Choose at least one section."; return; }
-      set(K_PREF, cfg);
+      var keep = Object.assign({}, cfg); delete keep.q; set(K_PREF, keep);   // a search filter is not remembered for next time
       start(cfg, draw(cfg));
     };
     var da = document.getElementById("del-all-tests");
@@ -604,6 +815,7 @@ var QS = (function () {
   }
 
   function titleFor(cfg, n) {
+    if (cfg.q) return "Search: " + topicName(cfg);
     if (cfg.src) return cfg.src.split(" · ").pop();
     var p = cfg.subjects.length === 6 && cfg.chapters.length === CHAPTERS.length ? (n >= 100 ? "Full mock" : "Mixed test") :
       cfg.subjects.map(function (s) { return s === "ICT" && cfg.chapters.length < CHAPTERS.length ? (cfg.chapters.length === 1 ? chName(cfg.chapters[0]) : "ICT (" + cfg.chapters.length + " chapters)") : s; }).join(" + ");

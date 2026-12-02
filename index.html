@@ -204,6 +204,36 @@ section.shelf { padding-block: 32px 8px; }
 .syl .todo { color: var(--todo); background: var(--soft); }
 .syl li.isdone .t a { font-weight: 600; }
 
+/* Search */
+.search { margin: 0 0 22px; }
+.sbox { position: relative; display: flex; align-items: center; background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 0 12px; }
+.sbox:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.sbox svg { flex: none; color: var(--muted); }
+.sbox input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: 400 16px var(--f-body); padding: 13px 10px; }
+.sbox input::-webkit-search-cancel-button { display: none; }
+.sbox kbd { flex: none; font: 500 12px var(--f-mono); color: var(--muted); border: 1px solid var(--rule); border-radius: 5px; padding: 1px 6px; }
+.sbox .sclear { flex: none; border: 0; background: none; color: var(--muted); font-size: 20px; line-height: 1; padding: 4px 6px; cursor: pointer; border-radius: 6px; }
+.sbox .sclear:hover { color: var(--ink); }
+@media (hover: none) { .sbox kbd { display: none; } }
+.sres { margin-top: 10px; display: grid; gap: 10px; }
+.sres .s-msg { margin: 0; font-size: 14px; color: var(--muted); }
+.sq-practice { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; justify-content: space-between; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 10px; padding: 10px 14px; text-decoration: none; color: var(--ink); }
+.sq-practice b { font-weight: 600; }
+.sq-practice span { font-size: 13.5px; color: var(--muted); }
+.sq-practice em { font-style: normal; font-weight: 600; color: var(--accent); white-space: nowrap; }
+.hits { list-style: none; margin: 0; padding: 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
+.hits li + li { border-top: 1px solid var(--rule); }
+.hits a { display: grid; gap: 2px; padding: 10px 14px; text-decoration: none; color: var(--ink); }
+.hits a:hover, .hits a:focus-visible { background: var(--soft); outline-offset: -2px; }
+.hits .where { font: 500 12px var(--f-mono); color: var(--muted); overflow-wrap: anywhere; }
+.hits .ht { font-weight: 600; font-size: 15.5px; }
+.hits .ht .stars { font-weight: 600; font-size: 12px; margin-left: 6px; white-space: nowrap; }
+.hits .stars.s3 { color: var(--must); } .hits .stars.s2 { color: var(--accent); } .hits .stars.s1 { color: var(--muted); }
+.hits .hp { font-size: 13px; color: var(--muted); }
+.hits .hs { font-size: 13.5px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hits mark { background: var(--accent-soft); color: inherit; border-radius: 3px; padding: 0 1px; }
+.s-more { justify-self: start; }
+
 footer { margin-top: 48px; border-top: 1px solid var(--rule); padding-block: 20px calc(env(safe-area-inset-bottom, 0px) + 28px); font-size: 13px; color: var(--muted); }
 footer p { margin: 4px 0; max-width: 80ch; }
 
@@ -247,6 +277,16 @@ footer p { margin: 4px 0; max-width: 80ch; }
       <div class="note">Admit cards can be downloaded until 08:30 on exam day from erecruitment.bb.org.bd.</div>
     </aside>
   </div>
+
+  <section class="search" role="search" aria-label="Search the chapters and questions">
+    <div class="sbox">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12.6 12.6 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input id="sq" type="search" placeholder="Search topics and questions — deadlock, IPv6, subnetting, সমাস…" aria-label="Search topics and questions" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <button type="button" class="sclear" id="sq-clear" aria-label="Clear search" hidden>×</button>
+      <kbd title="Press / to search">/</kbd>
+    </div>
+    <div class="sres" id="sres" aria-live="polite" hidden></div>
+  </section>
 
   <div class="tools">
     <a class="tool" href="quiz.html"><b>Quick quiz</b><span>10–30 random questions from every subject, checked as you go</span></a>
@@ -571,6 +611,277 @@ var QS = (function () {
     trash: trash, toTrash: toTrash, restoreTrash: restoreTrash, purgeTrash: purgeTrash, removeMistakes: removeMistakes, removeSaved: removeSaved, toast: toast, TRASH_DAYS: TDAYS };
 })();
 
+</script>
+<script>
+// Site search: plain word matching, no AI, no server. The same code runs at build time (Node, to make
+// search.json) and in the browser (home page search box, and the mock-test builder's "#search=" filter),
+// so a query finds the same things everywhere.
+//
+// Words are folded to lower case, British spellings mapped to American ones, and a small stemmer strips
+// plural/-ing/-ed endings, on both the indexed text and the query. A query word also matches longer words
+// that start with it (3+ letters: "norm" → normalization), and, when nothing matches, words one or two
+// letters off (typos). Common abbreviations match their full forms ("OS" ↔ "operating system").
+(function (root) {
+  "use strict";
+
+  var STOP = " a an the of in on at to for and or nor is are was were be been being by with as from that this these those it its into than then there their what which who whom whose how why when where do does did can could will would should shall may might must not no yes vs versus about also any all each per via ";
+  // Words that help ranking but are not required to match ("difference between TCP and UDP").
+  var SOFT = " difference differences different between define definition explain example examples meaning type types advantage advantages disadvantage disadvantages function functions use uses used work works working ";
+  var SPELL = { centre: "center", metre: "meter", litre: "liter", fibre: "fiber", theatre: "theater", kilometre: "kilometer", programme: "program", programmes: "programs",
+    licence: "license", defence: "defense", offence: "offense", catalogue: "catalog", dialogue: "dialog", analogue: "analog", grey: "gray", cheque: "check", cheques: "checks",
+    enrol: "enroll", travelling: "traveling", travelled: "traveled", modelling: "modeling", labelled: "labeled", cancelled: "canceled", signalling: "signaling", tonne: "ton" };
+  // Abbreviation → full form. A text that contains the full form also counts as containing the abbreviation.
+  var ABBR = {
+    os: "operating system", dbms: "database management system", rdbms: "relational database management system", oop: "object oriented programming",
+    dsa: "data structure algorithm", osi: "open systems interconnection", tcp: "transmission control protocol", udp: "user datagram protocol",
+    ip: "internet protocol", dns: "domain name system", dhcp: "dynamic host configuration protocol", http: "hypertext transfer protocol",
+    ftp: "file transfer protocol", smtp: "simple mail transfer protocol", lan: "local area network", wan: "wide area network", man: "metropolitan area network",
+    vpn: "virtual private network", nat: "network address translation", arp: "address resolution protocol", mac: "media access control",
+    cpu: "central processing unit", alu: "arithmetic logic unit", ram: "random access memory", rom: "read only memory", gpu: "graphics processing unit",
+    sql: "structured query language", ddl: "data definition language", dml: "data manipulation language", erd: "entity relationship diagram",
+    acid: "atomicity consistency isolation durability", sdlc: "software development life cycle", uml: "unified modeling language",
+    srs: "software requirements specification", ai: "artificial intelligence", ml: "machine learning", nlp: "natural language processing",
+    dfa: "deterministic finite automaton", nfa: "nondeterministic finite automaton", pda: "pushdown automaton", tm: "turing machine",
+    cfg: "context free grammar", fcfs: "first come first served", sjf: "shortest job first", rr: "round robin", lru: "least recently used",
+    fifo: "first in first out", lifo: "last in first out", bfs: "breadth first search", dfs: "depth first search", mst: "minimum spanning tree",
+    dos: "denial of service", ddos: "distributed denial of service", xss: "cross site scripting", csrf: "cross site request forgery",
+    mitm: "man in the middle", ids: "intrusion detection system", ips: "intrusion prevention system", pki: "public key infrastructure",
+    otp: "one time password", mfa: "multi factor authentication", "2fa": "two factor authentication", cbs: "core banking system",
+    atm: "automated teller machine", pos: "point of sale", rtgs: "real time gross settlement", beftn: "bangladesh electronic funds transfer network",
+    npsb: "national payment switch bangladesh", kyc: "know your customer", aml: "anti money laundering", mfs: "mobile financial service",
+    bb: "bangladesh bank", gdp: "gross domestic product", lcm: "least common multiple", gcd: "greatest common divisor", hcf: "highest common factor",
+    iot: "internet of things", isp: "internet service provider", url: "uniform resource locator", html: "hypertext markup language",
+    api: "application programming interface", ssl: "secure sockets layer", tls: "transport layer security", gui: "graphical user interface",
+    cli: "command line interface", bios: "basic input output system", raid: "redundant array of independent disks", ssd: "solid state drive",
+    hdd: "hard disk drive", pc: "program counter", ir: "instruction register", ocr: "optical character recognition", ups: "uninterruptible power supply"
+  };
+  var ABBR_T = null;   // full forms as token lists (filled on first use)
+
+  function fold(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKD").replace(/[̀-ͯ]/g, "");
+    return s.toLowerCase().replace(/c\+\+/g, " cpp ").replace(/c#/g, " csharp ").replace(/\.net\b/g, " dotnet ").replace(/f#/g, " fsharp ");
+  }
+  function stem(w) {
+    if (/[0-9ঀ-৿]/.test(w) || w.length < 4) return w;
+    if (Object.prototype.hasOwnProperty.call(SPELL, w)) w = SPELL[w];
+    w = w.replace(/isation/, "ization").replace(/yse(s|d)?$/, "yze$1").replace(/ysing$/, "yzing");
+    if (w.length > 5) w = w.replace(/is(e|ed|es|ing|er|ers)$/, "iz$1");
+    if (w.length > 5) w = w.replace(/our(s|ed|ing)?$/, "or$1");
+    if (/ies$/.test(w) && w.length > 4) w = w.slice(0, -3) + "y";
+    else if (/(ss|x|ch|sh)es$/.test(w)) w = w.slice(0, -2);
+    else if (/s$/.test(w) && !/(ss|us|is)$/.test(w)) w = w.slice(0, -1);
+    if (/ing$/.test(w) && w.length >= 7) w = w.slice(0, -3);
+    else if (/ed$/.test(w) && !/eed$/.test(w) && w.length >= 5) w = w.slice(0, -2);
+    if (/e$/.test(w) && w.length >= 4) w = w.slice(0, -1);
+    if (/([b-df-hj-np-tv-z])\1$/.test(w) && w.length >= 4) w = w.slice(0, -1);
+    return w;
+  }
+  function words(s) { return fold(s).match(/[a-z0-9ঀ-৿]+/g) || []; }
+  // All tokens of a text (stop words dropped), plus abbreviations whose full form appears in it.
+  function tokens(s) {
+    var raw = words(s), out = [];
+    for (var i = 0; i < raw.length; i++) if (STOP.indexOf(" " + raw[i] + " ") < 0) out.push(stem(raw[i]));
+    if (!ABBR_T) { ABBR_T = {}; for (var k in ABBR) ABBR_T[k] = words(ABBR[k]).map(stem); }
+    var joined = " " + out.join(" ") + " ";
+    for (var a in ABBR_T) if (joined.indexOf(" " + ABBR_T[a].join(" ") + " ") >= 0) out.push(stem(a));
+    return out;
+  }
+  function uniq(a) { var seen = {}, out = []; for (var i = 0; i < a.length; i++) if (!seen[a[i]]) { seen[a[i]] = 1; out.push(a[i]); } return out; }
+
+  // A query → { req: required terms, soft: optional terms, raw }. Full forms in the query become the abbreviation.
+  function parse(q) {
+    var raw = words(q), req = [], soft = [];
+    if (!ABBR_T) tokens("");
+    var st = []; for (var i = 0; i < raw.length; i++) if (STOP.indexOf(" " + raw[i] + " ") < 0) st.push({ w: raw[i], t: stem(raw[i]) });
+    var ts = st.map(function (x) { return x.t; }).join(" ");
+    for (var a in ABBR_T) {
+      var full = ABBR_T[a].join(" ");
+      if (ABBR_T[a].length > 1 && (" " + ts + " ").indexOf(" " + full + " ") >= 0) {
+        ts = (" " + ts + " ").replace(" " + full + " ", " " + stem(a) + " ").trim();
+      }
+    }
+    var tl = ts ? ts.split(" ") : [];
+    for (var j = 0; j < tl.length; j++) {
+      var orig = null; for (var m = 0; m < st.length; m++) if (st[m].t === tl[j]) { orig = st[m].w; break; }
+      if (orig && SOFT.indexOf(" " + orig + " ") >= 0) soft.push(tl[j]); else req.push(tl[j]);
+    }
+    if (!req.length && soft.length) { req = soft; soft = []; }
+    return { req: uniq(req), soft: uniq(soft), raw: fold(q).replace(/\s+/g, " ").trim() };
+  }
+
+  function edits(a, b, max) {   // Levenshtein distance, stopping early past max
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    var prev = [], cur, i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur = [i]; var best = i;
+      for (j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (cur[j] < best) best = cur[j];
+      }
+      if (best > max) return max + 1;
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+
+  // An index over documents, each { fields: [[text-or-token-array, weight], ...] }.
+  function Index(docs) {
+    var post = {}, vocab = [];
+    docs.forEach(function (d, i) {
+      d.fields.forEach(function (f) {
+        var ts = typeof f[0] === "string" ? tokens(f[0]) : f[0];
+        for (var k = 0; k < ts.length; k++) {
+          var p = post[ts[k]]; if (!p) { p = post[ts[k]] = {}; vocab.push(ts[k]); }
+          if (!p[i] || p[i] < f[1]) p[i] = f[1];
+        }
+      });
+    });
+    this.post = post; this.vocab = vocab; this.n = docs.length;
+  }
+  // Which indexed words a query term matches, with a weight (exact 1, prefix 0.8, typo 0.5).
+  Index.prototype.expand = function (t) {
+    var out = {}, v = this.vocab, i;
+    if (this.post[t]) out[t] = 1;
+    if (t.length >= 4 && !/^[0-9]+$/.test(t)) for (i = 0; i < v.length; i++) if (v[i] !== t && v[i].indexOf(t) === 0) out[v[i]] = 0.8;
+    var any = false; for (var k in out) { any = true; break; }   // typo matching only when nothing else matched
+    if (!any && t.length >= 5 && !/[0-9]/.test(t)) {
+      var max = t.length >= 8 ? 2 : 1;
+      for (i = 0; i < v.length; i++) if (edits(t, v[i].length > t.length + max ? v[i].slice(0, t.length + max) : v[i], max) <= max) out[v[i]] = 0.5;
+    }
+    return out;
+  };
+  // Score of each document for one term: best field weight × match weight.
+  Index.prototype.termScores = function (t) {
+    var ex = this.expand(t), sc = {};
+    for (var w in ex) { var p = this.post[w]; for (var d in p) { var s = p[d] * ex[w]; if (!sc[d] || sc[d] < s) sc[d] = s; } }
+    return sc;
+  };
+  // → [{ i, score, partial }] best first. All required terms must match; if nothing does, documents that miss one are returned as partial.
+  Index.prototype.search = function (q, opt) {
+    opt = opt || {};
+    var pq = typeof q === "string" ? parse(q) : q;
+    if (!pq.req.length) return [];
+    var per = pq.req.map(this.termScores, this), soft = pq.soft.map(this.termScores, this);
+    var hits = {}, d, k;
+    for (k = 0; k < per.length; k++) for (d in per[k]) { hits[d] = hits[d] || { n: 0, s: 0 }; hits[d].n++; hits[d].s += per[k][d]; }
+    var need = per.length, out = [];
+    for (d in hits) if (hits[d].n === need) out.push({ i: +d, score: hits[d].s, partial: false });
+    if (!out.length && need >= 2 && !opt.strict) for (d in hits) if (hits[d].n === need - 1) out.push({ i: +d, score: hits[d].s * 0.6, partial: true });
+    out.forEach(function (r) { for (var j = 0; j < soft.length; j++) if (soft[j][r.i]) r.score += soft[j][r.i] * 0.3; if (opt.boost) r.score += opt.boost(r.i, pq) || 0; });
+    out.sort(function (a, b) { return b.score - a.score || a.i - b.i; });
+    return out;
+  };
+
+  // Question bank: a question matches by its text, correct answer and explanation (not the wrong options).
+  function questionDocs(pool) {
+    return pool.map(function (q) { return { fields: [[q.q, 3], [(q.o && q.o[q.a]) || "", 2], [q.e || "", 1]] }; });
+  }
+  function matchQuestions(pool, query, idx) {
+    idx = idx || new Index(questionDocs(pool));
+    return idx.search(query, { strict: true }).map(function (r) { return pool[r.i]; });
+  }
+
+  // Chapter sections (search.json): title words count most, then bold terms, the parent section's title, the chapter name, then the text.
+  function sectionIndex(data) {
+    var sp = function (x) { return x ? x.split(" ") : []; };
+    var chT = data.chapters.map(function (c) { return tokens(c.s); });
+    var idx = new Index(data.entries.map(function (e) { return { fields: [[sp(e.T), 8], [sp(e.K), 4], [tokens(e.p), 2], [chT[e.c], 1.5], [sp(e.W), 1]] }; }));
+    idx.data = data;
+    return idx;
+  }
+  var BADGE = [0, 0.2, 0.7, 1.5];
+  var GENERIC = /Key Differences|One-Line Facts|Practice Written Questions|Quick Revision|Common mistakes|এক নজরে/i;
+  function searchSections(idx, q) {
+    var E = idx.data.entries;
+    return idx.search(q, { boost: function (i, pq) {
+      var e = E[i], b = BADGE[e.b] || 0, t = fold(e.t);
+      if (pq.raw.length >= 3 && t.indexOf(pq.raw) >= 0) b += 6;           // the words, as typed, in the title
+      if (pq.raw.length >= 3 && fold(e.p).indexOf(pq.raw) >= 0) b += 2;
+      if (GENERIC.test(e.t)) b -= 4;                                       // round-up sections mention everything: rank them lower
+      return b;
+    } }).map(function (r) { return { e: E[r.i], score: r.score, partial: r.partial }; });
+  }
+
+  var api = { sectionIndex: sectionIndex, searchSections: searchSections, fold: fold, stem: stem, tokens: tokens, parse: parse, Index: Index, questionDocs: questionDocs, matchQuestions: matchQuestions, edits: edits };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.BBADSearch = api;
+})(typeof window !== "undefined" ? window : this);
+
+</script>
+<script>
+// Home search: chapter sections (search.json) and matching questions (questions.json), loaded on first use.
+(function () {
+  var S = window.BBADSearch, box = document.getElementById("sq"), out = document.getElementById("sres"), clr = document.getElementById("sq-clear");
+  if (!S || !box) return;
+  var idx = null, qidx = null, pool = null, loading = null, timer = null, shown = 10, last = "";
+  function load() {
+    if (loading) return loading;
+    loading = Promise.all([
+      fetch("search.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }),
+      fetch("questions.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function () { return null; })
+    ]).then(function (d) {
+      idx = S.sectionIndex(d[0]);
+      if (d[1]) { pool = d[1]; qidx = new S.Index(S.questionDocs(pool)); }
+    }).catch(function () { loading = null; throw new Error("load"); });
+    return loading;
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  // Mark the words that match the query (same folding and stemming as the search itself).
+  function mark(text, terms) {
+    return String(text).split(/([A-Za-z0-9\u0980-\u09ff+#]+)/).map(function (part, i) {
+      if (i % 2 === 0) return esc(part);
+      var t = S.stem(S.fold(part).trim());
+      for (var k = 0; k < terms.length; k++) if (t && (t === terms[k] || (terms[k].length >= 4 && t.indexOf(terms[k]) === 0))) return "<mark>" + esc(part) + "</mark>";
+      return esc(part);
+    }).join("");
+  }
+  var STARS = ["", '<span class="stars s1" title="Optional">★</span>', '<span class="stars s2" title="Important">★★</span>', '<span class="stars s3" title="Must-know">★★★</span>'];
+  function render(q) {
+    var pq = S.parse(q), terms = pq.req.concat(pq.soft);
+    if (!pq.req.length) { out.hidden = false; out.innerHTML = '<p class="s-msg">Type a topic word — for example <i>deadlock</i>, <i>IPv6</i> or <i>normalization</i>.</p>'; return; }
+    var hits = S.searchSections(idx, q), qs = qidx ? S.matchQuestions(pool, q, qidx) : [];
+    var html = "";
+    if (qs.length) html += '<a class="sq-practice" href="mock-tests.html#search=' + encodeURIComponent(q.trim()) + '"><span><b>' + qs.length + ' question' + (qs.length === 1 ? " in the bank matches" : "s in the bank match") + '</b> — practise ' + (qs.length > 30 ? "30 of them" : qs.length === 1 ? "it" : "them") + ' as an untimed test, answers shown as you go</span><em>Practise →</em></a>';
+    if (!hits.length) html += '<p class="s-msg">No chapter section matches <b>' + esc(q) + '</b>. Try fewer words or a different spelling.</p>';
+    else {
+      if (hits[0].partial) html += '<p class="s-msg">No section has all of these words — closest matches:</p>';
+      html += '<ol class="hits">' + hits.slice(0, shown).map(function (h) {
+        var e = h.e, c = idx.data.chapters[e.c];
+        return '<li><a href="' + esc(e.u) + '"><span class="where">' + esc(c.k) + " · " + esc(c.s) + (e.n ? " · §" + esc(e.n) : "") + '</span>' +
+          '<span class="ht">' + mark(e.t, terms) + (STARS[e.b] || "") + '</span>' + (e.p ? '<span class="hp">in ' + mark(e.p, terms) + '</span>' : "") +
+          (e.s ? '<span class="hs">' + mark(e.s, terms) + '</span>' : "") + '</a></li>';
+      }).join("") + '</ol>';
+      if (hits.length > shown) html += '<button type="button" class="btn s-more" id="s-more">Show ' + Math.min(20, hits.length - shown) + ' more of ' + (hits.length - shown) + '</button>';
+    }
+    out.hidden = false; out.innerHTML = html;
+    var more = document.getElementById("s-more"); if (more) more.onclick = function () { shown += 20; render(q); };
+  }
+  function run() {
+    var q = box.value.trim(); clr.hidden = !box.value;
+    try { sessionStorage.setItem("bbad-search-q", box.value); } catch (e) {}
+    if (!q) { out.hidden = true; out.innerHTML = ""; last = ""; return; }
+    if (q !== last) shown = 10; last = q;
+    if (!idx) { out.hidden = false; out.innerHTML = '<p class="s-msg">Loading the search index…</p>'; }
+    load().then(function () { if (box.value.trim() === q) render(q); }, function () { out.hidden = false; out.innerHTML = '<p class="s-msg">Search could not load. Check your connection and try again.</p>'; });
+  }
+  box.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(run, 120); });
+  box.addEventListener("focus", function () { load().catch(function () {}); });
+  box.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") { box.value = ""; run(); }
+    if (ev.key === "Enter") { clearTimeout(timer); run(); var a = out.querySelector(".hits a"); if (a && idx) location.href = a.href; }
+  });
+  clr.onclick = function () { box.value = ""; run(); box.focus(); };
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key !== "/" || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    var t = ev.target, tag = t && t.tagName; if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
+    ev.preventDefault(); box.focus(); box.select();
+  });
+  // Coming back to the home page (Back button): show the last search again.
+  var saved = null; try { saved = sessionStorage.getItem("bbad-search-q"); } catch (e) {}
+  if (!box.value && saved) box.value = saved;
+  if (box.value.trim()) run();
+})();
 </script>
 <script>
 (function () {
