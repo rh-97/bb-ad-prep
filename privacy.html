@@ -155,7 +155,8 @@ main ul { padding-left: 22px; }
 <ul>
 <li><b>In your browser only.</b> Your mock-test history, mistake notebook, saved questions, reading positions and settings (such as the theme) are kept in your browser's local storage on your own device. They are never sent to the site owner. Clearing your browser data deletes them.</li>
 <li><b>Backup files.</b> If you press "Save backup file", the file is created on your device. Nothing is uploaded.</li>
-<li><b>Google Drive sync (optional).</b> Only if you press "Connect Google Drive", the site asks Google for permission to use a hidden app-data folder in <b>your own</b> Google Drive (permission <code>drive.appdata</code>). It stores one file there, <code>bbad-sync.json</code>, containing the same study data listed above, so your other devices can load it. The site cannot see any other files in your Drive. The file is read and written directly between your browser and Google; the site owner has no access to it and never receives it. The sign-in token is kept in your browser and expires after about an hour.</li>
+<li><b>Google Drive sync (optional).</b> Only if you press "Connect Google Drive", the site asks Google for permission to use a hidden app-data folder in <b>your own</b> Google Drive (permission <code>drive.appdata</code>). It stores one file there, <code>bbad-sync.json</code>, containing the same study data listed above, so your other devices can load it. The site cannot see any other files in your Drive. The file is read and written directly between your browser and Google; the site owner has no access to it and never receives it.</li>
+<li><b>Staying signed in.</b> Sign-in goes through a small sign-in helper the site runs on Cloudflare Workers. It receives Google's sign-in tokens only to pass them back to your browser: the long-lived token is encrypted before it leaves the helper, and only the encrypted copy is kept, in your browser. Your browser sends that copy back to the helper to get a new short-lived token when the old one runs out. The helper stores nothing, cannot read your Drive files, and is used for nothing else. Turning sync off removes the tokens from that browser; "Turn off and delete the copy in Drive" also cancels the site's access to your Google account.</li>
 </ul>
 
 <h2>Google user data</h2>
@@ -172,7 +173,7 @@ main ul { padding-left: 22px; }
 <ul>
 <li><b>GitHub Pages</b> hosts the site and, like any web host, may keep standard server logs (such as IP addresses). See GitHub's privacy statement.</li>
 <li><b>Google Fonts</b> supplies the typefaces, so your browser requests font files from Google.</li>
-<li><b>Google Identity Services</b> is loaded only for the optional Drive sign-in.</li>
+<li><b>Cloudflare Workers</b> runs the sign-in helper for the optional Drive sync (see above); like any web server it receives your IP address with each request.</li>
 <li>"Report a problem" and "Suggest a topic" links open a form on GitHub. Anything you submit there is public and is handled by GitHub, not by this site.</li>
 </ul>
 

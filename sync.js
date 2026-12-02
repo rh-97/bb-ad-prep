@@ -2,20 +2,26 @@
 // in the hidden app-data folder that only this site can see. Each device pulls it, merges it into
 // its own data with QS.restore (union, newest wins, deletions remembered) and pushes the result back.
 // Nothing is sent anywhere until the user presses "Connect Google Drive".
+// Sign-in: with AUTH_URL set (our Cloudflare Worker, Book/web/_build/worker) the page goes to Google and back once,
+// and keeps an encrypted refresh token so later access tokens are renewed silently. Without it, the older
+// Google Identity Services pop-up is used (access token only, about one hour).
 (function () {
   var CLIENT_ID = "879854918841-odp538gagc9gfni314dpd14kng44r42n.apps.googleusercontent.com";
+  var AUTH_URL = "https://govt-job-auth.raqib-hacan.workers.dev";
   var SCOPE = "https://www.googleapis.com/auth/drive.appdata";
   var FILE = "bbad-sync.json";
   var API = "https://www.googleapis.com/drive/v3/files", UP = "https://www.googleapis.com/upload/drive/v3/files";
   var K_ON = "bbad-sync-on", K_TOK = "bbad-sync-token", K_FILE = "bbad-sync-fileid", K_LAST = "bbad-sync-last";
+  var K_RT = "bbad-sync-rt", K_PEND = "bbad-sync-pending";   // encrypted refresh token; a sign-in in progress
   // Keys that stay on this device: sync's own state and an unfinished test.
   var LOCAL_ONLY = /^bbad-(sync-|inprogress$|trash$)/;
   var W = typeof window !== "undefined" ? window : this;
   var LS = W.localStorage;
   var configured = CLIENT_ID && CLIENT_ID.indexOf("__") !== 0;
+  var useWorker = /^https:\/\//.test(AUTH_URL);
 
   var state = { status: "off", msg: "", last: +get(K_LAST) || 0, newData: false };
-  var listeners = [], busy = false, again = false, timer = null, tokenClient = null, gisLoading = null, applying = false;
+  var listeners = [], busy = false, again = false, timer = null, tokenClient = null, gisLoading = null, applying = false, refreshing = null;
 
   function get(k) { try { return LS.getItem(k); } catch (e) { return null; } }
   function put(k, v) { try { LS.setItem(k, v); } catch (e) {} }
@@ -41,8 +47,54 @@
     tokenClient.error_callback = function (e) { cb({ error: (e && e.type) || "popup_closed" }); };
     return tokenClient;
   }
+  // ---------- Sign-in through the Worker: go to Google and come back to this page ----------
+  function rnd() { var a = new Uint8Array(24); (W.crypto || W.msCrypto).getRandomValues(a); return Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); }
+  function workerSignIn() {
+    var n = rnd();
+    put(K_PEND, JSON.stringify({ n: n, h: location.hash || "", t: Date.now() }));
+    setState("syncing", "Opening Google sign-in…");
+    var q = "origin=" + encodeURIComponent(location.origin) + "&nonce=" + n + "&ret=" + encodeURIComponent(location.origin + location.pathname + location.search);
+    location.assign(AUTH_URL + "/login?" + q);
+    return new Promise(function () {});   // the page is leaving
+  }
+  // Back from Google: the Worker put the result in the URL fragment (#bbad-auth=…). Store it and clean the address.
+  function handleReturn() {
+    var h = location.hash || ""; if (h.indexOf("#bbad-auth=") !== 0) return false;
+    var pend = null, d = null;
+    try { pend = JSON.parse(get(K_PEND) || "null"); } catch (e) {}
+    drop(K_PEND);
+    try { var b = h.slice(11).replace(/-/g, "+").replace(/_/g, "/"); while (b.length % 4) b += "="; d = JSON.parse(decodeURIComponent(escape(atob(b)))); } catch (e) {}
+    var back = pend && typeof pend.h === "string" && pend.h.indexOf("#bbad-auth=") !== 0 ? pend.h : "";
+    try { history.replaceState(history.state, "", location.pathname + location.search + back); } catch (e) {}
+    if (back && typeof HashChangeEvent === "function") setTimeout(function () { W.dispatchEvent(new HashChangeEvent("hashchange")); }, 0);
+    if (!d || !pend || d.nonce !== pend.n || Date.now() - pend.t > 30 * 60000) { setState(isOn() ? "reconnect" : "off", "Sign-in could not be completed. Please try again."); return false; }
+    if (d.error || !d.access_token) { setState(isOn() ? "reconnect" : "off", d.error || "Google sign-in did not complete."); return false; }
+    put(K_TOK, JSON.stringify({ v: d.access_token, exp: Date.now() + (d.expires_in || 3600) * 1000 }));
+    if (d.rt) put(K_RT, d.rt);
+    put(K_ON, "1");
+    return true;
+  }
+  function authErr() { var e = new Error("auth"); e.auth = true; return e; }
+  // A valid access token: the stored one, or a new one from the Worker using the refresh token (no window).
+  function getToken() {
+    var t = token(); if (t) return Promise.resolve(t);
+    var rt = get(K_RT); if (!useWorker || !rt) return Promise.reject(authErr());
+    if (refreshing) return refreshing;
+    refreshing = W.fetch(AUTH_URL + "/refresh", { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ rt: rt }) })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (r.ok && j.access_token) { put(K_TOK, JSON.stringify({ v: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000 })); return j.access_token; }
+          if (r.status === 401) { drop(K_RT); throw authErr(); }   // access was removed in the Google account: sign in again
+          throw new Error("Could not renew the Google sign-in (" + (j.error || r.status) + "). Will retry.");
+        });
+      }, function () { throw new Error("Could not reach the sign-in service. Will retry."); })
+      .then(function (v) { refreshing = null; return v; }, function (e) { refreshing = null; throw e; });
+    return refreshing;
+  }
+
   // Must be called directly from a click handler.
   function signIn(promptConsent) {
+    if (configured && useWorker) return workerSignIn();
     return new Promise(function (res, rej) {
       if (!configured) return rej(new Error("Sync is not set up on this site yet."));
       if (!(W.google && W.google.accounts && W.google.accounts.oauth2)) { loadGis(); return rej(new Error("Google sign-in is still loading — tap again in a moment.")); }
@@ -85,14 +137,14 @@
   }
 
   // ---------- One sync round: pull → merge → push ----------
-  function syncNow(retried) {
+  function syncNow(retried, authRetried) {
     if (!configured || !isOn() || !W.QS) return Promise.resolve(state);
     if (busy) { again = true; return Promise.resolve(state); }
-    var tok = token();
-    if (!tok) { setState("reconnect", "Tap to reconnect Google Drive"); return Promise.resolve(state); }
+    if (!token() && !(useWorker && get(K_RT))) { setState("reconnect", "Tap to reconnect Google Drive"); return Promise.resolve(state); }
     if (W.navigator && W.navigator.onLine === false) { setState("offline", "Offline — will sync when you are back online"); return Promise.resolve(state); }
     busy = true; setState("syncing", "Syncing…");
-    return findFile(tok).then(function (id) {
+    var tok = null;
+    return getToken().then(function (t) { tok = t; return findFile(tok); }).then(function (id) {
       if (!id) return null;
       return api(API + "/" + id + "?alt=media", {}, tok).then(function (r) { return r.json(); }).then(function (remote) {
         if (remote && remote.data) { Object.keys(remote.data).forEach(function (k) { if (LOCAL_ONLY.test(k)) delete remote.data[k]; }); }
@@ -111,7 +163,8 @@
       })
       .catch(function (e) {
         busy = false;
-        if (e.missing && !retried) { drop(K_FILE); return syncNow(true); }
+        if (e.missing && !retried) { drop(K_FILE); return syncNow(true, authRetried); }
+        if (e.auth && !authRetried && useWorker && get(K_RT)) return syncNow(retried, true);   // token rejected early: renew once
         if (e.auth) { setState("reconnect", "Tap to reconnect Google Drive"); return state; }
         setState("error", (e && e.message) || "Sync failed"); schedule(60000); return state;
       });
@@ -124,12 +177,16 @@
       .catch(function (e) { setState(isOn() ? "reconnect" : "off", e.message); throw e; });
   }
   function reconnect() { return connect(); }
+  // Turning off only forgets the sign-in on this device (other devices stay connected).
+  // "Delete the copy in Drive" also removes the site's access to the Google account.
   function disconnect(removeCloud) {
-    var tok = token(), id = get(K_FILE), p = Promise.resolve();
-    if (removeCloud && tok && id) p = api(API + "/" + id, { method: "DELETE" }, tok).catch(function () {});
+    var id = get(K_FILE), rt = get(K_RT), p = Promise.resolve();
+    if (removeCloud && id) p = getToken().then(function (tok) { return api(API + "/" + id, { method: "DELETE" }, tok); }).catch(function () {});
     return p.then(function () {
-      try { if (tok && W.google && W.google.accounts) W.google.accounts.oauth2.revoke(tok, function () {}); } catch (e) {}
-      [K_ON, K_TOK, K_FILE, K_LAST].forEach(drop); state.last = 0; state.newData = false; setState("off", "Sync is off");
+      var tok = token();
+      if (useWorker) { if (removeCloud && rt) try { W.fetch(AUTH_URL + "/revoke", { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ rt: rt }), keepalive: true }).catch(function () {}); } catch (e) {} }
+      else try { if (tok && W.google && W.google.accounts) W.google.accounts.oauth2.revoke(tok, function () {}); } catch (e) {}
+      [K_ON, K_TOK, K_FILE, K_LAST, K_RT, K_PEND].forEach(drop); state.last = 0; state.newData = false; setState("off", "Sync is off");
     });
   }
 
@@ -142,7 +199,7 @@
   }
 
   // True when sync is turned on but the Google sign-in has run out, so changes are waiting on this device.
-  function needsReconnect() { return configured && isOn() && !token(); }
+  function needsReconnect() { return configured && isOn() && !token() && !(useWorker && get(K_RT)); }
   // One line a page can show (e.g. after a test) while sync is paused. Its button is handled below.
   function reminderHtml(what) {
     if (!needsReconnect()) return "";
@@ -203,22 +260,32 @@
           'Keep your progress in step across your phone and computer. Your data is stored in a hidden app folder in <b>your own</b> Google Drive — only this site can read it, and nobody else (including the site owner) can see it.') + '</p>' +
         '<div class="row-b">' + (on ? '<button class="btn primary" id="sync-now">Sync now</button><button class="btn" id="sync-off">Turn off sync</button>' : '<button class="btn primary" id="sync-on">Connect Google Drive</button>') +
         '<span class="bk-msg" id="sync-msg">' + (on ? (s.status === "synced" ? "Last synced " + ago(s.last) + (s.newData ? " — new data arrived; reload to see it." : ".") : s.msg) : (s.msg && s.status !== "off" ? s.msg : (s.msg === "Sync is off" ? "" : s.msg))) + '</span></div>' +
-        (on ? '<details class="sync-more"><summary>More</summary><p><button class="btn" id="sync-wipe">Turn off and delete the copy in Drive</button></p><p class="sync-note">Turning sync off keeps everything on this device. Signing in again later merges the data back.</p></details>' : '<p class="sync-note">Sign-in opens a Google window. If Google shows a notice that the app is not verified, choose Advanced → Continue. The site only asks for its own app folder, not your files.</p>');
+        (on ? '<details class="sync-more"><summary>More</summary><p><button class="btn" id="sync-wipe">Turn off and delete the copy in Drive</button></p><p class="sync-note">Turning sync off keeps everything on this device. Signing in again later merges the data back.' + (useWorker ? ' Turning off here does not sign out your other devices; deleting the copy in Drive also removes the site\'s access to your Google account.' : '') + '</p></details>' :
+          '<p class="sync-note">' + (useWorker ? 'Sign-in takes you to Google and then back to this page. You stay signed in on this device until you turn sync off.' : 'Sign-in opens a Google window.') + ' If Google shows a notice that the app is not verified, choose Advanced → Continue. The site only asks for its own app folder, not your files.</p>');
       var on1 = document.getElementById("sync-on"), now = document.getElementById("sync-now"), off = document.getElementById("sync-off"), wipe = document.getElementById("sync-wipe");
       if (on1) on1.onclick = function () { connect().then(function () { if (state.newData) setTimeout(function () { location.reload(); }, 800); }).catch(function () {}); };
       if (now) now.onclick = function () { (state.status === "reconnect" ? reconnect() : syncNow()).then(function () { if (state.newData) location.reload(); }).catch(function () {}); };
       if (off) off.onclick = function () { disconnect(false); };
-      if (wipe) wipe.onclick = function () { if (confirm("Delete the synced copy from your Google Drive and turn sync off? Data on this device is kept.")) disconnect(true); };
+      if (wipe) wipe.onclick = function () { if (confirm("Delete the synced copy from your Google Drive and turn sync off? Data on this device is kept." + (useWorker ? " Your other devices will be asked to sign in again." : ""))) disconnect(true); };
     }
     W.BBADSync.onChange(draw);
   }
   function start() {
+    var back = configured && useWorker ? handleReturn() : false;
     mount(); panel();
     if (!configured) return;
-    if (isOn() || document.getElementById("sync-panel")) loadGis().catch(function () {});
+    if (!useWorker && (isOn() || document.getElementById("sync-panel"))) loadGis().catch(function () {});
+    if (back) {
+      // Just signed in: sync at once; reload if other devices brought new data so the page shows it.
+      syncNow().then(function () {
+        if (state.newData) { setTimeout(function () { location.reload(); }, 600); return; }
+        if (state.status === "synced") setState("synced", "Connected — your progress is synced to Google Drive");
+      });
+    }
     if (isOn()) {
-      setState(token() ? "synced" : "reconnect", token() ? "Synced" : "Tap to reconnect Google Drive");
-      setTimeout(function () { syncNow(); }, 800);
+      var ok = token() || (useWorker && get(K_RT));
+      if (!back) setState(ok ? "synced" : "reconnect", ok ? "Synced" : "Tap to reconnect Google Drive");
+      if (!back) setTimeout(function () { syncNow(); }, 800);
       setInterval(function () { if (document.visibilityState === "visible") syncNow(); }, 5 * 60000);
       document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") syncNow(); });
       W.addEventListener("online", function () { syncNow(); });
