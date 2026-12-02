@@ -1686,6 +1686,12 @@ td .katex, th .katex { font-size: 1.12em; }
 <li><strong>Broken authentication / session management</strong> — predictable session IDs, sessions that never expire, session fixation. Use long random IDs, regenerate the ID at login, idle and absolute time-outs, and cookie flags <strong>Secure</strong> (HTTPS only), <strong>HttpOnly</strong>, <strong>SameSite</strong>.</li>
 <li><strong>Insecure Direct Object Reference (IDOR)</strong> — <code>…/statement?acc=1001</code> changed to <code>1002</code> shows another customer&#39;s statement. Always check authorisation on the server for every object.</li>
 <li><strong>Command injection, path/directory traversal (<code>../../etc/passwd</code>), file-upload flaws, XML External Entity (XXE), insecure deserialization, open redirects, clickjacking</strong> (hidden frames — prevent with <code>X-Frame-Options</code>/CSP <code>frame-ancestors</code>).</li>
+<li><strong>LDAP injection</strong> — input such as <code>*)(uid=*</code> changes a directory (LDAP/Active Directory) query, for example to log in without a valid password. Defence: escape or validate input and use safe query APIs, the same idea as for SQL injection.</li>
+<li><strong>Server-Side Request Forgery (SSRF)</strong> — the attacker makes the <strong>server</strong> fetch a URL of the attacker&#39;s choosing, for example an internal admin page or the cloud metadata address <code>169.254.169.254</code>. Defence: an <strong>allowlist</strong> of permitted destinations and blocking internal/private addresses.</li>
+<li><strong>HTTP request smuggling</strong> — a front-end proxy or load balancer and the back-end server disagree about where one request ends (<code>Content-Length</code> vs <code>Transfer-Encoding</code>), so a hidden second request slips past the front-end&#39;s checks. Defence: make both parse requests the same way, reject ambiguous requests, and use HTTP/2 end to end.</li>
+<li><strong>DNS rebinding</strong> — the attacker&#39;s domain first resolves to the attacker&#39;s server, then (with a very short TTL) to an <strong>internal IP address</strong>. The victim&#39;s browser still treats it as the same origin, so a script from the attacker&#39;s page can talk to routers, IoT devices and other services inside the victim&#39;s network. Defence: DNS resolvers that refuse private addresses in public answers, <code>Host</code>-header checks, and authentication on internal services.</li>
+<li><strong>JWT (JSON Web Token)</strong> — a compact token for stateless login, written <code>header.payload.signature</code> in Base64URL. The payload is only <strong>encoded and signed, not encrypted</strong>, so anyone can read it. Common mistakes: accepting <code>&quot;alg&quot;: &quot;none&quot;</code>, weak HMAC secrets, and tokens with no expiry. Defence: fix the algorithm on the server, always verify the signature, use a short <code>exp</code> and keep secrets out of the payload.</li>
+<li><strong>CORS (Cross-Origin Resource Sharing)</strong> — lets a server <strong>relax the browser&#39;s Same-Origin Policy</strong> with headers such as <code>Access-Control-Allow-Origin</code>, so named other sites can read its responses. A misconfiguration, such as reflecting any origin together with credentials, lets a malicious site read users&#39; data. CORS is not a CSRF defence.</li>
 <li><strong>Buffer overflow</strong> — writing beyond a buffer&#39;s end to overwrite memory and run attacker code (classic in C/C++). Defences: bounds checking, safe functions, <strong>ASLR</strong>, <strong>DEP/NX</strong>, stack canaries, memory-safe languages.</li>
 <li><strong>Race conditions (TOCTOU)</strong>, <strong>integer overflow</strong>, <strong>hard-coded credentials</strong>, <strong>verbose error messages</strong>.</li>
 <li><strong>API security</strong> — authenticate and authorise every call, rate-limit, validate input, never expose internal object IDs (OWASP API Top 10).</li>
@@ -3620,6 +3626,121 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <td><strong>Skimming vs Phishing</strong></td>
 <td>Physical device copies card data</td>
 <td>Deceptive message steals credentials</td>
+</tr>
+</tbody></table></div>
+<p><strong>Attack → main defence (one line each).</strong> MCQs often ask &quot;the best defence against X&quot;. Each defence is explained in the section shown.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Attack</th>
+<th>Main defence</th>
+<th>See</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>SQL injection</strong></td>
+<td>Prepared statements (parameterised queries); least-privilege DB account</td>
+<td>§17.3.2</td>
+</tr>
+<tr>
+<td><strong>XSS</strong></td>
+<td>Output encoding; <strong>Content-Security-Policy</strong>; HttpOnly cookies</td>
+<td>§17.3.2</td>
+</tr>
+<tr>
+<td><strong>CSRF</strong></td>
+<td>Anti-CSRF token; <strong>SameSite</strong> cookies</td>
+<td>§17.3.2</td>
+</tr>
+<tr>
+<td><strong>SSRF</strong></td>
+<td>URL <strong>allowlist</strong>; block internal addresses</td>
+<td>§17.3.3</td>
+</tr>
+<tr>
+<td><strong>XXE</strong></td>
+<td>Turn off external entities / DTDs in the XML parser</td>
+<td>§17.3.3</td>
+</tr>
+<tr>
+<td><strong>IDOR</strong></td>
+<td>Server-side authorisation check on every object</td>
+<td>§17.3.3</td>
+</tr>
+<tr>
+<td><strong>Command / LDAP injection</strong></td>
+<td>Validate and escape input; avoid calling the shell</td>
+<td>§17.3.3</td>
+</tr>
+<tr>
+<td><strong>Clickjacking</strong></td>
+<td><code>X-Frame-Options</code> or CSP <code>frame-ancestors</code></td>
+<td>§17.3.3</td>
+</tr>
+<tr>
+<td><strong>Session hijacking</strong></td>
+<td>HTTPS everywhere; <strong>Secure</strong> + <strong>HttpOnly</strong> cookies; new session ID at login</td>
+<td>§17.2.4</td>
+</tr>
+<tr>
+<td><strong>Buffer overflow</strong></td>
+<td>Bounds checking; ASLR, DEP/NX, stack canaries</td>
+<td>§17.3.3</td>
+</tr>
+<tr>
+<td><strong>MITM</strong></td>
+<td>TLS with certificate checking (HTTPS); VPN</td>
+<td>§17.2.4</td>
+</tr>
+<tr>
+<td><strong>ARP spoofing</strong></td>
+<td><strong>Dynamic ARP Inspection</strong>; static ARP entries</td>
+<td>§17.2.4</td>
+</tr>
+<tr>
+<td><strong>DNS cache poisoning</strong></td>
+<td><strong>DNSSEC</strong></td>
+<td>§17.2.4</td>
+</tr>
+<tr>
+<td><strong>MAC flooding / rogue DHCP</strong></td>
+<td>Port security / DHCP snooping</td>
+<td>§17.2.4</td>
+</tr>
+<tr>
+<td><strong>DoS / DDoS</strong></td>
+<td>Rate limiting, scrubbing service or CDN, redundancy</td>
+<td>§17.2.4</td>
+</tr>
+<tr>
+<td><strong>Replay attack</strong></td>
+<td><strong>Nonce</strong>, timestamp or sequence number</td>
+<td>§17.2.4</td>
+</tr>
+<tr>
+<td><strong>Brute force (online)</strong></td>
+<td>Account lockout / rate limiting; MFA</td>
+<td>§17.2.5</td>
+</tr>
+<tr>
+<td><strong>Credential stuffing</strong></td>
+<td>MFA; block known-breached passwords</td>
+<td>§17.2.5</td>
+</tr>
+<tr>
+<td><strong>Rainbow table</strong></td>
+<td><strong>Salt</strong> + slow hash (bcrypt, Argon2)</td>
+<td>§17.2.5</td>
+</tr>
+<tr>
+<td><strong>Phishing</strong></td>
+<td>Awareness training; SPF/DKIM/DMARC; MFA</td>
+<td>§17.2.3</td>
+</tr>
+<tr>
+<td><strong>Ransomware</strong></td>
+<td><strong>Offline / immutable backups</strong>; patching; EDR</td>
+<td>§17.2.2</td>
 </tr>
 </tbody></table></div>
 <hr>
