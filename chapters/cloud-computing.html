@@ -1,0 +1,1993 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0b6b4f">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/icon-32.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BB AD Prep">
+<script>
+// Theme switch: Auto (follow the device) → Light → Dark. Runs in <head> so the saved theme applies before the page draws.
+(function () {
+  var KEY = "bbad-theme", root = document.documentElement;
+  function saved() { try { return localStorage.getItem(KEY) || "auto"; } catch (e) { return "auto"; } }
+  function apply(t) { if (t === "light" || t === "dark") root.setAttribute("data-theme", t); else root.removeAttribute("data-theme"); }
+  apply(saved());
+  var ICON = {
+    auto: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg>',
+    light: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></g></svg>',
+    dark: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z" fill="currentColor"/></svg>'
+  };
+  var NEXT = { auto: "light", light: "dark", dark: "auto" }, NAME = { auto: "Auto (device)", light: "Light", dark: "Dark" };
+  function mount() {
+    var host = document.querySelector(".bar-in, .top .wrap, .top .in");
+    if (!host || document.getElementById("theme-btn")) return;
+    var b = document.createElement("button");
+    b.id = "theme-btn"; b.type = "button";
+    b.style.cssText = "flex:none;display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid var(--rule);background:var(--sheet);color:var(--muted);cursor:pointer;margin-left:4px";
+    function show() { var t = saved(); b.innerHTML = ICON[t]; b.title = "Theme: " + NAME[t] + " — click to change"; b.setAttribute("aria-label", "Theme: " + NAME[t] + ". Change theme"); }
+    b.onclick = function () { var t = NEXT[saved()]; try { localStorage.setItem(KEY, t); } catch (e) {} apply(t); show(); };
+    b.onmouseenter = function () { b.style.color = "var(--ink)"; }; b.onmouseleave = function () { b.style.color = "var(--muted)"; };
+    show(); host.appendChild(b);
+    // Trash button: opens the trash page; a small number shows how many items are waiting there.
+    if (!document.getElementById("trash-btn")) {
+      var t = document.createElement("a"); t.id = "trash-btn"; t.href = (/\/chapters\//.test(location.pathname) ? "../" : "") + "trash.html";
+      t.style.cssText = b.style.cssText + ";position:relative;text-decoration:none";
+      var ICON_T = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 4h11M6 4V2.6h4V4M4 4l.7 9.4h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      var paint = function () {
+        var n = 0; try { var cut = Date.now() - 7 * 864e5; n = (JSON.parse(localStorage.getItem("bbad-trash") || "[]") || []).filter(function (x) { return x && x.at > cut; }).length; } catch (e) {}
+        t.title = n ? "Trash: " + n + " item" + (n > 1 ? "s" : "") + " (kept for 7 days)" : "Trash"; t.setAttribute("aria-label", t.title);
+        t.innerHTML = ICON_T + (n ? '<span style="position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--accent);color:var(--sheet);font:700 10px/16px system-ui;text-align:center">' + (n > 99 ? "99+" : n) + '</span>' : '');
+      };
+      paint(); window.addEventListener("bbad-trash-changed", paint); window.addEventListener("storage", function (e) { if (e.key === "bbad-trash") paint(); });
+      t.onmouseenter = function () { t.style.color = "var(--ink)"; }; t.onmouseleave = function () { t.style.color = "var(--muted)"; };
+      host.insertBefore(t, b);
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cloud Computing Study Notes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Bengali:wght@400;600&display=swap">
+<style>
+html, body { margin: 0; } [hidden] { display: none !important; } html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Layout: a study-book reader. Sticky bar, contents rail on wide screens (drawer on phones), one readable column. */
+:root {
+  --paper: #fbfcfb; --sheet: #ffffff; --ink: #18211d; --muted: #5a6761; --rule: #d9e1dc; --soft: #eef3f0;
+  --accent: #0b6b4f; --accent-soft: #dcefe7;
+  --must: #b4232c; --must-soft: #fbe4e5; --imp: #9a5b00; --imp-soft: #fbedd4; --opt: #5a6761; --opt-soft: #eceff0;
+  --code-bg: #f2f5f3; --mark: #fff2a8;
+  --f-body: "IBM Plex Sans", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-head: "IBM Plex Sans Condensed", "IBM Plex Sans", "Noto Sans Bengali", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px) + 10px); }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.62; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--sheet); }
+a { color: var(--accent); }
+.prose a { overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--sheet); border-bottom: 1px solid var(--rule);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px; }
+.bar-in { max-width: 2400px; margin: 0 auto; display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
+.bar .crumb { font-family: var(--f-head); font-weight: 600; font-size: 15px; letter-spacing: .01em; flex: 1 1 200px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .crumb small { color: var(--muted); font-weight: 500; margin-right: 6px; letter-spacing: .06em; text-transform: uppercase; font-size: 11.5px; }
+.btn { font: 600 13px var(--f-body); border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 6px; padding: 6px 11px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.seg button { font: 600 12.5px var(--f-body); border: 0; background: transparent; color: var(--muted); padding: 6px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.progress { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--accent); width: 0; }
+
+.layout { max-width: 2400px; margin: 0 auto; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 80px; }
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 70px); align-self: start; max-height: calc(100vh - 90px); overflow: auto; font-size: 13.5px; line-height: 1.4; padding-right: 6px; }
+.toc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.toc h2 { font: 600 11.5px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; flex: 1; }
+.linkbtn { font: 600 12px var(--f-body); color: var(--accent); background: none; border: 0; padding: 4px 2px; cursor: pointer; }
+.linkbtn:hover { text-decoration: underline; }
+.gh { display: flex; align-items: flex-start; }
+.gh a { flex: 1; min-width: 0; }
+.tw, .tw-gap { flex: none; width: 24px; height: 26px; }
+.tw { border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 5px; display: grid; place-items: center; padding: 0; }
+.tw:hover { background: var(--soft); color: var(--ink); }
+.tw svg { width: 10px; height: 10px; transition: transform .15s ease; }
+.tw[aria-expanded="true"] svg { transform: rotate(90deg); }
+.layout.toc-off { grid-template-columns: minmax(0, 1fr); }
+.layout.toc-off .toc { display: none; }
+.layout.toc-off main { margin: 0 auto; }
+.totop { position: fixed; z-index: 15; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,.12); display: grid; place-items: center; font-size: 18px; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; }
+.toc a { display: flex; gap: 6px; align-items: baseline; text-decoration: none; color: var(--ink); padding: 4px 8px; border-radius: 5px; border-left: 2px solid transparent; }
+.toc a:hover { background: var(--soft); }
+.toc a.on { background: var(--accent-soft); border-left-color: var(--accent); }
+.toc .l3 a { padding-left: 32px; color: var(--muted); font-size: 12.5px; }
+.toc .l3.top a { padding-left: 8px; }
+.toc .sub { margin: 1px 0 4px; }
+.toc .l3 a.on { color: var(--ink); }
+.toc .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; transform: translateY(-1px); }
+.dot.must { background: var(--must); } .dot.imp { background: var(--imp); } .dot.opt { background: var(--opt); opacity: .6; }
+.toc li.hide { display: none; }
+
+main { min-width: 0; }
+.hero { border-bottom: 1px solid var(--rule); padding-bottom: 20px; margin-bottom: 8px; }
+.hero .eyebrow { font: 600 12px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.hero h1 { font-family: var(--f-head); font-weight: 700; font-size: clamp(30px, 5vw, 44px); line-height: 1.08; margin: 6px 0 14px; text-wrap: balance; }
+.hero .stats { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hero .stats b { color: var(--ink); }
+.resume { margin-top: 14px; display: none; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; background: var(--soft); border-radius: 8px; padding: 10px 12px; }
+.resume.show { display: flex; }
+
+.sec[hidden] { display: none !important; }
+.prose h2, .prose h3, .prose h4 { font-family: var(--f-head); line-height: 1.2; text-wrap: balance; }
+.prose h2 { font-size: 27px; font-weight: 700; margin: 52px 0 14px; padding-top: 18px; border-top: 2px solid var(--ink); }
+.prose h3 { font-size: 21px; font-weight: 600; margin: 36px 0 10px; }
+.prose h4 { font-size: 17.5px; font-weight: 600; margin: 26px 0 8px; }
+.prose p, .prose li { max-width: 125ch; }
+@media (min-width: 1100px) { .mcq-opts { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1700px) { body { font-size: 17px; } .prose h2 { font-size: 30px; } }
+@media (min-width: 1000px) { .bar, .layout { padding-left: max(16px, env(safe-area-inset-left, 0px), 4vw); padding-right: max(16px, env(safe-area-inset-right, 0px), 4vw); } }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose li + li { margin-top: 3px; }
+.prose blockquote { margin: 18px 0; padding: 12px 16px; background: var(--soft); border-radius: 8px; color: var(--ink); }
+.prose blockquote p { margin: 6px 0; }
+.prose hr { border: 0; border-top: 1px solid var(--rule); margin: 30px 0; }
+.prose code { font-family: var(--f-mono); font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.prose pre { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+.prose pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.tbl { overflow-x: auto; margin: 16px 0; border: 1px solid var(--rule); border-radius: 8px; }
+.prose table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+.prose th { background: var(--soft); font-weight: 600; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose td { font-variant-numeric: tabular-nums; }
+
+.badge { display: inline-block; font: 600 11.5px/1.5 var(--f-body); letter-spacing: .02em; padding: 1px 8px; border-radius: 99px; vertical-align: 3px; white-space: nowrap; margin-left: 4px; }
+p > .badge:first-child, li > .badge:first-child { margin-left: 0; margin-right: 4px; vertical-align: 1px; }
+.badge.must { color: var(--must); background: var(--must-soft); }
+.badge.imp { color: var(--imp); background: var(--imp-soft); }
+.badge.opt { color: var(--opt); background: var(--opt-soft); }
+.mcq { border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; margin: 12px 0; background: var(--sheet); }
+.mcq-q { margin: 0 0 10px; }
+.mcq-opts { display: grid; gap: 6px; }
+.mcq-o { display: flex; gap: 10px; align-items: baseline; text-align: left; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+.mcq-o:hover { border-color: var(--accent); }
+.mcq-o:disabled { cursor: default; }
+.mcq-l { font: 600 12px var(--f-mono); width: 22px; height: 22px; flex: none; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 50%; }
+.mcq-o.right { border-color: var(--accent); background: var(--accent-soft); }
+.mcq-o.right .mcq-l { background: var(--accent); color: var(--sheet); border-color: var(--accent); }
+.mcq-o.wrong { border-color: var(--must); background: var(--must-soft); }
+.mcq-o.wrong .mcq-l { background: var(--must); color: var(--sheet); border-color: var(--must); }
+.mcq-e { margin: 10px 0 0; font-size: 14.5px; color: var(--muted); }
+.mcq-e b { color: var(--ink); }
+.mcq-e .secref { display: inline-block; margin-top: 6px; font-size: 13.5px; font-weight: 500; }
+.mcq-report { display: inline-block; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+.mcq-report:hover { color: var(--accent); }
+.suggest { margin: 28px 0 8px; padding: 12px 14px; border: 1px dashed var(--rule); border-radius: 10px; font-size: 14px; color: var(--muted); }
+.suggest a { color: var(--accent); font-weight: 600; }
+.mcq-bar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px)); z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--soft); border-radius: 8px; padding: 8px 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.guide { border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); margin: 18px 0; }
+.guide > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 10px 14px; font-weight: 600; }
+.guide > summary::-webkit-details-marker { display: none; }
+.guide > summary::before { content: "▸"; font-size: 12px; color: var(--muted); transition: transform .15s; }
+.guide[open] > summary::before { transform: rotate(90deg); }
+.guide > summary .g-h { font-weight: 400; font-size: 13px; color: var(--muted); }
+.guide[open] > summary .g-h { display: none; }
+.guide > summary:hover { color: var(--accent); }
+.guide > .sec { padding: 0 16px 6px; }
+.guide > .sec:first-of-type > h2 { margin-top: 8px; border-top: 0; padding-top: 0; }
+.filter-note { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+.homelink { font: 600 13px var(--f-body); color: var(--accent); text-decoration: none; padding: 6px 4px; white-space: nowrap; }
+.homelink:hover { text-decoration: underline; }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.pager a { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 8px; text-decoration: none; color: var(--ink); min-width: 0; }
+.pager a:hover { border-color: var(--accent); }
+.pager small { color: var(--muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.pager .next { text-align: right; grid-column: 2; }
+body.drawer-open { overflow: hidden; }
+@media (max-width: 600px) { .pager { grid-template-columns: 1fr; } .pager .next { grid-column: 1; } }
+.tocbtn { display: inline-flex; align-items: center; gap: 6px; }
+.tocbtn svg { width: 14px; height: 14px; }
+.scrim { display: none; }
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 20px 70px; }
+  .layout.toc-off .toc { display: block; }
+  .toc a { padding-block: 7px; }
+  .toc { position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: min(86vw, 340px); align-self: stretch; height: 100vh; height: 100dvh; max-height: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--sheet); border-right: 1px solid var(--rule);
+    padding: calc(env(safe-area-inset-top, 0px) + 16px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px) max(14px, env(safe-area-inset-left, 0px)); transform: translateX(-105%); transition: transform .2s ease; }
+  .toc.open { transform: none; box-shadow: 0 0 40px rgba(0,0,0,.25); }
+  .scrim.open { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.35); }
+  .prose h2 { font-size: 23px; } .prose h3 { font-size: 19px; }
+  body { font-size: 15.5px; }
+}
+@media (max-width: 600px) {
+  .bar { padding-block: 8px; }
+  .bar-in { gap: 8px; }
+  .bar .crumb { flex: 1 1 0; font-size: 14px; }
+  .seg { order: 3; width: 100%; }
+  .seg button { flex: 1; padding: 8px 4px; font-size: 12.5px; }
+  .layout { padding-block: 16px 90px; }
+  .hero h1 { font-size: 28px; }
+  .hero .stats { font-size: 12.5px; gap: 4px 12px; }
+  .prose h2 { font-size: 21px; margin-top: 40px; }
+  .prose h3 { font-size: 18px; margin-top: 28px; }
+  .prose h4 { font-size: 16px; }
+  .prose ul, .prose ol { padding-left: 1.15em; }
+  .prose blockquote { padding: 10px 12px; }
+  .prose pre { font-size: 12.5px; padding: 10px; margin-inline: -4px; }
+  .prose table { font-size: 13px; }
+  .prose th, .prose td { padding: 6px 8px; }
+  .badge { font-size: 11px; padding: 1px 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .toc, .tw svg { transition: none; } html { scroll-behavior: auto; } }
+
+.dg { margin: 18px 0 20px; }
+.dg .dg-box { text-align: center; padding: 4px 0; }
+.dg .dg-hint { display: none; margin-top: 2px; font-size: 12.5px; color: var(--accent); text-align: center; }
+.dg.can-zoom .dg-box { cursor: zoom-in; } .dg.can-zoom .dg-hint { display: block; }
+.dg-ov { position: fixed; inset: 0; z-index: 1000; margin: 0; background: var(--paper); overflow: auto; padding: 56px 14px 28px; }
+.dg-ov .dg-box { text-align: left; } .dg-ov .dg-box svg { max-width: none !important; }
+.dg-ov .dg-x { position: fixed; top: 10px; right: 12px; z-index: 1; font: 600 14px var(--f-body); padding: 8px 14px; border-radius: 99px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
+@media print { .dg .dg-hint { display: none !important; } .dg svg { max-width: 100% !important; } }
+.dg svg { height: auto; display: inline-block; vertical-align: top; }
+.dg svg text { font-family: Helvetica, Arial, sans-serif; white-space: pre; }
+.dg figcaption { margin-top: 6px; font-size: 13.5px; color: var(--muted); text-align: center; line-height: 1.45; }
+.dg [fill="#010101"]{fill:var(--ink)}.dg [stroke="#010101"]{stroke:var(--ink)}
+.dg [fill="#020202"]{fill:var(--muted)}.dg [stroke="#020202"]{stroke:var(--muted)}
+.dg [fill="#030303"]{fill:var(--accent)}.dg [stroke="#030303"]{stroke:var(--accent)}
+.dg [fill="#040404"]{fill:var(--soft)}.dg [stroke="#040404"]{stroke:var(--soft)}
+.dg [fill="#050505"]{fill:var(--accent-soft)}.dg [stroke="#050505"]{stroke:var(--accent-soft)}
+.dg [fill="#060606"]{fill:var(--sheet)}.dg [stroke="#060606"]{stroke:var(--sheet)}
+.dg [fill="#070707"]{fill:var(--rule)}.dg [stroke="#070707"]{stroke:var(--rule)}
+.dg [fill="#080808"]{fill:var(--must)}.dg [stroke="#080808"]{stroke:var(--must)}
+.dg [fill="#090909"]{fill:var(--must-soft)}.dg [stroke="#090909"]{stroke:var(--must-soft)}
+.dg [fill="#0a0a0a"]{fill:var(--imp)}.dg [stroke="#0a0a0a"]{stroke:var(--imp)}
+.dg [fill="#0b0b0b"]{fill:var(--imp-soft)}.dg [stroke="#0b0b0b"]{stroke:var(--imp-soft)}
+.dg [fill="#0c0c0c"]{fill:var(--paper)}.dg [stroke="#0c0c0c"]{stroke:var(--paper)}
+.dg [fill="#0d0d0d"]{fill:var(--code-bg)}.dg [stroke="#0d0d0d"]{stroke:var(--code-bg)}
+.dg [fill="white"]{fill:var(--sheet)}.dg [fill="black"]{fill:var(--ink)}.dg [stroke="black"]{stroke:var(--ink)}
+</style>
+
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="homelink" href="../index.html" title="Back to the home page">← Home</a><button class="btn tocbtn" id="tocbtn" aria-controls="toc" aria-expanded="false" title="Show or hide the contents"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 3.5h10M2 7h10M2 10.5h10" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>Contents</button>
+    <div class="crumb"><small>Ch 18</small>Cloud Computing &amp; Virtualization</div>
+    <div class="seg" role="group" aria-label="Show sections by priority">
+      <button id="f3" data-f="3" aria-pressed="false">★★★ only</button>
+      <button id="f2" data-f="2" aria-pressed="false">★★★ + ★★</button>
+      <button id="f1" data-f="1" aria-pressed="true">All</button>
+    </div>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+  <nav class="toc" id="toc" aria-label="Chapter contents">
+    <div class="toc-head"><h2>Contents</h2><button class="linkbtn" id="exp-all">Expand all</button><button class="linkbtn" id="col-all">Collapse all</button></div>
+    <ol><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg1" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#18-1-what-cloud-computing-is"><span class="dot must"></span><span>18.1 What Cloud Computing Is</span></a></div><ol class="sub" id="tg1" hidden><li class="l3"><a href="#18-1-1-the-nist-definition"><span class="dot must"></span><span>18.1.1 The NIST definition</span></a></li><li class="l3"><a href="#18-1-2-the-five-essential-characteristics"><span class="dot must"></span><span>18.1.2 The five essential characteristics</span></a></li><li class="l3"><a href="#18-1-3-a-short-history"><span class="dot opt"></span><span>18.1.3 A short history</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg2" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#18-2-service-models"><span class="dot must"></span><span>18.2 Service Models</span></a></div><ol class="sub" id="tg2" hidden><li class="l3"><a href="#18-2-1-iaas-paas-and-saas"><span class="dot must"></span><span>18.2.1 IaaS, PaaS and SaaS</span></a></li><li class="l3"><a href="#18-2-2-who-manages-what-the-responsibility-stack"><span class="dot must"></span><span>18.2.2 Who manages what — the responsibility stack</span></a></li><li class="l3"><a href="#18-2-3-other-as-a-service-models"><span class="dot imp"></span><span>18.2.3 Other &quot;as a Service&quot; models</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#18-3-deployment-models"><span class="dot must"></span><span>18.3 Deployment Models</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg4" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#18-4-benefits-risks-and-economics"><span class="dot must"></span><span>18.4 Benefits, Risks and Economics</span></a></div><ol class="sub" id="tg4" hidden><li class="l3"><a href="#18-4-1-benefits"><span class="dot must"></span><span>18.4.1 Benefits</span></a></li><li class="l3"><a href="#18-4-2-risks-and-challenges"><span class="dot must"></span><span>18.4.2 Risks and challenges</span></a></li><li class="l3"><a href="#18-4-3-scalability-vs-elasticity-and-a-cost-example"><span class="dot must"></span><span>18.4.3 Scalability vs elasticity, and a cost example</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg5" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#18-5-virtualization-in-depth"><span class="dot must"></span><span>18.5 Virtualization in Depth</span></a></div><ol class="sub" id="tg5" hidden><li class="l3"><a href="#18-5-1-what-virtualization-is"><span class="dot must"></span><span>18.5.1 What virtualization is</span></a></li><li class="l3"><a href="#18-5-2-hypervisor-types"><span class="dot must"></span><span>18.5.2 Hypervisor types</span></a></li><li class="l3"><a href="#18-5-3-virtualization-techniques"><span class="dot must"></span><span>18.5.3 Virtualization techniques</span></a></li><li class="l3"><a href="#18-5-4-types-of-virtualization"><span class="dot must"></span><span>18.5.4 Types of virtualization</span></a></li><li class="l3"><a href="#18-5-5-vm-features-and-benefits"><span class="dot must"></span><span>18.5.5 VM features and benefits</span></a></li><li class="l3"><a href="#18-5-6-worked-example-server-consolidation"><span class="dot imp"></span><span>18.5.6 Worked example: server consolidation</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg6" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#18-6-containers-and-orchestration"><span class="dot must"></span><span>18.6 Containers and Orchestration</span></a></div><ol class="sub" id="tg6" hidden><li class="l3"><a href="#18-6-1-containers"><span class="dot must"></span><span>18.6.1 Containers</span></a></li><li class="l3"><a href="#18-6-2-docker"><span class="dot must"></span><span>18.6.2 Docker</span></a></li><li class="l3"><a href="#18-6-3-kubernetes"><span class="dot must"></span><span>18.6.3 Kubernetes</span></a></li><li class="l3"><a href="#18-6-4-cloud-native-microservices-and-devops"><span class="dot imp"></span><span>18.6.4 Cloud-native, microservices and DevOps</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg7" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#18-7-cloud-architecture-building-blocks"><span class="dot imp"></span><span>18.7 Cloud Architecture Building Blocks</span></a></div><ol class="sub" id="tg7" hidden><li class="l3"><a href="#18-7-1-regions-availability-zones-and-edge-locations"><span class="dot imp"></span><span>18.7.1 Regions, availability zones and edge locations</span></a></li><li class="l3"><a href="#18-7-2-compute-storage-and-networking"><span class="dot imp"></span><span>18.7.2 Compute, storage and networking</span></a></li><li class="l3"><a href="#18-7-3-cloud-pricing-models"><span class="dot imp"></span><span>18.7.3 Cloud pricing models</span></a></li><li class="l3"><a href="#18-7-4-slas-and-availability"><span class="dot must"></span><span>18.7.4 SLAs and availability</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#18-8-providers-and-platforms"><span class="dot imp"></span><span>18.8 Providers and Platforms</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg9" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#18-9-cloud-security-and-compliance"><span class="dot must"></span><span>18.9 Cloud Security and Compliance</span></a></div><ol class="sub" id="tg9" hidden><li class="l3"><a href="#18-9-1-the-shared-responsibility-model"><span class="dot must"></span><span>18.9.1 The shared responsibility model</span></a></li><li class="l3"><a href="#18-9-2-main-threats"><span class="dot must"></span><span>18.9.2 Main threats</span></a></li><li class="l3"><a href="#18-9-3-controls"><span class="dot must"></span><span>18.9.3 Controls</span></a></li><li class="l3"><a href="#18-9-4-standards-and-certifications"><span class="dot imp"></span><span>18.9.4 Standards and certifications</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg10" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#18-10-cloud-in-banking-and-bangladesh"><span class="dot must"></span><span>18.10 Cloud in Banking and Bangladesh</span></a></div><ol class="sub" id="tg10" hidden><li class="l3"><a href="#18-10-1-why-and-how-banks-use-cloud"><span class="dot imp"></span><span>18.10.1 Why and how banks use cloud</span></a></li><li class="l3"><a href="#18-10-2-regulation-in-bangladesh"><span class="dot imp"></span><span>18.10.2 Regulation in Bangladesh</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#18-11-related-computing-models"><span class="dot imp"></span><span>18.11 Related Computing Models</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#18-12-key-differences-quick-revision-table"><span class="dot must"></span><span>18.12 Key Differences — Quick Revision Table</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#18-13-one-line-facts-rapid-revision-mcq-booster"><span class="dot must"></span><span>18.13 One-Line Facts (rapid revision / MCQ booster)</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#18-14-practice-written-questions-with-model-answers"><span class="dot must"></span><span>18.14 Practice Written Questions with Model Answers</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg15" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#18-15-study-plan-for-this-chapter-1½-days"><span class="dot" style="background:transparent"></span><span>18.15 Study Plan for This Chapter (≈ 1½ days)</span></a></div><ol class="sub" id="tg15" hidden><li class="l3"><a href="#common-mistakes"><span class="dot imp"></span><span>Common mistakes</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#sources-and-further-reading"><span class="dot" style="background:transparent"></span><span>Sources and Further Reading</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg17" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#mcq-practice"><span class="dot" style="background:transparent"></span><span>MCQ practice (30)</span></a></div><ol class="sub" id="tg17" hidden><li class="l3"><a href="#mcq-cloud-models"><span class="dot" style="background:transparent"></span><span>Cloud models</span></a></li><li class="l3"><a href="#mcq-virtualization"><span class="dot" style="background:transparent"></span><span>Virtualization</span></a></li><li class="l3"><a href="#mcq-containers"><span class="dot" style="background:transparent"></span><span>Containers</span></a></li><li class="l3"><a href="#mcq-architecture-availability"><span class="dot" style="background:transparent"></span><span>Architecture &amp; availability</span></a></li><li class="l3"><a href="#mcq-cloud-security-banking"><span class="dot" style="background:transparent"></span><span>Cloud security &amp; banking</span></a></li></ol></li></ol>
+  </nav>
+  <main class="prose" id="main">
+    <div class="hero">
+      <div class="eyebrow">Bangladesh Bank AD (ICT) · Study book</div>
+      <h1>Cloud Computing and Virtualization</h1>
+      <div class="stats"><span><b>48</b> sections</span><span><b>30</b> ★★★ Must-know</span><span><b>13</b> ★★ Important</span><span><b>1</b> ★ Optional</span><span>about <b>40</b> min to read</span></div>
+      <div class="resume" id="resume"><span id="resume-text"></span><button class="btn" id="resume-go">Continue</button></div>
+      <p class="filter-note" id="filter-note" hidden></p>
+    </div>
+    <details class="guide guide-top"><summary><span class="g-t">About this chapter and how to use it</span><span class="g-h">click to show</span></summary><section class="sec" data-id="intro" data-rank="0"><blockquote>
+<p><strong>Bangladesh Bank AD (ICT) Written Preparation — Study Book</strong></p>
+<p>Syllabus topics: 18.1 What cloud computing is · 18.2 Service models · 18.3 Deployment models · 18.4 Benefits, risks and economics · 18.5 Virtualization in depth · 18.6 Containers and orchestration · 18.7 Cloud architecture building blocks · 18.8 Providers and platforms · 18.9 Cloud security and compliance · 18.10 Cloud in banking and Bangladesh · 18.11 Related computing models.</p>
+<p>The 2026 written syllabus names <strong>&quot;Cloud Computing and Virtualization&quot;</strong> directly. Expect definitions (NIST&#39;s five characteristics), differences (IaaS vs PaaS vs SaaS, public vs private vs hybrid, Type 1 vs Type 2 hypervisor, VM vs container, scalability vs elasticity, grid vs cloud), the shared-responsibility model, benefits and risks of cloud for a bank, and short numericals on availability and server consolidation. Hypervisor types and VMs vs containers also appear in the OS chapter (§9.12); this chapter goes deeper. Every number in this chapter was computed by a script.</p>
+<p>Every section carries a <strong>priority badge</strong>.</p>
+</blockquote>
+<hr>
+</section>
+<section class="sec" data-id="how-to-use-this-chapter" data-rank="0"><h2 id="how-to-use-this-chapter" data-label="How to use this chapter">How to use this chapter</h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Question type</th>
+<th>Typical marks</th>
+<th>Example</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Define / list</strong></td>
+<td>2–5</td>
+<td>&quot;Define cloud computing. List its essential characteristics.&quot;</td>
+<td>§18.1</td>
+</tr>
+<tr>
+<td><strong>Differentiate</strong></td>
+<td>3–6</td>
+<td>&quot;IaaS vs PaaS vs SaaS.&quot; &quot;Public vs private vs hybrid cloud.&quot; &quot;VM vs container.&quot;</td>
+<td>§18.2, §18.3, §18.6, §18.12</td>
+</tr>
+<tr>
+<td><strong>Explain with a diagram</strong></td>
+<td>5–8</td>
+<td>&quot;Explain virtualization and the types of hypervisor.&quot; &quot;Explain the shared responsibility model.&quot;</td>
+<td>§18.5, §18.9</td>
+</tr>
+<tr>
+<td><strong>Applied / scenario</strong></td>
+<td>5–10</td>
+<td>&quot;Should a bank move its core banking system to a public cloud? Discuss.&quot;</td>
+<td>§18.4, §18.10</td>
+</tr>
+<tr>
+<td><strong>Numericals</strong></td>
+<td>2–4</td>
+<td>Downtime allowed by an SLA; hosts needed to consolidate servers; cloud vs on-premise cost</td>
+<td>§18.4.3, §18.5.6, §18.7.4</td>
+</tr>
+<tr>
+<td><strong>MCQ one-liners</strong></td>
+<td>1</td>
+<td>&quot;Gmail is an example of which service model?&quot;</td>
+<td>§18.13</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="priority-badges-how-to-read-them" data-rank="0"><h3 id="priority-badges-how-to-read-them" data-label="Priority badges — how to read them">Priority badges — how to read them</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Badge</th>
+<th>Meaning</th>
+<th>How to study it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong><span class="badge must">★★★ Must-know</span></strong></td>
+<td>Asked very often</td>
+<td>Learn thoroughly</td>
+</tr>
+<tr>
+<td><strong><span class="badge imp">★★ Important</span></strong></td>
+<td>Asked regularly</td>
+<td>Know the idea and one example</td>
+</tr>
+<tr>
+<td><strong><span class="badge opt">★ Optional</span></strong></td>
+<td>Asked rarely</td>
+<td>Read once if time allows</td>
+</tr>
+</tbody></table></div>
+<p>A sub-heading without its own badge carries the badge of the section above it.</p>
+<p><strong>Priority order if time is short:</strong> NIST definition and five characteristics (§18.1) → IaaS/PaaS/SaaS with the responsibility table (§18.2) → deployment models (§18.3) → virtualization and hypervisors (§18.5) → VM vs container, Docker and Kubernetes (§18.6) → benefits and risks (§18.4) → shared responsibility and cloud security (§18.9) → cloud in banking (§18.10) → architecture building blocks and availability (§18.7) → the rest.</p>
+<hr>
+</section>
+</details>
+<section class="sec" data-id="18-1-what-cloud-computing-is" data-rank="3"><h2 id="18-1-what-cloud-computing-is" data-label="18.1 What Cloud Computing Is">18.1 What Cloud Computing Is <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="18-1-1-the-nist-definition" data-rank="3"><h3 id="18-1-1-the-nist-definition" data-label="18.1.1 The NIST definition">18.1.1 The NIST definition <span class="badge must">★★★ Must-know</span></h3><p>The standard definition comes from <strong>NIST SP 800-145 (2011)</strong>:</p>
+<blockquote>
+<p>Cloud computing is a model for enabling ubiquitous, convenient, <strong>on-demand network access</strong> to a <strong>shared pool of configurable computing resources</strong> (e.g. networks, servers, storage, applications and services) that can be <strong>rapidly provisioned and released</strong> with minimal management effort or service-provider interaction.</p>
+</blockquote>
+<p>The NIST model has <strong>5 essential characteristics, 3 service models and 4 deployment models</strong> — remember &quot;<strong>5-3-4</strong>&quot;.</p>
+</section>
+<section class="sec" data-id="18-1-2-the-five-essential-characteristics" data-rank="3"><h3 id="18-1-2-the-five-essential-characteristics" data-label="18.1.2 The five essential characteristics">18.1.2 The five essential characteristics <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Characteristic</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>On-demand self-service</strong></td>
+<td>The customer gets resources <strong>alone, through a portal or API</strong>, without asking the provider&#39;s staff</td>
+<td>Launch a server in two minutes from the AWS console</td>
+</tr>
+<tr>
+<td><strong>Broad network access</strong></td>
+<td>Available over the network through standard devices (laptops, phones)</td>
+<td>Use Microsoft 365 from any browser</td>
+</tr>
+<tr>
+<td><strong>Resource pooling</strong></td>
+<td>The provider&#39;s resources serve <strong>many customers (multi-tenancy)</strong>, assigned dynamically; the customer usually does not know the exact physical location (only the region)</td>
+<td>Many companies&#39; VMs share the same physical hosts</td>
+</tr>
+<tr>
+<td><strong>Rapid elasticity</strong></td>
+<td>Capacity grows and shrinks quickly, often <strong>automatically</strong>, so it appears unlimited</td>
+<td>Add web servers during Eid shopping, remove them after</td>
+</tr>
+<tr>
+<td><strong>Measured service</strong></td>
+<td>Usage is <strong>metered</strong> (CPU-hours, GB stored, requests) and billed — <strong>pay as you go</strong></td>
+<td>A bill for 720 VM-hours and 500 GB of storage</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="18-1-3-a-short-history" data-rank="1"><h3 id="18-1-3-a-short-history" data-label="18.1.3 A short history">18.1.3 A short history <span class="badge opt">★ Optional</span></h3><p><strong>John McCarthy</strong> suggested in <strong>1961</strong> that computing could be sold as a public <strong>utility</strong>, like electricity. Then: virtualization on IBM mainframes (1960s–70s) → <strong>Salesforce</strong> delivers CRM as <strong>SaaS</strong> (1999) → <strong>Amazon Web Services</strong> launches <strong>S3</strong> and <strong>EC2</strong> (<strong>2006</strong>) → Google App Engine (2008, PaaS) → Microsoft Azure (2010) → <strong>NIST definition (2011)</strong> → Docker (2013) and <strong>Kubernetes</strong> (2014) → serverless (AWS Lambda, 2014).</p>
+<hr>
+</section>
+<section class="sec" data-id="18-2-service-models" data-rank="3"><h2 id="18-2-service-models" data-label="18.2 Service Models">18.2 Service Models <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="18-2-1-iaas-paas-and-saas" data-rank="3"><h3 id="18-2-1-iaas-paas-and-saas" data-label="18.2.1 IaaS, PaaS and SaaS">18.2.1 IaaS, PaaS and SaaS <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>The provider gives you</th>
+<th>You manage</th>
+<th>Users</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>IaaS</strong> — Infrastructure as a Service</td>
+<td>Virtual <strong>machines, storage, networks</strong></td>
+<td>OS, middleware, runtime, applications, data</td>
+<td>System administrators, IT teams</td>
+<td><strong>AWS EC2</strong>, Azure Virtual Machines, Google Compute Engine, DigitalOcean</td>
+</tr>
+<tr>
+<td><strong>PaaS</strong> — Platform as a Service</td>
+<td>A ready <strong>platform</strong>: OS, runtime, database, middleware, scaling</td>
+<td>Only your <strong>application code and data</strong></td>
+<td>Developers</td>
+<td><strong>Google App Engine</strong>, <strong>Heroku</strong>, Azure App Service, AWS Elastic Beanstalk</td>
+</tr>
+<tr>
+<td><strong>SaaS</strong> — Software as a Service</td>
+<td>A <strong>complete application</strong> over the internet</td>
+<td>Only your data and user settings</td>
+<td>End users</td>
+<td><strong>Gmail</strong>, <strong>Microsoft 365</strong>, Google Workspace, <strong>Salesforce</strong>, Zoom, Dropbox</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="18-2-2-who-manages-what-the-responsibility-stack" data-rank="3"><h3 id="18-2-2-who-manages-what-the-responsibility-stack" data-label="18.2.2 Who manages what — the responsibility stack">18.2.2 Who manages what — the responsibility stack <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>On-premise</th>
+<th>IaaS</th>
+<th>PaaS</th>
+<th>SaaS</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Data and access</td>
+<td>You</td>
+<td>You</td>
+<td>You</td>
+<td>You</td>
+</tr>
+<tr>
+<td>Applications</td>
+<td>You</td>
+<td>You</td>
+<td>You</td>
+<td>Provider</td>
+</tr>
+<tr>
+<td>Runtime</td>
+<td>You</td>
+<td>You</td>
+<td>Provider</td>
+<td>Provider</td>
+</tr>
+<tr>
+<td>Middleware</td>
+<td>You</td>
+<td>You</td>
+<td>Provider</td>
+<td>Provider</td>
+</tr>
+<tr>
+<td>Operating system</td>
+<td>You</td>
+<td>You</td>
+<td>Provider</td>
+<td>Provider</td>
+</tr>
+<tr>
+<td>Virtualization</td>
+<td>You</td>
+<td>Provider</td>
+<td>Provider</td>
+<td>Provider</td>
+</tr>
+<tr>
+<td>Servers</td>
+<td>You</td>
+<td>Provider</td>
+<td>Provider</td>
+<td>Provider</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>You</td>
+<td>Provider</td>
+<td>Provider</td>
+<td>Provider</td>
+</tr>
+<tr>
+<td>Networking</td>
+<td>You</td>
+<td>Provider</td>
+<td>Provider</td>
+<td>Provider</td>
+</tr>
+</tbody></table></div>
+<p>Moving from on-premise → IaaS → PaaS → SaaS gives <strong>less control</strong> but <strong>less management work</strong>. <strong>Your data and who can access it are always your responsibility.</strong></p>
+<p><strong>A memory aid — transport:</strong> on-premise = owning a car (you do everything); IaaS = leasing a car (you drive and fuel it); PaaS = a taxi (you choose the destination); SaaS = a bus (you just ride).</p>
+</section>
+<section class="sec" data-id="18-2-3-other-as-a-service-models" data-rank="2"><h3 id="18-2-3-other-as-a-service-models" data-label="18.2.3 Other &quot;as a Service&quot; models">18.2.3 Other &quot;as a Service&quot; models <span class="badge imp">★★ Important</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Meaning</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>FaaS / Serverless</strong></td>
+<td>Run <strong>individual functions</strong> triggered by events; no servers to manage; billed per execution and milliseconds of run time; scales to zero</td>
+<td><strong>AWS Lambda</strong>, Azure Functions, Google Cloud Functions</td>
+</tr>
+<tr>
+<td><strong>CaaS</strong> — Containers as a Service</td>
+<td>Managed container platforms</td>
+<td>Amazon ECS/EKS, Azure AKS, Google GKE</td>
+</tr>
+<tr>
+<td><strong>DBaaS</strong></td>
+<td>Managed databases (backups, patching, replication by the provider)</td>
+<td>Amazon RDS, Azure SQL Database, Cloud SQL</td>
+</tr>
+<tr>
+<td><strong>STaaS</strong> — Storage as a Service</td>
+<td>Online storage</td>
+<td>Amazon S3, Azure Blob, Google Drive</td>
+</tr>
+<tr>
+<td><strong>DaaS</strong> — Desktop as a Service</td>
+<td>Virtual desktops delivered from the cloud</td>
+<td>Amazon WorkSpaces, Azure Virtual Desktop</td>
+</tr>
+<tr>
+<td><strong>BaaS</strong> — Backend as a Service</td>
+<td>Ready backend (auth, database, push) for mobile/web apps</td>
+<td>Firebase</td>
+</tr>
+<tr>
+<td><strong>SECaaS</strong> — Security as a Service</td>
+<td>Security delivered from the cloud</td>
+<td>Cloud WAF, email filtering, SASE</td>
+</tr>
+<tr>
+<td><strong>DRaaS</strong> — Disaster Recovery as a Service</td>
+<td>Replication and failover to the provider&#39;s cloud</td>
+<td>Azure Site Recovery</td>
+</tr>
+<tr>
+<td><strong>XaaS</strong></td>
+<td>&quot;Anything as a Service&quot; — the general term</td>
+<td>—</td>
+</tr>
+</tbody></table></div>
+<p><strong>Serverless</strong> does not mean there are no servers — it means <strong>you do not manage them</strong>. Good for spiky, event-driven work (resize an uploaded image, process a webhook); weaker for long-running jobs and when <strong>cold-start</strong> latency matters.</p>
+<hr>
+</section>
+<section class="sec" data-id="18-3-deployment-models" data-rank="3"><h2 id="18-3-deployment-models" data-label="18.3 Deployment Models">18.3 Deployment Models <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Owned / used by</th>
+<th>Advantages</th>
+<th>Disadvantages</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Public cloud</strong></td>
+<td>A provider; open to <strong>any</strong> paying customer; multi-tenant</td>
+<td>No up-front cost, huge scale, pay per use, global reach</td>
+<td>Less control; data on shared infrastructure; regulatory concerns; internet dependence</td>
+<td>AWS, Azure, Google Cloud</td>
+</tr>
+<tr>
+<td><strong>Private cloud</strong></td>
+<td><strong>One organisation</strong> only — in its own data centre or hosted by a provider</td>
+<td>Most control, security and customisation; meets strict regulations</td>
+<td>Expensive; the organisation buys and runs it; limited scale</td>
+<td>A bank&#39;s internal VMware/OpenStack cloud</td>
+</tr>
+<tr>
+<td><strong>Community cloud</strong></td>
+<td><strong>Several organisations with shared concerns</strong> (security, compliance, mission)</td>
+<td>Costs shared; tailored to the group&#39;s rules</td>
+<td>Limited capacity; shared governance</td>
+<td>A cloud shared by a group of banks; government clouds</td>
+</tr>
+<tr>
+<td><strong>Hybrid cloud</strong></td>
+<td>A <strong>combination</strong> of two or more (usually private + public), connected so data and applications can move</td>
+<td>Sensitive work stays private; burst to public for peaks (<strong>cloud bursting</strong>); flexible</td>
+<td>Complex to integrate, secure and manage</td>
+<td>Core banking on-premise, mobile-app front end and analytics on public cloud</td>
+</tr>
+</tbody></table></div>
+<p><strong>Multi-cloud</strong> = using services from <strong>more than one public cloud provider</strong> (e.g. AWS and Azure) to avoid <strong>vendor lock-in</strong>, meet data-residency rules or pick the best service. Hybrid is about mixing <strong>types</strong> (private + public); multi-cloud is about mixing <strong>providers</strong>. <strong>Sovereign cloud</strong> — a cloud whose data and operations stay inside one country under its laws.</p>
+<hr>
+</section>
+<section class="sec" data-id="18-4-benefits-risks-and-economics" data-rank="3"><h2 id="18-4-benefits-risks-and-economics" data-label="18.4 Benefits, Risks and Economics">18.4 Benefits, Risks and Economics <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="18-4-1-benefits" data-rank="3"><h3 id="18-4-1-benefits" data-label="18.4.1 Benefits">18.4.1 Benefits <span class="badge must">★★★ Must-know</span></h3><ul>
+<li><strong>CapEx → OpEx</strong> — no large up-front purchase of servers; pay a monthly operating cost.</li>
+<li><strong>Pay as you go</strong> — pay only for what you use; no idle hardware.</li>
+<li><strong>Elasticity and scalability</strong> — grow or shrink in minutes.</li>
+<li><strong>Speed and agility</strong> — new environments in minutes instead of weeks of procurement.</li>
+<li><strong>Economies of scale</strong> — providers buy hardware and power far more cheaply.</li>
+<li><strong>Global reach</strong> — deploy close to users in many regions.</li>
+<li><strong>Reliability</strong> — built-in redundancy across availability zones; easier backup and <strong>disaster recovery</strong>.</li>
+<li><strong>Managed services</strong> — patching, backups and scaling done by the provider; staff focus on business work.</li>
+<li><strong>Access to advanced services</strong> — AI/ML, big-data analytics, IoT without building them.</li>
+</ul>
+</section>
+<section class="sec" data-id="18-4-2-risks-and-challenges" data-rank="3"><h3 id="18-4-2-risks-and-challenges" data-label="18.4.2 Risks and challenges">18.4.2 Risks and challenges <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Explanation</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Security and privacy</strong></td>
+<td>Data held by a third party on shared infrastructure</td>
+<td>Encryption (with keys you control), strong IAM, MFA, monitoring</td>
+</tr>
+<tr>
+<td><strong>Data sovereignty / residency</strong></td>
+<td>Data may be stored in another country, under its laws</td>
+<td>Choose regions; contracts; regulatory approval</td>
+</tr>
+<tr>
+<td><strong>Regulatory compliance</strong></td>
+<td>Banks must meet central-bank, data-protection and audit rules</td>
+<td>Due diligence, right-to-audit clauses, certifications (ISO 27001/27017/27018, SOC 2, PCI DSS)</td>
+</tr>
+<tr>
+<td><strong>Vendor lock-in</strong></td>
+<td>Proprietary services make moving away hard and costly</td>
+<td>Open standards, containers, multi-cloud, an <strong>exit strategy</strong></td>
+</tr>
+<tr>
+<td><strong>Availability and outages</strong></td>
+<td>Provider or internet failure stops the service</td>
+<td>Multi-AZ/multi-region design, SLAs, DR plans, redundant links</td>
+</tr>
+<tr>
+<td><strong>Latency and bandwidth</strong></td>
+<td>Distance and internet quality affect performance</td>
+<td>Local regions, CDN, edge computing, dedicated links</td>
+</tr>
+<tr>
+<td><strong>Cost overrun</strong></td>
+<td>Pay-per-use bills grow if unmanaged (&quot;cloud sprawl&quot;)</td>
+<td>Budgets, tagging, rightsizing, reserved capacity (<strong>FinOps</strong>)</td>
+</tr>
+<tr>
+<td><strong>Misconfiguration</strong></td>
+<td>Public storage buckets and open ports cause most breaches</td>
+<td>CSPM tools, policy-as-code, reviews</td>
+</tr>
+<tr>
+<td><strong>Loss of control / visibility</strong></td>
+<td>Less insight into infrastructure and logs</td>
+<td>Contracted logging, SIEM integration</td>
+</tr>
+<tr>
+<td><strong>Skills gap</strong></td>
+<td>Staff need new skills</td>
+<td>Training, certifications</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="18-4-3-scalability-vs-elasticity-and-a-cost-example" data-rank="3"><h3 id="18-4-3-scalability-vs-elasticity-and-a-cost-example" data-label="18.4.3 Scalability vs elasticity, and a cost example">18.4.3 Scalability vs elasticity, and a cost example <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Scalability</th>
+<th>Elasticity</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The <strong>ability</strong> of a system to handle growth by adding resources</td>
+<td><strong>Automatically</strong> adding <strong>and removing</strong> resources to match the load <strong>right now</strong></td>
+</tr>
+<tr>
+<td>Planned, long-term (e.g. next year&#39;s customers)</td>
+<td>Dynamic, short-term (a salary-day spike)</td>
+</tr>
+<tr>
+<td>Can be vertical (bigger server) or horizontal (more servers)</td>
+<td>Usually horizontal, through <strong>auto-scaling</strong></td>
+</tr>
+<tr>
+<td>Avoids running out of capacity</td>
+<td>Avoids both shortage <strong>and</strong> paying for idle capacity</td>
+</tr>
+</tbody></table></div>
+<p><strong>Worked example (cost):</strong> an internet-banking front end needs 4 servers normally, but 12 servers for 3 days a month (salary days). A server costs <strong>Tk 30 per hour</strong> in the cloud. Assume a 30-day month (720 hours).</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Server-hours per month</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Keep 12 servers running all month</td>
+<td>12 × 720 = 8,640</td>
+<td>8,640 × 30 = <strong>Tk 259,200</strong></td>
+</tr>
+<tr>
+<td>Elastic: 4 servers always + 8 extra for 72 hours</td>
+<td>4 × 720 + 8 × 72 = 2,880 + 576 = 3,456</td>
+<td>3,456 × 30 = <strong>Tk 103,680</strong></td>
+</tr>
+</tbody></table></div>
+<p>Elasticity saves Tk 155,520, i.e. <strong>60 %</strong>, for the same peak capacity.</p>
+<hr>
+</section>
+<section class="sec" data-id="18-5-virtualization-in-depth" data-rank="3"><h2 id="18-5-virtualization-in-depth" data-label="18.5 Virtualization in Depth">18.5 Virtualization in Depth <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="18-5-1-what-virtualization-is" data-rank="3"><h3 id="18-5-1-what-virtualization-is" data-label="18.5.1 What virtualization is">18.5.1 What virtualization is <span class="badge must">★★★ Must-know</span></h3><p><strong>Virtualization</strong> creates <strong>virtual (software-based) versions</strong> of computing resources — servers, storage, networks, desktops — so that one physical resource can act as many, or many as one. <strong>Server virtualization</strong> runs several <strong>virtual machines (VMs)</strong> on one physical host; each VM has its own virtual CPU, memory, disk and network card, its own <strong>guest OS</strong> and applications, and is <strong>isolated</strong> from the others. Virtualization is the technology that makes cloud computing possible.</p>
+<p><strong>Terms:</strong> <strong>host</strong> = the physical machine; <strong>guest</strong> = the VM and its OS; <strong>hypervisor</strong> or <strong>VMM (Virtual Machine Monitor)</strong> = the software that creates and runs VMs and shares the hardware among them.</p>
+</section>
+<section class="sec" data-id="18-5-2-hypervisor-types" data-rank="3"><h3 id="18-5-2-hypervisor-types" data-label="18.5.2 Hypervisor types">18.5.2 Hypervisor types <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Type 1 — bare-metal (native)</th>
+<th>Type 2 — hosted</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Runs <strong>directly on the hardware</strong>; it <em>is</em> the thin OS</td>
+<td>Runs as an <strong>application on a host OS</strong> (Windows, macOS, Linux)</td>
+</tr>
+<tr>
+<td>Better <strong>performance</strong>, <strong>security</strong> and stability; less overhead</td>
+<td>More overhead (requests pass through the host OS)</td>
+</tr>
+<tr>
+<td>Used in data centres and clouds</td>
+<td>Used on desktops for testing, training, development</td>
+</tr>
+<tr>
+<td><strong>VMware ESXi</strong>, <strong>Microsoft Hyper-V</strong>, <strong>Xen</strong> (open source; Citrix/XenServer is the commercial product), <strong>KVM</strong> (Linux), Nutanix AHV</td>
+<td><strong>Oracle VirtualBox</strong>, <strong>VMware Workstation</strong>, Parallels Desktop, QEMU (without KVM)</td>
+</tr>
+</tbody></table></div>
+<figure class="dg"><div class="dg-box"><svg
+ viewBox="0.00 0.00 431.60 255.60" xmlns="http://www.w3.org/2000/svg" width="518" role="img" aria-label="Type 1 (bare-metal) and Type 2 (hosted) hypervisors" style="width:100%;max-width:518px"><g id="de8e26966-graph0" transform="scale(1 1) rotate(0) translate(10.8 244.8)"><g id="de8e26966-clust1"><path fill="none" stroke="#010101" d="M20,-60C20,-60 194,-60 194,-60 200,-60 206,-66 206,-72 206,-72 206,-214 206,-214 206,-220 200,-226 194,-226 194,-226 20,-226 20,-226 14,-226 8,-220 8,-214 8,-214 8,-72 8,-72 8,-66 14,-60 20,-60"/><text text-anchor="middle" x="107" y="-211.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Type 1</text></g><g id="de8e26966-clust2"><path fill="none" stroke="#010101" d="M226,-8C226,-8 390,-8 390,-8 396,-8 402,-14 402,-20 402,-20 402,-214 402,-214 402,-220 396,-226 390,-226 390,-226 226,-226 226,-226 220,-226 214,-220 214,-214 214,-214 214,-20 214,-20 214,-14 220,-8 226,-8"/><text text-anchor="middle" x="308" y="-211.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Type 2</text></g><g id="de8e26966-node1"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M181.4,-198C181.4,-198 32.6,-198 32.6,-198 26.6,-198 20.6,-192 20.6,-186 20.6,-186 20.6,-174 20.6,-174 20.6,-168 26.6,-162 32.6,-162 32.6,-162 181.4,-162 181.4,-162 187.4,-162 193.4,-168 193.4,-174 193.4,-174 193.4,-186 193.4,-186 193.4,-192 187.4,-198 181.4,-198"/><text text-anchor="middle" x="107" y="-175.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">VM 1 &#160;| &#160;VM 2 &#160;| &#160;VM 3</text></g><g id="de8e26966-node2"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M186.08,-151C186.08,-151 27.92,-151 27.92,-151 21.92,-151 15.92,-145 15.92,-139 15.92,-139 15.92,-127 15.92,-127 15.92,-121 21.92,-115 27.92,-115 27.92,-115 186.08,-115 186.08,-115 192.08,-115 198.08,-121 198.08,-127 198.08,-127 198.08,-139 198.08,-139 198.08,-145 192.08,-151 186.08,-151"/><text text-anchor="middle" x="107" y="-128.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Hypervisor (ESXi, Hyper&#45;V, KVM)</text></g><g id="de8e26966-node3"><path fill="#060606" stroke="#010101" stroke-width="1.1" d="M181.4,-104C181.4,-104 32.6,-104 32.6,-104 26.6,-104 20.6,-98 20.6,-92 20.6,-92 20.6,-80 20.6,-80 20.6,-74 26.6,-68 32.6,-68 32.6,-68 181.4,-68 181.4,-68 187.4,-68 193.4,-74 193.4,-80 193.4,-80 193.4,-92 193.4,-92 193.4,-98 187.4,-104 181.4,-104"/><text text-anchor="middle" x="107" y="-81.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Physical hardware</text></g><g id="de8e26966-node4"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M382.4,-198C382.4,-198 233.6,-198 233.6,-198 227.6,-198 221.6,-192 221.6,-186 221.6,-186 221.6,-174 221.6,-174 221.6,-168 227.6,-162 233.6,-162 233.6,-162 382.4,-162 382.4,-162 388.4,-162 394.4,-168 394.4,-174 394.4,-174 394.4,-186 394.4,-186 394.4,-192 388.4,-198 382.4,-198"/><text text-anchor="middle" x="308" y="-175.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">VM 1 &#160;| &#160;VM 2</text></g><g id="de8e26966-node5"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M382.4,-151C382.4,-151 233.6,-151 233.6,-151 227.6,-151 221.6,-145 221.6,-139 221.6,-139 221.6,-127 221.6,-127 221.6,-121 227.6,-115 233.6,-115 233.6,-115 382.4,-115 382.4,-115 388.4,-115 394.4,-121 394.4,-127 394.4,-127 394.4,-139 394.4,-139 394.4,-145 388.4,-151 382.4,-151"/><text text-anchor="middle" x="308" y="-128.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Hypervisor (VirtualBox)</text></g><g id="de8e26966-node6"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M382.4,-104C382.4,-104 233.6,-104 233.6,-104 227.6,-104 221.6,-98 221.6,-92 221.6,-92 221.6,-80 221.6,-80 221.6,-74 227.6,-68 233.6,-68 233.6,-68 382.4,-68 382.4,-68 388.4,-68 394.4,-74 394.4,-80 394.4,-80 394.4,-92 394.4,-92 394.4,-98 388.4,-104 382.4,-104"/><text text-anchor="middle" x="308" y="-81.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Host OS (Windows / macOS)</text></g><g id="de8e26966-node7"><path fill="#060606" stroke="#010101" stroke-width="1.1" d="M382.4,-52C382.4,-52 233.6,-52 233.6,-52 227.6,-52 221.6,-46 221.6,-40 221.6,-40 221.6,-28 221.6,-28 221.6,-22 227.6,-16 233.6,-16 233.6,-16 382.4,-16 382.4,-16 388.4,-16 394.4,-22 394.4,-28 394.4,-28 394.4,-40 394.4,-40 394.4,-46 388.4,-52 382.4,-52"/><text text-anchor="middle" x="308" y="-29.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Physical hardware</text></g></g></svg>
+</div><div class="dg-hint">Tap the diagram to enlarge</div><figcaption>Type 1 (bare-metal) and Type 2 (hosted) hypervisors</figcaption></figure>
+<p>KVM is a Linux kernel module that turns Linux itself into a Type 1 hypervisor; Hyper-V also runs beneath Windows, which becomes a privileged &quot;parent partition&quot;.</p>
+</section>
+<section class="sec" data-id="18-5-3-virtualization-techniques" data-rank="3"><h3 id="18-5-3-virtualization-techniques" data-label="18.5.3 Virtualization techniques">18.5.3 Virtualization techniques <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>How it works</th>
+<th>Guest OS modified?</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Full virtualization (binary translation)</strong></td>
+<td>The hypervisor traps and translates sensitive instructions of an unmodified guest</td>
+<td>No</td>
+<td>Early VMware</td>
+</tr>
+<tr>
+<td><strong>Para-virtualization</strong></td>
+<td>The guest OS is <strong>modified</strong> to call the hypervisor directly (<strong>hypercalls</strong>) instead of executing privileged instructions</td>
+<td><strong>Yes</strong></td>
+<td>Xen (PV guests); paravirtual drivers (virtio)</td>
+</tr>
+<tr>
+<td><strong>Hardware-assisted virtualization</strong></td>
+<td>The CPU has special support so unmodified guests run efficiently</td>
+<td>No</td>
+<td><strong>Intel VT-x</strong>, <strong>AMD-V</strong>; memory support Intel <strong>EPT</strong>, AMD <strong>RVI/NPT</strong></td>
+</tr>
+<tr>
+<td><strong>OS-level virtualization (containers)</strong></td>
+<td>One kernel, many isolated <strong>user spaces</strong></td>
+<td>— (shares the host kernel)</td>
+<td><strong>Docker</strong>, LXC, Solaris Zones, FreeBSD jails</td>
+</tr>
+</tbody></table></div>
+<p><strong>Emulation</strong> is different: an <strong>emulator</strong> (QEMU without KVM, an Android emulator for ARM on x86) imitates <strong>another</strong> CPU architecture in software, which is much slower. Virtualization runs guest instructions directly on the same architecture.</p>
+</section>
+<section class="sec" data-id="18-5-4-types-of-virtualization" data-rank="3"><h3 id="18-5-4-types-of-virtualization" data-label="18.5.4 Types of virtualization">18.5.4 Types of virtualization <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>What is virtualised</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Server</strong></td>
+<td>Physical servers → many VMs</td>
+<td>VMware vSphere, Hyper-V, KVM</td>
+</tr>
+<tr>
+<td><strong>Storage</strong></td>
+<td>Many physical disks/arrays pooled and presented as logical volumes</td>
+<td><strong>SAN</strong> with <strong>LUNs</strong>, storage pools, <strong>thin provisioning</strong> (allocate space only when written), software-defined storage (VMware vSAN, Ceph)</td>
+</tr>
+<tr>
+<td><strong>Network</strong></td>
+<td>Network functions separated from hardware</td>
+<td><strong>VLANs</strong>, virtual switches, <strong>SDN</strong> (software-defined networking — the control plane separated from the data plane, managed centrally), <strong>NFV</strong> (network functions — firewall, router, load balancer — as software on standard servers), VXLAN overlays</td>
+</tr>
+<tr>
+<td><strong>Desktop</strong></td>
+<td>Users&#39; desktops run on central servers</td>
+<td><strong>VDI</strong> (VMware Horizon, Citrix), DaaS</td>
+</tr>
+<tr>
+<td><strong>Application</strong></td>
+<td>An application runs isolated from the OS it is used on</td>
+<td>Citrix Virtual Apps, App-V, streaming apps</td>
+</tr>
+<tr>
+<td><strong>Memory</strong></td>
+<td>Physical memory pooled; VMs given more than physically present</td>
+<td>Overcommitment, ballooning</td>
+</tr>
+<tr>
+<td><strong>Data</strong></td>
+<td>Data from many sources presented as one view without copying</td>
+<td>Data virtualization tools (Denodo)</td>
+</tr>
+</tbody></table></div>
+<p><strong>VDI in a bank:</strong> branch staff use thin clients; desktops and data stay in the data centre → central patching, nothing lost if a PC is stolen, easier control of USB and printing.</p>
+</section>
+<section class="sec" data-id="18-5-5-vm-features-and-benefits" data-rank="3"><h3 id="18-5-5-vm-features-and-benefits" data-label="18.5.5 VM features and benefits">18.5.5 VM features and benefits <span class="badge must">★★★ Must-know</span></h3><ul>
+<li><strong>Server consolidation</strong> — many under-used physical servers become VMs on a few hosts → less hardware, power, cooling and space.</li>
+<li><strong>Isolation</strong> — a crash or infection in one VM does not affect others.</li>
+<li><strong>Snapshots</strong> — save a VM&#39;s state before a patch; roll back if it fails. (A snapshot is <strong>not a backup</strong> — it depends on the original disk.)</li>
+<li><strong>Cloning and templates</strong> — deploy a new, standard server in minutes.</li>
+<li><strong>Live migration</strong> (<strong>VMware vMotion</strong>, Hyper-V Live Migration) — move a <strong>running</strong> VM to another host with <strong>no downtime</strong>, for hardware maintenance.</li>
+<li><strong>High availability (HA)</strong> — if a host fails, its VMs <strong>restart</strong> on other hosts automatically. <strong>Fault tolerance (FT)</strong> keeps a live shadow copy of a VM on another host so there is no interruption at all.</li>
+<li><strong>Load balancing of VMs</strong> (VMware <strong>DRS</strong>) — moves VMs between hosts to balance load.</li>
+<li><strong>Hardware independence</strong> — a VM moves between different physical servers; old OSes run on new hardware.</li>
+<li><strong>Disaster recovery</strong> — VMs are files; they can be replicated to a DR site and started there (VMware SRM).</li>
+<li><strong>Overcommitment</strong> — giving VMs more total vCPU or memory than physically present, relying on them not all peaking together; <strong>ballooning</strong> reclaims unused memory from guests.</li>
+</ul>
+<p><strong>Risks:</strong> <strong>VM sprawl</strong> (too many unmanaged VMs), the hypervisor as a <strong>single point of attack</strong> (<strong>VM escape</strong> — code in a guest breaking out to the hypervisor), resource contention (&quot;noisy neighbours&quot;), licensing complexity, and a single host failure taking down many VMs (hence HA clusters).</p>
+</section>
+<section class="sec" data-id="18-5-6-worked-example-server-consolidation" data-rank="2"><h3 id="18-5-6-worked-example-server-consolidation" data-label="18.5.6 Worked example: server consolidation">18.5.6 Worked example: server consolidation <span class="badge imp">★★ Important</span></h3><p><em>A bank has 60 physical servers, each with 16 cores, running at an average of 8 % CPU. It plans to move them to virtualization hosts with 64 cores each and wants hosts to run at no more than 70 % CPU, plus one spare host (N + 1) for failures. How many hosts does it need, and what is the consolidation ratio?</em></p>
+<ul>
+<li>CPU actually used = 60 × 16 × 0.08 = <strong>76.8 cores</strong>.</li>
+<li>Usable cores per host = 64 × 0.70 = <strong>44.8</strong>.</li>
+<li>Hosts for the load = ⌈76.8 ÷ 44.8⌉ = ⌈1.71⌉ = <strong>2</strong>; plus 1 spare = <strong>3 hosts</strong>.</li>
+<li>Consolidation ratio = 60 servers on 3 hosts = <strong>20 : 1</strong>.</li>
+</ul>
+<p>(Real sizing also checks memory, storage I/O and peak, not average, load.)</p>
+<hr>
+</section>
+<section class="sec" data-id="18-6-containers-and-orchestration" data-rank="3"><h2 id="18-6-containers-and-orchestration" data-label="18.6 Containers and Orchestration">18.6 Containers and Orchestration <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="18-6-1-containers" data-rank="3"><h3 id="18-6-1-containers" data-label="18.6.1 Containers">18.6.1 Containers <span class="badge must">★★★ Must-know</span></h3><p>A <strong>container</strong> packages an application <strong>with everything it needs</strong> — code, runtime, libraries, settings — and runs it as an <strong>isolated process</strong> that <strong>shares the host&#39;s OS kernel</strong>. It &quot;runs the same everywhere&quot;: a developer&#39;s laptop, the test server and production. Linux kernel features behind containers: <strong>namespaces</strong> (each container sees its own processes, network, file system, users) and <strong>cgroups</strong> (limits on CPU, memory and I/O).</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Virtual machine</th>
+<th>Container</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Virtualises the <strong>hardware</strong></td>
+<td>Virtualises the <strong>operating system</strong></td>
+</tr>
+<tr>
+<td>Each VM has a <strong>full guest OS</strong></td>
+<td>Containers <strong>share the host kernel</strong></td>
+</tr>
+<tr>
+<td><strong>Gigabytes</strong>; boots in <strong>minutes</strong></td>
+<td><strong>Megabytes</strong>; starts in <strong>seconds</strong> or less</td>
+</tr>
+<tr>
+<td><strong>Stronger isolation</strong></td>
+<td>Lighter isolation (a kernel bug can affect all containers)</td>
+</tr>
+<tr>
+<td>Can run a different OS (Windows VM on a Linux host)</td>
+<td>Must use the host&#39;s kernel type (Linux containers on Linux)</td>
+</tr>
+<tr>
+<td>Tens of VMs per host</td>
+<td>Hundreds of containers per host</td>
+</tr>
+<tr>
+<td>Managed by a hypervisor</td>
+<td>Managed by a container engine (Docker, containerd)</td>
+</tr>
+</tbody></table></div>
+<p>VMs and containers are often <strong>combined</strong>: cloud providers run containers <strong>inside VMs</strong> for an extra layer of isolation.</p>
+</section>
+<section class="sec" data-id="18-6-2-docker" data-rank="3"><h3 id="18-6-2-docker" data-label="18.6.2 Docker">18.6.2 Docker <span class="badge must">★★★ Must-know</span></h3><p><strong>Docker</strong> (2013) made containers easy to use.</p>
+<ul>
+<li><strong>Dockerfile</strong> — a text recipe for building an image (base image, files to copy, commands to run).</li>
+<li><strong>Image</strong> — a <strong>read-only template</strong> made of layers; <strong>container</strong> = a <strong>running instance</strong> of an image (like a class and an object).</li>
+<li><strong>Registry</strong> — stores and shares images: <strong>Docker Hub</strong> (public), private registries (Harbor, Amazon ECR).</li>
+<li><strong>Docker Engine</strong> — the daemon that builds and runs containers; <strong>Docker Compose</strong> — defines multi-container applications in a YAML file.</li>
+</ul>
+<pre><code class="language-dockerfile"># base image with Java 21
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+# add the application
+COPY target/payments.jar app.jar
+EXPOSE 8080
+# do not run as root
+USER 1000
+CMD [&quot;java&quot;, &quot;-jar&quot;, &quot;app.jar&quot;]
+</code></pre>
+<p>Typical commands: <code>docker build -t payments:1.0 .</code> → <code>docker run -d -p 8080:8080 payments:1.0</code> → <code>docker ps</code> (list running containers) → <code>docker stop &lt;id&gt;</code> → <code>docker push registry/payments:1.0</code>.</p>
+</section>
+<section class="sec" data-id="18-6-3-kubernetes" data-rank="3"><h3 id="18-6-3-kubernetes" data-label="18.6.3 Kubernetes">18.6.3 Kubernetes <span class="badge must">★★★ Must-know</span></h3><p><strong>Kubernetes (K8s)</strong> — open-sourced by <strong>Google in 2014</strong>, now run by the <strong>CNCF</strong> — is a <strong>container orchestration</strong> platform: it deploys, scales, heals and connects containers across a <strong>cluster</strong> of machines.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Cluster</strong></td>
+<td>A set of machines (nodes) run by Kubernetes</td>
+</tr>
+<tr>
+<td><strong>Control plane</strong></td>
+<td>The &quot;brain&quot;: <strong>API server</strong> (front door), <strong>etcd</strong> (key-value store of cluster state), <strong>scheduler</strong> (places pods on nodes), <strong>controller manager</strong> (keeps actual state = desired state)</td>
+</tr>
+<tr>
+<td><strong>Node</strong> (worker)</td>
+<td>A machine that runs workloads; has a <strong>kubelet</strong> (agent) and <strong>kube-proxy</strong> (networking) and a container runtime</td>
+</tr>
+<tr>
+<td><strong>Pod</strong></td>
+<td>The <strong>smallest deployable unit</strong> — one or more containers sharing a network address and storage</td>
+</tr>
+<tr>
+<td><strong>Deployment</strong></td>
+<td>Declares the desired number of pod <strong>replicas</strong> and handles <strong>rolling updates</strong> and rollbacks</td>
+</tr>
+<tr>
+<td><strong>Service</strong></td>
+<td>A stable address and <strong>load balancing</strong> for a changing set of pods</td>
+</tr>
+<tr>
+<td><strong>Ingress</strong></td>
+<td>Routes outside HTTP(S) traffic to services</td>
+</tr>
+<tr>
+<td><strong>ConfigMap / Secret</strong></td>
+<td>Configuration and sensitive values kept outside the image</td>
+</tr>
+<tr>
+<td><strong>Namespace</strong></td>
+<td>A virtual partition of the cluster (e.g. per team or environment)</td>
+</tr>
+<tr>
+<td><strong>Horizontal Pod Autoscaler</strong></td>
+<td>Adds or removes pods based on CPU or other metrics</td>
+</tr>
+</tbody></table></div>
+<p><strong>What orchestration gives:</strong> <strong>self-healing</strong> (restarts or replaces failed containers), <strong>auto-scaling</strong>, <strong>rolling updates with zero downtime</strong>, service discovery and load balancing, and <strong>declarative</strong> configuration (you describe <em>what</em> you want in YAML; Kubernetes makes it so). Managed services: Amazon <strong>EKS</strong>, Azure <strong>AKS</strong>, Google <strong>GKE</strong>, Red Hat <strong>OpenShift</strong> (enterprise Kubernetes, common in banks). <strong>Docker Swarm</strong> is a simpler alternative.</p>
+</section>
+<section class="sec" data-id="18-6-4-cloud-native-microservices-and-devops" data-rank="2"><h3 id="18-6-4-cloud-native-microservices-and-devops" data-label="18.6.4 Cloud-native, microservices and DevOps">18.6.4 Cloud-native, microservices and DevOps <span class="badge imp">★★ Important</span></h3><p><strong>Cloud-native</strong> applications are designed for the cloud: built as <strong>microservices</strong> (§15.8.6), packaged in <strong>containers</strong>, orchestrated by <strong>Kubernetes</strong>, deployed through automated <strong>CI/CD</strong> pipelines, configured as code, observable (metrics, logs, traces) and resilient to failure. <strong>DevOps</strong> joins development and operations with automation and shared responsibility; <strong>Infrastructure as Code (IaC)</strong> — <strong>Terraform</strong>, AWS CloudFormation, Ansible — creates servers and networks from version-controlled files, so environments are repeatable and auditable. The <strong>twelve-factor app</strong> is a well-known checklist for such applications.</p>
+<hr>
+</section>
+<section class="sec" data-id="18-7-cloud-architecture-building-blocks" data-rank="2"><h2 id="18-7-cloud-architecture-building-blocks" data-label="18.7 Cloud Architecture Building Blocks">18.7 Cloud Architecture Building Blocks <span class="badge imp">★★ Important</span></h2></section>
+<section class="sec" data-id="18-7-1-regions-availability-zones-and-edge-locations" data-rank="2"><h3 id="18-7-1-regions-availability-zones-and-edge-locations" data-label="18.7.1 Regions, availability zones and edge locations">18.7.1 Regions, availability zones and edge locations <span class="badge imp">★★ Important</span></h3><ul>
+<li>A <strong>region</strong> is a geographic area (e.g. Mumbai, Singapore) with several data centres.</li>
+<li>An <strong>availability zone (AZ)</strong> is one or more data centres in a region with <strong>independent power, cooling and network</strong>; AZs are linked by fast private links. Deploying across <strong>two or more AZs</strong> survives the loss of a whole data centre.</li>
+<li><strong>Edge locations</strong> / points of presence serve CDN content and DNS close to users.</li>
+</ul>
+</section>
+<section class="sec" data-id="18-7-2-compute-storage-and-networking" data-rank="2"><h3 id="18-7-2-compute-storage-and-networking" data-label="18.7.2 Compute, storage and networking">18.7.2 Compute, storage and networking <span class="badge imp">★★ Important</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Building block</th>
+<th>What it is</th>
+<th>AWS / Azure / Google</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Virtual machines</td>
+<td>IaaS compute</td>
+<td>EC2 / Virtual Machines / Compute Engine</td>
+</tr>
+<tr>
+<td>Serverless functions</td>
+<td>FaaS</td>
+<td>Lambda / Functions / Cloud Functions (Cloud Run functions)</td>
+</tr>
+<tr>
+<td><strong>Object storage</strong></td>
+<td>Stores files as objects with metadata in <strong>buckets</strong>, accessed by HTTP API; practically unlimited; very durable</td>
+<td><strong>S3</strong> / Blob Storage / Cloud Storage</td>
+</tr>
+<tr>
+<td><strong>Block storage</strong></td>
+<td>Virtual disks attached to one VM; low latency (databases, OS disks)</td>
+<td>EBS / Managed Disks / Persistent Disk</td>
+</tr>
+<tr>
+<td><strong>File storage</strong></td>
+<td>Shared file system (NFS/SMB) for many servers</td>
+<td>EFS / Azure Files / Filestore</td>
+</tr>
+<tr>
+<td>Archive storage</td>
+<td>Very cheap, for long retention; retrieval usually slow (minutes to hours) in the cheapest tiers</td>
+<td>S3 Glacier / Archive tier / Archive class</td>
+</tr>
+<tr>
+<td>Virtual network</td>
+<td>An isolated private network in the cloud with subnets and routing</td>
+<td><strong>VPC</strong> / VNet / VPC</td>
+</tr>
+<tr>
+<td>Firewall rules</td>
+<td>Instance- or subnet-level allow rules</td>
+<td>Security groups and network ACLs / NSGs / firewall rules</td>
+</tr>
+<tr>
+<td>Private link to the data centre</td>
+<td>Dedicated connection, not over the internet</td>
+<td>Direct Connect / ExpressRoute / Cloud Interconnect</td>
+</tr>
+<tr>
+<td>Load balancer and auto-scaling</td>
+<td>Spread traffic; add/remove instances by metrics</td>
+<td>ELB + Auto Scaling / Load Balancer + VM Scale Sets / Cloud Load Balancing + MIGs</td>
+</tr>
+<tr>
+<td>Identity</td>
+<td>Users, roles, policies</td>
+<td><strong>IAM</strong> / Microsoft Entra ID / Cloud IAM</td>
+</tr>
+<tr>
+<td>Key management</td>
+<td>Keys for encryption, backed by HSMs</td>
+<td>KMS / Key Vault / Cloud KMS</td>
+</tr>
+<tr>
+<td>Monitoring</td>
+<td>Metrics, logs, alarms</td>
+<td>CloudWatch / Azure Monitor / Cloud Monitoring</td>
+</tr>
+</tbody></table></div>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Object storage</th>
+<th>Block storage</th>
+<th>File storage</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Whole objects via HTTP API (PUT/GET)</td>
+<td>Raw disk volumes; the OS formats them</td>
+<td>Files and folders over NFS/SMB</td>
+</tr>
+<tr>
+<td>Huge scale, cheap, high durability</td>
+<td>Lowest latency; one server at a time (usually)</td>
+<td>Shared by many servers</td>
+</tr>
+<tr>
+<td>Backups, images, logs, data lakes, static websites</td>
+<td>Databases, VM boot disks</td>
+<td>Shared folders, content management</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="18-7-3-cloud-pricing-models" data-rank="2"><h3 id="18-7-3-cloud-pricing-models" data-label="18.7.3 Cloud pricing models">18.7.3 Cloud pricing models <span class="badge imp">★★ Important</span></h3><p><strong>On-demand</strong> (pay per second/hour, no commitment, highest unit price) · <strong>Reserved instances / savings plans</strong> (commit for 1 or 3 years for a large discount) · <strong>Spot / preemptible</strong> (spare capacity at a deep discount, but the provider can reclaim it at short notice — for batch jobs) · <strong>Free tier</strong>. Data <strong>ingress</strong> (into the cloud) is usually free; <strong>egress</strong> (out of the cloud) is charged — a lock-in factor.</p>
+</section>
+<section class="sec" data-id="18-7-4-slas-and-availability" data-rank="3"><h3 id="18-7-4-slas-and-availability" data-label="18.7.4 SLAs and availability">18.7.4 SLAs and availability <span class="badge must">★★★ Must-know</span></h3><p>A <strong>Service Level Agreement (SLA)</strong> is the provider&#39;s contractual promise — e.g. <strong>99.99 % monthly uptime</strong> — with <strong>service credits</strong> if it is missed. Availability = uptime ÷ total time. Downtime allowed in a 365-day year:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Availability</th>
+<th>&quot;Nines&quot;</th>
+<th>Downtime per year</th>
+<th>Downtime per 30-day month</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>99 %</td>
+<td>two nines</td>
+<td>87.6 hours (3.65 days)</td>
+<td>7.2 hours</td>
+</tr>
+<tr>
+<td>99.9 %</td>
+<td>three nines</td>
+<td><strong>8.76 hours</strong></td>
+<td>43.2 minutes</td>
+</tr>
+<tr>
+<td>99.95 %</td>
+<td>—</td>
+<td>4.38 hours</td>
+<td>21.6 minutes</td>
+</tr>
+<tr>
+<td>99.99 %</td>
+<td>four nines</td>
+<td><strong>52.56 minutes</strong></td>
+<td>4.32 minutes</td>
+</tr>
+<tr>
+<td>99.999 %</td>
+<td>five nines</td>
+<td><strong>5.26 minutes</strong></td>
+<td>25.9 seconds</td>
+</tr>
+</tbody></table></div>
+<p><strong>Combining components:</strong> components <strong>in series</strong> (all needed) multiply their availabilities, so the total is <strong>lower</strong>; <strong>redundant (parallel)</strong> copies fail only if <strong>all</strong> fail: A = 1 − (1 − a)ⁿ.</p>
+<p><em>Example:</em> a web tier at 99.9 % depends on a database at 99.95 %. In series: 0.999 × 0.9995 = <strong>0.9985005</strong>, i.e. ≈ <strong>99.85 %</strong> (≈ 13.1 hours of downtime a year). Two independent web servers of 99 % each in parallel: 1 − 0.01² = <strong>99.99 %</strong>.</p>
+<p><strong>MTBF and MTTR:</strong> availability = <strong>MTBF ÷ (MTBF + MTTR)</strong> (mean time between failures, mean time to repair). A system with MTBF = 2,000 h and MTTR = 4 h is available 2,000 ÷ 2,004 = <strong>99.80 %</strong>.</p>
+<hr>
+</section>
+<section class="sec" data-id="18-8-providers-and-platforms" data-rank="2"><h2 id="18-8-providers-and-platforms" data-label="18.8 Providers and Platforms">18.8 Providers and Platforms <span class="badge imp">★★ Important</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Amazon Web Services (AWS)</strong></td>
+<td>First major IaaS (2006); the <strong>largest</strong> market share (about 30 % of cloud infrastructure in 2024–25); EC2, S3, Lambda, RDS, DynamoDB</td>
+</tr>
+<tr>
+<td><strong>Microsoft Azure</strong></td>
+<td><strong>Second</strong> largest (about 20–25 %); strong in enterprises and hybrid (Azure Arc, Azure Stack); VMs, Blob, Functions, Azure SQL</td>
+</tr>
+<tr>
+<td><strong>Google Cloud Platform (GCP)</strong></td>
+<td><strong>Third</strong> (about 10–13 %); data and AI (BigQuery, Vertex AI); Kubernetes originated at Google</td>
+</tr>
+<tr>
+<td>Alibaba Cloud, Oracle Cloud (OCI), IBM Cloud</td>
+<td>Other large providers; Oracle and IBM are common for banking databases and mainframe workloads</td>
+</tr>
+<tr>
+<td><strong>OpenStack</strong></td>
+<td><strong>Open-source</strong> software for building private and public IaaS clouds. Components: <strong>Nova</strong> (compute), <strong>Swift</strong> (object storage), <strong>Cinder</strong> (block storage), <strong>Neutron</strong> (networking), <strong>Keystone</strong> (identity), <strong>Glance</strong> (images), <strong>Horizon</strong> (dashboard), Heat (orchestration)</td>
+</tr>
+<tr>
+<td><strong>VMware vSphere / VCF</strong></td>
+<td>The most common private-cloud virtualisation stack in banks: <strong>ESXi</strong> hypervisor + <strong>vCenter</strong> management + vSAN + NSX (network virtualisation)</td>
+</tr>
+</tbody></table></div>
+<p>Market shares change every quarter; know the <strong>order</strong> (AWS &gt; Azure &gt; Google), not exact figures.</p>
+<hr>
+</section>
+<section class="sec" data-id="18-9-cloud-security-and-compliance" data-rank="3"><h2 id="18-9-cloud-security-and-compliance" data-label="18.9 Cloud Security and Compliance">18.9 Cloud Security and Compliance <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="18-9-1-the-shared-responsibility-model" data-rank="3"><h3 id="18-9-1-the-shared-responsibility-model" data-label="18.9.1 The shared responsibility model">18.9.1 The shared responsibility model <span class="badge must">★★★ Must-know</span></h3><p>The provider is responsible for <strong>security <em>of</em> the cloud</strong> — physical data centres, hardware, the hypervisor and its own network. The customer is responsible for <strong>security <em>in</em> the cloud</strong> — data, identities and access, configuration, and whatever layers the service model leaves to them (§18.2.2). In <strong>IaaS</strong> the customer secures the <strong>guest OS, applications and data</strong>; in <strong>SaaS</strong>, mainly <strong>data, users and access settings</strong>. Whatever the model, <strong>the customer remains accountable for its data and its compliance</strong> — a bank cannot outsource its responsibility to the regulator.</p>
+</section>
+<section class="sec" data-id="18-9-2-main-threats" data-rank="3"><h3 id="18-9-2-main-threats" data-label="18.9.2 Main threats">18.9.2 Main threats <span class="badge must">★★★ Must-know</span></h3><p>The <strong>Cloud Security Alliance (CSA)</strong> lists the top threats; the main ones: <strong>misconfiguration</strong> and inadequate change control (public storage buckets), <strong>identity and access management</strong> failures and <strong>account hijacking</strong> (stolen keys, no MFA), <strong>insecure interfaces and APIs</strong>, lack of cloud security architecture and strategy, insecure software development, <strong>data breaches</strong>, <strong>insider threats</strong>, <strong>denial of service</strong>, <strong>supply-chain</strong> risk, and in shared infrastructure <strong>multi-tenancy</strong> risks such as <strong>VM escape</strong> and side-channel attacks.</p>
+</section>
+<section class="sec" data-id="18-9-3-controls" data-rank="3"><h3 id="18-9-3-controls" data-label="18.9.3 Controls">18.9.3 Controls <span class="badge must">★★★ Must-know</span></h3><ul>
+<li><strong>Identity first:</strong> least-privilege <strong>IAM</strong> roles, <strong>MFA</strong> for every human account, no shared root accounts, short-lived credentials, privileged access management.</li>
+<li><strong>Encryption</strong> of data <strong>in transit</strong> (TLS) and <strong>at rest</strong> (AES-256), with keys in a <strong>KMS/HSM</strong>. <strong>BYOK</strong> (bring your own key) and <strong>HYOK/external key management</strong> keep key control with the bank.</li>
+<li><strong>Network controls:</strong> private subnets, security groups, private links instead of the internet, a WAF and DDoS protection.</li>
+<li><strong>Logging and monitoring:</strong> all API calls logged (CloudTrail, Azure Activity Log) and sent to the bank&#39;s <strong>SIEM/SOC</strong>.</li>
+<li><strong>Posture management:</strong> <strong>CSPM</strong> (cloud security posture management — finds misconfigurations), <strong>CWPP</strong> (protects workloads), <strong>CASB</strong> (cloud access security broker — visibility and control over SaaS use), <strong>CNAPP</strong> (combined platform).</li>
+<li><strong>Backup and DR</strong> in another region or provider; tested restores.</li>
+<li><strong>Contracts:</strong> SLAs, data location, breach notification, <strong>right to audit</strong>, sub-contractor control, and an <strong>exit strategy</strong> (how to get data back and leave).</li>
+</ul>
+</section>
+<section class="sec" data-id="18-9-4-standards-and-certifications" data-rank="2"><h3 id="18-9-4-standards-and-certifications" data-label="18.9.4 Standards and certifications">18.9.4 Standards and certifications <span class="badge imp">★★ Important</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Standard</th>
+<th>Focus</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>ISO/IEC 27001</strong></td>
+<td>Information security management system (ISMS)</td>
+</tr>
+<tr>
+<td><strong>ISO/IEC 27017</strong></td>
+<td>Security controls <strong>for cloud services</strong></td>
+</tr>
+<tr>
+<td><strong>ISO/IEC 27018</strong></td>
+<td>Protection of <strong>personal data (PII) in public clouds</strong></td>
+</tr>
+<tr>
+<td><strong>SOC 1 / SOC 2</strong> (AICPA)</td>
+<td>Independent audit reports on a service organisation&#39;s controls (SOC 2: security, availability, processing integrity, confidentiality, privacy)</td>
+</tr>
+<tr>
+<td><strong>PCI DSS</strong></td>
+<td>Card data in the cloud</td>
+</tr>
+<tr>
+<td><strong>CSA STAR</strong> and the <strong>Cloud Controls Matrix (CCM)</strong></td>
+<td>Cloud-specific control framework and provider registry</td>
+</tr>
+<tr>
+<td><strong>NIST SP 800-145 / 800-144 / 800-146</strong></td>
+<td>Cloud definition, security and privacy guidance</td>
+</tr>
+<tr>
+<td><strong>FedRAMP</strong></td>
+<td>US government cloud authorisation</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="18-10-cloud-in-banking-and-bangladesh" data-rank="3"><h2 id="18-10-cloud-in-banking-and-bangladesh" data-label="18.10 Cloud in Banking and Bangladesh">18.10 Cloud in Banking and Bangladesh <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="18-10-1-why-and-how-banks-use-cloud" data-rank="2"><h3 id="18-10-1-why-and-how-banks-use-cloud" data-label="18.10.1 Why and how banks use cloud">18.10.1 Why and how banks use cloud <span class="badge imp">★★ Important</span></h3><p>Banks use cloud for <strong>SaaS</strong> (e-mail, office tools, CRM, HR), <strong>customer-facing channels</strong> (mobile and internet-banking front ends that need elastic capacity), <strong>analytics and AI</strong> (fraud detection, credit scoring), <strong>development and testing</strong> environments, <strong>backup and DR</strong>, and <strong>fintech partnerships through APIs</strong>. The <strong>core banking system</strong> and customer master data are usually kept on-premise or in a <strong>private cloud</strong>, often in a <strong>hybrid</strong> design, because of regulation, latency and risk.</p>
+<p><strong>Typical considerations for a bank&#39;s cloud decision:</strong> data classification (what may leave the premises), regulatory approval and data residency, encryption and key ownership, integration with on-premise systems, vendor due diligence, cost over five years, exit plan, staff skills, and BCP/DR.</p>
+</section>
+<section class="sec" data-id="18-10-2-regulation-in-bangladesh" data-rank="2"><h3 id="18-10-2-regulation-in-bangladesh" data-label="18.10.2 Regulation in Bangladesh">18.10.2 Regulation in Bangladesh <span class="badge imp">★★ Important</span></h3><ul>
+<li><strong>Bangladesh Bank — Guidelines on Cloud Computing</strong> (BRPD Circular No. <strong>05</strong>, <strong>16 March 2023</strong>) — tells banks and other regulated financial institutions how to adopt cloud services safely (risk assessment, governance, security, data protection, contracts and exit plans) and set a compliance deadline of <strong>31 December 2023</strong>. It does not prescribe any particular provider or deployment model.</li>
+<li><strong>Bangladesh Bank — Guideline on ICT Security</strong> (Version <strong>4.0</strong>, <strong>2023</strong>) — the main ICT risk rulebook for banks, NBFIs, MFS providers, PSPs and PSOs. Its <strong>Chapter 7, &quot;Cloud Security Management&quot;</strong>, adopts the <strong>NIST</strong> definition (five characteristics, three service models, four deployment models) and requires a cloud strategy aligned with the bank&#39;s IT strategy and risk appetite, and compliance with Bangladesh Bank&#39;s <strong>Guideline on Cloud Computing</strong> and the country&#39;s laws.</li>
+<li>Government data centre and cloud: <strong>Bangladesh Data Center Company Limited (BDCCL)</strong> runs the national <strong>Tier IV</strong> (Uptime-certified) data centre at <strong>Kaliakair, Gazipur</strong> and offers <strong>government cloud</strong> services (Chapter 21).</li>
+<li>Data protection: Bangladesh&#39;s personal-data-protection law (an ordinance approved in 2025 — check its current status; §17.9.3) affects where and how customer data may be processed.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="18-11-related-computing-models" data-rank="2"><h2 id="18-11-related-computing-models" data-label="18.11 Related Computing Models">18.11 Related Computing Models <span class="badge imp">★★ Important</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Idea</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Cluster computing</strong></td>
+<td>Several <strong>tightly connected</strong>, usually identical computers in one place act as <strong>one system</strong> (high availability or high performance)</td>
+<td>An Oracle RAC database cluster; an HPC cluster</td>
+</tr>
+<tr>
+<td><strong>Grid computing</strong></td>
+<td><strong>Loosely coupled</strong>, geographically <strong>distributed</strong>, heterogeneous computers from different owners combine idle power for <strong>large shared tasks</strong></td>
+<td>CERN&#39;s LHC Computing Grid, SETI@home</td>
+</tr>
+<tr>
+<td><strong>Utility computing</strong></td>
+<td>Computing <strong>metered and billed like electricity</strong> — the business model behind cloud</td>
+<td>Pay-per-use VMs</td>
+</tr>
+<tr>
+<td><strong>Cloud computing</strong></td>
+<td>On-demand, elastic, metered services from a shared pool over the network</td>
+<td>AWS, Azure</td>
+</tr>
+<tr>
+<td><strong>Edge computing</strong></td>
+<td>Processing data <strong>near where it is produced</strong> (devices, branch, cell tower) instead of a distant data centre → low latency, less bandwidth</td>
+<td>Fraud checks in an ATM controller; IoT gateways</td>
+</tr>
+<tr>
+<td><strong>Fog computing</strong></td>
+<td>(Cisco&#39;s term) A layer of computing <strong>between</strong> edge devices and the cloud</td>
+<td>Local gateways aggregating sensor data</td>
+</tr>
+<tr>
+<td><strong>Distributed computing</strong></td>
+<td>Any system whose parts run on networked computers and coordinate by messages</td>
+<td>All of the above</td>
+</tr>
+<tr>
+<td><strong>Green computing</strong></td>
+<td>Energy-efficient IT: virtualization, efficient data centres (low <strong>PUE</strong>), recycling</td>
+<td>Consolidating servers</td>
+</tr>
+</tbody></table></div>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Grid computing</th>
+<th>Cloud computing</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Resources owned by <strong>many organisations</strong>, shared for a common goal</td>
+<td>Resources owned by <strong>one provider</strong>, rented to many customers</td>
+</tr>
+<tr>
+<td>Mainly <strong>scientific / batch</strong> jobs</td>
+<td>Any workload, mostly business and web</td>
+</tr>
+<tr>
+<td>Heterogeneous machines, loosely coupled</td>
+<td>Virtualised, standardised resources</td>
+</tr>
+<tr>
+<td>Usually no pay-per-use model</td>
+<td><strong>Pay-as-you-go</strong> and SLAs</td>
+</tr>
+<tr>
+<td>Little use of virtualization</td>
+<td><strong>Built on virtualization</strong></td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="18-12-key-differences-quick-revision-table" data-rank="3"><h2 id="18-12-key-differences-quick-revision-table" data-label="18.12 Key Differences — Quick Revision Table">18.12 Key Differences — Quick Revision Table <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Pair</th>
+<th>First</th>
+<th>Second</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>IaaS vs PaaS</td>
+<td>You manage the OS upward</td>
+<td>You manage only code and data</td>
+</tr>
+<tr>
+<td>PaaS vs SaaS</td>
+<td>Platform for developers to build apps</td>
+<td>Finished application for end users</td>
+</tr>
+<tr>
+<td>SaaS vs FaaS</td>
+<td>Complete application</td>
+<td>Your own functions, run per event</td>
+</tr>
+<tr>
+<td>Public vs private cloud</td>
+<td>Shared by any customer; provider-owned</td>
+<td>One organisation only</td>
+</tr>
+<tr>
+<td>Hybrid vs multi-cloud</td>
+<td>Mix of cloud <strong>types</strong> (private + public)</td>
+<td>Mix of public cloud <strong>providers</strong></td>
+</tr>
+<tr>
+<td>Community vs private cloud</td>
+<td>Several organisations with shared concerns</td>
+<td>One organisation</td>
+</tr>
+<tr>
+<td>Scalability vs elasticity</td>
+<td>Ability to grow (planned)</td>
+<td>Automatic grow <strong>and</strong> shrink (now)</td>
+</tr>
+<tr>
+<td>Vertical vs horizontal scaling</td>
+<td>Bigger machine</td>
+<td>More machines</td>
+</tr>
+<tr>
+<td>CapEx vs OpEx</td>
+<td>Buy assets up front</td>
+<td>Pay running costs as used</td>
+</tr>
+<tr>
+<td>Type 1 vs Type 2 hypervisor</td>
+<td>On bare hardware (ESXi, Hyper-V, KVM)</td>
+<td>On a host OS (VirtualBox, Workstation)</td>
+</tr>
+<tr>
+<td>Full vs para-virtualization</td>
+<td>Unmodified guest OS</td>
+<td>Guest OS modified (hypercalls)</td>
+</tr>
+<tr>
+<td>Virtualization vs emulation</td>
+<td>Same CPU architecture, near-native speed</td>
+<td>Imitates another architecture, slow</td>
+</tr>
+<tr>
+<td>Virtualization vs cloud</td>
+<td>A technology (VMs on shared hardware)</td>
+<td>A service model built on it (self-service, metered, elastic)</td>
+</tr>
+<tr>
+<td>VM vs container</td>
+<td>Full guest OS, GBs, minutes, strong isolation</td>
+<td>Shares host kernel, MBs, seconds, lighter isolation</td>
+</tr>
+<tr>
+<td>Docker image vs container</td>
+<td>Read-only template</td>
+<td>Running instance</td>
+</tr>
+<tr>
+<td>Docker vs Kubernetes</td>
+<td>Builds and runs containers</td>
+<td>Orchestrates containers across a cluster</td>
+</tr>
+<tr>
+<td>Pod vs node</td>
+<td>Smallest deployable unit (containers)</td>
+<td>A machine that runs pods</td>
+</tr>
+<tr>
+<td>Snapshot vs backup</td>
+<td>Point-in-time state; depends on the original disk</td>
+<td>Independent copy, kept separately</td>
+</tr>
+<tr>
+<td>HA vs FT (VMware)</td>
+<td>VM restarts on another host (short outage)</td>
+<td>Live shadow VM; no interruption</td>
+</tr>
+<tr>
+<td>Object vs block storage</td>
+<td>Objects via HTTP API; huge scale</td>
+<td>Raw disk for one server; low latency</td>
+</tr>
+<tr>
+<td>Region vs availability zone</td>
+<td>Geographic area</td>
+<td>Isolated data centre(s) within a region</td>
+</tr>
+<tr>
+<td>On-demand vs reserved</td>
+<td>No commitment, highest unit price</td>
+<td>1–3-year commitment, large discount</td>
+</tr>
+<tr>
+<td>Reserved vs spot</td>
+<td>Guaranteed capacity</td>
+<td>Spare capacity, cheapest, can be reclaimed at short notice</td>
+</tr>
+<tr>
+<td>Security <em>of</em> vs <em>in</em> the cloud</td>
+<td>Provider&#39;s job</td>
+<td>Customer&#39;s job</td>
+</tr>
+<tr>
+<td>ISO 27017 vs 27018</td>
+<td>Cloud security controls</td>
+<td>Personal data in public clouds</td>
+</tr>
+<tr>
+<td>Cluster vs grid</td>
+<td>Tightly coupled, one place</td>
+<td>Loosely coupled, distributed, many owners</td>
+</tr>
+<tr>
+<td>Edge vs cloud</td>
+<td>Near the data source; low latency</td>
+<td>Central; huge capacity</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="18-13-one-line-facts-rapid-revision-mcq-booster" data-rank="3"><h2 id="18-13-one-line-facts-rapid-revision-mcq-booster" data-label="18.13 One-Line Facts (rapid revision / MCQ booster)">18.13 One-Line Facts (rapid revision / MCQ booster) <span class="badge must">★★★ Must-know</span></h2><ol>
+<li>The standard cloud definition is <strong>NIST SP 800-145</strong> (2011): <strong>5</strong> characteristics, <strong>3</strong> service models, <strong>4</strong> deployment models.</li>
+<li>The five characteristics: <strong>on-demand self-service, broad network access, resource pooling, rapid elasticity, measured service</strong>.</li>
+<li><strong>Multi-tenancy</strong> = many customers share the same physical resources (part of resource pooling).</li>
+<li><strong>IaaS</strong>: AWS EC2, Azure VMs, Google Compute Engine.</li>
+<li><strong>PaaS</strong>: Google App Engine, Heroku, Azure App Service, AWS Elastic Beanstalk.</li>
+<li><strong>SaaS</strong>: Gmail, Microsoft 365, Salesforce, Zoom, Dropbox.</li>
+<li>In <strong>IaaS</strong> the customer manages the <strong>OS, middleware, runtime, applications and data</strong>.</li>
+<li>In <strong>SaaS</strong> the customer manages only its <strong>data, users and settings</strong>.</li>
+<li><strong>Serverless (FaaS)</strong>: AWS Lambda — billed per execution; scales to zero.</li>
+<li><strong>Public, private, community, hybrid</strong> are the four NIST deployment models.</li>
+<li><strong>Hybrid</strong> = private + public; <strong>multi-cloud</strong> = several public providers.</li>
+<li><strong>Cloud bursting</strong> = sending overflow load from a private cloud to a public cloud.</li>
+<li>Cloud turns <strong>CapEx into OpEx</strong>.</li>
+<li><strong>Vendor lock-in</strong> = difficulty of leaving a provider.</li>
+<li><strong>Elasticity</strong> = automatically adding <strong>and removing</strong> resources with demand.</li>
+<li><strong>John McCarthy</strong> (1961) proposed computing as a public utility.</li>
+<li><strong>Salesforce</strong> (1999) popularised SaaS; <strong>AWS EC2 and S3</strong> launched in <strong>2006</strong>.</li>
+<li>A <strong>hypervisor (VMM)</strong> creates and runs virtual machines.</li>
+<li><strong>Type 1</strong> (bare-metal): VMware <strong>ESXi</strong>, <strong>Hyper-V</strong>, <strong>Xen</strong>, <strong>KVM</strong>.</li>
+<li><strong>Type 2</strong> (hosted): <strong>VirtualBox</strong>, VMware <strong>Workstation</strong>, Parallels.</li>
+<li><strong>Para-virtualization</strong> needs a <strong>modified guest OS</strong> (hypercalls) — Xen.</li>
+<li><strong>Intel VT-x</strong> and <strong>AMD-V</strong> are hardware virtualization extensions.</li>
+<li><strong>Live migration</strong> (vMotion) moves a <strong>running</strong> VM between hosts without downtime.</li>
+<li>A <strong>snapshot is not a backup</strong>.</li>
+<li><strong>VM escape</strong> = breaking out of a VM to attack the hypervisor.</li>
+<li><strong>VDI</strong> = virtual desktops hosted centrally.</li>
+<li><strong>SDN</strong> separates the network&#39;s <strong>control plane</strong> from its <strong>data plane</strong>.</li>
+<li><strong>NFV</strong> runs network functions (firewall, router) as software on standard servers.</li>
+<li><strong>Thin provisioning</strong> allocates storage only when data is written.</li>
+<li>Containers share the <strong>host kernel</strong>; isolation uses <strong>namespaces</strong> and <strong>cgroups</strong>.</li>
+<li><strong>Docker</strong> (2013): Dockerfile → <strong>image</strong> → <strong>container</strong>; images are shared through <strong>Docker Hub</strong>.</li>
+<li><strong>Kubernetes</strong> (Google, 2014; now <strong>CNCF</strong>) orchestrates containers.</li>
+<li>The <strong>pod</strong> is the smallest deployable unit in Kubernetes.</li>
+<li><strong>etcd</strong> stores Kubernetes cluster state; the <strong>kubelet</strong> is the node agent.</li>
+<li><strong>Infrastructure as Code</strong>: Terraform, CloudFormation, Ansible.</li>
+<li><strong>Object storage</strong> = AWS <strong>S3</strong>; <strong>block storage</strong> = <strong>EBS</strong>.</li>
+<li>A <strong>VPC</strong> is a private, isolated network inside a public cloud.</li>
+<li>An <strong>availability zone</strong> has independent power, cooling and network.</li>
+<li><strong>99.9 %</strong> availability ≈ <strong>8.76 hours</strong> of downtime a year; <strong>99.99 %</strong> ≈ <strong>52.56 minutes</strong>; <strong>99.999 %</strong> ≈ <strong>5.26 minutes</strong>.</li>
+<li>Availability = <strong>MTBF ÷ (MTBF + MTTR)</strong>.</li>
+<li>Components in <strong>series</strong> multiply availabilities (total falls); <strong>redundancy</strong> raises it: 1 − (1 − a)ⁿ.</li>
+<li><strong>Spot</strong> instances are cheap but can be <strong>reclaimed</strong> at short notice.</li>
+<li>Cloud <strong>egress</strong> (data out) is usually charged; ingress is usually free.</li>
+<li>Market order: <strong>AWS &gt; Microsoft Azure &gt; Google Cloud</strong>.</li>
+<li><strong>OpenStack</strong>: Nova (compute), Swift (object), Cinder (block), Neutron (network), Keystone (identity), Glance (images), Horizon (dashboard).</li>
+<li>Shared responsibility: provider = security <strong>of</strong> the cloud; customer = security <strong>in</strong> the cloud.</li>
+<li>Most cloud breaches come from <strong>misconfiguration</strong> and stolen credentials.</li>
+<li><strong>CASB</strong> controls SaaS use; <strong>CSPM</strong> finds cloud misconfigurations.</li>
+<li><strong>BYOK</strong> = the customer supplies and controls the encryption keys.</li>
+<li><strong>ISO/IEC 27017</strong> = cloud security controls; <strong>ISO/IEC 27018</strong> = PII in public clouds.</li>
+<li><strong>SOC 2</strong> reports cover security, availability, processing integrity, confidentiality and privacy.</li>
+<li>Bangladesh Bank issued <strong>Guidelines on Cloud Computing</strong> by BRPD Circular No. 05 of <strong>16 March 2023</strong>.</li>
+<li>Bangladesh Bank&#39;s <strong>ICT Security Guideline</strong> is <strong>Version 4.0 (2023)</strong>.</li>
+<li>The national Tier IV data centre (BDCCL) is at <strong>Kaliakair, Gazipur</strong>.</li>
+<li><strong>Grid computing</strong> pools loosely coupled resources from many owners; <strong>cluster</strong> computers are tightly coupled in one place.</li>
+<li><strong>Edge computing</strong> processes data near its source; <strong>fog</strong> is the layer between edge and cloud.</li>
+</ol>
+<hr>
+</section>
+<section class="sec" data-id="18-14-practice-written-questions-with-model-answers" data-rank="3"><h2 id="18-14-practice-written-questions-with-model-answers" data-label="18.14 Practice Written Questions with Model Answers">18.14 Practice Written Questions with Model Answers <span class="badge must">★★★ Must-know</span></h2><blockquote>
+<p>Attempt each on paper first. Answers are outlines — expand them with the section shown.</p>
+</blockquote>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q1. Define cloud computing according to NIST. Explain its five essential characteristics. (6 marks)</strong>
+<em>Answer:</em> §18.1.1–§18.1.2 with one example per characteristic.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q2. Differentiate between IaaS, PaaS and SaaS with examples. Show who manages each layer. (8 marks)</strong>
+<em>Answer:</em> Tables in §18.2.1 and §18.2.2; &quot;your data is always your responsibility&quot;.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q3. What is serverless computing? When is it suitable and when not? (4 marks)</strong>
+<em>Answer:</em> §18.2.3 — FaaS, event-driven, per-execution billing, scales to zero; cold starts, long jobs, lock-in.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q4. Explain the cloud deployment models. Which would you recommend for a bank&#39;s core banking system and for its mobile app front end? Justify. (8 marks)</strong>
+<em>Answer:</em> §18.3 table; core banking on-premise/private cloud (regulation, latency, control); front end and analytics on public cloud in a hybrid design (elasticity), subject to Bangladesh Bank&#39;s guideline (§18.10).</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q5. Differentiate between hybrid cloud and multi-cloud. (3 marks)</strong>
+<em>Answer:</em> §18.3 — types vs providers; reasons for each.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q6. Discuss the benefits and risks of cloud computing for a commercial bank in Bangladesh. (8 marks)</strong>
+<em>Answer:</em> §18.4.1, §18.4.2 table, §18.10.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q7. Differentiate between scalability and elasticity. A front end needs 4 servers normally and 12 servers for 72 hours a month at Tk 30 per server-hour. Compare the monthly cost of fixed and elastic capacity. (5 marks)</strong>
+<em>Answer:</em> §18.4.3 — Tk 259,200 vs Tk 103,680; saving 60 %.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q8. What is virtualization? Explain Type 1 and Type 2 hypervisors with a diagram and examples. (6 marks)</strong>
+<em>Answer:</em> §18.5.1–§18.5.2.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q9. Differentiate between full virtualization, para-virtualization and hardware-assisted virtualization. How does virtualization differ from emulation? (5 marks)</strong>
+<em>Answer:</em> §18.5.3.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q10. Describe the different types of virtualization: server, storage, network, desktop and application. (6 marks)</strong>
+<em>Answer:</em> §18.5.4; SDN and NFV under network; VDI in a bank.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q11. What are the benefits of server virtualization for a bank&#39;s data centre? Mention its risks. (6 marks)</strong>
+<em>Answer:</em> §18.5.5 — consolidation, snapshots, live migration, HA, DR; VM sprawl, VM escape, noisy neighbours, host failure.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q12. A bank has 60 physical 16-core servers at 8 % average CPU. Hosts have 64 cores, a 70 % CPU ceiling and one spare host is required. How many hosts are needed? What is the consolidation ratio? (4 marks)</strong>
+<em>Answer:</em> §18.5.6 — 76.8 cores ÷ 44.8 → 2 + 1 = <strong>3 hosts</strong>; <strong>20 : 1</strong>.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q13. Differentiate between virtual machines and containers. (5 marks)</strong>
+<em>Answer:</em> Table in §18.6.1.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q14. What are Docker and Kubernetes? Explain image, container, pod, node and deployment. (6 marks)</strong>
+<em>Answer:</em> §18.6.2–§18.6.3.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q15. What is a cloud-native application? Explain Infrastructure as Code. (4 marks)</strong>
+<em>Answer:</em> §18.6.4.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q16. Differentiate between object, block and file storage in the cloud. (4 marks)</strong>
+<em>Answer:</em> §18.7.2 table.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q17. What is an SLA? Calculate the yearly downtime allowed by 99.9 %, 99.99 % and 99.999 % availability. A web tier of 99.9 % depends on a database of 99.95 % — what is the combined availability? (6 marks)</strong>
+<em>Answer:</em> §18.7.4 — 8.76 h, 52.56 min, 5.26 min; 0.999 × 0.9995 ≈ 99.85 %.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q18. A system has an MTBF of 2,000 hours and an MTTR of 4 hours. Find its availability. Two independent servers of 99 % availability run in parallel — what is the availability of the pair? (3 marks)</strong>
+<em>Answer:</em> §18.7.4 — 99.80 %; 99.99 %.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q19. Explain the shared responsibility model in cloud security for IaaS, PaaS and SaaS. (5 marks)</strong>
+<em>Answer:</em> §18.9.1 with the table of §18.2.2.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q20. What are the main security threats in cloud computing, and what controls should a bank apply? (8 marks)</strong>
+<em>Answer:</em> §18.9.2–§18.9.3 — misconfiguration, IAM, APIs, data breaches, insiders, multi-tenancy; IAM + MFA, encryption + KMS/BYOK, network isolation, logging to SIEM, CSPM/CASB, backup/DR, contracts and exit plan.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q21. Name four standards or certifications relevant to cloud services and their focus. (4 marks)</strong>
+<em>Answer:</em> §18.9.4 — ISO 27001, 27017, 27018, SOC 2, PCI DSS, CSA STAR.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q22. What do Bangladesh Bank&#39;s guidelines say about banks&#39; use of cloud services? (4 marks)</strong>
+<em>Answer:</em> §18.10.2 — Guidelines on Cloud Computing (BRPD Circular 05, 16 March 2023): risk assessment, governance, security, data protection, contracts, exit plans; Guideline on ICT Security v4.0 (2023), Chapter 7 &quot;Cloud Security Management&quot;: NIST definition, a cloud strategy aligned with IT strategy and risk appetite, and compliance with the cloud guideline and national law.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q23. Differentiate between grid computing and cloud computing, and between cluster and grid computing. (5 marks)</strong>
+<em>Answer:</em> §18.11 tables.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q24. What is edge computing? How does it differ from fog and cloud computing? Give a banking example. (4 marks)</strong>
+<em>Answer:</em> §18.11 — near the data source; fog in between; ATM or branch fraud checks, IoT.</p>
+<p><span class="badge opt">★ Optional</span> <strong>Q25. What is OpenStack? Name its main components. (3 marks)</strong>
+<em>Answer:</em> §18.8.</p>
+<p><span class="badge opt">★ Optional</span> <strong>Q26. Explain on-demand, reserved and spot pricing. (3 marks)</strong>
+<em>Answer:</em> §18.7.3.</p>
+<hr>
+</section>
+<details class="guide guide-plan"><summary><span class="g-t">Study Plan for This Chapter</span><span class="g-h">click to show</span></summary><section class="sec" data-id="18-15-study-plan-for-this-chapter-1½-days" data-rank="0"><h2 id="18-15-study-plan-for-this-chapter-1½-days" data-label="18.15 Study Plan for This Chapter (≈ 1½ days)">18.15 Study Plan for This Chapter (≈ 1½ days)</h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Day</th>
+<th>Morning (read &amp; note)</th>
+<th>Evening (practice)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>§18.1–§18.5: NIST definition, service and deployment models, benefits and risks, virtualization, hypervisors, techniques, types, features</td>
+<td>Draw the responsibility stack and the Type 1/Type 2 diagram from memory; the elasticity cost and consolidation numericals; Q1–Q12</td>
+</tr>
+<tr>
+<td>2 (half)</td>
+<td>§18.6–§18.11: containers, Docker, Kubernetes, building blocks, SLAs, providers, security, banking and regulation, related models</td>
+<td>Availability numericals; VM vs container and shared-responsibility answers; Q13–Q26; read §18.12 and §18.13 aloud</td>
+</tr>
+</tbody></table></div>
+<p><strong>Using the badges with this plan:</strong> finish every ★★★ item first; ★★ items the same day if time allows; leave ★ items (§18.1.3, Q25–Q26) for the end.</p>
+<p><strong>Self-check before moving on:</strong> can you, without notes, (1) give NIST&#39;s 5-3-4, (2) fill in the IaaS/PaaS/SaaS responsibility table, (3) recommend a deployment model for a bank and justify it, (4) explain Type 1 vs Type 2 hypervisors and full vs para-virtualization, (5) list six benefits of virtualization, (6) contrast VMs and containers and define a pod, (7) compute downtime for 99.9 %, 99.99 % and 99.999 % and a series availability, and (8) explain shared responsibility and five cloud security controls? If yes, this chapter is exam-ready.</p>
+</section>
+<section class="sec" data-id="common-mistakes" data-rank="2"><h3 id="common-mistakes" data-label="Common mistakes">Common mistakes <span class="badge imp">★★ Important</span></h3><ul>
+<li><strong>&quot;Cloud computing and virtualization are the same.&quot;</strong> — Virtualization is the <strong>technology</strong>; cloud is a <strong>service model</strong> that adds self-service, metering and elasticity on top.</li>
+<li><strong>&quot;In the cloud, security is the provider&#39;s job.&quot;</strong> — The customer always secures its <strong>data, identities and configuration</strong>.</li>
+<li><strong>&quot;Hybrid cloud means using AWS and Azure.&quot;</strong> — That is <strong>multi-cloud</strong>; hybrid mixes <strong>private and public</strong>.</li>
+<li><strong>&quot;Serverless means no servers.&quot;</strong> — The servers exist; <strong>you</strong> don&#39;t manage them.</li>
+<li><strong>&quot;Containers are small VMs.&quot;</strong> — Containers share the <strong>host kernel</strong>; VMs each run a full guest OS.</li>
+<li><strong>&quot;A snapshot is a backup.&quot;</strong> — A snapshot depends on the original disk; keep real backups elsewhere.</li>
+<li><strong>&quot;Para-virtualization needs special hardware.&quot;</strong> — It needs a <strong>modified guest OS</strong>; hardware-assisted virtualization needs VT-x/AMD-V.</li>
+<li><strong>&quot;Scalability and elasticity are the same.&quot;</strong> — Elasticity is <strong>automatic</strong> scaling <strong>both up and down</strong> with demand.</li>
+<li><strong>&quot;99.9 % uptime means almost no downtime.&quot;</strong> — It allows <strong>8.76 hours a year</strong>.</li>
+</ul>
+<hr>
+</section>
+</details>
+<section class="sec" data-id="sources-and-further-reading" data-rank="0"><h2 id="sources-and-further-reading" data-label="Sources and Further Reading">Sources and Further Reading</h2><ul>
+<li>NIST SP 800-145, <em>The NIST Definition of Cloud Computing</em> (2011): <a href="https://csrc.nist.gov/pubs/sp/800/145/final">https://csrc.nist.gov/pubs/sp/800/145/final</a></li>
+<li>Cloud Security Alliance — Top Threats and Cloud Controls Matrix: <a href="https://cloudsecurityalliance.org/">https://cloudsecurityalliance.org/</a></li>
+<li>Bangladesh Bank — Guidelines on Cloud Computing (BRPD Circular No. 05, 16 March 2023), reported by Business Post: <a href="https://businesspostbd.com/front/2023-03-17/bb-issues-guidelines-on-cloud-computing-2023-03-17">https://businesspostbd.com/front/2023-03-17/bb-issues-guidelines-on-cloud-computing-2023-03-17</a></li>
+<li>Bangladesh Bank — Guideline on ICT Security, Version 4.0 (2023): <a href="https://www.bb.org.bd/aboutus/regulationguideline/brpd/jun192023_ictsecurityv4.pdf">https://www.bb.org.bd/aboutus/regulationguideline/brpd/jun192023_ictsecurityv4.pdf</a></li>
+<li>Kubernetes documentation — Concepts: <a href="https://kubernetes.io/docs/concepts/">https://kubernetes.io/docs/concepts/</a></li>
+<li>Docker documentation — Get started: <a href="https://docs.docker.com/get-started/">https://docs.docker.com/get-started/</a></li>
+<li>AWS Shared Responsibility Model: <a href="https://aws.amazon.com/compliance/shared-responsibility-model/">https://aws.amazon.com/compliance/shared-responsibility-model/</a></li>
+</ul>
+<hr>
+<p><em>End of Chapter 18. The other chapters are listed on the home page.</em></p>
+</section>
+<section class="sec" data-id="mcq-practice" data-rank="0"><h2 id="mcq-practice" data-label="MCQ practice">MCQ practice</h2>
+<p>30 multiple-choice questions on this chapter, grouped by topic. Tap an option to check it straight away; there is no timer and no negative marking here. For exam conditions, <a href="../mock-tests.html#c18">build a timed test on this chapter</a> (−0.25 per wrong answer).</p>
+<div class="mcq-bar" id="mcq-bar"><span id="mcq-score">0 answered</span><button class="btn" id="mcq-reset" type="button">Clear my answers</button></div><h3 id="mcq-cloud-models" data-label="Cloud models">Cloud models</h3><div class="mcq" data-a="3" data-n="1" data-s="Cloud models"><p class="mcq-q"><b>1.</b> NIST's definition of cloud computing has how many essential characteristics, service models and deployment models?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>4, 3 and 5</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>5, 4 and 3</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>3, 4 and 5</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>5, 3 and 4</span></button></div><p class="mcq-e" hidden data-e="NIST SP 800-145 (2011)."><b>Answer D.</b> NIST SP 800-145 (2011).<br><a class="secref" href="#18-1-1-the-nist-definition">📖 Read: 18.1.1 The NIST definition</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="2" data-s="Cloud models"><p class="mcq-q"><b>2.</b> A customer launches a server from a web console without calling the provider. This illustrates:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Resource pooling</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Measured service</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>On-demand self-service</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Broad network access</span></button></div><p class="mcq-e" hidden data-e="No human interaction with the provider is needed."><b>Answer C.</b> No human interaction with the provider is needed.<br><a class="secref" href="#18-1-2-the-five-essential-characteristics">📖 Read: 18.1.2 The five essential characteristics</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="3" data-s="Cloud models"><p class="mcq-q"><b>3.</b> Billing by the hour of VM use and by GB stored reflects which characteristic?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Rapid elasticity</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>On-demand self-service</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Multi-tenancy</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Measured service</span></button></div><p class="mcq-e" hidden data-e="Usage is metered and charged — pay as you go."><b>Answer D.</b> Usage is metered and charged — pay as you go.<br><a class="secref" href="#18-1-2-the-five-essential-characteristics">📖 Read: 18.1.2 The five essential characteristics</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="4" data-s="Cloud models"><p class="mcq-q"><b>4.</b> In PaaS, the customer is responsible for:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>The hypervisor</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>The physical servers</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>The operating system patches</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Its application code and data</span></button></div><p class="mcq-e" hidden data-e="The provider runs the OS, runtime and middleware."><b>Answer D.</b> The provider runs the OS, runtime and middleware.<br><a class="secref" href="#18-2-1-iaas-paas-and-saas">📖 Read: 18.2.1 IaaS, PaaS and SaaS</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="5" data-s="Cloud models"><p class="mcq-q"><b>5.</b> AWS Lambda and Azure Functions are examples of:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>FaaS (serverless)</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>SaaS</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>IaaS</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>DaaS</span></button></div><p class="mcq-e" hidden data-e="Functions run per event and are billed per execution."><b>Answer A.</b> Functions run per event and are billed per execution.<br><a class="secref" href="#18-2-3-other-as-a-service-models">📖 Read: 18.2.3 Other &quot;as a Service&quot; models</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="6" data-s="Cloud models"><p class="mcq-q"><b>6.</b> Sending overflow traffic from a bank's private cloud to a public cloud during a peak is called:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Multi-tenancy</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Thin provisioning</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Cloud bursting</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Cloud washing</span></button></div><p class="mcq-e" hidden data-e="It is a key use of hybrid cloud."><b>Answer C.</b> It is a key use of hybrid cloud.<br><a class="secref" href="#18-3-deployment-models">📖 Read: 18.3 Deployment Models</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="7" data-s="Cloud models"><p class="mcq-q"><b>7.</b> Using both AWS and Microsoft Azure to avoid depending on one provider is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Private cloud</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Hybrid cloud</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Multi-cloud</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Community cloud</span></button></div><p class="mcq-e" hidden data-e="Hybrid mixes private and public cloud types."><b>Answer C.</b> Hybrid mixes private and public cloud types.<br><a class="secref" href="#18-3-deployment-models">📖 Read: 18.3 Deployment Models</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="8" data-s="Cloud models"><p class="mcq-q"><b>8.</b> Moving from buying servers to paying monthly for cloud services changes spending from:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>CapEx to OpEx</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Variable to fixed cost</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>OpEx to CapEx</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Fixed to sunk cost</span></button></div><p class="mcq-e" hidden data-e="Capital expenditure becomes operating expenditure."><b>Answer A.</b> Capital expenditure becomes operating expenditure.<br><a class="secref" href="#18-4-1-benefits">📖 Read: 18.4.1 Benefits</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="9" data-s="Cloud models"><p class="mcq-q"><b>9.</b> A front end needs 4 servers normally and 12 for 72 hours a month (720-hour month). With auto-scaling, how many server-hours are used?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>2,880</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>576</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>3,456</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>8,640</span></button></div><p class="mcq-e" hidden data-e="4 × 720 + 8 × 72 = 2,880 + 576."><b>Answer C.</b> 4 × 720 + 8 × 72 = 2,880 + 576.<br><a class="secref" href="#18-4-3-scalability-vs-elasticity-and-a-cost-example">📖 Read: 18.4.3 Scalability vs elasticity, and a cost example</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-virtualization" data-label="Virtualization">Virtualization</h3><div class="mcq" data-a="2" data-n="10" data-s="Virtualization"><p class="mcq-q"><b>10.</b> Which is a Type 2 (hosted) hypervisor?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Xen</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Microsoft Hyper-V</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Oracle VirtualBox</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>VMware ESXi</span></button></div><p class="mcq-e" hidden data-e="Type 2 runs as an application on a host OS."><b>Answer C.</b> Type 2 runs as an application on a host OS.<br><a class="secref" href="#18-5-2-hypervisor-types">📖 Read: 18.5.2 Hypervisor types</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="11" data-s="Virtualization"><p class="mcq-q"><b>11.</b> Para-virtualization requires:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>A modified guest OS that makes hypercalls</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Intel VT-x or AMD-V</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>No hypervisor</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>A different CPU architecture</span></button></div><p class="mcq-e" hidden data-e="Hardware-assisted virtualization is the one that needs VT-x/AMD-V."><b>Answer A.</b> Hardware-assisted virtualization is the one that needs VT-x/AMD-V.<br><a class="secref" href="#18-5-3-virtualization-techniques">📖 Read: 18.5.3 Virtualization techniques</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="12" data-s="Virtualization"><p class="mcq-q"><b>12.</b> Intel VT-x and AMD-V provide:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Hardware support for virtualization</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Disk encryption</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Network virtualization</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Container isolation</span></button></div><p class="mcq-e" hidden data-e="They let unmodified guests run efficiently."><b>Answer A.</b> They let unmodified guests run efficiently.<br><a class="secref" href="#18-5-3-virtualization-techniques">📖 Read: 18.5.3 Virtualization techniques</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="13" data-s="Virtualization"><p class="mcq-q"><b>13.</b> Moving a running VM to another host with no downtime is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Thin provisioning</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Cloning</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Snapshotting</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Live migration (e.g. vMotion)</span></button></div><p class="mcq-e" hidden data-e="Used for hardware maintenance without stopping services."><b>Answer D.</b> Used for hardware maintenance without stopping services.<br><a class="secref" href="#18-5-5-vm-features-and-benefits">📖 Read: 18.5.5 VM features and benefits</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="14" data-s="Virtualization"><p class="mcq-q"><b>14.</b> Separating a network's control plane from its data plane and managing it centrally is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>NFV</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>SDN</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>VDI</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>VLAN</span></button></div><p class="mcq-e" hidden data-e="NFV runs network functions as software on standard servers."><b>Answer B.</b> NFV runs network functions as software on standard servers.<br><a class="secref" href="#18-5-4-types-of-virtualization">📖 Read: 18.5.4 Types of virtualization</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="15" data-s="Virtualization"><p class="mcq-q"><b>15.</b> Code in a guest VM breaking out to attack the hypervisor is called:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Ballooning</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Hyperjacking by design</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>VM escape</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>VM sprawl</span></button></div><p class="mcq-e" hidden data-e="VM sprawl is having too many unmanaged VMs."><b>Answer C.</b> VM sprawl is having too many unmanaged VMs.<br><a class="secref" href="#18-5-5-vm-features-and-benefits">📖 Read: 18.5.5 VM features and benefits</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="16" data-s="Virtualization"><p class="mcq-q"><b>16.</b> 60 servers of 16 cores run at 8 % average CPU. How many cores of real load is that?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>128</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>76.8</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>960</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>48</span></button></div><p class="mcq-e" hidden data-e="60 × 16 × 0.08."><b>Answer B.</b> 60 × 16 × 0.08.<br><a class="secref" href="#18-5-6-worked-example-server-consolidation">📖 Read: 18.5.6 Worked example: server consolidation</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-containers" data-label="Containers">Containers</h3><div class="mcq" data-a="3" data-n="17" data-s="Containers"><p class="mcq-q"><b>17.</b> Linux containers are isolated using:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Hardware partitions</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>A hypervisor per container</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Separate kernels</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Namespaces and cgroups</span></button></div><p class="mcq-e" hidden data-e="Namespaces isolate views; cgroups limit resources."><b>Answer D.</b> Namespaces isolate views; cgroups limit resources.<br><a class="secref" href="#18-6-1-containers">📖 Read: 18.6.1 Containers</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="18" data-s="Containers"><p class="mcq-q"><b>18.</b> A Docker image is best described as:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>A read-only template from which containers are started</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>A running process</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>A Kubernetes cluster</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>A virtual machine disk with a guest OS</span></button></div><p class="mcq-e" hidden data-e="A container is a running instance of an image."><b>Answer A.</b> A container is a running instance of an image.<br><a class="secref" href="#18-6-2-docker">📖 Read: 18.6.2 Docker</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="19" data-s="Containers"><p class="mcq-q"><b>19.</b> In Kubernetes, the component that stores the cluster's state is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>kube-proxy</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>etcd</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Ingress</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>kubelet</span></button></div><p class="mcq-e" hidden data-e="The kubelet is the agent on each node."><b>Answer B.</b> The kubelet is the agent on each node.<br><a class="secref" href="#18-6-3-kubernetes">📖 Read: 18.6.3 Kubernetes</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="20" data-s="Containers"><p class="mcq-q"><b>20.</b> Which Kubernetes object keeps a set number of pod replicas running and performs rolling updates?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Namespace</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>ConfigMap</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Deployment</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Service</span></button></div><p class="mcq-e" hidden data-e="A Service gives pods a stable address and load balancing."><b>Answer C.</b> A Service gives pods a stable address and load balancing.<br><a class="secref" href="#18-6-3-kubernetes">📖 Read: 18.6.3 Kubernetes</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="21" data-s="Containers"><p class="mcq-q"><b>21.</b> Terraform and AWS CloudFormation are tools for:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Antivirus</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Infrastructure as Code</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Container runtime</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Database replication</span></button></div><p class="mcq-e" hidden data-e="Infrastructure is created from version-controlled files."><b>Answer B.</b> Infrastructure is created from version-controlled files.<br><a class="secref" href="#18-6-4-cloud-native-microservices-and-devops">📖 Read: 18.6.4 Cloud-native, microservices and DevOps</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-architecture-availability" data-label="Architecture &amp; availability">Architecture &amp; availability</h3><div class="mcq" data-a="0" data-n="22" data-s="Architecture &amp; availability"><p class="mcq-q"><b>22.</b> An SLA of 99.99 % availability allows about how much downtime per year?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>52.56 minutes</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>8.76 hours</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>4.38 hours</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>5.26 minutes</span></button></div><p class="mcq-e" hidden data-e="0.0001 × 525,600 minutes."><b>Answer A.</b> 0.0001 × 525,600 minutes.<br><a class="secref" href="#18-7-4-slas-and-availability">📖 Read: 18.7.4 SLAs and availability</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="23" data-s="Architecture &amp; availability"><p class="mcq-q"><b>23.</b> A web tier with 99.9 % availability depends on a database with 99.95 %. The combined availability (in series) is about:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>99.95 %</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>99.85 %</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>99.99 %</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>99.9 %</span></button></div><p class="mcq-e" hidden data-e="0.999 × 0.9995 = 0.9985."><b>Answer B.</b> 0.999 × 0.9995 = 0.9985.<br><a class="secref" href="#18-7-4-slas-and-availability">📖 Read: 18.7.4 SLAs and availability</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="24" data-s="Architecture &amp; availability"><p class="mcq-q"><b>24.</b> Amazon S3 and Azure Blob Storage are examples of:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Block storage</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Tape storage</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>File storage</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Object storage</span></button></div><p class="mcq-e" hidden data-e="Objects in buckets, accessed by HTTP API."><b>Answer D.</b> Objects in buckets, accessed by HTTP API.<br><a class="secref" href="#18-7-2-compute-storage-and-networking">📖 Read: 18.7.2 Compute, storage and networking</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="25" data-s="Architecture &amp; availability"><p class="mcq-q"><b>25.</b> An isolated location within a cloud region, with its own power and cooling, is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>A VPC</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>An edge location</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>A tenancy</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>An availability zone</span></button></div><p class="mcq-e" hidden data-e="Deploying across zones survives the loss of one data centre."><b>Answer D.</b> Deploying across zones survives the loss of one data centre.<br><a class="secref" href="#18-7-1-regions-availability-zones-and-edge-locations">📖 Read: 18.7.1 Regions, availability zones and edge locations</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="26" data-s="Architecture &amp; availability"><p class="mcq-q"><b>26.</b> Cheap spare cloud capacity that the provider can reclaim at short notice is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>On-demand instances</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Spot (preemptible) instances</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Reserved instances</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Dedicated hosts</span></button></div><p class="mcq-e" hidden data-e="Good for batch jobs that can be interrupted."><b>Answer B.</b> Good for batch jobs that can be interrupted.<br><a class="secref" href="#18-7-3-cloud-pricing-models">📖 Read: 18.7.3 Cloud pricing models</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-cloud-security-banking" data-label="Cloud security &amp; banking">Cloud security &amp; banking</h3><div class="mcq" data-a="0" data-n="27" data-s="Cloud security &amp; banking"><p class="mcq-q"><b>27.</b> Under the shared responsibility model, who patches the guest OS of an IaaS virtual machine?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>The customer</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Nobody</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>The hardware vendor</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>The cloud provider</span></button></div><p class="mcq-e" hidden data-e="The provider secures the hardware and hypervisor."><b>Answer A.</b> The provider secures the hardware and hypervisor.<br><a class="secref" href="#18-9-1-the-shared-responsibility-model">📖 Read: 18.9.1 The shared responsibility model</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="28" data-s="Cloud security &amp; banking"><p class="mcq-q"><b>28.</b> Which ISO standard covers protecting personal data (PII) in public clouds?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>ISO/IEC 27017</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>ISO 22301</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>ISO 9001</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>ISO/IEC 27018</span></button></div><p class="mcq-e" hidden data-e="27017 covers cloud security controls generally."><b>Answer D.</b> 27017 covers cloud security controls generally.<br><a class="secref" href="#18-9-4-standards-and-certifications">📖 Read: 18.9.4 Standards and certifications</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="29" data-s="Cloud security &amp; banking"><p class="mcq-q"><b>29.</b> A tool that continuously checks cloud accounts for misconfigurations such as public storage buckets is a:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>VDI</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>CASB</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>CSPM</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>HSM</span></button></div><p class="mcq-e" hidden data-e="Cloud security posture management; a CASB controls SaaS usage."><b>Answer C.</b> Cloud security posture management; a CASB controls SaaS usage.<br><a class="secref" href="#18-9-3-controls">📖 Read: 18.9.3 Controls</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="30" data-s="Cloud security &amp; banking"><p class="mcq-q"><b>30.</b> Bangladesh Bank issued its Guidelines on Cloud Computing in:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>March 2023</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>January 2020</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>June 2016</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>December 2025</span></button></div><p class="mcq-e" hidden data-e="BRPD Circular No. 05 of 16 March 2023."><b>Answer A.</b> BRPD Circular No. 05 of 16 March 2023.<br><a class="secref" href="#18-10-2-regulation-in-bangladesh">📖 Read: 18.10.2 Regulation in Bangladesh</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div></section>
+
+    <nav class="pager" aria-label="Other chapters"><a class="prev" href="web-technology.html"><small>← Chapter 15</small>Web Technology &amp; Client–Server</a><a class="next" href="data-center.html"><small>Chapter 21 →</small>Data Centre</a></nav>
+    <p class="suggest">Missed an important topic in this chapter? <a id="suggest-link" href="#" target="_blank" rel="noopener">Suggest a topic</a> — it opens a short form on GitHub.</p>
+  </main>
+</div>
+<button class="totop" id="totop" aria-label="Back to top" hidden>↑</button>
+
+<script>
+// Shared mistake-notebook store. Inlined into chapter pages, the mock-test app, the quiz and the notebook.
+// Everything lives in this browser's localStorage under one key; nothing is sent anywhere.
+var QS = (function () {
+  var KEY = "bbad-mistakes";
+  var REPO = "https://github.com/rh-97/bb-ad-prep/issues/new";
+  // Stable id from the question text and its correct option (same function is used at build time).
+  function id(q) {
+    var s = q.q + "|" + q.o[q.a], h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  }
+  // Link to the chapter section that explains a question (r = [href from the site root, section label]).
+  function ref(q, rel) {
+    var r = q && q.r; if (!r) return "";
+    var e = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    return '<a class="secref" href="' + e((rel || "") + r[0]) + '">📖 Read: ' + e(r[1]) + '</a>';
+  }
+  function all() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function save(m) { try { localStorage.setItem(KEY, JSON.stringify(m)); return true; } catch (e) { return false; } }
+  // Delete markers ("tombstones"): when something is removed on purpose, remember what and when,
+  // so merging a backup or syncing another device does not bring it back. Kind: mis (mistake), star (saved), att (test).
+  var DKEY = "bbad-deleted";
+  function deleted() { try { return JSON.parse(localStorage.getItem(DKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function forget(kind, k) { var d = deleted(); d[kind + ":" + k] = Date.now(); try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} }
+  function forgetMany(kind, ks) { var d = deleted(), now = Date.now(); ks.forEach(function (k) { d[kind + ":" + k] = now; }); try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} }
+  function unforget(kind, k) { var d = deleted(); if (d[kind + ":" + k]) { delete d[kind + ":" + k]; try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} } }
+  // A wrong answer adds (or re-opens) the question; two correct answers in a row clear it.
+  function wrong(q, subject, src) {
+    var m = all(), k = id(q);
+    var e = m[k] || { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", n: 0, ok: 0, first: Date.now() };
+    if (q.r) e.r = q.r;
+    e.n = (e.n || 0) + 1; e.ok = 0; e.t = Date.now(); m[k] = e; save(m);
+  }
+  function right(q) {
+    var m = all(), k = id(q);
+    if (m[k]) { m[k].ok = (m[k].ok || 0) + 1; m[k].t = Date.now(); save(m); }
+  }
+  function open() { var m = all(), c = 0; for (var k in m) if ((m[k].ok || 0) < 2) c++; return c; }
+  function report(q, where) {
+    var L = "ABCD";
+    var title = "Mistake report: " + q.q.slice(0, 70);
+    var body = "Page: " + where + "\n\nQuestion: " + q.q + "\n" +
+      q.o.map(function (o, i) { return L[i] + ") " + o; }).join("\n") +
+      "\n\nAnswer given on the site: " + L[q.a] + ") " + q.o[q.a] +
+      "\n\nWhat is wrong (please add a source if you have one):\n";
+    return REPO + "?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body) + "&labels=content-error";
+  }
+  // Suggest a topic the book or question bank has missed: opens a pre-filled GitHub issue.
+  function suggest(where) {
+    var body = "Section or chapter: " + (where || "") + "\n\nTopic that seems to be missing:\n\n" +
+      "Why it matters for the BB AD exam (asked in a past paper? which exam and year?):\n\n" +
+      "Source or link (optional):\n";
+    return REPO + "?title=" + encodeURIComponent("Topic suggestion: ") + "&body=" + encodeURIComponent(body) + "&labels=topic-suggestion";
+  }
+  // ★ Saved questions: kept separately from mistakes, until the user removes them.
+  var SKEY = "bbad-saved";
+  function saved() { try { return JSON.parse(localStorage.getItem(SKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function isStar(q) { return !!saved()[id(q)]; }
+  function toggleStar(q, subject, src) {
+    var m = saved(), k = id(q);
+    if (m[k]) { delete m[k]; forget("star", k); } else { m[k] = { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", t: Date.now() }; if (q.r) m[k].r = q.r; unforget("star", k); }
+    try { localStorage.setItem(SKEY, JSON.stringify(m)); } catch (e) {}
+    return !!m[k];
+  }
+  // ---------- Trash: removed items wait here for 7 days, then they are deleted for good ----------
+  // Kept on this device only (not synced). Each entry: { id, kind: mis|star|att|old, key, item, label, sub, at }.
+  var TKEY = "bbad-trash", TDAYS = 7, DAY = 864e5;
+  function trash() {
+    var a; try { a = JSON.parse(localStorage.getItem(TKEY) || "[]") || []; } catch (e) { a = []; }
+    var cut = Date.now() - TDAYS * DAY, kept = a.filter(function (x) { return x && x.at > cut; });
+    if (kept.length !== a.length) saveTrash(kept);
+    return kept;
+  }
+  function saveTrash(a) {
+    try { localStorage.setItem(TKEY, JSON.stringify(a)); } catch (e) { return false; }
+    try { if (typeof window !== "undefined" && window.dispatchEvent && typeof CustomEvent === "function") window.dispatchEvent(new CustomEvent("bbad-trash-changed")); } catch (e) {}
+    return true;
+  }
+  function short(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+  // Move items to the trash. entries: [{ key, item }]. Returns the trash ids (for Undo).
+  function toTrash(kind, entries) {
+    var a = trash(), now = Date.now(), ids = [];
+    entries.forEach(function (e, i) {
+      var it = e.item || {}, label, sub;
+      if (kind === "mis") { label = short(it.q, 140); sub = "Mistake" + (it.subject ? " · " + it.subject : ""); }
+      else if (kind === "star") { label = short(it.q, 140); sub = "Saved question" + (it.subject ? " · " + it.subject : ""); }
+      else if (kind === "att") { label = (it.title || "Test") + " — " + (it.score != null ? (+it.score).toFixed(2) + " / " + ((it.qs || []).length || "?") : ""); sub = "Mock test · taken " + new Date(it.at || now).toLocaleDateString(undefined, { day: "numeric", month: "short" }); }
+      else { label = "Scores from the earlier fixed papers"; sub = "Old scores"; }
+      a = a.filter(function (x) { return !(x.kind === kind && x.key === e.key); });
+      var id = kind + ":" + e.key + ":" + now + ":" + i; ids.push(id);
+      a.push({ id: id, kind: kind, key: e.key, item: it, label: label, sub: sub, at: now });
+    });
+    if (!saveTrash(a)) {  // storage full: drop the oldest tests in the trash and try again
+      a.sort(function (x, y) { return x.at - y.at; });
+      while (a.length && !saveTrash(a)) { var j = a.findIndex(function (x) { return x.kind === "att"; }); a.splice(j < 0 ? 0 : j, 1); }
+    }
+    if (kind !== "old") forgetMany(kind, entries.map(function (e) { return e.key; }));
+    return ids;
+  }
+  // Put items back where they came from. A restored item is stamped "now", so it beats the deletion on synced devices.
+  function restoreTrash(ids) {
+    var a = trash(), want = {}, n = 0, now = Date.now();
+    ids.forEach(function (id) { want[id] = 1; });
+    var mis = all(), sv = saved(), atts; try { atts = JSON.parse(localStorage.getItem("bbad-attempts") || "[]") || []; } catch (e) { atts = []; }
+    var d = deleted(), left = [];
+    a.forEach(function (x) {
+      if (!want[x.id]) { left.push(x); return; }
+      n++;
+      if (x.kind === "mis") { x.item.t = now; mis[x.key] = x.item; }
+      else if (x.kind === "star") { x.item.t = now; sv[x.key] = x.item; }
+      else if (x.kind === "att") { x.item.ra = now; atts = atts.filter(function (t) { return t.id !== x.key; }); atts.push(x.item); }
+      else if (x.kind === "old") { try { localStorage.setItem("bbad-history", JSON.stringify(x.item)); } catch (e) {} }
+      delete d[x.kind + ":" + x.key];
+    });
+    atts.sort(function (p, q) { return q.at - p.at; });
+    save(mis); try { localStorage.setItem(SKEY, JSON.stringify(sv)); localStorage.setItem("bbad-attempts", JSON.stringify(atts.slice(0, 50))); localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {}
+    saveTrash(left);
+    return n;
+  }
+  function purgeTrash(ids) { var want = {}; ids.forEach(function (id) { want[id] = 1; }); saveTrash(trash().filter(function (x) { return !want[x.id]; })); }
+  // Convenience removers used by the notebook.
+  function removeMistakes(keys) { var m = all(), es = []; keys.forEach(function (k) { if (m[k]) { es.push({ key: k, item: m[k] }); delete m[k]; } }); save(m); return toTrash("mis", es); }
+  function removeSaved(keys) { var s = saved(), es = []; keys.forEach(function (k) { if (s[k]) { es.push({ key: k, item: s[k] }); delete s[k]; } }); try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch (e) {} return toTrash("star", es); }
+  // A small message at the bottom of the screen with Undo and a link to the trash.
+  function toast(msg, ids, onUndo) {
+    if (typeof document === "undefined") return;
+    var old = document.getElementById("bbad-toast"); if (old) old.remove();
+    var inCh = /\/chapters\//.test(location.pathname), el = document.createElement("div"); el.id = "bbad-toast";
+    el.setAttribute("role", "status");
+    el.style.cssText = "position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;max-width:calc(100% - 32px);display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--sheet);font:500 14px var(--f-body,system-ui);box-shadow:0 6px 24px rgba(0,0,0,.25)";
+    el.innerHTML = '<span></span><button type="button" style="font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline">Undo</button><a style="color:inherit;opacity:.8" href="' + (inCh ? "../" : "") + 'trash.html">Open trash</a>';
+    el.firstChild.textContent = msg;
+    el.querySelector("button").onclick = function () { restoreTrash(ids); el.remove(); if (onUndo) onUndo(); };
+    document.body.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.remove(); }, 7000);
+  }
+  // Backup: every key this site uses starts with "bbad-".
+  function backup() {
+    var data = {};
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf("bbad-") === 0) data[k] = localStorage.getItem(k); }
+    return { app: "bb-ad-prep", version: 1, saved: new Date().toISOString(), data: data };
+  }
+  // Restore merges: mistakes/saved by newest entry, tests by id, seen counts by max; other settings only fill gaps.
+  // Delete markers from either side win over entries that are not newer than the deletion.
+  // Returns the number of keys whose stored value actually changed.
+  function restore(obj) {
+    if (!obj || obj.app !== "bb-ad-prep" || !obj.data) throw new Error("not a backup");
+    var n = 0, parse = function (s, d) { try { return JSON.parse(s); } catch (e) { return d; } };
+    var inD = parse(obj.data[DKEY], {}) || {}, del = deleted();
+    for (var dk in inD) if (!del[dk] || inD[dk] > del[dk]) del[dk] = inD[dk];
+    var gone = function (kind, k, t) { var w = del[kind + ":" + k]; return w != null && (t || 0) <= w; };
+    var keys = {}; Object.keys(obj.data).forEach(function (k) { keys[k] = 1; }); [KEY, SKEY, "bbad-attempts"].forEach(function (k) { keys[k] = 1; });
+    Object.keys(keys).forEach(function (k) {
+      if (k.indexOf("bbad-") !== 0 || k === DKEY || k === TKEY) return;
+      var before = localStorage.getItem(k), inc = parse(obj.data[k], null), cur = parse(before, null), out;
+      if (k === KEY || k === SKEY) {
+        var kind = k === KEY ? "mis" : "star"; out = {};
+        [cur || {}, inc || {}].forEach(function (src) { for (var x in src) if (!gone(kind, x, src[x].t) && (!out[x] || (src[x].t || 0) > (out[x].t || 0))) out[x] = src[x]; });
+      } else if (k === "bbad-attempts") {
+        var seen = {}; out = [];
+        (cur || []).concat(inc || []).forEach(function (a) { if (a && !seen[a.id] && !gone("att", a.id, a.ra || 0)) { seen[a.id] = 1; out.push(a); } });
+        out.sort(function (a, b) { return b.at - a.at; }); out = out.slice(0, 50);
+      } else if (k === "bbad-seen") { out = cur || {}; inc = inc || {}; for (var y in inc) out[y] = Math.max(out[y] || 0, inc[y]); }
+      else {  // any other setting (some are plain strings, e.g. the theme): copy only if this device has none
+        if (before == null && obj.data[k] != null) { try { localStorage.setItem(k, obj.data[k]); n++; } catch (e) {} }
+        return;
+      }
+      if (out == null) return;
+      var str = JSON.stringify(out);
+      if (str !== before) { try { localStorage.setItem(k, str); n++; } catch (e) {} }
+    });
+    var dstr = JSON.stringify(del);
+    if (dstr !== (localStorage.getItem(DKEY) || "{}")) { try { localStorage.setItem(DKEY, dstr); } catch (e) {} }
+    return n;
+  }
+  return { KEY: KEY, id: id, ref: ref, all: all, save: save, wrong: wrong, right: right, open: open, report: report, suggest: suggest, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore, forget: forget, forgetMany: forgetMany, deleted: deleted,
+    trash: trash, toTrash: toTrash, restoreTrash: restoreTrash, purgeTrash: purgeTrash, removeMistakes: removeMistakes, removeSaved: removeSaved, toast: toast, TRASH_DAYS: TDAYS };
+})();
+
+</script>
+<script>
+(function () {
+  const KEY = "bbad-ch-18";
+  const SUBJECT = "ICT";
+  const SRC = "Cloud Computing & Virtualization · practice";
+  { const sg = document.getElementById("suggest-link"); if (sg && window.QS) sg.href = QS.suggest(SRC.replace(" · practice", "")); else if (sg) sg.closest(".suggest").hidden = true; }
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const secs = [...document.querySelectorAll(".sec")];
+  const links = new Map([...document.querySelectorAll(".toc a")].map(a => [a.getAttribute("href").slice(1), a]));
+  const note = document.getElementById("filter-note");
+
+  // Keep sticky offsets equal to the real header height (it wraps to two rows on phones)
+  const header = document.querySelector(".bar");
+  function setBarH() { document.documentElement.style.setProperty("--bar-h", header.offsetHeight + "px"); }
+  setBarH(); window.addEventListener("resize", setBarH);
+
+  // Open folded guides when something inside them is targeted (contents link, #hash, resume)
+  function openTo(el) { for (let d = el && el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true; }
+  // A link to a section hidden by the priority filter (e.g. from a question's "Read" link) shows all sections first.
+  function openHash() { const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) { const s = t.closest("section.sec"); if (s && s.hidden) applyFilter(1); openTo(t); t.scrollIntoView(); } }
+  window.addEventListener("hashchange", openHash);
+  document.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const t = document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1))); if (t) openTo(t); });
+  if (location.hash) setTimeout(openHash, 0);
+
+  // Priority filter
+  function applyFilter(f) {
+    let shown = 0;
+    secs.forEach(s => { const r = +s.dataset.rank; const hide = r > 0 && r < f; s.hidden = hide; if (!hide) shown++;
+      const a = links.get(s.dataset.id); if (a) a.closest("li").classList.toggle("hide", hide); });
+    document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.f === f)));
+    note.hidden = f === 1;
+    note.textContent = f === 3 ? "Showing only ★★★ Must-know sections. Badges on individual questions inside a section are not filtered." :
+      "Showing ★★★ and ★★ sections; ★ Optional sections are hidden.";
+    const st = store.get(KEY) || {}; st.f = f; store.set(KEY, st);
+  }
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => applyFilter(+b.dataset.f)));
+
+  // Contents drawer (phones)
+  const toc = document.getElementById("toc"), scrim = document.getElementById("scrim"), tb = document.getElementById("tocbtn");
+  const layout = document.querySelector(".layout");
+  const narrow = window.matchMedia("(max-width: 980px)");
+  function drawer(open) { toc.classList.toggle("open", open); scrim.classList.toggle("open", open); document.body.classList.toggle("drawer-open", open); tb.setAttribute("aria-expanded", String(open)); }
+  function rail(show) { layout.classList.toggle("toc-off", !show); tb.setAttribute("aria-expanded", String(show)); store.set("bbad-toc-rail", show); }
+  tb.addEventListener("click", () => { if (narrow.matches) drawer(!toc.classList.contains("open")); else rail(layout.classList.contains("toc-off")); });
+  narrow.addEventListener("change", () => { drawer(false); tb.setAttribute("aria-expanded", String(!narrow.matches && !layout.classList.contains("toc-off"))); });
+  { const show = store.get("bbad-toc-rail"); if (show === false) layout.classList.add("toc-off"); tb.setAttribute("aria-expanded", String(!narrow.matches && show !== false)); }
+
+  // Collapsible sub-topics in the contents
+  function setGroup(btn, open) { btn.setAttribute("aria-expanded", String(open)); document.getElementById(btn.getAttribute("aria-controls")).hidden = !open; btn.setAttribute("aria-label", open ? "Hide sub-topics" : "Show sub-topics"); }
+  const twists = [...toc.querySelectorAll(".tw")];
+  twists.forEach(b => b.addEventListener("click", () => setGroup(b, b.getAttribute("aria-expanded") !== "true")));
+  document.getElementById("exp-all").addEventListener("click", () => twists.forEach(b => setGroup(b, true)));
+  document.getElementById("col-all").addEventListener("click", () => twists.forEach(b => setGroup(b, false)));
+  function revealInToc(a) { const sub = a.closest(".sub"); if (sub && sub.hidden) { const b = toc.querySelector(`.tw[aria-controls="${sub.id}"]`); if (b) setGroup(b, true); } }
+
+  const totop = document.getElementById("totop");
+  totop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+  scrim.addEventListener("click", () => drawer(false));
+  toc.addEventListener("click", e => { if (e.target.closest("a")) drawer(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") drawer(false); });
+
+  // Scroll spy, progress bar, remembered position
+  const heads = secs.map(s => s.querySelector("h2,h3,h4")).filter(Boolean);
+  const bar = document.getElementById("progress");
+  let current = null, saveT = null;
+  function onScroll() {
+    const y = window.scrollY, h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (h > 0 ? Math.min(100, y / h * 100) : 0) + "%";
+    totop.hidden = y < 800;
+    let cur = null;
+    for (const el of heads) { if (el.offsetParent === null || el.closest("details:not([open])")) continue; if (el.getBoundingClientRect().top < 120) cur = el; else break; }
+    if (cur !== current) {
+      if (current && links.get(current.id)) links.get(current.id).classList.remove("on");
+      current = cur;
+      if (cur && links.get(cur.id)) { const a = links.get(cur.id); a.classList.add("on"); revealInToc(a); if (!narrow.matches && !layout.classList.contains("toc-off")) { const tr = toc.getBoundingClientRect(), ar = a.getBoundingClientRect(); if (ar.top < tr.top || ar.bottom > tr.bottom) toc.scrollTop += ar.top - tr.top - tr.height / 3; } }
+      clearTimeout(saveT);
+      saveT = setTimeout(() => { if (current) { const st = store.get(KEY) || {}; st.at = current.id; st.t = Date.now(); st.label = current.dataset.label || current.textContent; store.set(KEY, st); } }, 800);
+    }
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  const st = store.get(KEY) || {};
+  applyFilter(st.f || 1);
+  if (st.at && document.getElementById(st.at)) {
+    const r = document.getElementById("resume");
+    document.getElementById("resume-text").textContent = "You were last reading: " + st.label;
+    r.classList.add("show");
+    document.getElementById("resume-go").addEventListener("click", () => { const el = document.getElementById(st.at); openTo(el); const s = el.closest(".sec"); if (s && s.hidden) applyFilter(1); el.scrollIntoView(); r.classList.remove("show"); });
+  }
+
+  // MCQ practice: instant checking, answers remembered per chapter
+  const PKEY = KEY + "-mcq";
+  const mcqs = [...document.querySelectorAll(".mcq")];
+  if (mcqs.length) {
+    const saved = store.get(PKEY) || {};
+    const scoreEl = document.getElementById("mcq-score");
+    function showScore() { const done = Object.keys(saved).length; const right = mcqs.filter(m => saved[m.dataset.n] === +m.dataset.a).length;
+      scoreEl.textContent = done ? `${right} correct out of ${done} answered (of ${mcqs.length})` : `${mcqs.length} questions · none answered yet`; }
+    function mark(m, pick) {
+      const a = +m.dataset.a;
+      m.querySelectorAll(".mcq-o").forEach(b => { const i = +b.dataset.i; b.disabled = true; b.classList.toggle("right", i === a); b.classList.toggle("wrong", i === pick && pick !== a); });
+      m.querySelector(".mcq-e").hidden = false;
+    }
+    function clear(m) { m.querySelectorAll(".mcq-o").forEach(b => { b.disabled = false; b.classList.remove("right", "wrong"); }); m.querySelector(".mcq-e").hidden = true; }
+    mcqs.forEach(m => {
+      if (saved[m.dataset.n] !== undefined) mark(m, saved[m.dataset.n]);
+      const qobj = () => ({ q: m.querySelector(".mcq-q").textContent.replace(/^\d+\.\s*/, ""), o: [...m.querySelectorAll(".mcq-o > span:last-child")].map(x => x.textContent), a: +m.dataset.a, e: m.querySelector(".mcq-e").dataset.e || "", s: m.dataset.s || "" });
+      const rep = m.querySelector(".mcq-report"); if (rep && window.QS) rep.href = QS.report(qobj(), SRC);
+      m.querySelectorAll(".mcq-o").forEach(b => b.addEventListener("click", () => { const pick = +b.dataset.i; saved[m.dataset.n] = pick; store.set(PKEY, saved); mark(m, pick); showScore();
+        if (window.QS) { const q = qobj(); if (pick === q.a) QS.right(q); else QS.wrong(q, SUBJECT, SRC); } }));
+    });
+    document.getElementById("mcq-reset").addEventListener("click", () => { for (const k in saved) delete saved[k]; store.set(PKEY, saved); mcqs.forEach(clear); showScore(); });
+    showScore();
+  }
+  onScroll();
+})();
+</script>
+
+<script>(function () {
+  function mark() { document.querySelectorAll("figure.dg:not(.dg-ov)").forEach(function (f) {
+    var s = f.querySelector("svg"); f.classList.toggle("can-zoom", s.getBoundingClientRect().width < +s.getAttribute("width") * 0.8); }); }
+  mark(); addEventListener("resize", mark); addEventListener("load", mark);
+  function close(ov) { ov.remove(); document.documentElement.style.overflow = ""; }
+  document.addEventListener("click", function (e) {
+    var x = e.target.closest(".dg-x"); if (x) { close(x.closest(".dg-ov")); return; }
+    var f = e.target.closest("figure.dg.can-zoom"); if (!f || f.classList.contains("dg-ov")) return;
+    var ov = document.createElement("figure"); ov.className = "dg dg-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+    ov.innerHTML = '<button class="dg-x" type="button">Close</button><div class="dg-box"></div>';
+    var s = f.querySelector("svg").cloneNode(true); s.style.width = s.getAttribute("width") + "px"; ov.querySelector(".dg-box").appendChild(s);
+    var c = f.querySelector("figcaption"); if (c) ov.appendChild(c.cloneNode(true));
+    document.body.appendChild(ov); document.documentElement.style.overflow = "hidden"; ov.querySelector(".dg-x").focus();
+  });
+  document.addEventListener("keydown", function (e) { var ov = document.querySelector(".dg-ov"); if (ov && e.key === "Escape") close(ov); });
+})();</script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("../sw.js").catch(() => {}));</script>
+<script src="../sync.js" defer></script>
+</body>
+</html>

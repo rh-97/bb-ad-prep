@@ -877,6 +877,182 @@ td .katex, th .katex { font-size: 1.12em; }
 </ol>
 <hr>
 </div></details>
+<details class="card rev" open><summary><span class="k">Chapter 15</span> Web Technology &amp; Client–Server <a class="go" href="chapters/web-technology.html">open chapter</a></summary><div class="prose"><ol>
+<li>The WWW was proposed by <strong>Tim Berners-Lee</strong> at <strong>CERN</strong> in <strong>1989</strong>; the first website went online in <strong>1991</strong>.</li>
+<li>ARPANET began in <strong>1969</strong>; it switched to <strong>TCP/IP on 1 January 1983</strong>.</li>
+<li><strong>Mosaic</strong> (1993) was the first popular graphical web browser.</li>
+<li><strong>W3C</strong> sets web standards (CSS, WCAG); <strong>WHATWG</strong> maintains HTML; <strong>IETF</strong> publishes RFCs; <strong>ICANN</strong> manages domain names.</li>
+<li>HTML = <strong>HyperText Markup Language</strong> — a markup language, not a programming language.</li>
+<li>CSS = <strong>Cascading Style Sheets</strong>; JavaScript was created by <strong>Brendan Eich</strong> (Netscape, <strong>1995</strong>).</li>
+<li>JavaScript&#39;s standard is <strong>ECMAScript</strong>; <strong>ES6 = ES2015</strong>.</li>
+<li>Default ports: HTTP <strong>80</strong>, HTTPS <strong>443</strong>, FTP <strong>21</strong>, SSH <strong>22</strong>, SMTP <strong>25</strong>, DNS <strong>53</strong>.</li>
+<li>The URL <strong>fragment</strong> (<code>#…</code>) is never sent to the server.</li>
+<li>HTTP is <strong>stateless</strong>; cookies and sessions add state.</li>
+<li><strong>GET</strong>, <strong>HEAD</strong>, <strong>OPTIONS</strong> are safe; <strong>PUT</strong> and <strong>DELETE</strong> are idempotent; <strong>POST</strong> is neither.</li>
+<li><strong>201</strong> Created · <strong>204</strong> No Content · <strong>304</strong> Not Modified · <strong>401</strong> Unauthorized · <strong>403</strong> Forbidden · <strong>404</strong> Not Found · <strong>429</strong> Too Many Requests · <strong>500</strong> Internal Server Error · <strong>502</strong> Bad Gateway · <strong>503</strong> Service Unavailable.</li>
+<li><strong>HTTP/1.1</strong> added persistent connections and the <strong>Host</strong> header.</li>
+<li><strong>HTTP/2</strong> = binary + multiplexing + header compression over <strong>one TCP connection</strong>.</li>
+<li><strong>HTTP/3</strong> runs over <strong>QUIC</strong>, which runs over <strong>UDP</strong>.</li>
+<li><strong>HttpOnly</strong> stops JavaScript from reading a cookie; <strong>Secure</strong> sends it only over HTTPS; <strong>SameSite</strong> limits cross-site sending.</li>
+<li>A cookie without Expires/Max-Age is a <strong>session cookie</strong>.</li>
+<li><code>Cache-Control: no-store</code> = do not store at all; <code>no-cache</code> = store but revalidate.</li>
+<li><strong>ETag</strong> + <strong>If-None-Match</strong> → <strong>304 Not Modified</strong>.</li>
+<li><code>&lt;!DOCTYPE html&gt;</code> declares <strong>HTML5</strong>.</li>
+<li><code>&lt;a&gt;</code> = link, <code>&lt;img&gt;</code> = image (needs <strong>alt</strong>), <code>&lt;ol&gt;</code> = numbered list, <code>&lt;ul&gt;</code> = bulleted list, <code>&lt;td&gt;</code> = table cell.</li>
+<li><code>&lt;article&gt;</code> = self-contained content; <code>&lt;aside&gt;</code> = side content; <code>&lt;nav&gt;</code> = navigation.</li>
+<li>A form&#39;s default method is <strong>GET</strong>; file upload needs <strong>POST</strong> + <code>enctype=&quot;multipart/form-data&quot;</code>.</li>
+<li>Only form fields with a <strong>name</strong> attribute are submitted.</li>
+<li><strong>Client-side validation can be bypassed</strong> — always validate on the server.</li>
+<li>Specificity order: <strong>inline &gt; ID &gt; class/attribute/pseudo-class &gt; element</strong>.</li>
+<li>In the box model, <strong>padding</strong> is inside the border; <strong>margin</strong> is outside.</li>
+<li><code>position: fixed</code> stays in place when the page scrolls.</li>
+<li><strong>Flexbox</strong> = one-dimensional layout; <strong>Grid</strong> = two-dimensional.</li>
+<li><strong>Media queries</strong> are the core of responsive design.</li>
+<li><strong><code>===</code></strong> compares value <strong>and</strong> type; <code>typeof null</code> is <code>&quot;object&quot;</code>.</li>
+<li><code>let</code>/<code>const</code> are <strong>block-scoped</strong>; <code>var</code> is <strong>function-scoped</strong>.</li>
+<li>The <strong>DOM</strong> is a tree of objects representing the page.</li>
+<li><strong>AJAX</strong> updates part of a page without a full reload.</li>
+<li><strong>JSON</strong> is a text format; its strings use <strong>double quotes</strong>.</li>
+<li><strong>Node.js</strong> runs JavaScript on the server using the <strong>V8</strong> engine.</li>
+<li><strong>PHP</strong> is server-side; <strong>JavaScript</strong> is (mainly) client-side.</li>
+<li>A Java <strong>Servlet</strong> runs in a servlet container such as <strong>Tomcat</strong>.</li>
+<li><strong>MVC</strong> = Model (data/rules), View (display), Controller (input).</li>
+<li><strong>REST</strong> was defined by <strong>Roy Fielding</strong> (2000); it is <strong>stateless</strong>.</li>
+<li><strong>SOAP</strong> uses <strong>XML</strong> envelopes and <strong>WSDL</strong> contracts.</li>
+<li><strong>OAuth 2.0</strong> is for <strong>authorisation</strong>; <strong>OpenID Connect</strong> adds <strong>authentication</strong>.</li>
+<li>A <strong>JWT</strong> has three parts — header.payload.signature — and is <strong>signed, not encrypted</strong>.</li>
+<li><strong>WebSocket</strong> gives a <strong>full-duplex</strong> connection; it starts with <strong>101 Switching Protocols</strong>.</li>
+<li><strong>Same origin</strong> = same <strong>scheme, host and port</strong>; <strong>CORS</strong> relaxes it.</li>
+<li><strong>Nginx</strong> is event-driven and often used as a <strong>reverse proxy</strong> and load balancer.</li>
+<li><strong>LAMP</strong> = Linux, Apache, MySQL, PHP; <strong>MEAN</strong> = MongoDB, Express, Angular, Node.js.</li>
+<li>A <strong>CDN</strong> serves content from edge servers near the user.</li>
+<li><strong>Round robin</strong> sends requests to each server in turn; <strong>least connections</strong> picks the least-busy server.</li>
+<li><strong>SQL injection</strong> is prevented by <strong>prepared (parameterised) statements</strong>.</li>
+<li><strong>XSS</strong> is prevented by <strong>output encoding</strong>, <strong>CSP</strong> and <strong>HttpOnly</strong> cookies.</li>
+<li><strong>CSRF</strong> is prevented by <strong>anti-CSRF tokens</strong> and <strong>SameSite</strong> cookies.</li>
+<li>Regenerate the session ID after login to stop <strong>session fixation</strong>.</li>
+<li>Store passwords with <strong>bcrypt/Argon2</strong> (salted, slow), never MD5 or plain text.</li>
+<li><strong>IDOR</strong> = changing an ID in a request to reach someone else&#39;s data (broken access control).</li>
+<li><strong>SAST</strong> = analyse source code; <strong>DAST</strong> = test the running application.</li>
+<li>A <strong>PWA</strong> needs HTTPS, a manifest and a <strong>service worker</strong>.</li>
+<li>Bangladesh&#39;s internet exchange point is <strong>BDIX</strong>; .bd domains are registered through <strong>BTCL</strong>.</li>
+</ol>
+<hr>
+</div></details>
+<details class="card rev" open><summary><span class="k">Chapter 18</span> Cloud Computing &amp; Virtualization <a class="go" href="chapters/cloud-computing.html">open chapter</a></summary><div class="prose"><ol>
+<li>The standard cloud definition is <strong>NIST SP 800-145</strong> (2011): <strong>5</strong> characteristics, <strong>3</strong> service models, <strong>4</strong> deployment models.</li>
+<li>The five characteristics: <strong>on-demand self-service, broad network access, resource pooling, rapid elasticity, measured service</strong>.</li>
+<li><strong>Multi-tenancy</strong> = many customers share the same physical resources (part of resource pooling).</li>
+<li><strong>IaaS</strong>: AWS EC2, Azure VMs, Google Compute Engine.</li>
+<li><strong>PaaS</strong>: Google App Engine, Heroku, Azure App Service, AWS Elastic Beanstalk.</li>
+<li><strong>SaaS</strong>: Gmail, Microsoft 365, Salesforce, Zoom, Dropbox.</li>
+<li>In <strong>IaaS</strong> the customer manages the <strong>OS, middleware, runtime, applications and data</strong>.</li>
+<li>In <strong>SaaS</strong> the customer manages only its <strong>data, users and settings</strong>.</li>
+<li><strong>Serverless (FaaS)</strong>: AWS Lambda — billed per execution; scales to zero.</li>
+<li><strong>Public, private, community, hybrid</strong> are the four NIST deployment models.</li>
+<li><strong>Hybrid</strong> = private + public; <strong>multi-cloud</strong> = several public providers.</li>
+<li><strong>Cloud bursting</strong> = sending overflow load from a private cloud to a public cloud.</li>
+<li>Cloud turns <strong>CapEx into OpEx</strong>.</li>
+<li><strong>Vendor lock-in</strong> = difficulty of leaving a provider.</li>
+<li><strong>Elasticity</strong> = automatically adding <strong>and removing</strong> resources with demand.</li>
+<li><strong>John McCarthy</strong> (1961) proposed computing as a public utility.</li>
+<li><strong>Salesforce</strong> (1999) popularised SaaS; <strong>AWS EC2 and S3</strong> launched in <strong>2006</strong>.</li>
+<li>A <strong>hypervisor (VMM)</strong> creates and runs virtual machines.</li>
+<li><strong>Type 1</strong> (bare-metal): VMware <strong>ESXi</strong>, <strong>Hyper-V</strong>, <strong>Xen</strong>, <strong>KVM</strong>.</li>
+<li><strong>Type 2</strong> (hosted): <strong>VirtualBox</strong>, VMware <strong>Workstation</strong>, Parallels.</li>
+<li><strong>Para-virtualization</strong> needs a <strong>modified guest OS</strong> (hypercalls) — Xen.</li>
+<li><strong>Intel VT-x</strong> and <strong>AMD-V</strong> are hardware virtualization extensions.</li>
+<li><strong>Live migration</strong> (vMotion) moves a <strong>running</strong> VM between hosts without downtime.</li>
+<li>A <strong>snapshot is not a backup</strong>.</li>
+<li><strong>VM escape</strong> = breaking out of a VM to attack the hypervisor.</li>
+<li><strong>VDI</strong> = virtual desktops hosted centrally.</li>
+<li><strong>SDN</strong> separates the network&#39;s <strong>control plane</strong> from its <strong>data plane</strong>.</li>
+<li><strong>NFV</strong> runs network functions (firewall, router) as software on standard servers.</li>
+<li><strong>Thin provisioning</strong> allocates storage only when data is written.</li>
+<li>Containers share the <strong>host kernel</strong>; isolation uses <strong>namespaces</strong> and <strong>cgroups</strong>.</li>
+<li><strong>Docker</strong> (2013): Dockerfile → <strong>image</strong> → <strong>container</strong>; images are shared through <strong>Docker Hub</strong>.</li>
+<li><strong>Kubernetes</strong> (Google, 2014; now <strong>CNCF</strong>) orchestrates containers.</li>
+<li>The <strong>pod</strong> is the smallest deployable unit in Kubernetes.</li>
+<li><strong>etcd</strong> stores Kubernetes cluster state; the <strong>kubelet</strong> is the node agent.</li>
+<li><strong>Infrastructure as Code</strong>: Terraform, CloudFormation, Ansible.</li>
+<li><strong>Object storage</strong> = AWS <strong>S3</strong>; <strong>block storage</strong> = <strong>EBS</strong>.</li>
+<li>A <strong>VPC</strong> is a private, isolated network inside a public cloud.</li>
+<li>An <strong>availability zone</strong> has independent power, cooling and network.</li>
+<li><strong>99.9 %</strong> availability ≈ <strong>8.76 hours</strong> of downtime a year; <strong>99.99 %</strong> ≈ <strong>52.56 minutes</strong>; <strong>99.999 %</strong> ≈ <strong>5.26 minutes</strong>.</li>
+<li>Availability = <strong>MTBF ÷ (MTBF + MTTR)</strong>.</li>
+<li>Components in <strong>series</strong> multiply availabilities (total falls); <strong>redundancy</strong> raises it: 1 − (1 − a)ⁿ.</li>
+<li><strong>Spot</strong> instances are cheap but can be <strong>reclaimed</strong> at short notice.</li>
+<li>Cloud <strong>egress</strong> (data out) is usually charged; ingress is usually free.</li>
+<li>Market order: <strong>AWS &gt; Microsoft Azure &gt; Google Cloud</strong>.</li>
+<li><strong>OpenStack</strong>: Nova (compute), Swift (object), Cinder (block), Neutron (network), Keystone (identity), Glance (images), Horizon (dashboard).</li>
+<li>Shared responsibility: provider = security <strong>of</strong> the cloud; customer = security <strong>in</strong> the cloud.</li>
+<li>Most cloud breaches come from <strong>misconfiguration</strong> and stolen credentials.</li>
+<li><strong>CASB</strong> controls SaaS use; <strong>CSPM</strong> finds cloud misconfigurations.</li>
+<li><strong>BYOK</strong> = the customer supplies and controls the encryption keys.</li>
+<li><strong>ISO/IEC 27017</strong> = cloud security controls; <strong>ISO/IEC 27018</strong> = PII in public clouds.</li>
+<li><strong>SOC 2</strong> reports cover security, availability, processing integrity, confidentiality and privacy.</li>
+<li>Bangladesh Bank issued <strong>Guidelines on Cloud Computing</strong> by BRPD Circular No. 05 of <strong>16 March 2023</strong>.</li>
+<li>Bangladesh Bank&#39;s <strong>ICT Security Guideline</strong> is <strong>Version 4.0 (2023)</strong>.</li>
+<li>The national Tier IV data centre (BDCCL) is at <strong>Kaliakair, Gazipur</strong>.</li>
+<li><strong>Grid computing</strong> pools loosely coupled resources from many owners; <strong>cluster</strong> computers are tightly coupled in one place.</li>
+<li><strong>Edge computing</strong> processes data near its source; <strong>fog</strong> is the layer between edge and cloud.</li>
+</ol>
+<hr>
+</div></details>
+<details class="card rev" open><summary><span class="k">Chapter 21</span> Data Centre <a class="go" href="chapters/data-center.html">open chapter</a></summary><div class="prose"><ol>
+<li>The <strong>Uptime Institute</strong> defines <strong>Tier I–IV</strong> data centres.</li>
+<li><strong>Tier I</strong> = basic (N), <strong>99.671 %</strong>, ≈ <strong>28.8 h</strong> downtime a year.</li>
+<li><strong>Tier II</strong> = redundant components (N+1), <strong>99.741 %</strong>, ≈ <strong>22 h</strong>.</li>
+<li><strong>Tier III</strong> = <strong>concurrently maintainable</strong>, <strong>99.982 %</strong>, ≈ <strong>1.6 h</strong>.</li>
+<li><strong>Tier IV</strong> = <strong>fault tolerant</strong>, <strong>99.995 %</strong>, ≈ <strong>26.3 minutes</strong>.</li>
+<li>Bangladesh Bank requires <strong>72 h</strong> power-outage protection for Tier 3 and <strong>96 h</strong> for Tier 4.</li>
+<li>Bangladesh Bank describes Tier 4 infrastructure as <strong>2N+1</strong>, with <strong>zero single points of failure</strong>.</li>
+<li><strong>TIA-942</strong> rates data centres <strong>Rated-1 to Rated-4</strong>.</li>
+<li><strong>N</strong> = capacity needed; <strong>N+1</strong> = one spare; <strong>2N</strong> = a complete duplicate system.</li>
+<li><strong>Dual-corded</strong> servers take power from an <strong>A</strong> and a <strong>B</strong> path.</li>
+<li>An <strong>ATS</strong> switches the load from utility to <strong>generator</strong>.</li>
+<li><strong>Online double-conversion</strong> UPS has <strong>zero transfer time</strong> — used in data centres.</li>
+<li>A UPS bridges the gap until the <strong>generator</strong> starts (≈ 10–15 s).</li>
+<li><strong>PUE = total facility power ÷ IT power</strong>; ideal 1.0; lower is better.</li>
+<li><strong>DCiE = 1/PUE × 100 %</strong>.</li>
+<li><strong>PUE</strong> was defined by <strong>The Green Grid</strong>.</li>
+<li><strong>ASHRAE</strong> recommends server inlet air of <strong>18–27 °C</strong>.</li>
+<li><strong>1 ton of refrigeration = 12,000 BTU/h ≈ 3.517 kW</strong>; <strong>1 kW = 3,412 BTU/h</strong>.</li>
+<li><strong>CRAC</strong> has its own compressor; <strong>CRAH</strong> uses chilled water.</li>
+<li>Servers draw air from the <strong>cold aisle</strong> and exhaust into the <strong>hot aisle</strong>.</li>
+<li><strong>Blanking panels</strong> stop hot air recirculating through empty rack spaces.</li>
+<li><strong>VESDA</strong> = very early (aspirating) smoke detection.</li>
+<li><strong>FM-200 (HFC-227ea)</strong> and <strong>Novec 1230</strong> are clean-agent gases; <strong>Inergen (IG-541)</strong> is an inert gas.</li>
+<li><strong>Halon</strong> is banned under the <strong>Montreal Protocol</strong>.</li>
+<li><strong>Pre-action</strong> sprinklers keep pipes <strong>dry</strong> until a fire is confirmed.</li>
+<li>A <strong>mantrap</strong> stops <strong>tailgating</strong>.</li>
+<li><strong>1U = 1.75 inches (44.45 mm)</strong>; a standard rack is <strong>42U</strong> and <strong>19 inches</strong> wide.</li>
+<li><strong>Spine-leaf</strong> suits <strong>east–west</strong> traffic; every leaf connects to every spine.</li>
+<li><strong>NAS</strong> = file-level (NFS/SMB); <strong>SAN</strong> = block-level (Fibre Channel/iSCSI).</li>
+<li>A <strong>LUN</strong> is a logical volume presented by a SAN to a server.</li>
+<li><strong>iSCSI</strong> carries SCSI commands over IP networks.</li>
+<li><strong>Synchronous</strong> replication gives <strong>RPO = 0</strong> but is limited to about <strong>100 km</strong>.</li>
+<li>Light in fibre travels ≈ <strong>5 µs per km</strong>.</li>
+<li><strong>Replication is not backup</strong> — it copies mistakes and ransomware too.</li>
+<li><strong>Incremental</strong> = since the last backup; <strong>differential</strong> = since the last full backup.</li>
+<li>Restore with incrementals: <strong>full + every incremental</strong>; with differentials: <strong>full + the latest differential</strong>.</li>
+<li><strong>3-2-1 rule:</strong> 3 copies, 2 media, 1 off-site.</li>
+<li>An <strong>immutable / air-gapped</strong> backup protects against <strong>ransomware</strong>.</li>
+<li><strong>RTO</strong> = maximum acceptable <strong>downtime</strong>; <strong>RPO</strong> = maximum acceptable <strong>data loss</strong>.</li>
+<li><strong>RPO</strong> decides how often to back up or replicate.</li>
+<li><strong>BIA</strong> sets RTO and RPO; <strong>ISO 22301</strong> is the business-continuity standard.</li>
+<li><strong>DRP</strong> is part of <strong>BCP</strong>.</li>
+<li>A <strong>hot site</strong> is running and replicated; a <strong>cold site</strong> has only space and power.</li>
+<li><strong>Active–Active</strong>: both sites serve traffic; <strong>Active–Passive</strong>: one waits on standby.</li>
+<li>Bangladesh Bank requires the DRS to be tested <strong>at least once a year</strong>.</li>
+<li>Bangladesh Bank prefers the DRS in a <strong>different seismic zone</strong>; otherwise a third <strong>Far DC</strong> is needed.</li>
+<li>Banks need <strong>Bangladesh Bank&#39;s permission</strong> to set up or relocate a DC/DR site.</li>
+<li>Bangladesh Bank requires <strong>fire drills at least once a year</strong> in the DC.</li>
+<li>The national <strong>Tier IV</strong> data centre (BDCCL) is at <strong>Kaliakair, Gazipur</strong>.</li>
+<li><strong>DCIM</strong> software manages DC assets, power and cooling capacity.</li>
+</ol>
+<hr>
+</div></details>
 <details class="card rev" open><summary><span class="k">Chapter 17</span> Cyber Security <a class="go" href="chapters/cyber-security.html">open chapter</a></summary><div class="prose"><ol>
 <li><strong>CIA triad</strong> = Confidentiality, Integrity, Availability; <strong>AAA</strong> = Authentication, Authorization, Accounting.</li>
 <li><strong>Non-repudiation</strong> is provided by <strong>digital signatures</strong>.</li>

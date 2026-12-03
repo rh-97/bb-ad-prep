@@ -1,0 +1,1785 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0b6b4f">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/icon-32.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BB AD Prep">
+<script>
+// Theme switch: Auto (follow the device) → Light → Dark. Runs in <head> so the saved theme applies before the page draws.
+(function () {
+  var KEY = "bbad-theme", root = document.documentElement;
+  function saved() { try { return localStorage.getItem(KEY) || "auto"; } catch (e) { return "auto"; } }
+  function apply(t) { if (t === "light" || t === "dark") root.setAttribute("data-theme", t); else root.removeAttribute("data-theme"); }
+  apply(saved());
+  var ICON = {
+    auto: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg>',
+    light: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></g></svg>',
+    dark: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z" fill="currentColor"/></svg>'
+  };
+  var NEXT = { auto: "light", light: "dark", dark: "auto" }, NAME = { auto: "Auto (device)", light: "Light", dark: "Dark" };
+  function mount() {
+    var host = document.querySelector(".bar-in, .top .wrap, .top .in");
+    if (!host || document.getElementById("theme-btn")) return;
+    var b = document.createElement("button");
+    b.id = "theme-btn"; b.type = "button";
+    b.style.cssText = "flex:none;display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid var(--rule);background:var(--sheet);color:var(--muted);cursor:pointer;margin-left:4px";
+    function show() { var t = saved(); b.innerHTML = ICON[t]; b.title = "Theme: " + NAME[t] + " — click to change"; b.setAttribute("aria-label", "Theme: " + NAME[t] + ". Change theme"); }
+    b.onclick = function () { var t = NEXT[saved()]; try { localStorage.setItem(KEY, t); } catch (e) {} apply(t); show(); };
+    b.onmouseenter = function () { b.style.color = "var(--ink)"; }; b.onmouseleave = function () { b.style.color = "var(--muted)"; };
+    show(); host.appendChild(b);
+    // Trash button: opens the trash page; a small number shows how many items are waiting there.
+    if (!document.getElementById("trash-btn")) {
+      var t = document.createElement("a"); t.id = "trash-btn"; t.href = (/\/chapters\//.test(location.pathname) ? "../" : "") + "trash.html";
+      t.style.cssText = b.style.cssText + ";position:relative;text-decoration:none";
+      var ICON_T = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 4h11M6 4V2.6h4V4M4 4l.7 9.4h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      var paint = function () {
+        var n = 0; try { var cut = Date.now() - 7 * 864e5; n = (JSON.parse(localStorage.getItem("bbad-trash") || "[]") || []).filter(function (x) { return x && x.at > cut; }).length; } catch (e) {}
+        t.title = n ? "Trash: " + n + " item" + (n > 1 ? "s" : "") + " (kept for 7 days)" : "Trash"; t.setAttribute("aria-label", t.title);
+        t.innerHTML = ICON_T + (n ? '<span style="position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--accent);color:var(--sheet);font:700 10px/16px system-ui;text-align:center">' + (n > 99 ? "99+" : n) + '</span>' : '');
+      };
+      paint(); window.addEventListener("bbad-trash-changed", paint); window.addEventListener("storage", function (e) { if (e.key === "bbad-trash") paint(); });
+      t.onmouseenter = function () { t.style.color = "var(--ink)"; }; t.onmouseleave = function () { t.style.color = "var(--muted)"; };
+      host.insertBefore(t, b);
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Data Centre Study Notes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Bengali:wght@400;600&display=swap">
+<style>
+html, body { margin: 0; } [hidden] { display: none !important; } html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Layout: a study-book reader. Sticky bar, contents rail on wide screens (drawer on phones), one readable column. */
+:root {
+  --paper: #fbfcfb; --sheet: #ffffff; --ink: #18211d; --muted: #5a6761; --rule: #d9e1dc; --soft: #eef3f0;
+  --accent: #0b6b4f; --accent-soft: #dcefe7;
+  --must: #b4232c; --must-soft: #fbe4e5; --imp: #9a5b00; --imp-soft: #fbedd4; --opt: #5a6761; --opt-soft: #eceff0;
+  --code-bg: #f2f5f3; --mark: #fff2a8;
+  --f-body: "IBM Plex Sans", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-head: "IBM Plex Sans Condensed", "IBM Plex Sans", "Noto Sans Bengali", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px) + 10px); }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.62; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--sheet); }
+a { color: var(--accent); }
+.prose a { overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--sheet); border-bottom: 1px solid var(--rule);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px; }
+.bar-in { max-width: 2400px; margin: 0 auto; display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
+.bar .crumb { font-family: var(--f-head); font-weight: 600; font-size: 15px; letter-spacing: .01em; flex: 1 1 200px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .crumb small { color: var(--muted); font-weight: 500; margin-right: 6px; letter-spacing: .06em; text-transform: uppercase; font-size: 11.5px; }
+.btn { font: 600 13px var(--f-body); border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 6px; padding: 6px 11px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.seg button { font: 600 12.5px var(--f-body); border: 0; background: transparent; color: var(--muted); padding: 6px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.progress { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--accent); width: 0; }
+
+.layout { max-width: 2400px; margin: 0 auto; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 80px; }
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 70px); align-self: start; max-height: calc(100vh - 90px); overflow: auto; font-size: 13.5px; line-height: 1.4; padding-right: 6px; }
+.toc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.toc h2 { font: 600 11.5px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; flex: 1; }
+.linkbtn { font: 600 12px var(--f-body); color: var(--accent); background: none; border: 0; padding: 4px 2px; cursor: pointer; }
+.linkbtn:hover { text-decoration: underline; }
+.gh { display: flex; align-items: flex-start; }
+.gh a { flex: 1; min-width: 0; }
+.tw, .tw-gap { flex: none; width: 24px; height: 26px; }
+.tw { border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 5px; display: grid; place-items: center; padding: 0; }
+.tw:hover { background: var(--soft); color: var(--ink); }
+.tw svg { width: 10px; height: 10px; transition: transform .15s ease; }
+.tw[aria-expanded="true"] svg { transform: rotate(90deg); }
+.layout.toc-off { grid-template-columns: minmax(0, 1fr); }
+.layout.toc-off .toc { display: none; }
+.layout.toc-off main { margin: 0 auto; }
+.totop { position: fixed; z-index: 15; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,.12); display: grid; place-items: center; font-size: 18px; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; }
+.toc a { display: flex; gap: 6px; align-items: baseline; text-decoration: none; color: var(--ink); padding: 4px 8px; border-radius: 5px; border-left: 2px solid transparent; }
+.toc a:hover { background: var(--soft); }
+.toc a.on { background: var(--accent-soft); border-left-color: var(--accent); }
+.toc .l3 a { padding-left: 32px; color: var(--muted); font-size: 12.5px; }
+.toc .l3.top a { padding-left: 8px; }
+.toc .sub { margin: 1px 0 4px; }
+.toc .l3 a.on { color: var(--ink); }
+.toc .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; transform: translateY(-1px); }
+.dot.must { background: var(--must); } .dot.imp { background: var(--imp); } .dot.opt { background: var(--opt); opacity: .6; }
+.toc li.hide { display: none; }
+
+main { min-width: 0; }
+.hero { border-bottom: 1px solid var(--rule); padding-bottom: 20px; margin-bottom: 8px; }
+.hero .eyebrow { font: 600 12px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.hero h1 { font-family: var(--f-head); font-weight: 700; font-size: clamp(30px, 5vw, 44px); line-height: 1.08; margin: 6px 0 14px; text-wrap: balance; }
+.hero .stats { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hero .stats b { color: var(--ink); }
+.resume { margin-top: 14px; display: none; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; background: var(--soft); border-radius: 8px; padding: 10px 12px; }
+.resume.show { display: flex; }
+
+.sec[hidden] { display: none !important; }
+.prose h2, .prose h3, .prose h4 { font-family: var(--f-head); line-height: 1.2; text-wrap: balance; }
+.prose h2 { font-size: 27px; font-weight: 700; margin: 52px 0 14px; padding-top: 18px; border-top: 2px solid var(--ink); }
+.prose h3 { font-size: 21px; font-weight: 600; margin: 36px 0 10px; }
+.prose h4 { font-size: 17.5px; font-weight: 600; margin: 26px 0 8px; }
+.prose p, .prose li { max-width: 125ch; }
+@media (min-width: 1100px) { .mcq-opts { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1700px) { body { font-size: 17px; } .prose h2 { font-size: 30px; } }
+@media (min-width: 1000px) { .bar, .layout { padding-left: max(16px, env(safe-area-inset-left, 0px), 4vw); padding-right: max(16px, env(safe-area-inset-right, 0px), 4vw); } }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose li + li { margin-top: 3px; }
+.prose blockquote { margin: 18px 0; padding: 12px 16px; background: var(--soft); border-radius: 8px; color: var(--ink); }
+.prose blockquote p { margin: 6px 0; }
+.prose hr { border: 0; border-top: 1px solid var(--rule); margin: 30px 0; }
+.prose code { font-family: var(--f-mono); font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.prose pre { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+.prose pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.tbl { overflow-x: auto; margin: 16px 0; border: 1px solid var(--rule); border-radius: 8px; }
+.prose table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+.prose th { background: var(--soft); font-weight: 600; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose td { font-variant-numeric: tabular-nums; }
+
+.badge { display: inline-block; font: 600 11.5px/1.5 var(--f-body); letter-spacing: .02em; padding: 1px 8px; border-radius: 99px; vertical-align: 3px; white-space: nowrap; margin-left: 4px; }
+p > .badge:first-child, li > .badge:first-child { margin-left: 0; margin-right: 4px; vertical-align: 1px; }
+.badge.must { color: var(--must); background: var(--must-soft); }
+.badge.imp { color: var(--imp); background: var(--imp-soft); }
+.badge.opt { color: var(--opt); background: var(--opt-soft); }
+.mcq { border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; margin: 12px 0; background: var(--sheet); }
+.mcq-q { margin: 0 0 10px; }
+.mcq-opts { display: grid; gap: 6px; }
+.mcq-o { display: flex; gap: 10px; align-items: baseline; text-align: left; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+.mcq-o:hover { border-color: var(--accent); }
+.mcq-o:disabled { cursor: default; }
+.mcq-l { font: 600 12px var(--f-mono); width: 22px; height: 22px; flex: none; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 50%; }
+.mcq-o.right { border-color: var(--accent); background: var(--accent-soft); }
+.mcq-o.right .mcq-l { background: var(--accent); color: var(--sheet); border-color: var(--accent); }
+.mcq-o.wrong { border-color: var(--must); background: var(--must-soft); }
+.mcq-o.wrong .mcq-l { background: var(--must); color: var(--sheet); border-color: var(--must); }
+.mcq-e { margin: 10px 0 0; font-size: 14.5px; color: var(--muted); }
+.mcq-e b { color: var(--ink); }
+.mcq-e .secref { display: inline-block; margin-top: 6px; font-size: 13.5px; font-weight: 500; }
+.mcq-report { display: inline-block; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+.mcq-report:hover { color: var(--accent); }
+.suggest { margin: 28px 0 8px; padding: 12px 14px; border: 1px dashed var(--rule); border-radius: 10px; font-size: 14px; color: var(--muted); }
+.suggest a { color: var(--accent); font-weight: 600; }
+.mcq-bar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px)); z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--soft); border-radius: 8px; padding: 8px 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.guide { border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); margin: 18px 0; }
+.guide > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 10px 14px; font-weight: 600; }
+.guide > summary::-webkit-details-marker { display: none; }
+.guide > summary::before { content: "▸"; font-size: 12px; color: var(--muted); transition: transform .15s; }
+.guide[open] > summary::before { transform: rotate(90deg); }
+.guide > summary .g-h { font-weight: 400; font-size: 13px; color: var(--muted); }
+.guide[open] > summary .g-h { display: none; }
+.guide > summary:hover { color: var(--accent); }
+.guide > .sec { padding: 0 16px 6px; }
+.guide > .sec:first-of-type > h2 { margin-top: 8px; border-top: 0; padding-top: 0; }
+.filter-note { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+.homelink { font: 600 13px var(--f-body); color: var(--accent); text-decoration: none; padding: 6px 4px; white-space: nowrap; }
+.homelink:hover { text-decoration: underline; }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.pager a { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 8px; text-decoration: none; color: var(--ink); min-width: 0; }
+.pager a:hover { border-color: var(--accent); }
+.pager small { color: var(--muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.pager .next { text-align: right; grid-column: 2; }
+body.drawer-open { overflow: hidden; }
+@media (max-width: 600px) { .pager { grid-template-columns: 1fr; } .pager .next { grid-column: 1; } }
+.tocbtn { display: inline-flex; align-items: center; gap: 6px; }
+.tocbtn svg { width: 14px; height: 14px; }
+.scrim { display: none; }
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 20px 70px; }
+  .layout.toc-off .toc { display: block; }
+  .toc a { padding-block: 7px; }
+  .toc { position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: min(86vw, 340px); align-self: stretch; height: 100vh; height: 100dvh; max-height: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--sheet); border-right: 1px solid var(--rule);
+    padding: calc(env(safe-area-inset-top, 0px) + 16px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px) max(14px, env(safe-area-inset-left, 0px)); transform: translateX(-105%); transition: transform .2s ease; }
+  .toc.open { transform: none; box-shadow: 0 0 40px rgba(0,0,0,.25); }
+  .scrim.open { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.35); }
+  .prose h2 { font-size: 23px; } .prose h3 { font-size: 19px; }
+  body { font-size: 15.5px; }
+}
+@media (max-width: 600px) {
+  .bar { padding-block: 8px; }
+  .bar-in { gap: 8px; }
+  .bar .crumb { flex: 1 1 0; font-size: 14px; }
+  .seg { order: 3; width: 100%; }
+  .seg button { flex: 1; padding: 8px 4px; font-size: 12.5px; }
+  .layout { padding-block: 16px 90px; }
+  .hero h1 { font-size: 28px; }
+  .hero .stats { font-size: 12.5px; gap: 4px 12px; }
+  .prose h2 { font-size: 21px; margin-top: 40px; }
+  .prose h3 { font-size: 18px; margin-top: 28px; }
+  .prose h4 { font-size: 16px; }
+  .prose ul, .prose ol { padding-left: 1.15em; }
+  .prose blockquote { padding: 10px 12px; }
+  .prose pre { font-size: 12.5px; padding: 10px; margin-inline: -4px; }
+  .prose table { font-size: 13px; }
+  .prose th, .prose td { padding: 6px 8px; }
+  .badge { font-size: 11px; padding: 1px 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .toc, .tw svg { transition: none; } html { scroll-behavior: auto; } }
+
+.dg { margin: 18px 0 20px; }
+.dg .dg-box { text-align: center; padding: 4px 0; }
+.dg .dg-hint { display: none; margin-top: 2px; font-size: 12.5px; color: var(--accent); text-align: center; }
+.dg.can-zoom .dg-box { cursor: zoom-in; } .dg.can-zoom .dg-hint { display: block; }
+.dg-ov { position: fixed; inset: 0; z-index: 1000; margin: 0; background: var(--paper); overflow: auto; padding: 56px 14px 28px; }
+.dg-ov .dg-box { text-align: left; } .dg-ov .dg-box svg { max-width: none !important; }
+.dg-ov .dg-x { position: fixed; top: 10px; right: 12px; z-index: 1; font: 600 14px var(--f-body); padding: 8px 14px; border-radius: 99px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
+@media print { .dg .dg-hint { display: none !important; } .dg svg { max-width: 100% !important; } }
+.dg svg { height: auto; display: inline-block; vertical-align: top; }
+.dg svg text { font-family: Helvetica, Arial, sans-serif; white-space: pre; }
+.dg figcaption { margin-top: 6px; font-size: 13.5px; color: var(--muted); text-align: center; line-height: 1.45; }
+.dg [fill="#010101"]{fill:var(--ink)}.dg [stroke="#010101"]{stroke:var(--ink)}
+.dg [fill="#020202"]{fill:var(--muted)}.dg [stroke="#020202"]{stroke:var(--muted)}
+.dg [fill="#030303"]{fill:var(--accent)}.dg [stroke="#030303"]{stroke:var(--accent)}
+.dg [fill="#040404"]{fill:var(--soft)}.dg [stroke="#040404"]{stroke:var(--soft)}
+.dg [fill="#050505"]{fill:var(--accent-soft)}.dg [stroke="#050505"]{stroke:var(--accent-soft)}
+.dg [fill="#060606"]{fill:var(--sheet)}.dg [stroke="#060606"]{stroke:var(--sheet)}
+.dg [fill="#070707"]{fill:var(--rule)}.dg [stroke="#070707"]{stroke:var(--rule)}
+.dg [fill="#080808"]{fill:var(--must)}.dg [stroke="#080808"]{stroke:var(--must)}
+.dg [fill="#090909"]{fill:var(--must-soft)}.dg [stroke="#090909"]{stroke:var(--must-soft)}
+.dg [fill="#0a0a0a"]{fill:var(--imp)}.dg [stroke="#0a0a0a"]{stroke:var(--imp)}
+.dg [fill="#0b0b0b"]{fill:var(--imp-soft)}.dg [stroke="#0b0b0b"]{stroke:var(--imp-soft)}
+.dg [fill="#0c0c0c"]{fill:var(--paper)}.dg [stroke="#0c0c0c"]{stroke:var(--paper)}
+.dg [fill="#0d0d0d"]{fill:var(--code-bg)}.dg [stroke="#0d0d0d"]{stroke:var(--code-bg)}
+.dg [fill="white"]{fill:var(--sheet)}.dg [fill="black"]{fill:var(--ink)}.dg [stroke="black"]{stroke:var(--ink)}
+
+.mathblock { margin: 14px 0; overflow-x: auto; overflow-y: hidden; }
+.mathblock .katex-display { margin: 0; }
+.mathblock figcaption { font-size: 13px; color: var(--muted); text-align: center; margin-top: 4px; }
+.katex { font-size: 1.05em; }
+td .katex, th .katex { font-size: 1.12em; }
+</style>
+<link rel="stylesheet" href="../katex/katex.min.css">
+
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="homelink" href="../index.html" title="Back to the home page">← Home</a><button class="btn tocbtn" id="tocbtn" aria-controls="toc" aria-expanded="false" title="Show or hide the contents"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 3.5h10M2 7h10M2 10.5h10" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>Contents</button>
+    <div class="crumb"><small>Ch 21</small>Data Centre</div>
+    <div class="seg" role="group" aria-label="Show sections by priority">
+      <button id="f3" data-f="3" aria-pressed="false">★★★ only</button>
+      <button id="f2" data-f="2" aria-pressed="false">★★★ + ★★</button>
+      <button id="f1" data-f="1" aria-pressed="true">All</button>
+    </div>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+  <nav class="toc" id="toc" aria-label="Chapter contents">
+    <div class="toc-head"><h2>Contents</h2><button class="linkbtn" id="exp-all">Expand all</button><button class="linkbtn" id="col-all">Collapse all</button></div>
+    <ol><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg1" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#21-1-what-a-data-centre-is"><span class="dot must"></span><span>21.1 What a Data Centre Is</span></a></div><ol class="sub" id="tg1" hidden><li class="l3"><a href="#21-1-1-definition-and-purpose"><span class="dot must"></span><span>21.1.1 Definition and purpose</span></a></li><li class="l3"><a href="#21-1-2-components"><span class="dot must"></span><span>21.1.2 Components</span></a></li><li class="l3"><a href="#21-1-3-types-of-data-centre"><span class="dot imp"></span><span>21.1.3 Types of data centre</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg2" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#21-2-tier-classification"><span class="dot must"></span><span>21.2 Tier Classification</span></a></div><ol class="sub" id="tg2" hidden><li class="l3"><a href="#21-2-1-uptime-institute-tiers"><span class="dot must"></span><span>21.2.1 Uptime Institute tiers</span></a></li><li class="l3"><a href="#21-2-2-tia-942-ratings"><span class="dot imp"></span><span>21.2.2 TIA-942 ratings</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#21-3-redundancy-n-n1-2n"><span class="dot must"></span><span>21.3 Redundancy: N, N+1, 2N</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg4" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#21-4-power"><span class="dot must"></span><span>21.4 Power</span></a></div><ol class="sub" id="tg4" hidden><li class="l3"><a href="#21-4-1-the-power-chain"><span class="dot must"></span><span>21.4.1 The power chain</span></a></li><li class="l3"><a href="#21-4-2-ups-types"><span class="dot must"></span><span>21.4.2 UPS types</span></a></li><li class="l3"><a href="#21-4-3-pue-and-energy-efficiency"><span class="dot must"></span><span>21.4.3 PUE and energy efficiency</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg5" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#21-5-cooling-and-environment"><span class="dot must"></span><span>21.5 Cooling and Environment</span></a></div><ol class="sub" id="tg5" hidden><li class="l3"><a href="#21-5-1-why-cooling-matters"><span class="dot must"></span><span>21.5.1 Why cooling matters</span></a></li><li class="l3"><a href="#21-5-2-cooling-equipment-and-layout"><span class="dot must"></span><span>21.5.2 Cooling equipment and layout</span></a></li><li class="l3"><a href="#21-5-3-temperature-humidity-and-units"><span class="dot imp"></span><span>21.5.3 Temperature, humidity and units</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#21-6-fire-protection"><span class="dot must"></span><span>21.6 Fire Protection</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg7" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#21-7-site-selection-and-physical-security"><span class="dot must"></span><span>21.7 Site Selection and Physical Security</span></a></div><ol class="sub" id="tg7" hidden><li class="l3"><a href="#21-7-1-choosing-a-site"><span class="dot imp"></span><span>21.7.1 Choosing a site</span></a></li><li class="l3"><a href="#21-7-2-layers-of-physical-security"><span class="dot must"></span><span>21.7.2 Layers of physical security</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg8" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#21-8-racks-cabling-and-the-data-centre-network"><span class="dot imp"></span><span>21.8 Racks, Cabling and the Data-Centre Network</span></a></div><ol class="sub" id="tg8" hidden><li class="l3"><a href="#21-8-1-racks"><span class="dot imp"></span><span>21.8.1 Racks</span></a></li><li class="l3"><a href="#21-8-2-structured-cabling"><span class="dot imp"></span><span>21.8.2 Structured cabling</span></a></li><li class="l3"><a href="#21-8-3-network-design-three-tier-vs-spine-leaf"><span class="dot imp"></span><span>21.8.3 Network design: three-tier vs spine-leaf</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg9" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#21-9-storage-and-backup"><span class="dot must"></span><span>21.9 Storage and Backup</span></a></div><ol class="sub" id="tg9" hidden><li class="l3"><a href="#21-9-1-das-nas-and-san"><span class="dot must"></span><span>21.9.1 DAS, NAS and SAN</span></a></li><li class="l3"><a href="#21-9-2-replication-synchronous-vs-asynchronous"><span class="dot must"></span><span>21.9.2 Replication: synchronous vs asynchronous</span></a></li><li class="l3"><a href="#21-9-3-backup"><span class="dot must"></span><span>21.9.3 Backup</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg10" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#21-10-disaster-recovery-and-business-continuity"><span class="dot must"></span><span>21.10 Disaster Recovery and Business Continuity</span></a></div><ol class="sub" id="tg10" hidden><li class="l3"><a href="#21-10-1-key-terms"><span class="dot must"></span><span>21.10.1 Key terms</span></a></li><li class="l3"><a href="#21-10-2-types-of-recovery-site"><span class="dot must"></span><span>21.10.2 Types of recovery site</span></a></li><li class="l3"><a href="#21-10-3-dr-testing-and-the-plans-life-cycle"><span class="dot imp"></span><span>21.10.3 DR testing and the plan&#39;s life cycle</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#21-11-operations-monitoring-and-green-data-centres"><span class="dot imp"></span><span>21.11 Operations, Monitoring and Green Data Centres</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg12" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#21-12-data-centres-in-bangladesh-and-bangladesh-banks-rules"><span class="dot must"></span><span>21.12 Data Centres in Bangladesh and Bangladesh Bank&#39;s Rules</span></a></div><ol class="sub" id="tg12" hidden><li class="l3"><a href="#21-12-1-facilities"><span class="dot imp"></span><span>21.12.1 Facilities</span></a></li><li class="l3"><a href="#21-12-2-bangladesh-banks-guideline-on-ict-security-version-4"><span class="dot must"></span><span>21.12.2 Bangladesh Bank&#39;s Guideline on ICT Security (Version 4.0, 2023)</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#21-13-key-differences-quick-revision-table"><span class="dot must"></span><span>21.13 Key Differences — Quick Revision Table</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#21-14-one-line-facts-rapid-revision-mcq-booster"><span class="dot must"></span><span>21.14 One-Line Facts (rapid revision / MCQ booster)</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#21-15-practice-written-questions-with-model-answers"><span class="dot must"></span><span>21.15 Practice Written Questions with Model Answers</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg16" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#21-16-study-plan-for-this-chapter-1½-days"><span class="dot" style="background:transparent"></span><span>21.16 Study Plan for This Chapter (≈ 1½ days)</span></a></div><ol class="sub" id="tg16" hidden><li class="l3"><a href="#common-mistakes"><span class="dot imp"></span><span>Common mistakes</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#sources-and-further-reading"><span class="dot" style="background:transparent"></span><span>Sources and Further Reading</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg18" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#mcq-practice"><span class="dot" style="background:transparent"></span><span>MCQ practice (30)</span></a></div><ol class="sub" id="tg18" hidden><li class="l3"><a href="#mcq-tiers-redundancy"><span class="dot" style="background:transparent"></span><span>Tiers &amp; redundancy</span></a></li><li class="l3"><a href="#mcq-power-cooling"><span class="dot" style="background:transparent"></span><span>Power &amp; cooling</span></a></li><li class="l3"><a href="#mcq-fire-physical-security"><span class="dot" style="background:transparent"></span><span>Fire &amp; physical security</span></a></li><li class="l3"><a href="#mcq-storage-backup"><span class="dot" style="background:transparent"></span><span>Storage &amp; backup</span></a></li><li class="l3"><a href="#mcq-dr-business-continuity"><span class="dot" style="background:transparent"></span><span>DR &amp; business continuity</span></a></li><li class="l3"><a href="#mcq-bangladesh-bank-rules"><span class="dot" style="background:transparent"></span><span>Bangladesh Bank rules</span></a></li></ol></li></ol>
+  </nav>
+  <main class="prose" id="main">
+    <div class="hero">
+      <div class="eyebrow">Bangladesh Bank AD (ICT) · Study book</div>
+      <h1>Data Centre</h1>
+      <div class="stats"><span><b>44</b> sections</span><span><b>28</b> ★★★ Must-know</span><span><b>12</b> ★★ Important</span><span><b>0</b> ★ Optional</span><span>about <b>45</b> min to read</span></div>
+      <div class="resume" id="resume"><span id="resume-text"></span><button class="btn" id="resume-go">Continue</button></div>
+      <p class="filter-note" id="filter-note" hidden></p>
+    </div>
+    <details class="guide guide-top"><summary><span class="g-t">About this chapter and how to use it</span><span class="g-h">click to show</span></summary><section class="sec" data-id="intro" data-rank="0"><blockquote>
+<p><strong>Bangladesh Bank AD (ICT) Written Preparation — Study Book</strong></p>
+<p>Syllabus topics: 21.1 What a data centre is · 21.2 Tier classification · 21.3 Redundancy (N, N+1, 2N) · 21.4 Power · 21.5 Cooling and environment · 21.6 Fire protection · 21.7 Site selection and physical security · 21.8 Racks, cabling and the data-centre network · 21.9 Storage and backup · 21.10 Disaster recovery and business continuity · 21.11 Operations, monitoring and green data centres · 21.12 Data centres in Bangladesh and Bangladesh Bank&#39;s rules.</p>
+<p>The 2026 written syllabus names <strong>&quot;Data Centre&quot;</strong> directly. Expect definitions and differences (Tier I–IV, N+1 vs 2N, hot vs warm vs cold site, RTO vs RPO, full vs incremental vs differential backup, SAN vs NAS, synchronous vs asynchronous replication), short numericals (downtime per tier, PUE, UPS and cooling sizing, backup storage), and scenario questions (&quot;Design a DC and DR set-up for a bank&quot;). Bangladesh Bank&#39;s <strong>Guideline on ICT Security, Version 4.0 (2023)</strong> sets the rules banks must follow; its exact requirements are quoted in §21.12. RAID levels are in the OS chapter (§9.6); virtualization and cloud in Chapter 18. Every number in this chapter was computed by a script.</p>
+<p>Every section carries a <strong>priority badge</strong>.</p>
+</blockquote>
+<hr>
+</section>
+<section class="sec" data-id="how-to-use-this-chapter" data-rank="0"><h2 id="how-to-use-this-chapter" data-label="How to use this chapter">How to use this chapter</h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Question type</th>
+<th>Typical marks</th>
+<th>Example</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Define / list</strong></td>
+<td>2–5</td>
+<td>&quot;What is a data centre? List its main components.&quot;</td>
+<td>§21.1</td>
+</tr>
+<tr>
+<td><strong>Tiers and redundancy</strong></td>
+<td>4–6</td>
+<td>&quot;Explain the Uptime Institute tiers.&quot; &quot;What is N+1 and 2N redundancy?&quot;</td>
+<td>§21.2–§21.3</td>
+</tr>
+<tr>
+<td><strong>Facility design</strong></td>
+<td>5–8</td>
+<td>&quot;Describe the power and cooling design of a data centre.&quot; &quot;How is fire handled in a data centre?&quot;</td>
+<td>§21.4–§21.6</td>
+</tr>
+<tr>
+<td><strong>DR and backup</strong></td>
+<td>5–10</td>
+<td>&quot;Hot vs warm vs cold site.&quot; &quot;RTO vs RPO.&quot; &quot;Design a backup strategy for a bank.&quot;</td>
+<td>§21.9–§21.10</td>
+</tr>
+<tr>
+<td><strong>Numericals</strong></td>
+<td>2–5</td>
+<td>Downtime per tier; PUE and energy cost; UPS runtime; cooling tons; backup storage; replication delay</td>
+<td>§21.2, §21.4, §21.5, §21.9, §21.10</td>
+</tr>
+<tr>
+<td><strong>Regulation</strong></td>
+<td>3–5</td>
+<td>&quot;What does Bangladesh Bank require for a bank&#39;s DC and DRS?&quot;</td>
+<td>§21.12</td>
+</tr>
+<tr>
+<td><strong>MCQ one-liners</strong></td>
+<td>1</td>
+<td>&quot;Which tier is fault tolerant?&quot;</td>
+<td>§21.14</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="priority-badges-how-to-read-them" data-rank="0"><h3 id="priority-badges-how-to-read-them" data-label="Priority badges — how to read them">Priority badges — how to read them</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Badge</th>
+<th>Meaning</th>
+<th>How to study it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong><span class="badge must">★★★ Must-know</span></strong></td>
+<td>Asked very often</td>
+<td>Learn thoroughly</td>
+</tr>
+<tr>
+<td><strong><span class="badge imp">★★ Important</span></strong></td>
+<td>Asked regularly</td>
+<td>Know the idea and one example</td>
+</tr>
+<tr>
+<td><strong><span class="badge opt">★ Optional</span></strong></td>
+<td>Asked rarely</td>
+<td>Read once if time allows</td>
+</tr>
+</tbody></table></div>
+<p>A sub-heading without its own badge carries the badge of the section above it.</p>
+<p><strong>Priority order if time is short:</strong> tiers (§21.2) → DR sites, RTO/RPO, BCP vs DRP (§21.10) → backup types and the 3-2-1 rule (§21.9.3) → Bangladesh Bank&#39;s rules (§21.12) → redundancy N/N+1/2N (§21.3) → power and UPS, PUE (§21.4) → cooling (§21.5) → fire (§21.6) → physical security (§21.7) → storage SAN/NAS (§21.9.1) → network and cabling (§21.8) → the rest.</p>
+<hr>
+</section>
+</details>
+<section class="sec" data-id="21-1-what-a-data-centre-is" data-rank="3"><h2 id="21-1-what-a-data-centre-is" data-label="21.1 What a Data Centre Is">21.1 What a Data Centre Is <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="21-1-1-definition-and-purpose" data-rank="3"><h3 id="21-1-1-definition-and-purpose" data-label="21.1.1 Definition and purpose">21.1.1 Definition and purpose <span class="badge must">★★★ Must-know</span></h3><p>A <strong>data centre (DC)</strong> is a dedicated, secured facility that houses an organisation&#39;s <strong>computing, storage and networking equipment</strong> together with the <strong>power, cooling, fire-protection, security and monitoring</strong> systems needed to keep that equipment running <strong>continuously</strong>. For a bank, the DC runs the <strong>core banking system (CBS)</strong>, card and payment systems, ATM switch, internet and mobile banking, e-mail, and the data warehouse — if the DC stops, the bank stops.</p>
+</section>
+<section class="sec" data-id="21-1-2-components" data-rank="3"><h3 id="21-1-2-components" data-label="21.1.2 Components">21.1.2 Components <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Components</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>IT equipment</strong></td>
+<td>Servers (rack, blade), <strong>storage</strong> (SAN, NAS arrays, tape libraries), <strong>network</strong> (core/aggregation/access switches, routers, firewalls, load balancers)</td>
+</tr>
+<tr>
+<td><strong>Power</strong></td>
+<td>Utility feeds, transformers, <strong>ATS</strong> (automatic transfer switch), <strong>diesel generators</strong>, <strong>UPS</strong> with batteries, <strong>PDUs</strong> (power distribution units), dual (A/B) power paths</td>
+</tr>
+<tr>
+<td><strong>Cooling</strong></td>
+<td><strong>CRAC/CRAH</strong> units, chillers, in-row coolers, raised floor or overhead ducts, <strong>hot/cold aisle</strong> containment, humidity control</td>
+</tr>
+<tr>
+<td><strong>Fire protection</strong></td>
+<td>Very early smoke detection (<strong>VESDA</strong>), <strong>clean-agent gas</strong> suppression, pre-action sprinklers, extinguishers</td>
+</tr>
+<tr>
+<td><strong>Physical security</strong></td>
+<td>Perimeter fence, guards, <strong>CCTV</strong>, access cards + <strong>biometrics</strong>, <strong>mantrap</strong>, locked racks and cages, visitor logs</td>
+</tr>
+<tr>
+<td><strong>Structure and cabling</strong></td>
+<td><strong>Racks</strong> (19-inch, 42U), raised floor, cable trays, structured fibre and copper cabling, meet-me room for carriers</td>
+</tr>
+<tr>
+<td><strong>Monitoring and management</strong></td>
+<td><strong>BMS</strong> (building management system), <strong>DCIM</strong> (data centre infrastructure management), <strong>NOC</strong> staffed 24×7, environmental sensors (temperature, humidity, water leak)</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="21-1-3-types-of-data-centre" data-rank="2"><h3 id="21-1-3-types-of-data-centre" data-label="21.1.3 Types of data centre">21.1.3 Types of data centre <span class="badge imp">★★ Important</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Enterprise (on-premise)</strong></td>
+<td>Owned and run by the organisation for its own use</td>
+<td>A bank&#39;s own DC at its head office</td>
+</tr>
+<tr>
+<td><strong>Colocation</strong></td>
+<td>A provider rents <strong>space, power, cooling and connectivity</strong>; the customer brings and manages its own servers</td>
+<td>Racks or cages in a commercial DC</td>
+</tr>
+<tr>
+<td><strong>Managed services / hosting</strong></td>
+<td>The provider also supplies and manages the servers</td>
+<td>Managed hosting</td>
+</tr>
+<tr>
+<td><strong>Cloud / hyperscale</strong></td>
+<td>Huge facilities (tens of thousands of servers) run by cloud providers</td>
+<td>AWS, Azure, Google regions</td>
+</tr>
+<tr>
+<td><strong>Edge</strong></td>
+<td>Small DCs close to users or devices, for low latency</td>
+<td>Micro-DCs at telecom sites</td>
+</tr>
+<tr>
+<td><strong>Modular / containerised</strong></td>
+<td>Prefabricated units (even shipping containers) with power and cooling built in; quick to deploy and expand</td>
+<td>Temporary or remote DCs</td>
+</tr>
+</tbody></table></div>
+<p><strong>Server room vs data centre:</strong> a server room is a small room inside an office with basic cooling and power; a data centre is a purpose-built facility with redundant power, cooling, fire protection, security and 24×7 operations.</p>
+<hr>
+</section>
+<section class="sec" data-id="21-2-tier-classification" data-rank="3"><h2 id="21-2-tier-classification" data-label="21.2 Tier Classification">21.2 Tier Classification <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="21-2-1-uptime-institute-tiers" data-rank="3"><h3 id="21-2-1-uptime-institute-tiers" data-label="21.2.1 Uptime Institute tiers">21.2.1 Uptime Institute tiers <span class="badge must">★★★ Must-know</span></h3><p>The <strong>Uptime Institute</strong> classifies data centres into <strong>four tiers</strong> by how much of the infrastructure is <strong>redundant</strong> and whether it can be <strong>maintained or survive a fault without downtime</strong>. Each tier includes the requirements of the tiers below it.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Name</th>
+<th>Redundancy</th>
+<th>Distribution paths</th>
+<th>Key property</th>
+<th>Availability</th>
+<th>Max. downtime per year</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Tier I</strong></td>
+<td>Basic capacity</td>
+<td><strong>N</strong> (no redundant components)</td>
+<td>Single</td>
+<td>Any maintenance or failure <strong>stops</strong> the site</td>
+<td><strong>99.671 %</strong></td>
+<td><strong>≈ 28.8 hours</strong></td>
+</tr>
+<tr>
+<td><strong>Tier II</strong></td>
+<td>Redundant capacity components</td>
+<td><strong>N+1</strong> components (UPS, chillers, generators)</td>
+<td>Single</td>
+<td>Some components can be replaced live; the <strong>path</strong> is still a single point of failure</td>
+<td><strong>99.741 %</strong></td>
+<td><strong>≈ 22.7 hours</strong></td>
+</tr>
+<tr>
+<td><strong>Tier III</strong></td>
+<td><strong>Concurrently maintainable</strong></td>
+<td><strong>N+1</strong></td>
+<td><strong>Multiple</strong>, one active (dual-powered equipment)</td>
+<td><strong>Any component can be taken out for planned maintenance without shutting down IT</strong></td>
+<td><strong>99.982 %</strong></td>
+<td><strong>≈ 1.6 hours</strong></td>
+</tr>
+<tr>
+<td><strong>Tier IV</strong></td>
+<td><strong>Fault tolerant</strong></td>
+<td><strong>2N</strong> or <strong>2(N+1)</strong> — fully duplicated systems</td>
+<td><strong>Multiple, simultaneously active</strong>, physically separated (compartmentalised)</td>
+<td><strong>Survives any single unplanned failure</strong> without affecting IT</td>
+<td><strong>99.995 %</strong></td>
+<td><strong>≈ 26.3 minutes</strong></td>
+</tr>
+</tbody></table></div>
+<p>These availability percentages are the traditional figures quoted in textbooks and in Bangladesh Bank&#39;s guideline; the Uptime Institute&#39;s current Tier Standard itself is defined by the topology (redundancy and paths), not by percentages.</p>
+<p><strong>Memory aid:</strong> I = basic, II = redundant parts, III = <strong>maintain</strong> without stopping, IV = <strong>fault</strong> without stopping.</p>
+<p><strong>Check the downtime figures:</strong> downtime = (1 − availability) × 8,760 hours.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>1 − availability</th>
+<th>× 8,760 h</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>I</td>
+<td>0.00329</td>
+<td><strong>28.82 h</strong></td>
+</tr>
+<tr>
+<td>II</td>
+<td>0.00259</td>
+<td><strong>22.69 h</strong></td>
+</tr>
+<tr>
+<td>III</td>
+<td>0.00018</td>
+<td><strong>1.58 h</strong> (≈ 94.6 min)</td>
+</tr>
+<tr>
+<td>IV</td>
+<td>0.00005</td>
+<td><strong>0.438 h = 26.28 min</strong></td>
+</tr>
+</tbody></table></div>
+<p>Bangladesh Bank&#39;s guideline uses the same figures (for Tier II it states &quot;22 hours&quot;; the computed value is 22.7 h) and adds power-outage protection of <strong>72 hours</strong> for Tier III and <strong>96 hours</strong> for Tier IV (§21.12).</p>
+<p>The Uptime Institute <strong>certifies</strong> facilities in stages: <strong>Tier Certification of Design Documents (TCDD)</strong>, <strong>Tier Certification of Constructed Facility (TCCF)</strong>, and <strong>Operational Sustainability</strong> (how well it is run). A design certificate alone does not prove the built facility meets the tier.</p>
+</section>
+<section class="sec" data-id="21-2-2-tia-942-ratings" data-rank="2"><h3 id="21-2-2-tia-942-ratings" data-label="21.2.2 TIA-942 ratings">21.2.2 TIA-942 ratings <span class="badge imp">★★ Important</span></h3><p><strong>ANSI/TIA-942</strong> (Telecommunications Industry Association) is a standard for data-centre <strong>telecommunications infrastructure, cabling, architecture, electrical, mechanical and security</strong> design. It uses <strong>Rated-1 to Rated-4</strong> (formerly &quot;Tier 1–4&quot;), which broadly match the Uptime tiers: Rated-1 basic, Rated-2 redundant components, Rated-3 concurrently maintainable, Rated-4 fault tolerant. TIA-942 also defines the DC spaces: <strong>entrance room</strong> (carrier connections), <strong>MDA</strong> (main distribution area — core switches), <strong>HDA</strong> (horizontal distribution area), <strong>ZDA</strong> (zone distribution area, optional), <strong>EDA</strong> (equipment distribution area — the server racks).</p>
+<p><strong>Other standards:</strong> <strong>EN 50600</strong> (European DC standard), <strong>ISO/IEC 22237</strong> (international version of EN 50600), <strong>ISO/IEC 27001</strong> (security management), <strong>ISO 22301</strong> (business continuity), <strong>ISO 50001</strong> (energy management), <strong>ASHRAE</strong> thermal guidelines (cooling), <strong>NFPA 75/76</strong> (fire protection of IT equipment).</p>
+<hr>
+</section>
+<section class="sec" data-id="21-3-redundancy-n-n1-2n" data-rank="3"><h2 id="21-3-redundancy-n-n1-2n" data-label="21.3 Redundancy: N, N+1, 2N">21.3 Redundancy: N, N+1, 2N <span class="badge must">★★★ Must-know</span></h2><p><strong>N</strong> = the number of components (UPS modules, generators, chillers) needed to carry the <strong>full load</strong>.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Notation</th>
+<th>Meaning</th>
+<th>Survives</th>
+<th>Example (load needs 2 UPS modules)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>N</strong></td>
+<td>Exactly what is needed; no spare</td>
+<td>Nothing — one failure causes an outage</td>
+<td>2 modules</td>
+</tr>
+<tr>
+<td><strong>N+1</strong></td>
+<td>One <strong>extra</strong> component</td>
+<td><strong>One</strong> component failure or maintenance</td>
+<td>3 modules</td>
+</tr>
+<tr>
+<td><strong>N+2</strong></td>
+<td>Two extra</td>
+<td>Two failures, or one failure during maintenance</td>
+<td>4 modules</td>
+</tr>
+<tr>
+<td><strong>2N</strong></td>
+<td>A <strong>complete duplicate</strong> system (A side and B side), each able to carry the whole load</td>
+<td>Loss of an <strong>entire</strong> system or path</td>
+<td>2 + 2 = 4 modules in two independent systems</td>
+</tr>
+<tr>
+<td><strong>2N+1</strong></td>
+<td>Two complete systems <strong>plus one more</strong></td>
+<td>A whole system lost <strong>and</strong> one more component failure</td>
+<td>5 modules</td>
+</tr>
+<tr>
+<td><strong>2(N+1)</strong></td>
+<td>Two independent systems, <strong>each</strong> N+1</td>
+<td>A whole system lost plus a failure in the other</td>
+<td>3 + 3 = 6 modules</td>
+</tr>
+</tbody></table></div>
+<p><strong>Worked example:</strong> the IT load is <strong>400 kW</strong>; UPS modules are <strong>200 kW</strong> each. N = 400 ÷ 200 = <strong>2</strong>. N+1 = <strong>3</strong> modules; 2N = <strong>4</strong>; 2N+1 = <strong>5</strong>; 2(N+1) = <strong>6</strong>.</p>
+<p><strong>Why 2N is stronger than N+1 even with similar module counts:</strong> N+1 modules usually feed <strong>one</strong> distribution path — a fault in the shared switchboard or cabling still stops everything. 2N has <strong>two independent paths</strong> (A and B) from the utility to the server&#39;s two power supplies, so the loss of a whole path is survived. <strong>Dual-corded</strong> servers draw from both an A and a B PDU.</p>
+<p><strong>Single point of failure (SPOF):</strong> any component whose failure stops the whole system. Tier IV aims for <strong>no SPOF</strong>.</p>
+<hr>
+</section>
+<section class="sec" data-id="21-4-power" data-rank="3"><h2 id="21-4-power" data-label="21.4 Power">21.4 Power <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="21-4-1-the-power-chain" data-rank="3"><h3 id="21-4-1-the-power-chain" data-label="21.4.1 The power chain">21.4.1 The power chain <span class="badge must">★★★ Must-know</span></h3><p><strong>Utility supply</strong> (ideally two feeds from different substations) → <strong>transformer</strong> → <strong>ATS (automatic transfer switch)</strong> — switches to the <strong>generator</strong> when utility power fails → <strong>main switchboard</strong> → <strong>UPS</strong> (bridges the seconds until the generator starts, and cleans the power) → <strong>PDUs</strong> → <strong>rack PDUs</strong> → servers&#39; dual power supplies.</p>
+<figure class="dg"><div class="dg-box"><svg
+ viewBox="0.00 0.00 430.33 111.60" xmlns="http://www.w3.org/2000/svg" width="516" role="img" aria-label="The data-centre power chain with an A and a B path (2N)" style="width:100%;max-width:516px"><g id="d7bfe5767-graph0" transform="scale(1 1) rotate(0) translate(10.8 100.8)"><g id="d7bfe5767-node1"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M48.33,-90C48.33,-90 18.33,-90 18.33,-90 12.33,-90 6.33,-84 6.33,-78 6.33,-78 6.33,-66 6.33,-66 6.33,-60 12.33,-54 18.33,-54 18.33,-54 48.33,-54 48.33,-54 54.33,-54 60.33,-60 60.33,-66 60.33,-66 60.33,-78 60.33,-78 60.33,-84 54.33,-90 48.33,-90"/><text text-anchor="middle" x="33.33" y="-73.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Utility</text><text text-anchor="middle" x="33.33" y="-61.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">feed</text></g><g id="d7bfe5767-node3"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M133.66,-63C133.66,-63 103.66,-63 103.66,-63 97.66,-63 91.66,-57 91.66,-51 91.66,-51 91.66,-39 91.66,-39 91.66,-33 97.66,-27 103.66,-27 103.66,-27 133.66,-27 133.66,-27 139.66,-27 145.66,-33 145.66,-39 145.66,-39 145.66,-51 145.66,-51 145.66,-57 139.66,-63 133.66,-63"/><text text-anchor="middle" x="118.66" y="-40.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">ATS</text></g><g id="d7bfe5767-edge1"><path fill="none" stroke="#010101" stroke-width="1.1" d="M60.7,-63.46C67.84,-61.14 75.68,-58.6 83.2,-56.17"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="83.69,-58.58 89.6,-54.09 82.18,-53.92 83.69,-58.58"/></g><g id="d7bfe5767-node2"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M54.66,-36C54.66,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 54.66,0 54.66,0 60.66,0 66.66,-6 66.66,-12 66.66,-12 66.66,-24 66.66,-24 66.66,-30 60.66,-36 54.66,-36"/><text text-anchor="middle" x="33.33" y="-19.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Diesel</text><text text-anchor="middle" x="33.33" y="-7.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">generator</text></g><g id="d7bfe5767-edge2"><path fill="none" stroke="#010101" stroke-width="1.1" d="M66.79,-28.52C72.25,-30.29 77.94,-32.13 83.45,-33.91"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="82.34,-36.13 89.76,-35.96 83.85,-31.47 82.34,-36.13"/></g><g id="d7bfe5767-node4"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M212.66,-90C212.66,-90 182.66,-90 182.66,-90 176.66,-90 170.66,-84 170.66,-78 170.66,-78 170.66,-66 170.66,-66 170.66,-60 176.66,-54 182.66,-54 182.66,-54 212.66,-54 212.66,-54 218.66,-54 224.66,-60 224.66,-66 224.66,-66 224.66,-78 224.66,-78 224.66,-84 218.66,-90 212.66,-90"/><text text-anchor="middle" x="197.66" y="-67.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">UPS A</text></g><g id="d7bfe5767-edge3"><path fill="none" stroke="#010101" stroke-width="1.1" d="M146.16,-54.29C151.42,-56.14 157.01,-58.1 162.49,-60.02"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="161.39,-62.23 168.8,-62.23 163.01,-57.6 161.39,-62.23"/></g><g id="d7bfe5767-node5"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M212.66,-36C212.66,-36 182.66,-36 182.66,-36 176.66,-36 170.66,-30 170.66,-24 170.66,-24 170.66,-12 170.66,-12 170.66,-6 176.66,0 182.66,0 182.66,0 212.66,0 212.66,0 218.66,0 224.66,-6 224.66,-12 224.66,-12 224.66,-24 224.66,-24 224.66,-30 218.66,-36 212.66,-36"/><text text-anchor="middle" x="197.66" y="-13.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">UPS B</text></g><g id="d7bfe5767-edge4"><path fill="none" stroke="#010101" stroke-width="1.1" d="M146.16,-35.71C151.42,-33.86 157.01,-31.9 162.49,-29.98"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="163.01,-32.4 168.8,-27.77 161.39,-27.77 163.01,-32.4"/></g><g id="d7bfe5767-node6"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M291.99,-90C291.99,-90 261.99,-90 261.99,-90 255.99,-90 249.99,-84 249.99,-78 249.99,-78 249.99,-66 249.99,-66 249.99,-60 255.99,-54 261.99,-54 261.99,-54 291.99,-54 291.99,-54 297.99,-54 303.99,-60 303.99,-66 303.99,-66 303.99,-78 303.99,-78 303.99,-84 297.99,-90 291.99,-90"/><text text-anchor="middle" x="276.99" y="-67.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">PDU A</text></g><g id="d7bfe5767-edge5"><path fill="none" stroke="#010101" stroke-width="1.1" d="M224.84,-72C230.07,-72 235.65,-72 241.12,-72"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="240.91,-74.45 247.91,-72 240.91,-69.55 240.91,-74.45"/></g><g id="d7bfe5767-node7"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M292.32,-36C292.32,-36 261.66,-36 261.66,-36 255.66,-36 249.66,-30 249.66,-24 249.66,-24 249.66,-12 249.66,-12 249.66,-6 255.66,0 261.66,0 261.66,0 292.32,0 292.32,0 298.32,0 304.32,-6 304.32,-12 304.32,-12 304.32,-24 304.32,-24 304.32,-30 298.32,-36 292.32,-36"/><text text-anchor="middle" x="276.99" y="-13.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">PDU B</text></g><g id="d7bfe5767-edge6"><path fill="none" stroke="#010101" stroke-width="1.1" d="M224.84,-18C230.02,-18 235.53,-18 240.94,-18"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="240.64,-20.45 247.64,-18 240.64,-15.55 240.64,-20.45"/></g><g id="d7bfe5767-node8"><path fill="#060606" stroke="#010101" stroke-width="1.1" d="M396.73,-63C396.73,-63 341.32,-63 341.32,-63 335.32,-63 329.32,-57 329.32,-51 329.32,-51 329.32,-39 329.32,-39 329.32,-33 335.32,-27 341.32,-27 341.32,-27 396.73,-27 396.73,-27 402.73,-27 408.73,-33 408.73,-39 408.73,-39 408.73,-51 408.73,-51 408.73,-57 402.73,-63 396.73,-63"/><text text-anchor="middle" x="369.03" y="-46.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Dual&#45;corded</text><text text-anchor="middle" x="369.03" y="-34.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">server</text></g><g id="d7bfe5767-edge7"><path fill="none" stroke="#010101" stroke-width="1.1" d="M304.03,-64.19C309.39,-62.58 315.18,-60.85 321.02,-59.1"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="321.38,-61.55 327.38,-57.19 319.97,-56.85 321.38,-61.55"/></g><g id="d7bfe5767-edge8"><path fill="none" stroke="#010101" stroke-width="1.1" d="M304.52,-25.95C309.67,-27.5 315.22,-29.17 320.82,-30.84"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="320.01,-33.16 327.41,-32.82 321.41,-28.46 320.01,-33.16"/></g></g></svg>
+</div><div class="dg-hint">Tap the diagram to enlarge</div><figcaption>The data-centre power chain with an A and a B path (2N)</figcaption></figure>
+<p><strong>Generators:</strong> usually diesel; start and take the load in about <strong>10–15 seconds</strong>; fuel stored on site for <strong>24–96 hours</strong> (Bangladesh Bank: 72 h for Tier III, 96 h for Tier IV); tested regularly on load.</p>
+</section>
+<section class="sec" data-id="21-4-2-ups-types" data-rank="3"><h3 id="21-4-2-ups-types" data-label="21.4.2 UPS types">21.4.2 UPS types <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>How it works</th>
+<th>Transfer time on power failure</th>
+<th>Protection</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Offline / standby</strong></td>
+<td>Load runs on mains; switches to battery-inverter when mains fails</td>
+<td>A few milliseconds</td>
+<td>Basic</td>
+<td>PCs, small offices</td>
+</tr>
+<tr>
+<td><strong>Line-interactive</strong></td>
+<td>Like standby, plus an automatic voltage regulator that corrects small swells/sags without using the battery</td>
+<td>A few milliseconds</td>
+<td>Better</td>
+<td>Small server rooms, network racks</td>
+</tr>
+<tr>
+<td><strong>Online double-conversion</strong></td>
+<td>Load <strong>always</strong> runs from the inverter: AC → DC (rectifier, charging the battery) → AC (inverter)</td>
+<td><strong>Zero</strong> — no transfer</td>
+<td><strong>Best</strong> — isolates the load from all mains disturbances</td>
+<td><strong>Data centres</strong></td>
+</tr>
+</tbody></table></div>
+<p><strong>Batteries:</strong> <strong>VRLA</strong> (valve-regulated lead-acid) — cheaper, shorter life (3–5 years), heavy; <strong>lithium-ion</strong> — lighter, longer life (≈10 years), smaller, costlier, needs a battery-management system. UPS runtime in a DC is usually <strong>5–15 minutes</strong> — only long enough for the generators to take over. A <strong>static transfer switch (STS)</strong> switches a load between two UPS sources in milliseconds.</p>
+<p><strong>UPS runtime example:</strong> usable battery energy 40 kWh, inverter efficiency 90 %, load 120 kW → runtime = 40 × 0.9 ÷ 120 = <strong>0.3 h = 18 minutes</strong>.</p>
+<p><strong>Sizing note:</strong> UPS ratings are in <strong>kVA</strong> (apparent power) and <strong>kW</strong> (real power): kW = kVA × power factor. A 500 kVA UPS with power factor 0.9 supplies <strong>450 kW</strong>.</p>
+</section>
+<section class="sec" data-id="21-4-3-pue-and-energy-efficiency" data-rank="3"><h3 id="21-4-3-pue-and-energy-efficiency" data-label="21.4.3 PUE and energy efficiency">21.4.3 PUE and energy efficiency <span class="badge must">★★★ Must-know</span></h3><p><strong>PUE (Power Usage Effectiveness)</strong>, defined by <strong>The Green Grid</strong>:</p>
+<figure class="mathblock"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">PUE</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.2519em;vertical-align:-0.8804em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">IT equipment power</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">Total facility power</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.8804em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord">DCiE</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">PUE</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">100</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">%</span></span></span></span></span></figure>
+<ul>
+<li><strong>PUE = 1.0</strong> would mean every watt goes to IT — the ideal (impossible in practice). Lower is better.</li>
+<li>Hyperscale cloud DCs reach about <strong>1.1–1.2</strong>; the industry average reported by the Uptime Institute&#39;s surveys is around <strong>1.5–1.6</strong>; old enterprise DCs are often <strong>2.0</strong> or more.</li>
+<li><strong>DCiE (Data Centre infrastructure Efficiency)</strong> = the percentage of power reaching the IT equipment.</li>
+<li>Related metrics: <strong>WUE</strong> (water usage effectiveness, litres per kWh of IT), <strong>CUE</strong> (carbon usage effectiveness).</li>
+</ul>
+<p><strong>Worked example:</strong> a DC draws <strong>1,500 kW</strong> in total and its IT equipment uses <strong>1,000 kW</strong>.</p>
+<ul>
+<li>PUE = 1,500 ÷ 1,000 = <strong>1.5</strong>; DCiE = 1 ÷ 1.5 = <strong>66.7 %</strong>.</li>
+<li>Non-IT overhead = 500 kW → per year 500 × 8,760 = <strong>4,380,000 kWh</strong>; at <strong>Tk 12 per kWh</strong> = <strong>Tk 52.56 million</strong>.</li>
+<li>If better cooling brings PUE to <strong>1.3</strong>, total power = 1,300 kW, saving 200 kW × 8,760 = <strong>1,752,000 kWh</strong> = <strong>Tk 21.024 million a year</strong>.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="21-5-cooling-and-environment" data-rank="3"><h2 id="21-5-cooling-and-environment" data-label="21.5 Cooling and Environment">21.5 Cooling and Environment <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="21-5-1-why-cooling-matters" data-rank="3"><h3 id="21-5-1-why-cooling-matters" data-label="21.5.1 Why cooling matters">21.5.1 Why cooling matters <span class="badge must">★★★ Must-know</span></h3><p>Almost <strong>all electrical power used by IT equipment becomes heat</strong>. Without cooling, server inlet temperatures rise within minutes and equipment shuts down or fails. Cooling is usually the <strong>largest non-IT energy user</strong> — the main reason PUE is above 1.</p>
+</section>
+<section class="sec" data-id="21-5-2-cooling-equipment-and-layout" data-rank="3"><h3 id="21-5-2-cooling-equipment-and-layout" data-label="21.5.2 Cooling equipment and layout">21.5.2 Cooling equipment and layout <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>CRAC</strong> (computer room air conditioner)</td>
+<td>A unit with its own <strong>refrigerant compressor</strong> (DX) that cools room air</td>
+</tr>
+<tr>
+<td><strong>CRAH</strong> (computer room air handler)</td>
+<td>Uses <strong>chilled water</strong> from a central <strong>chiller</strong> plant and fans; no compressor of its own; common in large DCs</td>
+</tr>
+<tr>
+<td><strong>Raised floor</strong></td>
+<td>Cold air is pushed under a raised floor and comes up through <strong>perforated tiles</strong> in front of the racks</td>
+</tr>
+<tr>
+<td><strong>Hot aisle / cold aisle</strong></td>
+<td>Racks are placed <strong>front-to-front</strong> and <strong>back-to-back</strong>: server <strong>intakes face the cold aisle</strong>, <strong>exhausts face the hot aisle</strong>, so hot and cold air do not mix</td>
+</tr>
+<tr>
+<td><strong>Containment</strong></td>
+<td>Physically enclosing the <strong>cold aisle</strong> (CAC) or the <strong>hot aisle</strong> (HAC) with doors and roofs — big efficiency gain</td>
+</tr>
+<tr>
+<td><strong>In-row / rear-door cooling</strong></td>
+<td>Coolers placed between racks or on rack doors — handles high-density racks</td>
+</tr>
+<tr>
+<td><strong>Free cooling (economisers)</strong></td>
+<td>Uses cool outside air or water when the climate allows, instead of compressors</td>
+</tr>
+<tr>
+<td><strong>Liquid cooling</strong></td>
+<td>Direct-to-chip cold plates or immersion in non-conductive liquid — for very dense racks (AI/GPU servers, 30–100+ kW per rack)</td>
+</tr>
+<tr>
+<td><strong>Blanking panels</strong></td>
+<td>Cover empty rack spaces so hot exhaust cannot loop back to the front</td>
+</tr>
+</tbody></table></div>
+<figure class="dg"><div class="dg-box"><svg
+ viewBox="0.00 0.00 507.99 153.63" xmlns="http://www.w3.org/2000/svg" width="610" role="img" aria-label="Hot aisle / cold aisle — servers draw cold air from the front and exhaust hot air at the back" style="width:100%;max-width:610px"><g id="dcf25fc68-graph0" transform="scale(1 1) rotate(0) translate(10.8 142.83)"><g id="dcf25fc68-node1"><path fill="#060606" stroke="#010101" stroke-width="1.1" d="M89.16,-78.63C89.16,-78.63 12,-78.63 12,-78.63 6,-78.63 0,-72.63 0,-66.63 0,-66.63 0,-54.63 0,-54.63 0,-48.63 6,-42.63 12,-42.63 12,-42.63 89.16,-42.63 89.16,-42.63 95.16,-42.63 101.16,-48.63 101.16,-54.63 101.16,-54.63 101.16,-66.63 101.16,-66.63 101.16,-72.63 95.16,-78.63 89.16,-78.63"/><text text-anchor="middle" x="50.58" y="-62.18" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Cooling unit</text><text text-anchor="middle" x="50.58" y="-50.18" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">(CRAC / CRAH)</text></g><g id="dcf25fc68-node2"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M235.57,-78.63C235.57,-78.63 181.66,-78.63 181.66,-78.63 175.66,-78.63 169.66,-72.63 169.66,-66.63 169.66,-66.63 169.66,-54.63 169.66,-54.63 169.66,-48.63 175.66,-42.63 181.66,-42.63 181.66,-42.63 235.57,-42.63 235.57,-42.63 241.57,-42.63 247.57,-48.63 247.57,-54.63 247.57,-54.63 247.57,-66.63 247.57,-66.63 247.57,-72.63 241.57,-78.63 235.57,-78.63"/><text text-anchor="middle" x="208.61" y="-62.18" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">COLD aisle</text><text text-anchor="middle" x="208.61" y="-50.18" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">(rack fronts)</text></g><g id="dcf25fc68-edge1"><path fill="none" stroke="#010101" stroke-width="1.1" d="M101.38,-60.63C120.56,-60.63 142.37,-60.63 161.22,-60.63"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="160.99,-63.08 167.99,-60.63 160.99,-58.18 160.99,-63.08"/><text text-anchor="middle" x="135.41" y="-71.58" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#010101"> cold air</text><text text-anchor="middle" x="135.41" y="-61.83" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#010101"> under floor</text></g><g id="dcf25fc68-node3"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M358.73,-107.63C358.73,-107.63 307.82,-107.63 307.82,-107.63 301.82,-107.63 295.82,-101.63 295.82,-95.63 295.82,-95.63 295.82,-83.63 295.82,-83.63 295.82,-77.63 301.82,-71.63 307.82,-71.63 307.82,-71.63 358.73,-71.63 358.73,-71.63 364.73,-71.63 370.73,-77.63 370.73,-83.63 370.73,-83.63 370.73,-95.63 370.73,-95.63 370.73,-101.63 364.73,-107.63 358.73,-107.63"/><text text-anchor="middle" x="333.27" y="-85.18" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Rack row 1</text></g><g id="dcf25fc68-edge2"><path fill="none" stroke="#010101" stroke-width="1.1" d="M247.75,-69.65C260.21,-72.6 274.17,-75.9 287.1,-78.95"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="286.42,-81.31 293.8,-80.54 287.55,-76.54 286.42,-81.31"/></g><g id="dcf25fc68-node4"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M358.73,-49.63C358.73,-49.63 307.82,-49.63 307.82,-49.63 301.82,-49.63 295.82,-43.63 295.82,-37.63 295.82,-37.63 295.82,-25.63 295.82,-25.63 295.82,-19.63 301.82,-13.63 307.82,-13.63 307.82,-13.63 358.73,-13.63 358.73,-13.63 364.73,-13.63 370.73,-19.63 370.73,-25.63 370.73,-25.63 370.73,-37.63 370.73,-37.63 370.73,-43.63 364.73,-49.63 358.73,-49.63"/><text text-anchor="middle" x="333.27" y="-27.18" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Rack row 2</text></g><g id="dcf25fc68-edge3"><path fill="none" stroke="#010101" stroke-width="1.1" d="M247.75,-51.62C260.21,-48.67 274.17,-45.37 287.1,-42.31"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="287.55,-44.72 293.8,-40.73 286.42,-39.96 287.55,-44.72"/></g><g id="dcf25fc68-node5"><path fill="#060606" stroke="#010101" stroke-width="1.1" d="M474.39,-122.63C474.39,-122.63 419.73,-122.63 419.73,-122.63 413.73,-122.63 407.73,-116.63 407.73,-110.63 407.73,-110.63 407.73,-98.63 407.73,-98.63 407.73,-92.63 413.73,-86.63 419.73,-86.63 419.73,-86.63 474.39,-86.63 474.39,-86.63 480.39,-86.63 486.39,-92.63 486.39,-98.63 486.39,-98.63 486.39,-110.63 486.39,-110.63 486.39,-116.63 480.39,-122.63 474.39,-122.63"/><text text-anchor="middle" x="447.06" y="-106.18" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">HOT aisle</text><text text-anchor="middle" x="447.06" y="-94.18" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">(rack backs)</text></g><g id="dcf25fc68-edge4"><path fill="none" stroke="#010101" stroke-width="1.1" d="M371.19,-94.59C380.05,-95.78 389.63,-97.06 398.89,-98.3"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="398.35,-100.7 405.62,-99.21 399.01,-95.85 398.35,-100.7"/><text text-anchor="middle" x="389.23" y="-98.78" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#010101"> hot</text></g><g id="dcf25fc68-node6"><path fill="#060606" stroke="#010101" stroke-width="1.1" d="M474.39,-38.63C474.39,-38.63 419.73,-38.63 419.73,-38.63 413.73,-38.63 407.73,-32.63 407.73,-26.63 407.73,-26.63 407.73,-14.63 407.73,-14.63 407.73,-8.63 413.73,-2.63 419.73,-2.63 419.73,-2.63 474.39,-2.63 474.39,-2.63 480.39,-2.63 486.39,-8.63 486.39,-14.63 486.39,-14.63 486.39,-26.63 486.39,-26.63 486.39,-32.63 480.39,-38.63 474.39,-38.63"/><text text-anchor="middle" x="447.06" y="-22.18" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">HOT aisle</text><text text-anchor="middle" x="447.06" y="-10.18" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">(rack backs)</text></g><g id="dcf25fc68-edge5"><path fill="none" stroke="#010101" stroke-width="1.1" d="M371.19,-28C380.05,-27.13 389.63,-26.19 398.89,-25.27"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="398.88,-27.74 405.61,-24.61 398.4,-22.86 398.88,-27.74"/><text text-anchor="middle" x="389.23" y="-27.99" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#010101"> hot</text></g><g id="dcf25fc68-edge6"><path fill="none" stroke="#010101" stroke-width="1.1" stroke-dasharray="5,2" d="M407.54,-113.2C395.79,-115.43 382.78,-117.52 370.73,-118.63 255.37,-129.26 223.35,-118.16 112.16,-85.63 108.4,-84.53 104.55,-83.28 100.72,-81.93"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="101.85,-79.73 94.44,-79.61 100.16,-84.33 101.85,-79.73"/><text text-anchor="middle" x="271.69" y="-123.48" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#010101"> return</text></g><g id="dcf25fc68-edge7"><path fill="none" stroke="#010101" stroke-width="1.1" stroke-dasharray="5,2" d="M407.28,-9.53C395.63,-6.69 382.75,-4.05 370.73,-2.63 278.75,8.2 173.23,-18.82 109.53,-39.53"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="109.05,-37.11 103.17,-41.63 110.59,-41.77 109.05,-37.11"/></g></g></svg>
+</div><div class="dg-hint">Tap the diagram to enlarge</div><figcaption>Hot aisle / cold aisle — servers draw cold air from the front and exhaust hot air at the back</figcaption></figure>
+</section>
+<section class="sec" data-id="21-5-3-temperature-humidity-and-units" data-rank="2"><h3 id="21-5-3-temperature-humidity-and-units" data-label="21.5.3 Temperature, humidity and units">21.5.3 Temperature, humidity and units <span class="badge imp">★★ Important</span></h3><ul>
+<li><strong>ASHRAE</strong> (the US heating and air-conditioning society) <strong>recommends</strong> server <strong>inlet</strong> air of <strong>18–27 °C</strong>, with humidity between a dew point of about <strong>−9 °C and 15 °C</strong> and relative humidity up to about <strong>60 %</strong>.</li>
+<li><strong>Too humid</strong> → condensation and corrosion; <strong>too dry</strong> → <strong>static electricity</strong> (electrostatic discharge). Hence humidifiers/dehumidifiers and anti-static flooring.</li>
+<li><strong>Water leak detection</strong> under raised floors and near cooling units.</li>
+</ul>
+<p><strong>Cooling capacity units:</strong> <strong>1 kW = 3,412 BTU/h</strong>; <strong>1 ton of refrigeration = 12,000 BTU/h ≈ 3.517 kW</strong>.</p>
+<p><strong>Worked example:</strong> 100 kW of IT load produces 100 × 3,412.14 ≈ <strong>341,214 BTU/h</strong> of heat = 100 ÷ 3.517 ≈ <strong>28.4 tons</strong> of cooling (before adding margins for lighting, people and N+1 units).</p>
+<hr>
+</section>
+<section class="sec" data-id="21-6-fire-protection" data-rank="3"><h2 id="21-6-fire-protection" data-label="21.6 Fire Protection">21.6 Fire Protection <span class="badge must">★★★ Must-know</span></h2><p>Fire protection in a data centre has three parts: <strong>prevention</strong>, <strong>early detection</strong> and <strong>suppression that does not damage the equipment</strong>.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Methods</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Prevention</strong></td>
+<td>Fire-rated walls, ceilings and doors; no paper, wood or plastic stored inside; proper cable management; regular electrical inspection (thermal scanning)</td>
+</tr>
+<tr>
+<td><strong>Detection</strong></td>
+<td><strong>VESDA / aspirating smoke detection</strong> (draws air through pipes and detects smoke at a <strong>very early</strong> stage, before flames); point smoke and heat detectors, also <strong>below the raised floor</strong></td>
+</tr>
+<tr>
+<td><strong>Suppression</strong></td>
+<td><strong>Clean-agent gas</strong> systems flood the room and put out the fire <strong>without water and without residue</strong></td>
+</tr>
+</tbody></table></div>
+<p><strong>Gas suppression agents:</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Agent</th>
+<th>How it works</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>FM-200</strong> (HFC-227ea)</td>
+<td><strong>Chemical</strong> — absorbs heat and breaks the combustion chain</td>
+<td>Fast (discharges in ≤ 10 s), safe for people at design concentration; a greenhouse gas (being phased down)</td>
+</tr>
+<tr>
+<td><strong>Novec 1230</strong> (FK-5-1-12)</td>
+<td>Chemical, heat absorption</td>
+<td>Low global-warming potential; &quot;eco-friendly&quot;; the 3M product is being discontinued, but the same agent is sold by others</td>
+</tr>
+<tr>
+<td><strong>Inert gases</strong> — <strong>IG-541 (Inergen)</strong>, IG-55, argon, nitrogen</td>
+<td><strong>Lower oxygen</strong> from ≈21 % to about 12–15 % — fire cannot burn, people can still breathe briefly</td>
+<td>No environmental harm; needs more cylinders and space</td>
+</tr>
+<tr>
+<td><strong>CO₂</strong></td>
+<td>Lowers oxygen far more</td>
+<td><strong>Dangerous to people</strong>; only for unoccupied spaces</td>
+</tr>
+<tr>
+<td><strong>Halon</strong></td>
+<td>Very effective</td>
+<td><strong>Banned</strong> for new installations (<strong>Montreal Protocol</strong>, ozone-depleting)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Water-based backup:</strong> <strong>pre-action sprinklers</strong> — the pipes are <strong>dry</strong> until a detector confirms a fire, then fill with water; a sprinkler head must also open. This avoids accidental water damage. <strong>Wet-pipe</strong> sprinklers (water always in the pipes) are avoided in IT rooms.</p>
+<p><strong>Also:</strong> an <strong>emergency power-off (EPO)</strong> button, portable <strong>CO₂ / clean-agent extinguishers</strong> (not water or dry powder near electronics), room <strong>integrity tests</strong> (gas must stay in the room long enough), staff training and <strong>fire drills at least once a year</strong> (Bangladesh Bank requirement).</p>
+<hr>
+</section>
+<section class="sec" data-id="21-7-site-selection-and-physical-security" data-rank="3"><h2 id="21-7-site-selection-and-physical-security" data-label="21.7 Site Selection and Physical Security">21.7 Site Selection and Physical Security <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="21-7-1-choosing-a-site" data-rank="2"><h3 id="21-7-1-choosing-a-site" data-label="21.7.1 Choosing a site">21.7.1 Choosing a site <span class="badge imp">★★ Important</span></h3><p>Avoid <strong>flood-prone</strong> land, <strong>earthquake</strong> zones, coastal cyclone areas, flight paths, <strong>high-risk industries</strong> nearby (chemical plants, fuel depots), and places of civil unrest. Prefer sites with <strong>two independent power grids</strong>, <strong>diverse fibre routes</strong> from several carriers, good road access, and space to expand. Inside a building, avoid <strong>basements</strong> (flooding) and top floors (roof leaks); keep the DC away from water pipes and kitchens. Bangladesh Bank lists earthquakes, high-risk industries, flooding and force majeure among the factors to consider.</p>
+</section>
+<section class="sec" data-id="21-7-2-layers-of-physical-security" data-rank="3"><h3 id="21-7-2-layers-of-physical-security" data-label="21.7.2 Layers of physical security">21.7.2 Layers of physical security <span class="badge must">★★★ Must-know</span></h3><p>Physical security works in <strong>layers</strong> (defence in depth), from outside in:</p>
+<ol>
+<li><strong>Perimeter</strong> — fence, bollards, gates, lighting, guards, <strong>CCTV</strong> with recording.</li>
+<li><strong>Building</strong> — controlled entrance, reception, visitor registration and escort, ID badges.</li>
+<li><strong>Data hall</strong> — <strong>access cards + biometrics</strong> (two-factor), <strong>mantrap</strong> (two interlocking doors — the second opens only after the first closes, stopping <strong>tailgating/piggybacking</strong>), anti-passback.</li>
+<li><strong>Rack / cage</strong> — locked racks, caged areas per customer or system.</li>
+<li><strong>Device</strong> — locked ports, chassis intrusion detection, secure disposal of disks (degaussing, shredding).</li>
+</ol>
+<p><strong>Procedures:</strong> access granted on <strong>need-to-know</strong> and reviewed regularly; <strong>logs</strong> of every entry (card system and visitor register); vendors escorted; <strong>CCTV retention</strong> for a defined period; <strong>no photography</strong>; separation of duties between those who approve and those who grant access.</p>
+<hr>
+</section>
+<section class="sec" data-id="21-8-racks-cabling-and-the-data-centre-network" data-rank="2"><h2 id="21-8-racks-cabling-and-the-data-centre-network" data-label="21.8 Racks, Cabling and the Data-Centre Network">21.8 Racks, Cabling and the Data-Centre Network <span class="badge imp">★★ Important</span></h2></section>
+<section class="sec" data-id="21-8-1-racks" data-rank="2"><h3 id="21-8-1-racks" data-label="21.8.1 Racks">21.8.1 Racks <span class="badge imp">★★ Important</span></h3><ul>
+<li>Standard server racks are <strong>19 inches wide</strong> (19 in = 482.6 mm panel width).</li>
+<li>Height is measured in <strong>rack units (U)</strong>: <strong>1U = 1.75 inches = 44.45 mm</strong>. The common full-height rack is <strong>42U</strong> (≈ 2 m).</li>
+<li>Servers are 1U, 2U, 4U; <strong>blade servers</strong> fit many thin servers into one chassis that shares power, cooling and networking.</li>
+</ul>
+<p><strong>Worked example:</strong> a 42U rack keeps 4U for a top-of-rack switch, patch panel and cable managers; the rest holds 1U servers drawing <strong>0.4 kW</strong> each → 42 − 4 = <strong>38 servers</strong> → 38 × 0.4 = <strong>15.2 kW</strong> per rack — a &quot;high-density&quot; rack that needs containment or in-row cooling (traditional rooms were designed for about 3–8 kW per rack).</p>
+</section>
+<section class="sec" data-id="21-8-2-structured-cabling" data-rank="2"><h3 id="21-8-2-structured-cabling" data-label="21.8.2 Structured cabling">21.8.2 Structured cabling <span class="badge imp">★★ Important</span></h3><p><strong>Structured cabling</strong> is a planned, standard (TIA-942, TIA-568) system of <strong>backbone</strong> and <strong>horizontal</strong> cabling through patch panels, rather than point-to-point cables. <strong>Fibre</strong> (single-mode for long distance, multi-mode within the DC) for switch uplinks and storage; <strong>copper</strong> (Cat6/Cat6A) for server connections. Cables run in <strong>overhead trays</strong> or under the floor, <strong>labelled at both ends</strong>, with power and data cables separated. Placement of access switches:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Top-of-rack (ToR)</th>
+<th>End-of-row (EoR) / middle-of-row</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A switch <strong>in every rack</strong>; short copper cables to the servers; fibre uplinks</td>
+<td>Switches in <strong>one rack at the end</strong> of each row; longer cables from every server</td>
+</tr>
+<tr>
+<td>Less cabling; easy to add racks; more switches to manage</td>
+<td>Fewer switches; more cabling; centralised</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="21-8-3-network-design-three-tier-vs-spine-leaf" data-rank="2"><h3 id="21-8-3-network-design-three-tier-vs-spine-leaf" data-label="21.8.3 Network design: three-tier vs spine-leaf">21.8.3 Network design: three-tier vs spine-leaf <span class="badge imp">★★ Important</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Traditional three-tier</th>
+<th>Spine-leaf (Clos)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Core → aggregation (distribution) → access</strong> layers</td>
+<td>Two layers: <strong>leaf</strong> switches (connect servers) and <strong>spine</strong> switches (connect leaves)</td>
+</tr>
+<tr>
+<td>Built for <strong>north–south</strong> traffic (users ↔ servers)</td>
+<td>Built for <strong>east–west</strong> traffic (server ↔ server), which dominates in virtualised and cloud DCs</td>
+</tr>
+<tr>
+<td>Spanning tree blocks redundant links; uneven latency</td>
+<td><strong>Every leaf connects to every spine</strong> → any two servers are the same number of hops apart; all links active (ECMP)</td>
+</tr>
+<tr>
+<td>Scales poorly</td>
+<td>Scales by adding spines (bandwidth) or leaves (ports)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Other DC network pieces:</strong> firewalls and load balancers at the edge, a <strong>DMZ</strong> for internet-facing systems, network segmentation (production, test, management, backup networks), <strong>out-of-band management</strong> network, <strong>SDN</strong> (§18.5.4), and dual links from <strong>two carriers</strong> (different paths into the building).</p>
+<hr>
+</section>
+<section class="sec" data-id="21-9-storage-and-backup" data-rank="3"><h2 id="21-9-storage-and-backup" data-label="21.9 Storage and Backup">21.9 Storage and Backup <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="21-9-1-das-nas-and-san" data-rank="3"><h3 id="21-9-1-das-nas-and-san" data-label="21.9.1 DAS, NAS and SAN">21.9.1 DAS, NAS and SAN <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>DAS — Direct-Attached Storage</th>
+<th>NAS — Network-Attached Storage</th>
+<th>SAN — Storage Area Network</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Disks inside or cabled directly to <strong>one server</strong></td>
+<td>A storage appliance on the <strong>LAN</strong> that serves <strong>files</strong></td>
+<td>A <strong>dedicated high-speed network</strong> that gives servers <strong>block-level</strong> access to shared storage arrays</td>
+</tr>
+<tr>
+<td>Block access, one host</td>
+<td><strong>File-level</strong> access via <strong>NFS</strong> (Unix/Linux) or <strong>SMB/CIFS</strong> (Windows)</td>
+<td><strong>Block-level</strong> access; volumes appear to the server like local disks (<strong>LUNs</strong>)</td>
+</tr>
+<tr>
+<td>Simple, cheap, fast; not shared</td>
+<td>Easy file sharing; uses the existing Ethernet</td>
+<td>Fast, low latency, highly available; expensive and complex</td>
+</tr>
+<tr>
+<td>Small servers</td>
+<td>File shares, home folders, documents, backups</td>
+<td><strong>Databases</strong> (CBS), virtualization clusters</td>
+</tr>
+<tr>
+<td>SATA, SAS</td>
+<td>Ethernet (TCP/IP)</td>
+<td><strong>Fibre Channel</strong> (FC), <strong>iSCSI</strong> (SCSI over IP/Ethernet), FCoE, NVMe-oF</td>
+</tr>
+</tbody></table></div>
+<p><strong>SAN terms:</strong> <strong>HBA</strong> (host bus adapter — the server&#39;s FC card), <strong>FC switch/fabric</strong>, <strong>LUN</strong> (logical unit number — a volume presented to a server), <strong>zoning</strong> and <strong>LUN masking</strong> (which servers may see which LUNs), <strong>multipathing</strong> (two paths to storage for redundancy). Storage arrays protect data with <strong>RAID</strong> (§9.6), hot spares, <strong>snapshots</strong>, <strong>thin provisioning</strong>, deduplication and compression, and <strong>replication</strong> to the DR site. <strong>Tiered storage</strong> keeps hot data on fast <strong>SSD/NVMe</strong> and cold data on cheaper HDD, tape or cloud.</p>
+</section>
+<section class="sec" data-id="21-9-2-replication-synchronous-vs-asynchronous" data-rank="3"><h3 id="21-9-2-replication-synchronous-vs-asynchronous" data-label="21.9.2 Replication: synchronous vs asynchronous">21.9.2 Replication: synchronous vs asynchronous <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Synchronous replication</th>
+<th>Asynchronous replication</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A write is confirmed to the application <strong>only after both</strong> the primary and the remote copy have stored it</td>
+<td>The write is confirmed after the <strong>primary</strong> stores it; the remote copy is updated <strong>shortly after</strong></td>
+</tr>
+<tr>
+<td><strong>RPO = 0</strong> (no data loss)</td>
+<td>RPO = seconds to minutes (data in flight can be lost)</td>
+</tr>
+<tr>
+<td>Every write waits for the round trip → <strong>distance-limited</strong> (typically up to about <strong>100 km</strong>)</td>
+<td><strong>Any distance</strong> — no effect on application speed</td>
+</tr>
+<tr>
+<td>Needs high bandwidth, low latency links</td>
+<td>Tolerates lower bandwidth and higher latency</td>
+</tr>
+<tr>
+<td><strong>Near DC</strong> (same city)</td>
+<td><strong>Far DR</strong> site (another region / seismic zone)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Latency example:</strong> light in optical fibre travels about <strong>200,000 km/s</strong>, i.e. <strong>5 µs per km</strong>. A DR site 100 km away adds a round trip of 2 × 100 × 5 µs = <strong>1 ms</strong> to every synchronous write (plus equipment delay); at 1,000 km it would add <strong>10 ms</strong> — far too slow for a busy database, so long-distance DR uses asynchronous replication.</p>
+<p><strong>Three-site design (common in banks):</strong> primary DC → <strong>synchronous</strong> to a <strong>near DC</strong> in the same city (zero data loss for a building-level disaster) → <strong>asynchronous</strong> to a <strong>far DR</strong> site in a <strong>different seismic zone</strong> (survives a city-wide disaster). Bangladesh Bank&#39;s guideline describes exactly this &quot;Near DC / Far DC&quot; arrangement (§21.12).</p>
+</section>
+<section class="sec" data-id="21-9-3-backup" data-rank="3"><h3 id="21-9-3-backup" data-label="21.9.3 Backup">21.9.3 Backup <span class="badge must">★★★ Must-know</span></h3><p><strong>Replication is not backup:</strong> replication copies <strong>mistakes</strong> too (a deleted table or ransomware-encrypted files are replicated within seconds). Backups keep <strong>older, independent versions</strong>.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Backup type</th>
+<th>What is copied</th>
+<th>Backup speed / size</th>
+<th>Restore needs</th>
+<th>Archive bit</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Full</strong></td>
+<td>Everything</td>
+<td>Slowest, largest</td>
+<td>Just the full backup</td>
+<td>Cleared</td>
+</tr>
+<tr>
+<td><strong>Incremental</strong></td>
+<td>Changes <strong>since the last backup of any type</strong></td>
+<td><strong>Fastest, smallest</strong></td>
+<td>Last full <strong>+ every</strong> incremental since</td>
+<td>Cleared</td>
+</tr>
+<tr>
+<td><strong>Differential</strong></td>
+<td>Changes <strong>since the last full backup</strong></td>
+<td>Grows each day</td>
+<td>Last full <strong>+ the latest</strong> differential only</td>
+<td><strong>Not</strong> cleared</td>
+</tr>
+<tr>
+<td><strong>Synthetic full</strong></td>
+<td>A new full built on the backup server from the last full + incrementals</td>
+<td>No load on the production server</td>
+<td>Like a full</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Mirror</strong></td>
+<td>An exact copy (deletions are copied too)</td>
+<td>—</td>
+<td>The mirror</td>
+<td>—</td>
+</tr>
+</tbody></table></div>
+<p><strong>Worked example:</strong> a full backup on Sunday is <strong>2 TB</strong>; about <strong>100 GB</strong> of new, different data changes each day. Storage for one week (Sunday full + six daily backups):</p>
+<ul>
+<li><strong>Incremental:</strong> 2 TB + 6 × 0.1 TB = <strong>2.6 TB</strong>. Restoring Saturday&#39;s data needs the <strong>full + 6 incrementals</strong> (7 sets).</li>
+<li><strong>Differential:</strong> Monday 0.1, Tuesday 0.2, … Saturday 0.6 TB → 2 + 2.1 = <strong>4.1 TB</strong>. Restoring Saturday&#39;s data needs the <strong>full + Saturday&#39;s differential</strong> (2 sets).</li>
+</ul>
+<p><strong>The 3-2-1 rule:</strong> keep <strong>3</strong> copies of data, on <strong>2</strong> different media, with <strong>1</strong> copy <strong>off-site</strong>. The modern <strong>3-2-1-1-0</strong> rule adds <strong>1</strong> copy <strong>offline or immutable</strong> (air-gapped, write-once — protects against <strong>ransomware</strong>) and <strong>0</strong> errors after <strong>restore testing</strong>.</p>
+<p><strong>Good backup practice (and Bangladesh Bank&#39;s rules):</strong> a documented backup policy per application (type, frequency and retention set by data classification), <strong>online and offline</strong> backups, <strong>off-site</strong> storage, <strong>encryption</strong> of backups taken off-site, labelled media, a signed backup log, and <strong>regular restore tests</strong> — a backup that has never been restored is not proven. Media: <strong>tape (LTO)</strong> — cheap, long life, offline by nature; <strong>disk</strong> — fast restore; <strong>cloud</strong> — off-site without transport. <strong>Deduplication</strong> stores repeated blocks only once.</p>
+<hr>
+</section>
+<section class="sec" data-id="21-10-disaster-recovery-and-business-continuity" data-rank="3"><h2 id="21-10-disaster-recovery-and-business-continuity" data-label="21.10 Disaster Recovery and Business Continuity">21.10 Disaster Recovery and Business Continuity <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="21-10-1-key-terms" data-rank="3"><h3 id="21-10-1-key-terms" data-label="21.10.1 Key terms">21.10.1 Key terms <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>BCP — Business Continuity Plan</strong></td>
+<td>Keeps the <strong>whole business</strong> (people, processes, branches, IT, suppliers) running during and after a disruption</td>
+</tr>
+<tr>
+<td><strong>DRP — Disaster Recovery Plan</strong></td>
+<td>Restores <strong>IT systems and data</strong> after a disaster — a part of BCP</td>
+</tr>
+<tr>
+<td><strong>BIA — Business Impact Analysis</strong></td>
+<td>Identifies critical business functions, the impact of their loss over time, and sets their RTO and RPO</td>
+</tr>
+<tr>
+<td><strong>RTO — Recovery Time Objective</strong></td>
+<td>The <strong>maximum acceptable downtime</strong> — how quickly a system must be running again</td>
+</tr>
+<tr>
+<td><strong>RPO — Recovery Point Objective</strong></td>
+<td>The <strong>maximum acceptable data loss</strong>, measured in time — how old the restored data may be. It decides <strong>backup/replication frequency</strong></td>
+</tr>
+<tr>
+<td><strong>MTD / MTPD</strong> — Maximum Tolerable (Period of) Disruption</td>
+<td>The longest the business can survive without the function; RTO must be <strong>shorter</strong> than MTD</td>
+</tr>
+<tr>
+<td><strong>WRT — Work Recovery Time</strong></td>
+<td>Time after systems are back to verify data and resume work; RTO + WRT ≤ MTD</td>
+</tr>
+</tbody></table></div>
+<figure class="dg"><div class="dg-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 66" width="672" role="img" aria-label="RPO looks back from the disaster (hour 4) to the last good copy (hour 0); RTO looks forward to recovery (hour 6)" style="width:100%;max-width:672px"><rect x="14.0" y="8" width="266.0" height="34" fill="#050505" stroke="#010101" stroke-width="1"/><text x="147.0" y="29.5" text-anchor="middle" font-size="13" font-weight="600" fill="#010101">Data-lost(RPO)</text><rect x="280.0" y="8" width="133.0" height="34" fill="#0b0b0b" stroke="#010101" stroke-width="1"/><text x="346.5" y="29.5" text-anchor="middle" font-size="13" font-weight="600" fill="#010101">Downtime(RTO)</text><rect x="413.0" y="8" width="133.0" height="34" fill="#040404" stroke="#010101" stroke-width="1"/><text x="479.5" y="29.5" text-anchor="middle" font-size="13" font-weight="600" fill="#010101">Running-at-DR</text><text x="14.0" y="59" text-anchor="middle" font-size="12" fill="#020202">0</text><text x="280.0" y="59" text-anchor="middle" font-size="12" fill="#020202">4</text><text x="413.0" y="59" text-anchor="middle" font-size="12" fill="#020202">6</text><text x="546.0" y="59" text-anchor="middle" font-size="12" fill="#020202">8</text></svg></div><div class="dg-hint">Tap the diagram to enlarge</div><figcaption>RPO looks back from the disaster (hour 4) to the last good copy (hour 0); RTO looks forward to recovery (hour 6)</figcaption></figure>
+<p><strong>Example:</strong> a bank replicates its database every 4 hours. If the primary site is destroyed just before the next copy, up to <strong>4 hours of transactions</strong> are lost — the RPO is 4 hours. If restoring service at the DR site takes 2 hours, the RTO is 2 hours. To get RPO ≈ 0, use <strong>synchronous replication</strong>; to get a very small RTO, use a <strong>hot site</strong> with automatic failover.</p>
+</section>
+<section class="sec" data-id="21-10-2-types-of-recovery-site" data-rank="3"><h3 id="21-10-2-types-of-recovery-site" data-label="21.10.2 Types of recovery site">21.10.2 Types of recovery site <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Site</th>
+<th>What it has</th>
+<th>Recovery time</th>
+<th>Cost</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Hot site</strong></td>
+<td>Fully equipped, running, <strong>data replicated</strong> continuously; can take over immediately</td>
+<td><strong>Minutes to hours</strong></td>
+<td><strong>Highest</strong></td>
+<td>Business-critical systems (CBS, payments, ATM switch)</td>
+</tr>
+<tr>
+<td><strong>Warm site</strong></td>
+<td>Power, network, some servers; data replicated or restored from recent backups, but servers may not be ready</td>
+<td><strong>Hours to a day or more</strong></td>
+<td>Medium</td>
+<td>Important but less critical systems</td>
+</tr>
+<tr>
+<td><strong>Cold site</strong></td>
+<td>Space (often with basic power and cooling) — <strong>no equipment or data</strong>; everything installed after the disaster</td>
+<td><strong>Days to weeks</strong></td>
+<td><strong>Lowest</strong></td>
+<td>Non-critical systems; long-term fallback</td>
+</tr>
+<tr>
+<td><strong>Mobile site</strong></td>
+<td>Equipment in a truck or container brought to the location</td>
+<td>Days</td>
+<td>Medium</td>
+<td>Branch or regional recovery</td>
+</tr>
+<tr>
+<td><strong>Reciprocal agreement</strong></td>
+<td>Two organisations agree to host each other</td>
+<td>Uncertain</td>
+<td>Low</td>
+<td>Rarely reliable</td>
+</tr>
+<tr>
+<td><strong>Cloud DR (DRaaS)</strong></td>
+<td>Replication to a cloud provider; VMs started there on failover</td>
+<td>Minutes to hours</td>
+<td>Pay per use</td>
+<td>Many systems, if regulation allows</td>
+</tr>
+</tbody></table></div>
+<p><strong>Hot-site modes</strong> (Bangladesh Bank&#39;s terms): <strong>Active–Active</strong> — both sites serve live traffic at the same time; <strong>Active–Passive</strong> — data is replicated to a standby site that takes over on failover.</p>
+</section>
+<section class="sec" data-id="21-10-3-dr-testing-and-the-plans-life-cycle" data-rank="2"><h3 id="21-10-3-dr-testing-and-the-plans-life-cycle" data-label="21.10.3 DR testing and the plan's life cycle">21.10.3 DR testing and the plan&#39;s life cycle <span class="badge imp">★★ Important</span></h3><p>Types of test, from least to most disruptive: <strong>checklist review</strong> → <strong>tabletop / walk-through</strong> (talk through a scenario) → <strong>simulation</strong> → <strong>parallel test</strong> (systems brought up at the DR site while the primary keeps running) → <strong>full interruption / live failover</strong> (production really moves to DR — the only full proof, and the riskiest). <strong>Bangladesh Bank requires the DRS to be tested and validated at least once a year</strong>, with documented scope, plan and results reported to management.</p>
+<p><strong>BCP life cycle:</strong> policy and governance → <strong>BIA</strong> and <strong>risk assessment</strong> → strategy (sites, replication, backups, manual workarounds) → plan development (roles, call trees, runbooks) → <strong>training and testing</strong> → maintenance and review after every change or incident. The international standard is <strong>ISO 22301</strong> (business continuity management systems).</p>
+<hr>
+</section>
+<section class="sec" data-id="21-11-operations-monitoring-and-green-data-centres" data-rank="2"><h2 id="21-11-operations-monitoring-and-green-data-centres" data-label="21.11 Operations, Monitoring and Green Data Centres">21.11 Operations, Monitoring and Green Data Centres <span class="badge imp">★★ Important</span></h2><ul>
+<li><strong>NOC (Network Operations Centre)</strong> monitors systems <strong>24×7</strong>; the <strong>SOC</strong> (security operations centre) monitors security events (§17.7.3).</li>
+<li><strong>BMS</strong> monitors the building (power, cooling, fire, doors); <strong>DCIM</strong> (data centre infrastructure management) software tracks assets, rack space, power and cooling capacity, and environmental sensors in one view, helping capacity planning.</li>
+<li><strong>ITIL</strong> processes — <strong>change management</strong> (no untested change in production; a Change Advisory Board), incident and problem management, capacity management, <strong>configuration management database (CMDB)</strong>.</li>
+<li><strong>Preventive maintenance</strong> contracts on a <strong>24×7</strong> basis for UPS, generators, cooling and fire systems; generator and battery tests; <strong>thermal imaging</strong> of electrical panels.</li>
+<li><strong>SLAs</strong> for internal users and <strong>OLAs</strong> between teams; <strong>KPIs</strong> such as uptime, PUE, mean time to repair.</li>
+<li><strong>Lights-out data centre</strong> — fully remote-managed with almost no staff on site.</li>
+<li><strong>Green data centre</strong> practices: virtualisation and consolidation (§18.5.6), hot/cold-aisle <strong>containment</strong>, raising inlet temperatures within ASHRAE limits, <strong>free cooling</strong>, efficient UPS (eco-mode), <strong>LED</strong> lighting, renewable power, heat reuse, recycling e-waste, and measuring <strong>PUE</strong>, WUE and CUE.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="21-12-data-centres-in-bangladesh-and-bangladesh-banks-rules" data-rank="3"><h2 id="21-12-data-centres-in-bangladesh-and-bangladesh-banks-rules" data-label="21.12 Data Centres in Bangladesh and Bangladesh Bank's Rules">21.12 Data Centres in Bangladesh and Bangladesh Bank&#39;s Rules <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="21-12-1-facilities" data-rank="2"><h3 id="21-12-1-facilities" data-label="21.12.1 Facilities">21.12.1 Facilities <span class="badge imp">★★ Important</span></h3><ul>
+<li><strong>Bangladesh Data Center Company Limited (BDCCL)</strong> runs the <strong>National Data Center</strong> at <strong>Kaliakair, Gazipur</strong> (Bangabandhu Hi-Tech City), a <strong>Tier IV</strong> facility certified by the Uptime Institute, offering colocation and <strong>government cloud</strong> services.</li>
+<li>The <strong>Bangladesh Computer Council (BCC)</strong> runs the older National Data Center at <strong>Agargaon, Dhaka</strong>, hosting many government services.</li>
+<li>Banks run their own DCs and DR sites, and commercial colocation providers and telecom operators also offer DC space.</li>
+</ul>
+</section>
+<section class="sec" data-id="21-12-2-bangladesh-banks-guideline-on-ict-security-version-4" data-rank="3"><h3 id="21-12-2-bangladesh-banks-guideline-on-ict-security-version-4" data-label="21.12.2 Bangladesh Bank's Guideline on ICT Security (Version 4.0, 2023)">21.12.2 Bangladesh Bank&#39;s Guideline on ICT Security (Version 4.0, 2023) <span class="badge must">★★★ Must-know</span></h3><p>The guideline applies to banks, NBFIs, MFS providers, payment service providers and operators, and other financial institutions regulated by Bangladesh Bank. Its data-centre and DR requirements:</p>
+<p><strong>Tier classification (§5.2.1):</strong> each organisation must classify its DC and DR site as <strong>Tier 1/Rated 1 to Tier 4/Rated 4</strong> based on business requirements:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Bangladesh Bank&#39;s criteria</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tier 1 / Rated 1</td>
+<td>No more than <strong>28.8 hours</strong> of downtime a year; <strong>99.671 %</strong> uptime</td>
+</tr>
+<tr>
+<td>Tier 2 / Rated 2</td>
+<td>No more than <strong>22 hours</strong> of downtime; <strong>99.741 %</strong> uptime; partial cooling and multiple power redundancies</td>
+</tr>
+<tr>
+<td>Tier 3 / Rated 3</td>
+<td><strong>N+1</strong> fault tolerance; <strong>72 hours</strong> of protection from power outages; no more than <strong>1.6 hours</strong> of downtime; <strong>99.982 %</strong> uptime</td>
+</tr>
+<tr>
+<td>Tier 4 / Rated 4</td>
+<td><strong>Zero single points of failure</strong>; <strong>99.995 %</strong> uptime; <strong>2N+1</strong> infrastructure; no more than <strong>26.3 minutes</strong> of downtime; <strong>96-hour</strong> power-outage protection</td>
+</tr>
+</tbody></table></div>
+<p><strong>DR site types (§5.2.1.6–§5.2.1.9):</strong> choose <strong>hot, warm or cold</strong> sites by the criticality of applications and data. A <strong>hot site</strong> must be continuously running, fully equipped, with data regularly backed up or <strong>replicated</strong>, located <strong>far away</strong> from the primary site, and used for <strong>business-critical applications</strong>; it may be <strong>Active–Active</strong> or <strong>Active–Passive</strong>. A <strong>warm site</strong> has power, phone and network, may have servers, and receives replicated data, but servers may not be ready. A <strong>cold site</strong> has even fewer facilities than a warm site: &quot;space and associated infrastructure (e.g., power, telecoms and environmental controls to support IT systems) shall only be installed when disaster recovery (DR) services are activated&quot;. (Bangladesh Bank&#39;s definition is stricter than the usual textbook one, where a cold site already has space, power and cooling.)</p>
+<p><strong>Permission (§5.2.1.10):</strong> <strong>prior permission from Bangladesh Bank</strong> is needed before establishing a new DC/DR or relocating an existing one.</p>
+<p><strong>Site selection and physical security (§5.2.2–§5.2.3):</strong> consider earthquakes, high-risk industries nearby, flooding and force majeure; building a DC or DR site in a <strong>multi-tenant building is discouraged</strong> (§5.2.3.1); the DC&#39;s physical security must be <strong>reviewed at least once a year</strong> (§5.2.2.14); generator fuel must be enough for a <strong>national blackout</strong> (§5.2.2.21).</p>
+<p><strong>Environmental controls (§5.2.3.10):</strong> <strong>UPS</strong> with backup units; backup power supply; <strong>temperature and humidity</strong> measuring devices; water-leakage precautions and drainage; <strong>cooling with backup units</strong>; emergency power cut-off switches; emergency lighting; <strong>dehumidifiers</strong>. These must be tested regularly, with <strong>24×7</strong> maintenance contracts.</p>
+<p><strong>Fire prevention (§5.2.4):</strong> a fire risk assessment; <strong>fire-resistant</strong> walls, ceilings and doors; an <strong>automatic fire detection and suppression system (AFSS)</strong> tested periodically; <strong>early smoke / aspiration smoke detection</strong>; detectors <strong>below the raised floor</strong>; portable extinguishers that everyone can use; no paper, wood or plastic stored in the DC; an eco-friendly suppression system may be used; <strong>fire drills at least once a year</strong>.</p>
+<p><strong>Disaster Recovery Site (§9.2.1):</strong> the DRP is part of the BCP; the DRS must be <strong>geographically separated</strong> from the primary site, <strong>preferably in a different seismic zone</strong>, comply with industry standards and be <strong>approved by Bangladesh Bank</strong>. <strong>If the DRS is not in a different seismic zone, a third site in a different seismic zone must be set up as the DRS / &quot;Far DC&quot;, and the nearer site becomes the &quot;Near DC&quot;.</strong> The DRS must have hardware and capacity proportional to the primary DC, and must be <strong>tested and validated at least annually</strong>, with documented results reported to management.</p>
+<p><strong>Backup (§9.2.2):</strong> a backup and recovery policy within the BCP; a scheduled, documented strategy for every business application with <strong>online and offline backups</strong> and <strong>secure off-site storage</strong>; backup type (full, incremental, differential…), frequency and <strong>retention</strong> set by information classification and legal requirements; labelled media; a supervised backup log; <strong>encryption</strong> of sensitive backups before they go off-site; documented restore procedures; <strong>periodic testing</strong> of restore capability.</p>
+<hr>
+</section>
+<section class="sec" data-id="21-13-key-differences-quick-revision-table" data-rank="3"><h2 id="21-13-key-differences-quick-revision-table" data-label="21.13 Key Differences — Quick Revision Table">21.13 Key Differences — Quick Revision Table <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Pair</th>
+<th>First</th>
+<th>Second</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tier III vs Tier IV</td>
+<td><strong>Concurrently maintainable</strong> (N+1, one active path)</td>
+<td><strong>Fault tolerant</strong> (2N, multiple active paths)</td>
+</tr>
+<tr>
+<td>Tier I vs Tier II</td>
+<td>No redundancy (N)</td>
+<td>Redundant components (N+1), single path</td>
+</tr>
+<tr>
+<td>Uptime tiers vs TIA-942</td>
+<td>Uptime Institute; Tier I–IV; performance-based certification</td>
+<td>TIA standard; Rated-1 to Rated-4; covers cabling and design</td>
+</tr>
+<tr>
+<td>N+1 vs 2N</td>
+<td>One spare component, shared path</td>
+<td>Complete duplicate system, two independent paths</td>
+</tr>
+<tr>
+<td>CRAC vs CRAH</td>
+<td>Own compressor (DX refrigerant)</td>
+<td>Chilled water from a chiller plant</td>
+</tr>
+<tr>
+<td>Hot aisle vs cold aisle</td>
+<td>Rack backs; exhaust air</td>
+<td>Rack fronts; intake air</td>
+</tr>
+<tr>
+<td>Offline vs online UPS</td>
+<td>Switches to battery on failure (ms gap)</td>
+<td>Always on inverter; zero transfer time</td>
+</tr>
+<tr>
+<td>UPS vs generator</td>
+<td>Seconds-to-minutes bridge; cleans power</td>
+<td>Hours to days of power; takes ≈10–15 s to start</td>
+</tr>
+<tr>
+<td>PUE vs DCiE</td>
+<td>Total ÷ IT (lower is better, ≥ 1)</td>
+<td>IT ÷ total × 100 % (higher is better)</td>
+</tr>
+<tr>
+<td>FM-200 vs inert gas</td>
+<td>Chemical, absorbs heat; compact</td>
+<td>Lowers oxygen; no environmental harm; more cylinders</td>
+</tr>
+<tr>
+<td>Wet-pipe vs pre-action sprinkler</td>
+<td>Water always in pipes</td>
+<td>Dry until a detector confirms fire</td>
+</tr>
+<tr>
+<td>NAS vs SAN</td>
+<td>File-level, Ethernet, NFS/SMB</td>
+<td>Block-level, dedicated network, FC/iSCSI</td>
+</tr>
+<tr>
+<td>Fibre Channel vs iSCSI</td>
+<td>Dedicated FC network; fastest</td>
+<td>SCSI over ordinary IP/Ethernet; cheaper</td>
+</tr>
+<tr>
+<td>Synchronous vs asynchronous replication</td>
+<td>RPO 0; distance-limited (~100 km)</td>
+<td>RPO &gt; 0; any distance</td>
+</tr>
+<tr>
+<td>Replication vs backup</td>
+<td>Copies changes (and mistakes) immediately</td>
+<td>Keeps older independent versions</td>
+</tr>
+<tr>
+<td>Incremental vs differential</td>
+<td>Since the <strong>last backup</strong>; smallest; restore = full + all incrementals</td>
+<td>Since the <strong>last full</strong>; grows; restore = full + latest differential</td>
+</tr>
+<tr>
+<td>RTO vs RPO</td>
+<td>Max acceptable <strong>downtime</strong> (forward from disaster)</td>
+<td>Max acceptable <strong>data loss</strong> (back from disaster)</td>
+</tr>
+<tr>
+<td>RTO vs MTD</td>
+<td>Target set by IT</td>
+<td>Business limit; RTO must be shorter</td>
+</tr>
+<tr>
+<td>BCP vs DRP</td>
+<td>Whole business continues</td>
+<td>IT systems and data restored; part of BCP</td>
+</tr>
+<tr>
+<td>DAS vs NAS</td>
+<td>Attached to one server; block-level</td>
+<td>Shared over the LAN; file-level</td>
+</tr>
+<tr>
+<td>Hot vs warm site</td>
+<td>Running, replicated; minutes–hours</td>
+<td>Partly equipped; hours–days</td>
+</tr>
+<tr>
+<td>Warm vs cold site</td>
+<td>Some equipment, recent data</td>
+<td>Space and power only; days–weeks</td>
+</tr>
+<tr>
+<td>Active–Active vs Active–Passive</td>
+<td>Both sites serve traffic</td>
+<td>Standby site takes over on failover</td>
+</tr>
+<tr>
+<td>Near DC vs Far DC</td>
+<td>Same city, synchronous, building-level disasters</td>
+<td>Different seismic zone, asynchronous, regional disasters</td>
+</tr>
+<tr>
+<td>Three-tier vs spine-leaf network</td>
+<td>Core–aggregation–access; north–south</td>
+<td>Leaf–spine; east–west, equal hops</td>
+</tr>
+<tr>
+<td>ToR vs EoR switching</td>
+<td>Switch in every rack</td>
+<td>Switches at the end of each row</td>
+</tr>
+<tr>
+<td>Server room vs data centre</td>
+<td>Small room, basic facilities</td>
+<td>Purpose-built, redundant, 24×7</td>
+</tr>
+<tr>
+<td>Colocation vs managed hosting</td>
+<td>Rent space/power; bring own servers</td>
+<td>Provider supplies and manages servers</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="21-14-one-line-facts-rapid-revision-mcq-booster" data-rank="3"><h2 id="21-14-one-line-facts-rapid-revision-mcq-booster" data-label="21.14 One-Line Facts (rapid revision / MCQ booster)">21.14 One-Line Facts (rapid revision / MCQ booster) <span class="badge must">★★★ Must-know</span></h2><ol>
+<li>The <strong>Uptime Institute</strong> defines <strong>Tier I–IV</strong> data centres.</li>
+<li><strong>Tier I</strong> = basic (N), <strong>99.671 %</strong>, ≈ <strong>28.8 h</strong> downtime a year.</li>
+<li><strong>Tier II</strong> = redundant components (N+1), <strong>99.741 %</strong>, ≈ <strong>22 h</strong>.</li>
+<li><strong>Tier III</strong> = <strong>concurrently maintainable</strong>, <strong>99.982 %</strong>, ≈ <strong>1.6 h</strong>.</li>
+<li><strong>Tier IV</strong> = <strong>fault tolerant</strong>, <strong>99.995 %</strong>, ≈ <strong>26.3 minutes</strong>.</li>
+<li>Bangladesh Bank requires <strong>72 h</strong> power-outage protection for Tier 3 and <strong>96 h</strong> for Tier 4.</li>
+<li>Bangladesh Bank describes Tier 4 infrastructure as <strong>2N+1</strong>, with <strong>zero single points of failure</strong>.</li>
+<li><strong>TIA-942</strong> rates data centres <strong>Rated-1 to Rated-4</strong>.</li>
+<li><strong>N</strong> = capacity needed; <strong>N+1</strong> = one spare; <strong>2N</strong> = a complete duplicate system.</li>
+<li><strong>Dual-corded</strong> servers take power from an <strong>A</strong> and a <strong>B</strong> path.</li>
+<li>An <strong>ATS</strong> switches the load from utility to <strong>generator</strong>.</li>
+<li><strong>Online double-conversion</strong> UPS has <strong>zero transfer time</strong> — used in data centres.</li>
+<li>A UPS bridges the gap until the <strong>generator</strong> starts (≈ 10–15 s).</li>
+<li><strong>PUE = total facility power ÷ IT power</strong>; ideal 1.0; lower is better.</li>
+<li><strong>DCiE = 1/PUE × 100 %</strong>.</li>
+<li><strong>PUE</strong> was defined by <strong>The Green Grid</strong>.</li>
+<li><strong>ASHRAE</strong> recommends server inlet air of <strong>18–27 °C</strong>.</li>
+<li><strong>1 ton of refrigeration = 12,000 BTU/h ≈ 3.517 kW</strong>; <strong>1 kW = 3,412 BTU/h</strong>.</li>
+<li><strong>CRAC</strong> has its own compressor; <strong>CRAH</strong> uses chilled water.</li>
+<li>Servers draw air from the <strong>cold aisle</strong> and exhaust into the <strong>hot aisle</strong>.</li>
+<li><strong>Blanking panels</strong> stop hot air recirculating through empty rack spaces.</li>
+<li><strong>VESDA</strong> = very early (aspirating) smoke detection.</li>
+<li><strong>FM-200 (HFC-227ea)</strong> and <strong>Novec 1230</strong> are clean-agent gases; <strong>Inergen (IG-541)</strong> is an inert gas.</li>
+<li><strong>Halon</strong> is banned under the <strong>Montreal Protocol</strong>.</li>
+<li><strong>Pre-action</strong> sprinklers keep pipes <strong>dry</strong> until a fire is confirmed.</li>
+<li>A <strong>mantrap</strong> stops <strong>tailgating</strong>.</li>
+<li><strong>1U = 1.75 inches (44.45 mm)</strong>; a standard rack is <strong>42U</strong> and <strong>19 inches</strong> wide.</li>
+<li><strong>Spine-leaf</strong> suits <strong>east–west</strong> traffic; every leaf connects to every spine.</li>
+<li><strong>NAS</strong> = file-level (NFS/SMB); <strong>SAN</strong> = block-level (Fibre Channel/iSCSI).</li>
+<li>A <strong>LUN</strong> is a logical volume presented by a SAN to a server.</li>
+<li><strong>iSCSI</strong> carries SCSI commands over IP networks.</li>
+<li><strong>Synchronous</strong> replication gives <strong>RPO = 0</strong> but is limited to about <strong>100 km</strong>.</li>
+<li>Light in fibre travels ≈ <strong>5 µs per km</strong>.</li>
+<li><strong>Replication is not backup</strong> — it copies mistakes and ransomware too.</li>
+<li><strong>Incremental</strong> = since the last backup; <strong>differential</strong> = since the last full backup.</li>
+<li>Restore with incrementals: <strong>full + every incremental</strong>; with differentials: <strong>full + the latest differential</strong>.</li>
+<li><strong>3-2-1 rule:</strong> 3 copies, 2 media, 1 off-site.</li>
+<li>An <strong>immutable / air-gapped</strong> backup protects against <strong>ransomware</strong>.</li>
+<li><strong>RTO</strong> = maximum acceptable <strong>downtime</strong>; <strong>RPO</strong> = maximum acceptable <strong>data loss</strong>.</li>
+<li><strong>RPO</strong> decides how often to back up or replicate.</li>
+<li><strong>BIA</strong> sets RTO and RPO; <strong>ISO 22301</strong> is the business-continuity standard.</li>
+<li><strong>DRP</strong> is part of <strong>BCP</strong>.</li>
+<li>A <strong>hot site</strong> is running and replicated; a <strong>cold site</strong> has only space and power.</li>
+<li><strong>Active–Active</strong>: both sites serve traffic; <strong>Active–Passive</strong>: one waits on standby.</li>
+<li>Bangladesh Bank requires the DRS to be tested <strong>at least once a year</strong>.</li>
+<li>Bangladesh Bank prefers the DRS in a <strong>different seismic zone</strong>; otherwise a third <strong>Far DC</strong> is needed.</li>
+<li>Banks need <strong>Bangladesh Bank&#39;s permission</strong> to set up or relocate a DC/DR site.</li>
+<li>Bangladesh Bank requires <strong>fire drills at least once a year</strong> in the DC.</li>
+<li>The national <strong>Tier IV</strong> data centre (BDCCL) is at <strong>Kaliakair, Gazipur</strong>.</li>
+<li><strong>DCIM</strong> software manages DC assets, power and cooling capacity.</li>
+</ol>
+<hr>
+</section>
+<section class="sec" data-id="21-15-practice-written-questions-with-model-answers" data-rank="3"><h2 id="21-15-practice-written-questions-with-model-answers" data-label="21.15 Practice Written Questions with Model Answers">21.15 Practice Written Questions with Model Answers <span class="badge must">★★★ Must-know</span></h2><blockquote>
+<p>Attempt each on paper first. Answers are outlines — expand them with the section shown.</p>
+</blockquote>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q1. What is a data centre? Describe its main components. (6 marks)</strong>
+<em>Answer:</em> §21.1.1–§21.1.2 — IT, power, cooling, fire, physical security, cabling, monitoring.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q2. Explain the Uptime Institute&#39;s tier classification. Calculate the annual downtime allowed for each tier. (8 marks)</strong>
+<em>Answer:</em> Table in §21.2.1 and the downtime check — 28.82 h, 22.69 h, 1.58 h, 26.28 min.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q3. Differentiate between Tier III and Tier IV data centres. (4 marks)</strong>
+<em>Answer:</em> Concurrently maintainable vs fault tolerant; N+1 one active path vs 2N multiple active paths; 99.982 % vs 99.995 %; Bangladesh Bank&#39;s 72 h vs 96 h power protection.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q4. What do N, N+1, 2N and 2N+1 mean? An IT load of 400 kW is served by 200 kW UPS modules — how many modules does each design need? (5 marks)</strong>
+<em>Answer:</em> §21.3 — 2, 3, 4, 5 (and 6 for 2(N+1)); why 2N beats N+1 (independent paths).</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q5. Describe the power architecture of a data centre. Compare the types of UPS. (8 marks)</strong>
+<em>Answer:</em> §21.4.1 chain and diagram; table in §21.4.2.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q6. A UPS has 40 kWh of usable battery energy and 90 % inverter efficiency, and the load is 120 kW. How long will it run? A 500 kVA UPS has a power factor of 0.9 — how many kW can it supply? (3 marks)</strong>
+<em>Answer:</em> §21.4.2 — 18 minutes; 450 kW.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q7. Define PUE and DCiE. A data centre uses 1,500 kW in total and 1,000 kW for IT. Find PUE and DCiE and the yearly cost of the overhead at Tk 12 per kWh. How much is saved if PUE falls to 1.3? (6 marks)</strong>
+<em>Answer:</em> §21.4.3 — 1.5; 66.7 %; Tk 52.56 million; saving Tk 21.024 million a year.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q8. Explain the cooling system of a data centre, including hot aisle / cold aisle containment. (6 marks)</strong>
+<em>Answer:</em> §21.5.2 table and diagram; ASHRAE range §21.5.3.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q9. An IT load of 100 kW must be cooled. Express the heat load in BTU/h and tons of refrigeration. (3 marks)</strong>
+<em>Answer:</em> §21.5.3 — ≈ 341,214 BTU/h ≈ 28.4 tons.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q10. How is a data centre protected from fire? Compare the gas suppression agents. Why is water avoided? (6 marks)</strong>
+<em>Answer:</em> §21.6 — prevention, VESDA, clean-agent table, pre-action sprinklers, EPO, drills.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q11. What factors should be considered when choosing a data-centre site? Describe the layers of physical security. (6 marks)</strong>
+<em>Answer:</em> §21.7.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q12. Compare the traditional three-tier data-centre network with spine-leaf architecture. (4 marks)</strong>
+<em>Answer:</em> Table in §21.8.3.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q13. Differentiate between DAS, NAS and SAN. Which suits a core-banking database and why? (6 marks)</strong>
+<em>Answer:</em> Table in §21.9.1 — SAN: block-level, low latency, shared by a cluster, multipathing, replication.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q14. Differentiate between synchronous and asynchronous replication. Why can&#39;t synchronous replication be used over 1,000 km? (5 marks)</strong>
+<em>Answer:</em> Table in §21.9.2; 5 µs/km → 10 ms added to every write at 1,000 km.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q15. Compare full, incremental and differential backup. With a 2 TB weekly full and about 100 GB of new changes a day, find the week&#39;s storage and the restore sets for each method. (8 marks)</strong>
+<em>Answer:</em> Table and example in §21.9.3 — 2.6 TB with full + 6 incrementals to restore; 4.1 TB with full + latest differential.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q16. What is the 3-2-1 backup rule? Why is replication alone not enough against ransomware? (4 marks)</strong>
+<em>Answer:</em> §21.9.3 — 3-2-1 and 3-2-1-1-0; replication copies encryption and deletions instantly; immutable/offline copies.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q17. Define RTO, RPO and MTD with a diagram. How do they guide the choice of DR solution? (6 marks)</strong>
+<em>Answer:</em> §21.10.1 — table and timeline; low RPO → synchronous replication, low RTO → hot site with automatic failover.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q18. Compare hot, warm and cold DR sites. Which would you choose for a bank&#39;s CBS and for its HR system? (6 marks)</strong>
+<em>Answer:</em> Table in §21.10.2 — hot (Active–Active or Active–Passive) for CBS; warm or cold for HR.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q19. Differentiate between BCP and DRP. Describe the steps in developing a BCP. (6 marks)</strong>
+<em>Answer:</em> §21.10.1 and §21.10.3 — BIA, risk assessment, strategy, plan, testing, maintenance; ISO 22301.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q20. Describe the types of DR test. How often does Bangladesh Bank require DR testing? (4 marks)</strong>
+<em>Answer:</em> §21.10.3 — checklist, tabletop, simulation, parallel, full interruption; at least annually.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q21. What does Bangladesh Bank&#39;s Guideline on ICT Security (2023) require for a bank&#39;s data centre and disaster recovery site? (8 marks)</strong>
+<em>Answer:</em> §21.12.2 — tier classification, hot/warm/cold, permission, site selection, environmental controls, fire prevention, DRS in a different seismic zone (or Near DC + Far DC), annual DR test, backup rules.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q22. Design a resilient DC and DR set-up for a commercial bank in Dhaka. (10 marks)</strong>
+<em>Answer:</em> Primary Tier III/IV DC (2N power, N+1 cooling, VESDA + clean agent, layered security); <strong>Near DC</strong> in Dhaka with synchronous replication (RPO 0); <strong>Far DC</strong> in a different seismic zone with asynchronous replication; SAN with RAID and snapshots; backups following 3-2-1-1-0 with encrypted off-site and immutable copies; two carriers on diverse paths; spine-leaf network; NOC/SOC 24×7; BIA-based RTO/RPO per system; annual DR test; Bangladesh Bank approval (§21.12).</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q23. A 42U rack holds 1U servers of 0.4 kW each, with 4U reserved for networking. How many servers fit, and what is the rack&#39;s power density? (3 marks)</strong>
+<em>Answer:</em> §21.8.1 — 38 servers; 15.2 kW.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q24. What is a green data centre? List measures to improve energy efficiency. (4 marks)</strong>
+<em>Answer:</em> §21.11 and §21.4.3.</p>
+<p><span class="badge opt">★ Optional</span> <strong>Q25. What is DCIM? How does it help data-centre operations? (3 marks)</strong>
+<em>Answer:</em> §21.11.</p>
+<hr>
+</section>
+<details class="guide guide-plan"><summary><span class="g-t">Study Plan for This Chapter</span><span class="g-h">click to show</span></summary><section class="sec" data-id="21-16-study-plan-for-this-chapter-1½-days" data-rank="0"><h2 id="21-16-study-plan-for-this-chapter-1½-days" data-label="21.16 Study Plan for This Chapter (≈ 1½ days)">21.16 Study Plan for This Chapter (≈ 1½ days)</h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Day</th>
+<th>Morning (read &amp; note)</th>
+<th>Evening (practice)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>§21.1–§21.7: components, tiers, redundancy, power and UPS, PUE, cooling, fire, site and physical security</td>
+<td>Tier downtime table and N/N+1/2N example from memory; PUE, UPS and cooling numericals; Q1–Q11</td>
+</tr>
+<tr>
+<td>2 (half)</td>
+<td>§21.8–§21.12: racks and network, storage, replication, backup, DR and BCP, operations, Bangladesh Bank&#39;s rules</td>
+<td>Backup storage example; RTO/RPO timeline; design answer Q22; Q12–Q25; read §21.13 and §21.14 aloud</td>
+</tr>
+</tbody></table></div>
+<p><strong>Using the badges with this plan:</strong> finish every ★★★ item first; ★★ items the same day if time allows; leave ★ items (Q25) for the end.</p>
+<p><strong>Self-check before moving on:</strong> can you, without notes, (1) give the four tiers with availability and downtime, (2) explain N+1 vs 2N with a UPS example, (3) compute PUE and DCiE, (4) explain hot/cold aisle containment, (5) compare FM-200 and inert gas, (6) contrast NAS and SAN, (7) compare synchronous and asynchronous replication, (8) compute incremental vs differential backup storage, (9) define RTO, RPO and MTD, (10) compare hot, warm and cold sites, and (11) list Bangladesh Bank&#39;s DC and DRS requirements? If yes, this chapter is exam-ready.</p>
+</section>
+<section class="sec" data-id="common-mistakes" data-rank="2"><h3 id="common-mistakes" data-label="Common mistakes">Common mistakes <span class="badge imp">★★ Important</span></h3><ul>
+<li><strong>&quot;Tier IV means four times the equipment.&quot;</strong> — Tier IV means <strong>fault tolerance</strong>: 2N (or 2N+1) systems and multiple active paths.</li>
+<li><strong>&quot;Tier III is fault tolerant.&quot;</strong> — Tier III is <strong>concurrently maintainable</strong> (planned work without downtime); only Tier IV survives an unplanned failure.</li>
+<li><strong>&quot;N+1 is the same as 2N.&quot;</strong> — N+1 adds <strong>one spare component</strong> on a shared path; 2N duplicates the <strong>whole system</strong>.</li>
+<li><strong>&quot;The UPS powers the data centre during an outage.&quot;</strong> — The UPS covers only the <strong>seconds to minutes</strong> until the <strong>generator</strong> takes over.</li>
+<li><strong>&quot;PUE of 0.8 means very efficient.&quot;</strong> — PUE can never be below <strong>1.0</strong>.</li>
+<li><strong>&quot;Replication is our backup.&quot;</strong> — Replication copies deletions and ransomware; keep <strong>independent, offline or immutable</strong> backups.</li>
+<li><strong>&quot;RPO is how long recovery takes.&quot;</strong> — That is <strong>RTO</strong>; RPO is how much <strong>data</strong> (measured in time) may be lost.</li>
+<li><strong>&quot;Differential backups are smaller than incremental.&quot;</strong> — Differentials <strong>grow</strong> every day until the next full backup.</li>
+<li><strong>&quot;A DR site in the same building is enough.&quot;</strong> — Bangladesh Bank requires geographic separation, preferably a <strong>different seismic zone</strong>.</li>
+<li><strong>&quot;Water sprinklers are fine in the server room.&quot;</strong> — Use <strong>clean-agent gas</strong> first; only <strong>pre-action</strong> sprinklers as a backup.</li>
+</ul>
+<hr>
+</section>
+</details>
+<section class="sec" data-id="sources-and-further-reading" data-rank="0"><h2 id="sources-and-further-reading" data-label="Sources and Further Reading">Sources and Further Reading</h2><ul>
+<li>Bangladesh Bank — <em>Guideline on ICT Security</em>, Version 4.0 (2023), §5.2 Data Center Management and §9.2 Disaster Recovery Plan: <a href="https://www.bb.org.bd/aboutus/regulationguideline/brpd/jun192023_ictsecurityv4.pdf">https://www.bb.org.bd/aboutus/regulationguideline/brpd/jun192023_ictsecurityv4.pdf</a></li>
+<li>Uptime Institute — Tier Classification System: <a href="https://uptimeinstitute.com/tiers">https://uptimeinstitute.com/tiers</a></li>
+<li>ANSI/TIA-942 — Telecommunications Infrastructure Standard for Data Centers: <a href="https://tiaonline.org/">https://tiaonline.org/</a></li>
+<li>The Green Grid — PUE: a comprehensive examination of the metric: <a href="https://www.thegreengrid.org/">https://www.thegreengrid.org/</a></li>
+<li>ASHRAE TC 9.9 — Thermal Guidelines for Data Processing Environments: <a href="https://www.ashrae.org/">https://www.ashrae.org/</a></li>
+<li>ISO 22301 — Business continuity management systems: <a href="https://www.iso.org/standard/75106.html">https://www.iso.org/standard/75106.html</a></li>
+</ul>
+<hr>
+<p><em>End of Chapter 21. The other chapters are listed on the home page.</em></p>
+</section>
+<section class="sec" data-id="mcq-practice" data-rank="0"><h2 id="mcq-practice" data-label="MCQ practice">MCQ practice</h2>
+<p>30 multiple-choice questions on this chapter, grouped by topic. Tap an option to check it straight away; there is no timer and no negative marking here. For exam conditions, <a href="../mock-tests.html#c21">build a timed test on this chapter</a> (−0.25 per wrong answer).</p>
+<div class="mcq-bar" id="mcq-bar"><span id="mcq-score">0 answered</span><button class="btn" id="mcq-reset" type="button">Clear my answers</button></div><h3 id="mcq-tiers-redundancy" data-label="Tiers &amp; redundancy">Tiers &amp; redundancy</h3><div class="mcq" data-a="0" data-n="1" data-s="Tiers &amp; redundancy"><p class="mcq-q"><b>1.</b> Which Uptime Institute tier is described as 'concurrently maintainable'?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Tier III</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Tier I</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Tier IV</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Tier II</span></button></div><p class="mcq-e" hidden data-e="Any component can be maintained without shutting down IT; Tier IV is fault tolerant."><b>Answer A.</b> Any component can be maintained without shutting down IT; Tier IV is fault tolerant.<br><a class="secref" href="#21-2-1-uptime-institute-tiers">📖 Read: 21.2.1 Uptime Institute tiers</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="2" data-s="Tiers &amp; redundancy"><p class="mcq-q"><b>2.</b> Tier I's 99.671 % availability allows about how much downtime per year?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>1.6 hours</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>22.7 hours</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>28.8 hours</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>26.3 minutes</span></button></div><p class="mcq-e" hidden data-e="0.00329 × 8,760 h."><b>Answer C.</b> 0.00329 × 8,760 h.<br><a class="secref" href="#21-2-1-uptime-institute-tiers">📖 Read: 21.2.1 Uptime Institute tiers</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="3" data-s="Tiers &amp; redundancy"><p class="mcq-q"><b>3.</b> Which tier must survive any single unplanned failure without affecting IT?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Tier I</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Tier II</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Tier IV</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Tier III</span></button></div><p class="mcq-e" hidden data-e="Fault tolerant, with 2N systems and multiple active paths."><b>Answer C.</b> Fault tolerant, with 2N systems and multiple active paths.<br><a class="secref" href="#21-2-1-uptime-institute-tiers">📖 Read: 21.2.1 Uptime Institute tiers</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="4" data-s="Tiers &amp; redundancy"><p class="mcq-q"><b>4.</b> An IT load of 600 kW is served by 200 kW UPS modules. How many modules does an N+1 design need?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>3</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>6</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>7</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>4</span></button></div><p class="mcq-e" hidden data-e="N = 600 / 200 = 3; N+1 = 4."><b>Answer D.</b> N = 600 / 200 = 3; N+1 = 4.<br><a class="secref" href="#21-3-redundancy-n-n1-2n">📖 Read: 21.3 Redundancy: N, N+1, 2N</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="5" data-s="Tiers &amp; redundancy"><p class="mcq-q"><b>5.</b> 2N redundancy means:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>A complete duplicate system that can carry the whole load on its own</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>One spare component</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Two spare components on one path</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Half the capacity on standby</span></button></div><p class="mcq-e" hidden data-e="Each of the A and B systems can carry 100 % of the load."><b>Answer A.</b> Each of the A and B systems can carry 100 % of the load.<br><a class="secref" href="#21-3-redundancy-n-n1-2n">📖 Read: 21.3 Redundancy: N, N+1, 2N</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="6" data-s="Tiers &amp; redundancy"><p class="mcq-q"><b>6.</b> The data-centre standard that uses Rated-1 to Rated-4 is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>ISO 9001</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>ANSI/TIA-942</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>ITIL</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>PCI DSS</span></button></div><p class="mcq-e" hidden data-e="It also covers cabling and DC spaces."><b>Answer B.</b> It also covers cabling and DC spaces.<br><a class="secref" href="#21-2-2-tia-942-ratings">📖 Read: 21.2.2 TIA-942 ratings</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-power-cooling" data-label="Power &amp; cooling">Power &amp; cooling</h3><div class="mcq" data-a="0" data-n="7" data-s="Power &amp; cooling"><p class="mcq-q"><b>7.</b> Which device switches the load from utility power to the generator?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>ATS (automatic transfer switch)</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>PDU</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>CRAH</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>STS between two UPSs</span></button></div><p class="mcq-e" hidden data-e="An STS switches between two UPS sources."><b>Answer A.</b> An STS switches between two UPS sources.<br><a class="secref" href="#21-4-1-the-power-chain">📖 Read: 21.4.1 The power chain</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="8" data-s="Power &amp; cooling"><p class="mcq-q"><b>8.</b> Which UPS type has zero transfer time because the load always runs from the inverter?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Ferroresonant standby</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Line-interactive</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Offline / standby</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Online double-conversion</span></button></div><p class="mcq-e" hidden data-e="That is why data centres use it."><b>Answer D.</b> That is why data centres use it.<br><a class="secref" href="#21-4-2-ups-types">📖 Read: 21.4.2 UPS types</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="9" data-s="Power &amp; cooling"><p class="mcq-q"><b>9.</b> A data centre uses 2,000 kW in total and its IT equipment uses 1,250 kW. Its PUE is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>1.6</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>1.25</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>0.625</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>2.0</span></button></div><p class="mcq-e" hidden data-e="2,000 / 1,250."><b>Answer A.</b> 2,000 / 1,250.<br><a class="secref" href="#21-4-3-pue-and-energy-efficiency">📖 Read: 21.4.3 PUE and energy efficiency</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="10" data-s="Power &amp; cooling"><p class="mcq-q"><b>10.</b> If PUE is 1.25, DCiE is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>125 %</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>75 %</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>80 %</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>25 %</span></button></div><p class="mcq-e" hidden data-e="1 / 1.25 × 100 %."><b>Answer C.</b> 1 / 1.25 × 100 %.<br><a class="secref" href="#21-4-3-pue-and-energy-efficiency">📖 Read: 21.4.3 PUE and energy efficiency</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="11" data-s="Power &amp; cooling"><p class="mcq-q"><b>11.</b> A UPS rated 300 kVA with a power factor of 0.9 can supply:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>270 kW</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>30 kW</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>333 kW</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>300 kW</span></button></div><p class="mcq-e" hidden data-e="kW = kVA × power factor."><b>Answer A.</b> kW = kVA × power factor.<br><a class="secref" href="#21-4-2-ups-types">📖 Read: 21.4.2 UPS types</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="12" data-s="Power &amp; cooling"><p class="mcq-q"><b>12.</b> In a hot aisle / cold aisle layout, server intakes face the:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Hot aisle</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Wall</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Cold aisle</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Ceiling</span></button></div><p class="mcq-e" hidden data-e="Exhausts face the hot aisle."><b>Answer C.</b> Exhausts face the hot aisle.<br><a class="secref" href="#21-5-2-cooling-equipment-and-layout">📖 Read: 21.5.2 Cooling equipment and layout</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="13" data-s="Power &amp; cooling"><p class="mcq-q"><b>13.</b> A cooling unit that uses chilled water from a central chiller (no compressor of its own) is a:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>CRAH</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>UPS</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>CRAC</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>PDU</span></button></div><p class="mcq-e" hidden data-e="A CRAC has its own refrigerant compressor."><b>Answer A.</b> A CRAC has its own refrigerant compressor.<br><a class="secref" href="#21-5-2-cooling-equipment-and-layout">📖 Read: 21.5.2 Cooling equipment and layout</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="14" data-s="Power &amp; cooling"><p class="mcq-q"><b>14.</b> One ton of refrigeration equals:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>12,000 BTU/h</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>1 kW</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>1,000 BTU/h</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>3,412 BTU/h</span></button></div><p class="mcq-e" hidden data-e="≈ 3.517 kW."><b>Answer A.</b> ≈ 3.517 kW.<br><a class="secref" href="#21-5-3-temperature-humidity-and-units">📖 Read: 21.5.3 Temperature, humidity and units</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-fire-physical-security" data-label="Fire &amp; physical security">Fire &amp; physical security</h3><div class="mcq" data-a="1" data-n="15" data-s="Fire &amp; physical security"><p class="mcq-q"><b>15.</b> Which gas suppression agent works by lowering the room's oxygen level?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>FM-200</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>IG-541 (Inergen)</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Novec 1230</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Halon 1301</span></button></div><p class="mcq-e" hidden data-e="FM-200 and Novec act chemically by absorbing heat."><b>Answer B.</b> FM-200 and Novec act chemically by absorbing heat.<br><a class="secref" href="#21-6-fire-protection">📖 Read: 21.6 Fire Protection</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="16" data-s="Fire &amp; physical security"><p class="mcq-q"><b>16.</b> VESDA in a data centre is used for:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Fire suppression</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Very early smoke detection</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Access control</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Power distribution</span></button></div><p class="mcq-e" hidden data-e="It samples air through pipes."><b>Answer B.</b> It samples air through pipes.<br><a class="secref" href="#21-6-fire-protection">📖 Read: 21.6 Fire Protection</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="17" data-s="Fire &amp; physical security"><p class="mcq-q"><b>17.</b> A sprinkler system whose pipes stay dry until a detector confirms a fire, and which then releases water only from heads opened by heat, is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Wet-pipe</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Foam</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Deluge (all heads open)</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Pre-action</span></button></div><p class="mcq-e" hidden data-e="It avoids accidental water damage."><b>Answer D.</b> It avoids accidental water damage.<br><a class="secref" href="#21-6-fire-protection">📖 Read: 21.6 Fire Protection</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="18" data-s="Fire &amp; physical security"><p class="mcq-q"><b>18.</b> A two-door entry where the second door opens only after the first closes prevents:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>SQL injection</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Shoulder surfing</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Tailgating</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Phishing</span></button></div><p class="mcq-e" hidden data-e="It is called a mantrap."><b>Answer C.</b> It is called a mantrap.<br><a class="secref" href="#21-7-2-layers-of-physical-security">📖 Read: 21.7.2 Layers of physical security</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-storage-backup" data-label="Storage &amp; backup">Storage &amp; backup</h3><div class="mcq" data-a="3" data-n="19" data-s="Storage &amp; backup"><p class="mcq-q"><b>19.</b> Which storage gives servers block-level access over a dedicated Fibre Channel network?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Tape library</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>NAS</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>DAS</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>SAN</span></button></div><p class="mcq-e" hidden data-e="NAS gives file-level access over the LAN."><b>Answer D.</b> NAS gives file-level access over the LAN.<br><a class="secref" href="#21-9-1-das-nas-and-san">📖 Read: 21.9.1 DAS, NAS and SAN</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="20" data-s="Storage &amp; backup"><p class="mcq-q"><b>20.</b> NAS devices share files using protocols such as:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>HTTP and SMTP</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>SATA and SAS</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>NFS and SMB</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Fibre Channel and FCoE</span></button></div><p class="mcq-e" hidden data-e="SAN uses FC or iSCSI."><b>Answer C.</b> SAN uses FC or iSCSI.<br><a class="secref" href="#21-9-1-das-nas-and-san">📖 Read: 21.9.1 DAS, NAS and SAN</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="21" data-s="Storage &amp; backup"><p class="mcq-q"><b>21.</b> Synchronous replication is usually limited to about 100 km because:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Asynchronous links are illegal beyond that</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Every write must wait for the remote copy's acknowledgement</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Disks fail beyond 100 km</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Fibre cannot be longer than 100 km</span></button></div><p class="mcq-e" hidden data-e="Each km adds about 5 µs one way."><b>Answer B.</b> Each km adds about 5 µs one way.<br><a class="secref" href="#21-9-2-replication-synchronous-vs-asynchronous">📖 Read: 21.9.2 Replication: synchronous vs asynchronous</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="22" data-s="Storage &amp; backup"><p class="mcq-q"><b>22.</b> A full backup is taken on Sunday and incremental backups Monday to Friday. To restore Friday's data you need:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Friday's incremental only</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>The full backup and all five incrementals</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>The full backup only</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>The full backup and Friday's incremental only</span></button></div><p class="mcq-e" hidden data-e="Each incremental holds only changes since the previous backup."><b>Answer B.</b> Each incremental holds only changes since the previous backup.<br><a class="secref" href="#21-9-3-backup">📖 Read: 21.9.3 Backup</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="23" data-s="Storage &amp; backup"><p class="mcq-q"><b>23.</b> In the 3-2-1-1-0 backup rule, the last '1' and '0' stand for:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>One offline or immutable copy, and zero errors after restore testing</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>One administrator and zero vendors</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>One cloud copy and zero tapes</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>One daily backup and zero weekly backups</span></button></div><p class="mcq-e" hidden data-e="The 3-2-1 part is 3 copies, 2 media, 1 off-site."><b>Answer A.</b> The 3-2-1 part is 3 copies, 2 media, 1 off-site.<br><a class="secref" href="#21-9-3-backup">📖 Read: 21.9.3 Backup</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-dr-business-continuity" data-label="DR &amp; business continuity">DR &amp; business continuity</h3><div class="mcq" data-a="3" data-n="24" data-s="DR &amp; business continuity"><p class="mcq-q"><b>24.</b> A bank decides it can lose at most 15 minutes of transactions in a disaster. This 15 minutes is its:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>MTD</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>RTO</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>MTBF</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>RPO</span></button></div><p class="mcq-e" hidden data-e="RPO = maximum acceptable data loss; RTO = maximum acceptable downtime."><b>Answer D.</b> RPO = maximum acceptable data loss; RTO = maximum acceptable downtime.<br><a class="secref" href="#21-10-1-key-terms">📖 Read: 21.10.1 Key terms</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="25" data-s="DR &amp; business continuity"><p class="mcq-q"><b>25.</b> A fully equipped standby site that receives continuous data replication and can take over at once is a:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Cold site</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Hot site</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Warm site</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Mobile site</span></button></div><p class="mcq-e" hidden data-e="Used for business-critical systems."><b>Answer B.</b> Used for business-critical systems.<br><a class="secref" href="#21-10-2-types-of-recovery-site">📖 Read: 21.10.2 Types of recovery site</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="26" data-s="DR &amp; business continuity"><p class="mcq-q"><b>26.</b> Which DR test actually moves production to the DR site?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Tabletop exercise</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Checklist review</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Parallel test</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Full interruption (live failover) test</span></button></div><p class="mcq-e" hidden data-e="It is the only full proof and the riskiest."><b>Answer D.</b> It is the only full proof and the riskiest.<br><a class="secref" href="#21-10-3-dr-testing-and-the-plans-life-cycle">📖 Read: 21.10.3 DR testing and the plan's life cycle</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="27" data-s="DR &amp; business continuity"><p class="mcq-q"><b>27.</b> The international standard for business continuity management systems is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>ISO 27001</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>ISO 14001</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>ISO 22301</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>ISO 20000</span></button></div><p class="mcq-e" hidden data-e="27001 is information security; 20000 is IT service management."><b>Answer C.</b> 27001 is information security; 20000 is IT service management.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-bangladesh-bank-rules" data-label="Bangladesh Bank rules">Bangladesh Bank rules</h3><div class="mcq" data-a="1" data-n="28" data-s="Bangladesh Bank rules"><p class="mcq-q"><b>28.</b> Under Bangladesh Bank's guideline, Tier 3 data centres need power-outage protection of:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>12 hours</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>72 hours</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>96 hours</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>24 hours</span></button></div><p class="mcq-e" hidden data-e="Tier 4 needs 96 hours."><b>Answer B.</b> Tier 4 needs 96 hours.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="29" data-s="Bangladesh Bank rules"><p class="mcq-q"><b>29.</b> If a bank's DR site is not in a different seismic zone, Bangladesh Bank requires:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Moving the primary DC abroad</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>A third site in a different seismic zone, used as the Far DC</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Daily tape backups only</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Nothing more</span></button></div><p class="mcq-e" hidden data-e="The nearer site then becomes the Near DC."><b>Answer B.</b> The nearer site then becomes the Near DC.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="30" data-s="Bangladesh Bank rules"><p class="mcq-q"><b>30.</b> How often must banks test and validate their DR site under Bangladesh Bank's guideline?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Only after a disaster</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Every five years</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Every month</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>At least once a year</span></button></div><p class="mcq-e" hidden data-e="Results are documented and reported to management."><b>Answer D.</b> Results are documented and reported to management.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div></section>
+
+    <nav class="pager" aria-label="Other chapters"><a class="prev" href="cloud-computing.html"><small>← Chapter 18</small>Cloud Computing &amp; Virtualization</a><a class="next" href="cyber-security.html"><small>Chapter 17 →</small>Cyber Security</a></nav>
+    <p class="suggest">Missed an important topic in this chapter? <a id="suggest-link" href="#" target="_blank" rel="noopener">Suggest a topic</a> — it opens a short form on GitHub.</p>
+  </main>
+</div>
+<button class="totop" id="totop" aria-label="Back to top" hidden>↑</button>
+
+<script>
+// Shared mistake-notebook store. Inlined into chapter pages, the mock-test app, the quiz and the notebook.
+// Everything lives in this browser's localStorage under one key; nothing is sent anywhere.
+var QS = (function () {
+  var KEY = "bbad-mistakes";
+  var REPO = "https://github.com/rh-97/bb-ad-prep/issues/new";
+  // Stable id from the question text and its correct option (same function is used at build time).
+  function id(q) {
+    var s = q.q + "|" + q.o[q.a], h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  }
+  // Link to the chapter section that explains a question (r = [href from the site root, section label]).
+  function ref(q, rel) {
+    var r = q && q.r; if (!r) return "";
+    var e = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    return '<a class="secref" href="' + e((rel || "") + r[0]) + '">📖 Read: ' + e(r[1]) + '</a>';
+  }
+  function all() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function save(m) { try { localStorage.setItem(KEY, JSON.stringify(m)); return true; } catch (e) { return false; } }
+  // Delete markers ("tombstones"): when something is removed on purpose, remember what and when,
+  // so merging a backup or syncing another device does not bring it back. Kind: mis (mistake), star (saved), att (test).
+  var DKEY = "bbad-deleted";
+  function deleted() { try { return JSON.parse(localStorage.getItem(DKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function forget(kind, k) { var d = deleted(); d[kind + ":" + k] = Date.now(); try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} }
+  function forgetMany(kind, ks) { var d = deleted(), now = Date.now(); ks.forEach(function (k) { d[kind + ":" + k] = now; }); try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} }
+  function unforget(kind, k) { var d = deleted(); if (d[kind + ":" + k]) { delete d[kind + ":" + k]; try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} } }
+  // A wrong answer adds (or re-opens) the question; two correct answers in a row clear it.
+  function wrong(q, subject, src) {
+    var m = all(), k = id(q);
+    var e = m[k] || { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", n: 0, ok: 0, first: Date.now() };
+    if (q.r) e.r = q.r;
+    e.n = (e.n || 0) + 1; e.ok = 0; e.t = Date.now(); m[k] = e; save(m);
+  }
+  function right(q) {
+    var m = all(), k = id(q);
+    if (m[k]) { m[k].ok = (m[k].ok || 0) + 1; m[k].t = Date.now(); save(m); }
+  }
+  function open() { var m = all(), c = 0; for (var k in m) if ((m[k].ok || 0) < 2) c++; return c; }
+  function report(q, where) {
+    var L = "ABCD";
+    var title = "Mistake report: " + q.q.slice(0, 70);
+    var body = "Page: " + where + "\n\nQuestion: " + q.q + "\n" +
+      q.o.map(function (o, i) { return L[i] + ") " + o; }).join("\n") +
+      "\n\nAnswer given on the site: " + L[q.a] + ") " + q.o[q.a] +
+      "\n\nWhat is wrong (please add a source if you have one):\n";
+    return REPO + "?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body) + "&labels=content-error";
+  }
+  // Suggest a topic the book or question bank has missed: opens a pre-filled GitHub issue.
+  function suggest(where) {
+    var body = "Section or chapter: " + (where || "") + "\n\nTopic that seems to be missing:\n\n" +
+      "Why it matters for the BB AD exam (asked in a past paper? which exam and year?):\n\n" +
+      "Source or link (optional):\n";
+    return REPO + "?title=" + encodeURIComponent("Topic suggestion: ") + "&body=" + encodeURIComponent(body) + "&labels=topic-suggestion";
+  }
+  // ★ Saved questions: kept separately from mistakes, until the user removes them.
+  var SKEY = "bbad-saved";
+  function saved() { try { return JSON.parse(localStorage.getItem(SKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function isStar(q) { return !!saved()[id(q)]; }
+  function toggleStar(q, subject, src) {
+    var m = saved(), k = id(q);
+    if (m[k]) { delete m[k]; forget("star", k); } else { m[k] = { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", t: Date.now() }; if (q.r) m[k].r = q.r; unforget("star", k); }
+    try { localStorage.setItem(SKEY, JSON.stringify(m)); } catch (e) {}
+    return !!m[k];
+  }
+  // ---------- Trash: removed items wait here for 7 days, then they are deleted for good ----------
+  // Kept on this device only (not synced). Each entry: { id, kind: mis|star|att|old, key, item, label, sub, at }.
+  var TKEY = "bbad-trash", TDAYS = 7, DAY = 864e5;
+  function trash() {
+    var a; try { a = JSON.parse(localStorage.getItem(TKEY) || "[]") || []; } catch (e) { a = []; }
+    var cut = Date.now() - TDAYS * DAY, kept = a.filter(function (x) { return x && x.at > cut; });
+    if (kept.length !== a.length) saveTrash(kept);
+    return kept;
+  }
+  function saveTrash(a) {
+    try { localStorage.setItem(TKEY, JSON.stringify(a)); } catch (e) { return false; }
+    try { if (typeof window !== "undefined" && window.dispatchEvent && typeof CustomEvent === "function") window.dispatchEvent(new CustomEvent("bbad-trash-changed")); } catch (e) {}
+    return true;
+  }
+  function short(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+  // Move items to the trash. entries: [{ key, item }]. Returns the trash ids (for Undo).
+  function toTrash(kind, entries) {
+    var a = trash(), now = Date.now(), ids = [];
+    entries.forEach(function (e, i) {
+      var it = e.item || {}, label, sub;
+      if (kind === "mis") { label = short(it.q, 140); sub = "Mistake" + (it.subject ? " · " + it.subject : ""); }
+      else if (kind === "star") { label = short(it.q, 140); sub = "Saved question" + (it.subject ? " · " + it.subject : ""); }
+      else if (kind === "att") { label = (it.title || "Test") + " — " + (it.score != null ? (+it.score).toFixed(2) + " / " + ((it.qs || []).length || "?") : ""); sub = "Mock test · taken " + new Date(it.at || now).toLocaleDateString(undefined, { day: "numeric", month: "short" }); }
+      else { label = "Scores from the earlier fixed papers"; sub = "Old scores"; }
+      a = a.filter(function (x) { return !(x.kind === kind && x.key === e.key); });
+      var id = kind + ":" + e.key + ":" + now + ":" + i; ids.push(id);
+      a.push({ id: id, kind: kind, key: e.key, item: it, label: label, sub: sub, at: now });
+    });
+    if (!saveTrash(a)) {  // storage full: drop the oldest tests in the trash and try again
+      a.sort(function (x, y) { return x.at - y.at; });
+      while (a.length && !saveTrash(a)) { var j = a.findIndex(function (x) { return x.kind === "att"; }); a.splice(j < 0 ? 0 : j, 1); }
+    }
+    if (kind !== "old") forgetMany(kind, entries.map(function (e) { return e.key; }));
+    return ids;
+  }
+  // Put items back where they came from. A restored item is stamped "now", so it beats the deletion on synced devices.
+  function restoreTrash(ids) {
+    var a = trash(), want = {}, n = 0, now = Date.now();
+    ids.forEach(function (id) { want[id] = 1; });
+    var mis = all(), sv = saved(), atts; try { atts = JSON.parse(localStorage.getItem("bbad-attempts") || "[]") || []; } catch (e) { atts = []; }
+    var d = deleted(), left = [];
+    a.forEach(function (x) {
+      if (!want[x.id]) { left.push(x); return; }
+      n++;
+      if (x.kind === "mis") { x.item.t = now; mis[x.key] = x.item; }
+      else if (x.kind === "star") { x.item.t = now; sv[x.key] = x.item; }
+      else if (x.kind === "att") { x.item.ra = now; atts = atts.filter(function (t) { return t.id !== x.key; }); atts.push(x.item); }
+      else if (x.kind === "old") { try { localStorage.setItem("bbad-history", JSON.stringify(x.item)); } catch (e) {} }
+      delete d[x.kind + ":" + x.key];
+    });
+    atts.sort(function (p, q) { return q.at - p.at; });
+    save(mis); try { localStorage.setItem(SKEY, JSON.stringify(sv)); localStorage.setItem("bbad-attempts", JSON.stringify(atts.slice(0, 50))); localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {}
+    saveTrash(left);
+    return n;
+  }
+  function purgeTrash(ids) { var want = {}; ids.forEach(function (id) { want[id] = 1; }); saveTrash(trash().filter(function (x) { return !want[x.id]; })); }
+  // Convenience removers used by the notebook.
+  function removeMistakes(keys) { var m = all(), es = []; keys.forEach(function (k) { if (m[k]) { es.push({ key: k, item: m[k] }); delete m[k]; } }); save(m); return toTrash("mis", es); }
+  function removeSaved(keys) { var s = saved(), es = []; keys.forEach(function (k) { if (s[k]) { es.push({ key: k, item: s[k] }); delete s[k]; } }); try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch (e) {} return toTrash("star", es); }
+  // A small message at the bottom of the screen with Undo and a link to the trash.
+  function toast(msg, ids, onUndo) {
+    if (typeof document === "undefined") return;
+    var old = document.getElementById("bbad-toast"); if (old) old.remove();
+    var inCh = /\/chapters\//.test(location.pathname), el = document.createElement("div"); el.id = "bbad-toast";
+    el.setAttribute("role", "status");
+    el.style.cssText = "position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;max-width:calc(100% - 32px);display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--sheet);font:500 14px var(--f-body,system-ui);box-shadow:0 6px 24px rgba(0,0,0,.25)";
+    el.innerHTML = '<span></span><button type="button" style="font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline">Undo</button><a style="color:inherit;opacity:.8" href="' + (inCh ? "../" : "") + 'trash.html">Open trash</a>';
+    el.firstChild.textContent = msg;
+    el.querySelector("button").onclick = function () { restoreTrash(ids); el.remove(); if (onUndo) onUndo(); };
+    document.body.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.remove(); }, 7000);
+  }
+  // Backup: every key this site uses starts with "bbad-".
+  function backup() {
+    var data = {};
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf("bbad-") === 0) data[k] = localStorage.getItem(k); }
+    return { app: "bb-ad-prep", version: 1, saved: new Date().toISOString(), data: data };
+  }
+  // Restore merges: mistakes/saved by newest entry, tests by id, seen counts by max; other settings only fill gaps.
+  // Delete markers from either side win over entries that are not newer than the deletion.
+  // Returns the number of keys whose stored value actually changed.
+  function restore(obj) {
+    if (!obj || obj.app !== "bb-ad-prep" || !obj.data) throw new Error("not a backup");
+    var n = 0, parse = function (s, d) { try { return JSON.parse(s); } catch (e) { return d; } };
+    var inD = parse(obj.data[DKEY], {}) || {}, del = deleted();
+    for (var dk in inD) if (!del[dk] || inD[dk] > del[dk]) del[dk] = inD[dk];
+    var gone = function (kind, k, t) { var w = del[kind + ":" + k]; return w != null && (t || 0) <= w; };
+    var keys = {}; Object.keys(obj.data).forEach(function (k) { keys[k] = 1; }); [KEY, SKEY, "bbad-attempts"].forEach(function (k) { keys[k] = 1; });
+    Object.keys(keys).forEach(function (k) {
+      if (k.indexOf("bbad-") !== 0 || k === DKEY || k === TKEY) return;
+      var before = localStorage.getItem(k), inc = parse(obj.data[k], null), cur = parse(before, null), out;
+      if (k === KEY || k === SKEY) {
+        var kind = k === KEY ? "mis" : "star"; out = {};
+        [cur || {}, inc || {}].forEach(function (src) { for (var x in src) if (!gone(kind, x, src[x].t) && (!out[x] || (src[x].t || 0) > (out[x].t || 0))) out[x] = src[x]; });
+      } else if (k === "bbad-attempts") {
+        var seen = {}; out = [];
+        (cur || []).concat(inc || []).forEach(function (a) { if (a && !seen[a.id] && !gone("att", a.id, a.ra || 0)) { seen[a.id] = 1; out.push(a); } });
+        out.sort(function (a, b) { return b.at - a.at; }); out = out.slice(0, 50);
+      } else if (k === "bbad-seen") { out = cur || {}; inc = inc || {}; for (var y in inc) out[y] = Math.max(out[y] || 0, inc[y]); }
+      else {  // any other setting (some are plain strings, e.g. the theme): copy only if this device has none
+        if (before == null && obj.data[k] != null) { try { localStorage.setItem(k, obj.data[k]); n++; } catch (e) {} }
+        return;
+      }
+      if (out == null) return;
+      var str = JSON.stringify(out);
+      if (str !== before) { try { localStorage.setItem(k, str); n++; } catch (e) {} }
+    });
+    var dstr = JSON.stringify(del);
+    if (dstr !== (localStorage.getItem(DKEY) || "{}")) { try { localStorage.setItem(DKEY, dstr); } catch (e) {} }
+    return n;
+  }
+  return { KEY: KEY, id: id, ref: ref, all: all, save: save, wrong: wrong, right: right, open: open, report: report, suggest: suggest, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore, forget: forget, forgetMany: forgetMany, deleted: deleted,
+    trash: trash, toTrash: toTrash, restoreTrash: restoreTrash, purgeTrash: purgeTrash, removeMistakes: removeMistakes, removeSaved: removeSaved, toast: toast, TRASH_DAYS: TDAYS };
+})();
+
+</script>
+<script>
+(function () {
+  const KEY = "bbad-ch-21";
+  const SUBJECT = "ICT";
+  const SRC = "Data Centre · practice";
+  { const sg = document.getElementById("suggest-link"); if (sg && window.QS) sg.href = QS.suggest(SRC.replace(" · practice", "")); else if (sg) sg.closest(".suggest").hidden = true; }
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const secs = [...document.querySelectorAll(".sec")];
+  const links = new Map([...document.querySelectorAll(".toc a")].map(a => [a.getAttribute("href").slice(1), a]));
+  const note = document.getElementById("filter-note");
+
+  // Keep sticky offsets equal to the real header height (it wraps to two rows on phones)
+  const header = document.querySelector(".bar");
+  function setBarH() { document.documentElement.style.setProperty("--bar-h", header.offsetHeight + "px"); }
+  setBarH(); window.addEventListener("resize", setBarH);
+
+  // Open folded guides when something inside them is targeted (contents link, #hash, resume)
+  function openTo(el) { for (let d = el && el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true; }
+  // A link to a section hidden by the priority filter (e.g. from a question's "Read" link) shows all sections first.
+  function openHash() { const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) { const s = t.closest("section.sec"); if (s && s.hidden) applyFilter(1); openTo(t); t.scrollIntoView(); } }
+  window.addEventListener("hashchange", openHash);
+  document.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const t = document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1))); if (t) openTo(t); });
+  if (location.hash) setTimeout(openHash, 0);
+
+  // Priority filter
+  function applyFilter(f) {
+    let shown = 0;
+    secs.forEach(s => { const r = +s.dataset.rank; const hide = r > 0 && r < f; s.hidden = hide; if (!hide) shown++;
+      const a = links.get(s.dataset.id); if (a) a.closest("li").classList.toggle("hide", hide); });
+    document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.f === f)));
+    note.hidden = f === 1;
+    note.textContent = f === 3 ? "Showing only ★★★ Must-know sections. Badges on individual questions inside a section are not filtered." :
+      "Showing ★★★ and ★★ sections; ★ Optional sections are hidden.";
+    const st = store.get(KEY) || {}; st.f = f; store.set(KEY, st);
+  }
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => applyFilter(+b.dataset.f)));
+
+  // Contents drawer (phones)
+  const toc = document.getElementById("toc"), scrim = document.getElementById("scrim"), tb = document.getElementById("tocbtn");
+  const layout = document.querySelector(".layout");
+  const narrow = window.matchMedia("(max-width: 980px)");
+  function drawer(open) { toc.classList.toggle("open", open); scrim.classList.toggle("open", open); document.body.classList.toggle("drawer-open", open); tb.setAttribute("aria-expanded", String(open)); }
+  function rail(show) { layout.classList.toggle("toc-off", !show); tb.setAttribute("aria-expanded", String(show)); store.set("bbad-toc-rail", show); }
+  tb.addEventListener("click", () => { if (narrow.matches) drawer(!toc.classList.contains("open")); else rail(layout.classList.contains("toc-off")); });
+  narrow.addEventListener("change", () => { drawer(false); tb.setAttribute("aria-expanded", String(!narrow.matches && !layout.classList.contains("toc-off"))); });
+  { const show = store.get("bbad-toc-rail"); if (show === false) layout.classList.add("toc-off"); tb.setAttribute("aria-expanded", String(!narrow.matches && show !== false)); }
+
+  // Collapsible sub-topics in the contents
+  function setGroup(btn, open) { btn.setAttribute("aria-expanded", String(open)); document.getElementById(btn.getAttribute("aria-controls")).hidden = !open; btn.setAttribute("aria-label", open ? "Hide sub-topics" : "Show sub-topics"); }
+  const twists = [...toc.querySelectorAll(".tw")];
+  twists.forEach(b => b.addEventListener("click", () => setGroup(b, b.getAttribute("aria-expanded") !== "true")));
+  document.getElementById("exp-all").addEventListener("click", () => twists.forEach(b => setGroup(b, true)));
+  document.getElementById("col-all").addEventListener("click", () => twists.forEach(b => setGroup(b, false)));
+  function revealInToc(a) { const sub = a.closest(".sub"); if (sub && sub.hidden) { const b = toc.querySelector(`.tw[aria-controls="${sub.id}"]`); if (b) setGroup(b, true); } }
+
+  const totop = document.getElementById("totop");
+  totop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+  scrim.addEventListener("click", () => drawer(false));
+  toc.addEventListener("click", e => { if (e.target.closest("a")) drawer(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") drawer(false); });
+
+  // Scroll spy, progress bar, remembered position
+  const heads = secs.map(s => s.querySelector("h2,h3,h4")).filter(Boolean);
+  const bar = document.getElementById("progress");
+  let current = null, saveT = null;
+  function onScroll() {
+    const y = window.scrollY, h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (h > 0 ? Math.min(100, y / h * 100) : 0) + "%";
+    totop.hidden = y < 800;
+    let cur = null;
+    for (const el of heads) { if (el.offsetParent === null || el.closest("details:not([open])")) continue; if (el.getBoundingClientRect().top < 120) cur = el; else break; }
+    if (cur !== current) {
+      if (current && links.get(current.id)) links.get(current.id).classList.remove("on");
+      current = cur;
+      if (cur && links.get(cur.id)) { const a = links.get(cur.id); a.classList.add("on"); revealInToc(a); if (!narrow.matches && !layout.classList.contains("toc-off")) { const tr = toc.getBoundingClientRect(), ar = a.getBoundingClientRect(); if (ar.top < tr.top || ar.bottom > tr.bottom) toc.scrollTop += ar.top - tr.top - tr.height / 3; } }
+      clearTimeout(saveT);
+      saveT = setTimeout(() => { if (current) { const st = store.get(KEY) || {}; st.at = current.id; st.t = Date.now(); st.label = current.dataset.label || current.textContent; store.set(KEY, st); } }, 800);
+    }
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  const st = store.get(KEY) || {};
+  applyFilter(st.f || 1);
+  if (st.at && document.getElementById(st.at)) {
+    const r = document.getElementById("resume");
+    document.getElementById("resume-text").textContent = "You were last reading: " + st.label;
+    r.classList.add("show");
+    document.getElementById("resume-go").addEventListener("click", () => { const el = document.getElementById(st.at); openTo(el); const s = el.closest(".sec"); if (s && s.hidden) applyFilter(1); el.scrollIntoView(); r.classList.remove("show"); });
+  }
+
+  // MCQ practice: instant checking, answers remembered per chapter
+  const PKEY = KEY + "-mcq";
+  const mcqs = [...document.querySelectorAll(".mcq")];
+  if (mcqs.length) {
+    const saved = store.get(PKEY) || {};
+    const scoreEl = document.getElementById("mcq-score");
+    function showScore() { const done = Object.keys(saved).length; const right = mcqs.filter(m => saved[m.dataset.n] === +m.dataset.a).length;
+      scoreEl.textContent = done ? `${right} correct out of ${done} answered (of ${mcqs.length})` : `${mcqs.length} questions · none answered yet`; }
+    function mark(m, pick) {
+      const a = +m.dataset.a;
+      m.querySelectorAll(".mcq-o").forEach(b => { const i = +b.dataset.i; b.disabled = true; b.classList.toggle("right", i === a); b.classList.toggle("wrong", i === pick && pick !== a); });
+      m.querySelector(".mcq-e").hidden = false;
+    }
+    function clear(m) { m.querySelectorAll(".mcq-o").forEach(b => { b.disabled = false; b.classList.remove("right", "wrong"); }); m.querySelector(".mcq-e").hidden = true; }
+    mcqs.forEach(m => {
+      if (saved[m.dataset.n] !== undefined) mark(m, saved[m.dataset.n]);
+      const qobj = () => ({ q: m.querySelector(".mcq-q").textContent.replace(/^\d+\.\s*/, ""), o: [...m.querySelectorAll(".mcq-o > span:last-child")].map(x => x.textContent), a: +m.dataset.a, e: m.querySelector(".mcq-e").dataset.e || "", s: m.dataset.s || "" });
+      const rep = m.querySelector(".mcq-report"); if (rep && window.QS) rep.href = QS.report(qobj(), SRC);
+      m.querySelectorAll(".mcq-o").forEach(b => b.addEventListener("click", () => { const pick = +b.dataset.i; saved[m.dataset.n] = pick; store.set(PKEY, saved); mark(m, pick); showScore();
+        if (window.QS) { const q = qobj(); if (pick === q.a) QS.right(q); else QS.wrong(q, SUBJECT, SRC); } }));
+    });
+    document.getElementById("mcq-reset").addEventListener("click", () => { for (const k in saved) delete saved[k]; store.set(PKEY, saved); mcqs.forEach(clear); showScore(); });
+    showScore();
+  }
+  onScroll();
+})();
+</script>
+
+<script>(function () {
+  function mark() { document.querySelectorAll("figure.dg:not(.dg-ov)").forEach(function (f) {
+    var s = f.querySelector("svg"); f.classList.toggle("can-zoom", s.getBoundingClientRect().width < +s.getAttribute("width") * 0.8); }); }
+  mark(); addEventListener("resize", mark); addEventListener("load", mark);
+  function close(ov) { ov.remove(); document.documentElement.style.overflow = ""; }
+  document.addEventListener("click", function (e) {
+    var x = e.target.closest(".dg-x"); if (x) { close(x.closest(".dg-ov")); return; }
+    var f = e.target.closest("figure.dg.can-zoom"); if (!f || f.classList.contains("dg-ov")) return;
+    var ov = document.createElement("figure"); ov.className = "dg dg-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+    ov.innerHTML = '<button class="dg-x" type="button">Close</button><div class="dg-box"></div>';
+    var s = f.querySelector("svg").cloneNode(true); s.style.width = s.getAttribute("width") + "px"; ov.querySelector(".dg-box").appendChild(s);
+    var c = f.querySelector("figcaption"); if (c) ov.appendChild(c.cloneNode(true));
+    document.body.appendChild(ov); document.documentElement.style.overflow = "hidden"; ov.querySelector(".dg-x").focus();
+  });
+  document.addEventListener("keydown", function (e) { var ov = document.querySelector(".dg-ov"); if (ov && e.key === "Escape") close(ov); });
+})();</script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("../sw.js").catch(() => {}));</script>
+<script src="../sync.js" defer></script>
+</body>
+</html>
