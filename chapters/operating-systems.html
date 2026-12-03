@@ -843,7 +843,7 @@ td .katex, th .katex { font-size: 1.12em; }
 </tbody></table></div>
 <p><strong>Memory layout of a process:</strong></p>
 <figure class="dg"><div class="dg-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 272" data-font="12" width="624" role="img" aria-label="Memory layout of a process (high addresses at the top)" style="width:100%;max-width:624px">
-<defs><marker id="d2809ad21-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#030303"/></marker></defs>
+<defs><marker id="d2809ad22-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#030303"/></marker></defs>
 <g stroke="#010101" stroke-width="1.2">
 <rect x="104" y="10" width="180" height="30" fill="#040404"/>
 <rect x="104" y="40" width="180" height="40" fill="#050505"/>
@@ -861,7 +861,7 @@ td .katex, th .katex { font-size: 1.12em; }
 <text x="194" y="220">Data (initialised data)</text>
 <text x="194" y="250" font-weight="700">Text (code)</text>
 </g>
-<g stroke="#030303" stroke-width="1.6" marker-end="url(#d2809ad21-ah)">
+<g stroke="#030303" stroke-width="1.6" marker-end="url(#d2809ad22-ah)">
 <line x1="150" y1="84" x2="150" y2="104"/><line x1="238" y1="126" x2="238" y2="106"/>
 </g>
 <g font-size="11" fill="#030303"><text x="156" y="98">grows down</text><text x="232" y="122" text-anchor="end">grows up</text></g>
@@ -893,7 +893,7 @@ td .katex, th .katex { font-size: 1.12em; }
 </section>
 <section class="sec" data-id="9-2-3-process-states" data-rank="3"><h3 id="9-2-3-process-states" data-label="9.2.3 Process States">9.2.3 Process States <span class="badge must">★★★ Must-know</span></h3><p><strong>Five-state model (must be able to draw):</strong></p>
 <figure class="dg"><div class="dg-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 206" data-font="11.5" width="720" role="img" aria-label="Five-state process model" style="width:100%;max-width:720px">
-<defs><marker id="da6726022-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#010101"/></marker></defs>
+<defs><marker id="da6726023-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#010101"/></marker></defs>
 <g stroke-width="1.3">
 <rect x="10" y="70" width="70" height="32" rx="16" fill="#060606" stroke="#010101"/>
 <rect x="150" y="70" width="90" height="32" rx="16" fill="#050505" stroke="#030303"/>
@@ -905,7 +905,7 @@ td .katex, th .katex { font-size: 1.12em; }
 <text x="45" y="91">NEW</text><text x="195" y="91">READY</text><text x="380" y="91">RUNNING</text><text x="542" y="91">TERMINATED</text>
 <text x="286" y="177">WAITING /</text><text x="286" y="192">BLOCKED</text>
 </g>
-<g fill="none" stroke="#010101" stroke-width="1.3" marker-end="url(#da6726022-ah)">
+<g fill="none" stroke="#010101" stroke-width="1.3" marker-end="url(#da6726023-ah)">
 <line x1="80" y1="86" x2="148" y2="86"/>
 <line x1="240" y1="86" x2="328" y2="86"/>
 <line x1="430" y1="86" x2="488" y2="86"/>
@@ -1092,7 +1092,7 @@ int main() {
 </section>
 <section class="sec" data-id="9-2-8-threads" data-rank="3"><h3 id="9-2-8-threads" data-label="9.2.8 Threads">9.2.8 Threads <span class="badge must">★★★ Must-know</span></h3><p>A <strong>thread</strong> is the basic unit of CPU utilisation — a &quot;lightweight process&quot;. Threads of the same process share <strong>code, data, heap, and open files</strong>, but each has its <strong>own thread ID, program counter, register set, and stack</strong>.</p>
 <figure class="dg"><div class="dg-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 222" data-font="12" width="672" role="img" aria-label="Threads share the process's code, data and open files; each thread has its own registers and stack" style="width:100%;max-width:672px">
-<defs><marker id="d2abb4d23-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="#030303"/></marker></defs>
+<defs><marker id="d2abb4d24-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="#030303"/></marker></defs>
 <text x="95.0" y="16" text-anchor="middle" font-size="13" font-weight="700" fill="#010101">Single-threaded process</text>
 <rect x="10" y="26" width="170" height="186" rx="6" fill="#060606" stroke="#010101" stroke-width="1.2"/>
 <rect x="10.0" y="26" width="56.666666666666664" height="34" fill="#050505" stroke="#010101" stroke-width="1.1"/><text x="38.33333333333333" y="48" text-anchor="middle" font-size="13" fill="#010101">code</text>
@@ -1100,7 +1100,7 @@ int main() {
 <rect x="123.33333333333333" y="26" width="56.666666666666664" height="34" fill="#050505" stroke="#010101" stroke-width="1.1"/><text x="151.66666666666666" y="48" text-anchor="middle" font-size="13" fill="#010101">files</text>
 <rect x="55.0" y="72" width="80" height="26" rx="3" fill="#0b0b0b" stroke="#0a0a0a"/><text x="95.0" y="89" text-anchor="middle" font-size="12" fill="#010101">registers</text>
 <rect x="55.0" y="104" width="80" height="26" rx="3" fill="#0b0b0b" stroke="#0a0a0a"/><text x="95.0" y="121" text-anchor="middle" font-size="12" fill="#010101">stack</text>
-<path d="M95.0 140 q 6 5 0 10 q -6 5 0 10 q 6 5 0 10 q -6 5 0 10" fill="none" stroke="#030303" stroke-width="1.6" marker-end="url(#d2abb4d23-ah)"/>
+<path d="M95.0 140 q 6 5 0 10 q -6 5 0 10 q 6 5 0 10 q -6 5 0 10" fill="none" stroke="#030303" stroke-width="1.6" marker-end="url(#d2abb4d24-ah)"/>
 <text x="95.0" y="200" text-anchor="middle" font-size="11.5" fill="#020202">thread</text>
 <text x="380.0" y="16" text-anchor="middle" font-size="13" font-weight="700" fill="#010101">Multi-threaded process</text>
 <rect x="210" y="26" width="340" height="186" rx="6" fill="#060606" stroke="#010101" stroke-width="1.2"/>
@@ -1109,16 +1109,16 @@ int main() {
 <rect x="436.66666666666663" y="26" width="113.33333333333333" height="34" fill="#050505" stroke="#010101" stroke-width="1.1"/><text x="493.3333333333333" y="48" text-anchor="middle" font-size="13" fill="#010101">files</text>
 <rect x="226.66666666666669" y="72" width="80" height="26" rx="3" fill="#0b0b0b" stroke="#0a0a0a"/><text x="266.6666666666667" y="89" text-anchor="middle" font-size="12" fill="#010101">registers</text>
 <rect x="226.66666666666669" y="104" width="80" height="26" rx="3" fill="#0b0b0b" stroke="#0a0a0a"/><text x="266.6666666666667" y="121" text-anchor="middle" font-size="12" fill="#010101">stack</text>
-<path d="M266.6666666666667 140 q 6 5 0 10 q -6 5 0 10 q 6 5 0 10 q -6 5 0 10" fill="none" stroke="#030303" stroke-width="1.6" marker-end="url(#d2abb4d23-ah)"/>
+<path d="M266.6666666666667 140 q 6 5 0 10 q -6 5 0 10 q 6 5 0 10 q -6 5 0 10" fill="none" stroke="#030303" stroke-width="1.6" marker-end="url(#d2abb4d24-ah)"/>
 <text x="266.6666666666667" y="200" text-anchor="middle" font-size="11.5" fill="#020202">thread 1</text>
 <rect x="340.0" y="72" width="80" height="26" rx="3" fill="#0b0b0b" stroke="#0a0a0a"/><text x="380.0" y="89" text-anchor="middle" font-size="12" fill="#010101">registers</text>
 <rect x="340.0" y="104" width="80" height="26" rx="3" fill="#0b0b0b" stroke="#0a0a0a"/><text x="380.0" y="121" text-anchor="middle" font-size="12" fill="#010101">stack</text>
-<path d="M380.0 140 q 6 5 0 10 q -6 5 0 10 q 6 5 0 10 q -6 5 0 10" fill="none" stroke="#030303" stroke-width="1.6" marker-end="url(#d2abb4d23-ah)"/>
+<path d="M380.0 140 q 6 5 0 10 q -6 5 0 10 q 6 5 0 10 q -6 5 0 10" fill="none" stroke="#030303" stroke-width="1.6" marker-end="url(#d2abb4d24-ah)"/>
 <text x="380.0" y="200" text-anchor="middle" font-size="11.5" fill="#020202">thread 2</text>
 <line x1="323.3333333333333" y1="66" x2="323.3333333333333" y2="206" stroke="#070707" stroke-dasharray="3 3"/>
 <rect x="453.3333333333333" y="72" width="80" height="26" rx="3" fill="#0b0b0b" stroke="#0a0a0a"/><text x="493.3333333333333" y="89" text-anchor="middle" font-size="12" fill="#010101">registers</text>
 <rect x="453.3333333333333" y="104" width="80" height="26" rx="3" fill="#0b0b0b" stroke="#0a0a0a"/><text x="493.3333333333333" y="121" text-anchor="middle" font-size="12" fill="#010101">stack</text>
-<path d="M493.3333333333333 140 q 6 5 0 10 q -6 5 0 10 q 6 5 0 10 q -6 5 0 10" fill="none" stroke="#030303" stroke-width="1.6" marker-end="url(#d2abb4d23-ah)"/>
+<path d="M493.3333333333333 140 q 6 5 0 10 q -6 5 0 10 q 6 5 0 10 q -6 5 0 10" fill="none" stroke="#030303" stroke-width="1.6" marker-end="url(#d2abb4d24-ah)"/>
 <text x="493.3333333333333" y="200" text-anchor="middle" font-size="11.5" fill="#020202">thread 3</text>
 <line x1="436.66666666666663" y1="66" x2="436.66666666666663" y2="206" stroke="#070707" stroke-dasharray="3 3"/>
 </svg>
@@ -1944,7 +1944,7 @@ U = 25/50 + 35/80 = 0.5 + 0.4375 = <strong>0.9375</strong> &gt; 0.828, so RM is 
 <section class="sec" data-id="9-3-1-definition" data-rank="3"><h3 id="9-3-1-definition" data-label="9.3.1 Definition">9.3.1 Definition <span class="badge must">★★★ Must-know</span></h3><p>A <strong>deadlock</strong> is a situation in which a set of processes are blocked forever because each process is holding a resource and waiting for another resource held by some other process in the set.</p>
 <p><em>Banking example:</em> Transaction T1 transfers money A → B: it locks account A, then tries to lock B. At the same moment T2 transfers B → A: it locks B, then tries to lock A. T1 waits for T2 and T2 waits for T1 — neither can proceed. (Database engines detect this and roll back one transaction as the &quot;deadlock victim&quot;.)</p>
 <figure class="dg"><div class="dg-box"><svg
- viewBox="0.00 0.00 245.20 230.80" xmlns="http://www.w3.org/2000/svg" width="294" role="img" aria-label="Resource-allocation graph with a cycle: T1 holds A and waits for B; T2 holds B and waits for A → deadlock" style="width:100%;max-width:294px"><g id="dd16d4530-graph0" transform="scale(1 1) rotate(0) translate(10.8 220)"><g id="dd16d4530-node1"><ellipse fill="#050505" stroke="#030303" stroke-width="1.1" cx="111.8" cy="-19.8" rx="19.8" ry="19.8"/><text text-anchor="middle" x="111.8" y="-15.35" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">T1</text></g><g id="dd16d4530-node4"><polygon fill="#0b0b0b" stroke="#0a0a0a" stroke-width="1.1" points="54,-122.6 0,-122.6 0,-86.6 54,-86.6 54,-122.6"/><text text-anchor="middle" x="27" y="-100.15" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Lock B</text></g><g id="dd16d4530-edge2"><path fill="none" stroke="#080808" stroke-width="1.1" stroke-dasharray="5,2" d="M97.8,-33.8C85.17,-46.43 66.33,-65.27 51.26,-80.34"/><polygon fill="#080808" stroke="#080808" stroke-width="1.1" points="49.87,-78.26 46.66,-84.94 53.34,-81.72 49.87,-78.26"/><text text-anchor="middle" x="55.78" y="-58.82" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#080808">waits for</text></g><g id="dd16d4530-node2"><ellipse fill="#050505" stroke="#030303" stroke-width="1.1" cx="111.8" cy="-189.4" rx="19.8" ry="19.8"/><text text-anchor="middle" x="111.8" y="-184.95" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">T2</text></g><g id="dd16d4530-node3"><polygon fill="#0b0b0b" stroke="#0a0a0a" stroke-width="1.1" points="223.6,-122.6 169.6,-122.6 169.6,-86.6 223.6,-86.6 223.6,-122.6"/><text text-anchor="middle" x="196.6" y="-100.15" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Lock A</text></g><g id="dd16d4530-edge4"><path fill="none" stroke="#080808" stroke-width="1.1" stroke-dasharray="5,2" d="M125.8,-175.39C138.42,-162.77 157.27,-143.93 172.34,-128.86"/><polygon fill="#080808" stroke="#080808" stroke-width="1.1" points="173.72,-130.94 176.94,-124.25 170.26,-127.47 173.72,-130.94"/><text text-anchor="middle" x="130.32" y="-153.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#080808">waits for</text></g><g id="dd16d4530-edge1"><path fill="none" stroke="#010101" stroke-width="1.1" d="M178.2,-86.2C164.59,-72.6 146.08,-54.08 132.06,-40.06"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="133.82,-38.36 127.14,-35.14 130.36,-41.82 133.82,-38.36"/><text text-anchor="middle" x="139.38" y="-64.88" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#020202">held by</text></g><g id="dd16d4530-edge3"><path fill="none" stroke="#010101" stroke-width="1.1" d="M45.4,-123C59,-136.6 77.52,-155.11 91.54,-169.14"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="89.77,-170.84 96.46,-174.05 93.24,-167.37 89.77,-170.84"/><text text-anchor="middle" x="52.72" y="-147.82" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#020202">held by</text></g></g></svg>
+ viewBox="0.00 0.00 245.20 230.80" xmlns="http://www.w3.org/2000/svg" width="294" role="img" aria-label="Resource-allocation graph with a cycle: T1 holds A and waits for B; T2 holds B and waits for A → deadlock" style="width:100%;max-width:294px"><g id="dd16d4531-graph0" transform="scale(1 1) rotate(0) translate(10.8 220)"><g id="dd16d4531-node1"><ellipse fill="#050505" stroke="#030303" stroke-width="1.1" cx="111.8" cy="-19.8" rx="19.8" ry="19.8"/><text text-anchor="middle" x="111.8" y="-15.35" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">T1</text></g><g id="dd16d4531-node4"><polygon fill="#0b0b0b" stroke="#0a0a0a" stroke-width="1.1" points="54,-122.6 0,-122.6 0,-86.6 54,-86.6 54,-122.6"/><text text-anchor="middle" x="27" y="-100.15" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Lock B</text></g><g id="dd16d4531-edge2"><path fill="none" stroke="#080808" stroke-width="1.1" stroke-dasharray="5,2" d="M97.8,-33.8C85.17,-46.43 66.33,-65.27 51.26,-80.34"/><polygon fill="#080808" stroke="#080808" stroke-width="1.1" points="49.87,-78.26 46.66,-84.94 53.34,-81.72 49.87,-78.26"/><text text-anchor="middle" x="55.78" y="-58.82" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#080808">waits for</text></g><g id="dd16d4531-node2"><ellipse fill="#050505" stroke="#030303" stroke-width="1.1" cx="111.8" cy="-189.4" rx="19.8" ry="19.8"/><text text-anchor="middle" x="111.8" y="-184.95" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">T2</text></g><g id="dd16d4531-node3"><polygon fill="#0b0b0b" stroke="#0a0a0a" stroke-width="1.1" points="223.6,-122.6 169.6,-122.6 169.6,-86.6 223.6,-86.6 223.6,-122.6"/><text text-anchor="middle" x="196.6" y="-100.15" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Lock A</text></g><g id="dd16d4531-edge4"><path fill="none" stroke="#080808" stroke-width="1.1" stroke-dasharray="5,2" d="M125.8,-175.39C138.42,-162.77 157.27,-143.93 172.34,-128.86"/><polygon fill="#080808" stroke="#080808" stroke-width="1.1" points="173.72,-130.94 176.94,-124.25 170.26,-127.47 173.72,-130.94"/><text text-anchor="middle" x="130.32" y="-153.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#080808">waits for</text></g><g id="dd16d4531-edge1"><path fill="none" stroke="#010101" stroke-width="1.1" d="M178.2,-86.2C164.59,-72.6 146.08,-54.08 132.06,-40.06"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="133.82,-38.36 127.14,-35.14 130.36,-41.82 133.82,-38.36"/><text text-anchor="middle" x="139.38" y="-64.88" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#020202">held by</text></g><g id="dd16d4531-edge3"><path fill="none" stroke="#010101" stroke-width="1.1" d="M45.4,-123C59,-136.6 77.52,-155.11 91.54,-169.14"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="89.77,-170.84 96.46,-174.05 93.24,-167.37 89.77,-170.84"/><text text-anchor="middle" x="52.72" y="-147.82" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#020202">held by</text></g></g></svg>
 </div><div class="dg-hint">Tap the diagram to enlarge</div><figcaption>Resource-allocation graph with a cycle: T1 holds A and waits for B; T2 holds B and waits for A → deadlock</figcaption></figure>
 </section>
 <section class="sec" data-id="9-3-2-four-necessary-conditions-coffman-conditions-memorise" data-rank="3"><h3 id="9-3-2-four-necessary-conditions-coffman-conditions-memorise" data-label="9.3.2 Four Necessary Conditions (Coffman conditions) — memorise">9.3.2 Four Necessary Conditions (Coffman conditions) — memorise <span class="badge must">★★★ Must-know</span></h3><p>A deadlock can occur <strong>only if all four hold simultaneously</strong>:</p>
@@ -3208,15 +3208,15 @@ Memory of 600 KB. P1 = 200 KB, P2 = 300 KB, P3 = 100 KB, P4 = 150 KB arrive in o
 </section>
 <section class="sec" data-id="9-4-7-thrashing" data-rank="3"><h3 id="9-4-7-thrashing" data-label="9.4.7 Thrashing">9.4.7 Thrashing <span class="badge must">★★★ Must-know</span></h3><p><strong>Thrashing</strong> is when a process (or the system) spends <strong>more time paging than executing</strong>. It happens when processes don&#39;t have enough frames to hold their actively used pages, so they fault continuously.</p>
 <figure class="dg"><div class="dg-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 222" data-font="12" width="504" role="img" aria-label="CPU utilisation rises with more processes until thrashing sets in, then collapses" style="width:100%;max-width:504px">
-<defs><marker id="d5d01c531-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#010101"/></marker>
-<marker id="d5d01c531-am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#080808"/></marker></defs>
-<g stroke="#010101" stroke-width="1.3" marker-end="url(#d5d01c531-ah)"><line x1="50" y1="186" x2="50" y2="14"/><line x1="50" y1="186" x2="404" y2="186"/></g>
+<defs><marker id="d5d01c532-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#010101"/></marker>
+<marker id="d5d01c532-am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#080808"/></marker></defs>
+<g stroke="#010101" stroke-width="1.3" marker-end="url(#d5d01c532-ah)"><line x1="50" y1="186" x2="50" y2="14"/><line x1="50" y1="186" x2="404" y2="186"/></g>
 <text x="22" y="100" font-size="12" fill="#020202" text-anchor="middle" transform="rotate(-90 22 100)">CPU utilisation</text>
 <text x="227" y="210" font-size="12" fill="#020202" text-anchor="middle">degree of multiprogramming (number of processes) →</text>
 <path d="M54 178 C 120 168, 165 62, 228 52 C 285 44, 300 140, 392 170" fill="none" stroke="#030303" stroke-width="2.4"/>
 <line x1="246" y1="52" x2="246" y2="186" stroke="#020202" stroke-dasharray="4 4"/>
 <text x="300" y="44" font-size="12.5" font-weight="700" fill="#080808">thrashing begins</text>
-<line x1="300" y1="50" x2="272" y2="76" stroke="#080808" stroke-width="1.4" marker-end="url(#d5d01c531-am)"/>
+<line x1="300" y1="50" x2="272" y2="76" stroke="#080808" stroke-width="1.4" marker-end="url(#d5d01c532-am)"/>
 <text x="100" y="62" font-size="11.5" fill="#020202" text-anchor="middle">more processes →</text>
 <text x="100" y="77" font-size="11.5" fill="#020202" text-anchor="middle">CPU busier</text>
 <text x="358" y="92" font-size="11.5" fill="#020202" text-anchor="middle">CPU waits on</text>
@@ -3411,8 +3411,8 @@ Memory of 600 KB. P1 = 200 KB, P2 = 300 KB, P3 = 100 KB, P4 = 150 KB arrive in o
 <p><strong>Address translation:</strong></p>
 <p>If the logical address space is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">m</span></span></span></span></span></span></span></span></span></span></span> and page size is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>, a logical address is split into:</p>
 <figure class="dg"><div class="dg-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 104" data-font="12" width="504" role="img" aria-label="A logical address split into page number and offset" style="width:100%;max-width:504px">
-<defs><marker id="df3403b32-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#020202"/></marker></defs>
-<g stroke="#020202" stroke-width="1.2" marker-end="url(#df3403b32-ah)" marker-start="url(#df3403b32-ah)"><line x1="22" y1="22" x2="248" y2="22"/><line x1="252" y1="22" x2="398" y2="22"/></g>
+<defs><marker id="df3403b33-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#020202"/></marker></defs>
+<g stroke="#020202" stroke-width="1.2" marker-end="url(#df3403b33-ah)" marker-start="url(#df3403b33-ah)"><line x1="22" y1="22" x2="248" y2="22"/><line x1="252" y1="22" x2="398" y2="22"/></g>
 <g font-size="12" fill="#020202" text-anchor="middle"><text x="135" y="14">m − n bits</text><text x="325" y="14">n bits</text></g>
 <rect x="20" y="32" width="230" height="40" fill="#050505" stroke="#030303" stroke-width="1.4"/>
 <rect x="250" y="32" width="150" height="40" fill="#0b0b0b" stroke="#0a0a0a" stroke-width="1.4"/>
@@ -3422,12 +3422,12 @@ Memory of 600 KB. P1 = 200 KB, P2 = 300 KB, P3 = 100 KB, P4 = 150 KB arrive in o
 </div><div class="dg-hint">Tap the diagram to enlarge</div><figcaption>A logical address split into page number and offset</figcaption></figure>
 <p><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">Physical address</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8623em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">page size</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> (f = frame number), i.e. replace <em>p</em> by <em>f</em> and keep the offset unchanged.</p>
 <figure class="dg"><div class="dg-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 206" data-font="12" width="600" role="img" aria-label="Paging hardware: p indexes the page table to get frame f; the offset d is copied unchanged" style="width:100%;max-width:600px">
-<defs><marker id="d5d327d33-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#010101"/></marker>
-<marker id="d5d327d33-aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#030303"/></marker></defs>
+<defs><marker id="d5d327d34-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#010101"/></marker>
+<marker id="d5d327d34-aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#030303"/></marker></defs>
 
 <rect x="8" y="65" width="50" height="30" rx="5" fill="#040404" stroke="#010101" stroke-width="1.2"/>
 <text x="33" y="85" text-anchor="middle" font-size="13" font-weight="700" fill="#010101">CPU</text>
-<line x1="58" y1="80" x2="78" y2="80" stroke="#010101" stroke-width="1.3" marker-end="url(#d5d327d33-ah)"/>
+<line x1="58" y1="80" x2="78" y2="80" stroke="#010101" stroke-width="1.3" marker-end="url(#d5d327d34-ah)"/>
 
 <text x="115" y="56" text-anchor="middle" font-size="11.5" fill="#020202">logical address</text>
 <rect x="80" y="65" width="35" height="30" fill="#050505" stroke="#030303" stroke-width="1.3"/><rect x="115" y="65" width="35" height="30" fill="#0b0b0b" stroke="#0a0a0a" stroke-width="1.3"/>
@@ -3453,12 +3453,12 @@ Memory of 600 KB. P1 = 200 KB, P2 = 300 KB, P3 = 100 KB, P4 = 150 KB arrive in o
 <text x="452" y="94" text-anchor="middle" font-size="12" font-weight="700" fill="#010101">frame f</text>
 <text x="452" y="176" text-anchor="middle" font-size="11.5" fill="#020202">physical memory</text>
 
-<path d="M97 95 V128 H176 V90 H188" fill="none" stroke="#030303" stroke-width="1.5" marker-end="url(#d5d327d33-aa)"/>
+<path d="M97 95 V128 H176 V90 H188" fill="none" stroke="#030303" stroke-width="1.5" marker-end="url(#d5d327d34-aa)"/>
 <text x="140" y="142" text-anchor="middle" font-size="11" fill="#030303">index by p</text>
-<line x1="260" y1="90" x2="298" y2="82" stroke="#030303" stroke-width="1.5" marker-end="url(#d5d327d33-aa)"/>
-<path d="M132 95 V194 H352 V97" fill="none" stroke="#0a0a0a" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#d5d327d33-ah)"/>
+<line x1="260" y1="90" x2="298" y2="82" stroke="#030303" stroke-width="1.5" marker-end="url(#d5d327d34-aa)"/>
+<path d="M132 95 V194 H352 V97" fill="none" stroke="#0a0a0a" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#d5d327d34-ah)"/>
 <text x="290" y="189" text-anchor="middle" font-size="11" fill="#0a0a0a">d copied unchanged</text>
-<line x1="370" y1="80" x2="410" y2="90" stroke="#010101" stroke-width="1.3" marker-end="url(#d5d327d33-ah)"/>
+<line x1="370" y1="80" x2="410" y2="90" stroke="#010101" stroke-width="1.3" marker-end="url(#d5d327d34-ah)"/>
 </svg>
 </div><div class="dg-hint">Tap the diagram to enlarge</div><figcaption>Paging hardware: p indexes the page table to get frame f; the offset d is copied unchanged</figcaption></figure>
 </section>
@@ -4302,17 +4302,17 @@ Movement: (183 − 53) + (183 − 14) + (37 − 14) = 130 + 169 + 23 = <strong>3
 </section>
 <section class="sec" data-id="inside-an-ssd-pages-and-blocks" data-rank="2"><h4 id="inside-an-ssd-pages-and-blocks" data-label="Inside an SSD — pages and blocks">Inside an SSD — pages and blocks <span class="badge imp">★★ Important</span></h4><p><em>(Combined Bank SO (IT) 2020: &quot;What is a page and a block? Draw a simple block diagram of an SSD, page and block.&quot;)</em></p>
 <figure class="dg"><div class="dg-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 346" data-font="12" width="624" role="img" aria-label="Inside an SSD: controller, parallel channels to NAND chips, and the page/block structure" style="width:100%;max-width:624px">
-<defs><marker id="dac230634-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#010101"/></marker></defs>
+<defs><marker id="dac230635-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#010101"/></marker></defs>
 <rect x="110" y="6" width="250" height="28" rx="5" fill="#040404" stroke="#020202"/>
 <text x="235" y="25" text-anchor="middle" font-size="12.5" fill="#010101"><tspan font-weight="700">Host interface</tspan> (SATA / SAS / PCIe-NVMe)</text>
-<line x1="235" y1="34" x2="235" y2="50" stroke="#010101" stroke-width="1.3" marker-end="url(#dac230634-ah)"/>
+<line x1="235" y1="34" x2="235" y2="50" stroke="#010101" stroke-width="1.3" marker-end="url(#dac230635-ah)"/>
 <rect x="60" y="52" width="350" height="86" rx="6" fill="#050505" stroke="#030303" stroke-width="1.5"/>
 <text x="76" y="72" font-size="13" font-weight="700" fill="#010101">SSD controller</text>
 <g font-size="12" fill="#010101"><text x="76" y="91">• Flash Translation Layer (LBA → page)</text><text x="76" y="108">• wear levelling, garbage collection</text><text x="76" y="125">• ECC, encryption</text></g>
 <line x1="410" y1="95" x2="428" y2="95" stroke="#010101" stroke-width="1.3"/>
 <rect x="428" y="72" width="84" height="46" rx="5" fill="#0b0b0b" stroke="#0a0a0a"/>
 <g text-anchor="middle" font-size="12" fill="#010101"><text x="470" y="91" font-weight="700">DRAM cache</text><text x="470" y="107" font-size="11">(mapping table)</text></g>
-<g stroke="#010101" stroke-width="1.3" marker-end="url(#dac230634-ah)"><line x1="115" y1="138" x2="115" y2="166"/><line x1="235" y1="138" x2="235" y2="166"/><line x1="355" y1="138" x2="355" y2="166"/></g>
+<g stroke="#010101" stroke-width="1.3" marker-end="url(#dac230635-ah)"><line x1="115" y1="138" x2="115" y2="166"/><line x1="235" y1="138" x2="235" y2="166"/><line x1="355" y1="138" x2="355" y2="166"/></g>
 <g font-size="11" fill="#020202"><text x="121" y="156">channel 0</text><text x="241" y="156">channel 1</text><text x="361" y="156">channel n</text></g>
 <g fill="#040404" stroke="#010101" stroke-width="1.2"><rect x="80" y="168" width="70" height="32" rx="3"/><rect x="200" y="168" width="70" height="32" rx="3"/><rect x="320" y="168" width="70" height="32" rx="3"/></g>
 <g text-anchor="middle" font-size="12.5" font-weight="700" fill="#010101"><text x="115" y="189">NAND</text><text x="235" y="189">NAND</text><text x="355" y="189">NAND</text></g>
@@ -4322,7 +4322,7 @@ Movement: (183 − 53) + (183 − 14) + (37 − 14) = 130 + 169 + 23 = <strong>3
 <rect x="20" y="260" width="480" height="40" fill="#060606" stroke="#080808" stroke-width="1.6"/>
 <g fill="#050505" stroke="#030303" stroke-width="1.1"><rect x="26" y="266" width="84" height="28"/><rect x="114" y="266" width="84" height="28"/><rect x="202" y="266" width="84" height="28"/><rect x="380" y="266" width="114" height="28"/></g>
 <g text-anchor="middle" font-size="12" fill="#010101"><text x="68" y="285">Page 0</text><text x="156" y="285">Page 1</text><text x="244" y="285">Page 2</text><text x="333" y="285" fill="#020202">…</text><text x="437" y="285">Page 255</text></g>
-<line x1="68" y1="324" x2="68" y2="297" stroke="#030303" stroke-width="1.3" marker-end="url(#dac230634-ah)"/>
+<line x1="68" y1="324" x2="68" y2="297" stroke="#030303" stroke-width="1.3" marker-end="url(#dac230635-ah)"/>
 <text x="80" y="332" font-size="12.5" fill="#010101"><tspan font-weight="700">One PAGE</tspan> (e.g. 4–16 KB) — smallest unit that can be <tspan font-weight="700" fill="#030303">READ or WRITTEN</tspan></text>
 </svg>
 </div><div class="dg-hint">Tap the diagram to enlarge</div><figcaption>Inside an SSD: controller, parallel channels to NAND chips, and the page/block structure</figcaption></figure>

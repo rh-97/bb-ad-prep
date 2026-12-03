@@ -205,6 +205,74 @@ td .katex, th .katex { font-size: 1.12em; }
 </ol>
 <hr>
 </div></details>
+<details class="card rev" open><summary><span class="k">Chapter 02</span> Computer Organization &amp; Architecture <a class="go" href="chapters/computer-architecture.html">open chapter</a></summary><div class="prose"><ol>
+<li>The five functional units: <strong>input, memory, ALU, control unit, output</strong>; CPU = ALU + CU + registers.</li>
+<li><strong>Stored-program concept</strong> = von Neumann (1945, EDVAC report): program and data in the same memory.</li>
+<li><strong>Von Neumann bottleneck</strong> = the single CPU–memory path shared by instructions and data.</li>
+<li><strong>Harvard</strong> = separate instruction and data memories and buses — DSPs, microcontrollers, split L1 caches.</li>
+<li><strong>PC</strong> = address of the <strong>next</strong> instruction; <strong>IR</strong> = the current instruction; <strong>MAR</strong> = address; <strong>MDR/MBR</strong> = data.</li>
+<li>The <strong>fastest</strong> storage is the <strong>CPU register</strong>; then cache, RAM, SSD, HDD, tape.</li>
+<li>Address bus: <strong>one-way</strong>; data bus: <strong>two-way</strong>; n address lines → <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span> locations; 20 lines → 1 MB; 32 lines → 4 GB.</li>
+<li>Instruction cycle: <strong>fetch → decode → (operand fetch) → execute</strong>; interrupts are checked at the <strong>end</strong> of each instruction.</li>
+<li>The <strong>control unit</strong> generates control signals; the <strong>ALU</strong> does arithmetic and logic.</li>
+<li><strong>Zero-address</strong> instructions use a <strong>stack</strong>; <strong>one-address</strong> use an <strong>accumulator</strong>.</li>
+<li><strong>Immediate</strong> addressing: the operand is in the instruction; <strong>direct</strong>: EA = address field; <strong>indirect</strong>: EA = M[address field].</li>
+<li><strong>Relative</strong> addressing: EA = PC + offset — used for <strong>branches</strong>; <strong>indexed</strong>: EA = XR + address — for <strong>arrays</strong>.</li>
+<li><strong>Immediate</strong> and <strong>register</strong> addressing need no operand memory access (fastest); <strong>indirect</strong> needs the most memory accesses.</li>
+<li><strong>RISC</strong>: few simple fixed-length instructions, load/store, many registers, hardwired, pipelined — <strong>ARM, MIPS, RISC-V</strong>.</li>
+<li><strong>CISC</strong>: many complex variable-length instructions, memory operands, microprogrammed — <strong>Intel x86</strong>.</li>
+<li><strong>Hardwired control</strong> is faster; <strong>microprogrammed control</strong> is flexible; microprogramming was proposed by <strong>Maurice Wilkes (1951)</strong>.</li>
+<li>Control memory holds the <strong>microprogram</strong> (firmware); horizontal microinstructions = one bit per signal.</li>
+<li><strong>Two&#39;s complement</strong> range in n bits: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span></span></span></span> to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>; one zero.</li>
+<li><strong>Overflow</strong>: two same-sign operands give an opposite-sign result (carry into MSB ≠ carry out).</li>
+<li><strong>Booth&#39;s algorithm</strong> multiplies signed two&#39;s-complement numbers: 10 → subtract M, 01 → add M, then arithmetic shift right.</li>
+<li><strong>IEEE 754 single</strong>: 1 + 8 + 23 bits, bias <strong>127</strong>; <strong>double</strong>: 1 + 11 + 52, bias <strong>1023</strong>; hidden leading 1.</li>
+<li>Exponent all 1s: <strong>infinity</strong> (fraction 0) or <strong>NaN</strong>; exponent all 0s: zero or denormal.</li>
+<li><strong>SRAM</strong> (flip-flop, 6 transistors, no refresh, fast) → <strong>cache</strong>; <strong>DRAM</strong> (1 transistor + 1 capacitor, refresh) → <strong>main memory</strong>.</li>
+<li><strong>EPROM</strong> is erased by <strong>UV light</strong>; <strong>EEPROM</strong> electrically byte by byte; <strong>flash</strong> electrically in blocks.</li>
+<li><strong>PROM</strong> can be programmed <strong>only once</strong>.</li>
+<li>Tape = <strong>sequential</strong> access; disk = <strong>direct</strong> access; RAM = <strong>random</strong> access; CAM/TLB = <strong>associative</strong> access.</li>
+<li>Cache works because of <strong>locality of reference</strong> — <strong>temporal</strong> and <strong>spatial</strong>.</li>
+<li><strong>AMAT = hit time + miss rate × miss penalty</strong>.</li>
+<li><strong>Direct mapping</strong>: line = block mod lines — cheapest, most conflict misses; <strong>fully associative</strong>: any line — most expensive.</li>
+<li><strong>Set-associative</strong> mapping is the compromise; direct = 1-way, fully associative = one set.</li>
+<li>Cache address = <strong>tag + index (line/set) + offset (word)</strong>; more associativity → longer tag.</li>
+<li><strong>Write-through</strong> updates memory on every write; <strong>write-back</strong> only when a <strong>dirty</strong> block is evicted.</li>
+<li>The three Cs of cache misses: <strong>compulsory, capacity, conflict</strong>.</li>
+<li><strong>MESI</strong> (Modified, Exclusive, Shared, Invalid) is a snooping <strong>cache-coherence</strong> protocol.</li>
+<li>The <strong>MMU</strong> translates virtual to physical addresses; the <strong>TLB</strong> caches page-table entries.</li>
+<li><strong>Memory-mapped I/O</strong> uses normal memory instructions; <strong>isolated I/O</strong> uses IN/OUT and a separate address space.</li>
+<li><strong>Programmed I/O</strong> wastes CPU time polling; <strong>interrupt-driven</strong> frees the CPU between words; <strong>DMA</strong> moves whole blocks without the CPU.</li>
+<li>DMA handshake: <strong>bus request (HOLD)</strong> → <strong>bus grant (HLDA)</strong>; modes: <strong>burst, cycle stealing, transparent</strong>.</li>
+<li><strong>Cycle stealing</strong>: DMA takes the bus <strong>one word (cycle) at a time</strong>.</li>
+<li><strong>NMI</strong> cannot be masked; the 8085 <strong>TRAP</strong> is non-maskable with the highest priority.</li>
+<li><strong>Daisy chaining</strong>: the device <strong>nearest the CPU</strong> gets the highest priority.</li>
+<li><strong>Vectored interrupt</strong>: the device supplies the address (vector) of its service routine.</li>
+<li>Software interrupts / traps (INT, SYSCALL) request OS services; exceptions come from errors.</li>
+<li>Pipelining improves <strong>throughput</strong>, not the latency of one instruction.</li>
+<li>k-stage pipeline: n instructions take <strong>(k + n − 1)</strong> cycles; ideal speedup → <strong>k</strong>.</li>
+<li>Hazards: <strong>structural</strong> (resource), <strong>data</strong> (dependence), <strong>control</strong> (branch).</li>
+<li><strong>Forwarding (bypassing)</strong> removes most RAW data hazards; a <strong>load-use</strong> hazard still needs one stall.</li>
+<li><strong>RAW</strong> = true dependence; <strong>WAR</strong> = anti; <strong>WAW</strong> = output; register renaming removes WAR/WAW.</li>
+<li><strong>Branch prediction</strong> and <strong>delayed branch</strong> reduce control hazards.</li>
+<li><strong>Superscalar</strong> = several instructions per cycle (CPI &lt; 1); <strong>VLIW</strong> = the compiler packs parallel operations.</li>
+<li><strong>Flynn (1966)</strong>: SISD, <strong>SIMD (GPU, vector)</strong>, MISD (rare), <strong>MIMD (multicore, clusters)</strong>.</li>
+<li><strong>Amdahl&#39;s law</strong>: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mopen">((</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mord">/</span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span>; the limit is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mclose">)</span></span></span></span>.</li>
+<li><strong>UMA/SMP</strong>: equal memory access time; <strong>NUMA</strong>: local memory faster.</li>
+<li><strong>CPU time = IC × CPI / f</strong>; <strong>MIPS = f / (CPI × 10⁶)</strong>.</li>
+<li>A 2 GHz clock has a <strong>0.5 ns</strong> period.</li>
+<li><strong>Moore&#39;s law</strong>: transistor count doubles about every <strong>2 years</strong>.</li>
+<li>Disk access time = <strong>seek + rotational latency + transfer</strong>; average latency = <strong>half a rotation</strong> (4.17 ms at 7,200 rpm).</li>
+<li><strong>Little-endian</strong> (x86): least significant byte at the lowest address; <strong>big-endian</strong>: network byte order.</li>
+<li>Modern x86 CPUs decode CISC instructions into <strong>RISC-like micro-operations</strong>.</li>
+<li>Smartphones and Apple M-series = <strong>ARM</strong>; PCs and most servers = <strong>x86</strong>; IBM mainframes = <strong>z/Architecture</strong>.</li>
+<li><strong>Arithmetic shift right</strong> copies the sign bit; <strong>logical shift</strong> fills with 0; <strong>rotate (circular shift)</strong> feeds the bit that leaves back in at the other end.</li>
+<li>A common bus for <strong>k registers of n bits</strong> needs <strong>n multiplexers of k × 1</strong> (<span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> select lines).</li>
+<li>Bandwidth = width × clock × transfers per clock: 64-bit <strong>DDR4-3200 = 25.6 GB/s</strong>; USB 2.0 = <strong>480 Mb/s</strong>; SATA III = <strong>6 Gb/s</strong>.</li>
+<li>With stalls, pipelined CPI = <strong>1 + stall cycles per instruction</strong> (20 % branches × 3-cycle penalty → CPI 1.6).</li>
+</ol>
+<hr>
+</div></details>
 <details class="card rev" open><summary><span class="k">Chapter 03</span> Programming in C <a class="go" href="chapters/c-programming.html">open chapter</a></summary><div class="prose"><ol>
 <li>C was developed by <strong>Dennis Ritchie</strong> at <strong>Bell Labs</strong> in <strong>1972</strong>, to write <strong>UNIX</strong>; its predecessor was <strong>B</strong> (Ken Thompson).</li>
 <li>C is a <strong>middle-level, procedural (structured)</strong> language.</li>
