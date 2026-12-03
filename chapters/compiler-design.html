@@ -518,7 +518,7 @@ body.drawer-open { overflow: hidden; }
 </section>
 <section class="sec" data-id="23-1-3-structure-passes-front-end-and-back-end" data-rank="2"><h3 id="23-1-3-structure-passes-front-end-and-back-end" data-label="23.1.3 Structure: Passes, Front End and Back End">23.1.3 Structure: Passes, Front End and Back End <span class="badge imp">★★ Important</span></h3><ul>
 <li><strong>Analysis part (front end)</strong> — lexical, syntax and semantic analysis, intermediate-code generation: depends on the <strong>source language</strong>, independent of the machine. It builds the <strong>symbol table</strong>.</li>
-<li><strong>Synthesis part (back end)</strong> — code optimisation and code generation: depends on the <strong>target machine</strong>.</li>
+<li><strong>Synthesis part (back end)</strong> — code optimisation and code generation: depends on the <strong>target machine</strong> (machine-independent optimisation can run before it, on the intermediate code — §23.8).</li>
 <li>The <strong>intermediate representation</strong> separates them: with <strong>m languages and n machines</strong>, you need <strong>m front ends + n back ends</strong> instead of <strong>m × n</strong> complete compilers — the design of <strong>GCC</strong> and <strong>LLVM</strong>.</li>
 <li>A <strong>pass</strong> is one complete reading of the program (or its representation). <strong>Single-pass</strong> compilers are fast and use little memory (Pascal was designed for one pass); <strong>multi-pass</strong> compilers can optimise better and allow use-before-declaration. Phases can be grouped into passes.</li>
 <li><strong>Bootstrapping:</strong> writing a compiler in the language it compiles (a C compiler written in C), starting from a small compiler built another way. A <strong>T-diagram</strong> shows a compiler&#39;s source language, target language and implementation language.</li>
@@ -582,7 +582,7 @@ body.drawer-open { overflow: hidden; }
 <td>—</td>
 </tr>
 </tbody></table></div>
-<p>The <strong>symbol table</strong> (identifiers and their attributes, §23.10) and the <strong>error handler</strong> (detect, report, recover) are used by <strong>all</strong> phases. The first three phases are often called the <strong>analysis</strong> phases; the last three, <strong>synthesis</strong>.</p>
+<p>The <strong>symbol table</strong> (identifiers and their attributes, §23.10) and the <strong>error handler</strong> (detect, report, recover) are used by <strong>all</strong> phases. The first four phases (lexical, syntax, semantic analysis and intermediate-code generation) form the <strong>analysis</strong> part (front end); code optimisation and code generation form the <strong>synthesis</strong> part (back end) — see §23.1.3. Some books place machine-independent optimisation in a separate &quot;middle end&quot;.</p>
 </section>
 <section class="sec" data-id="23-2-2-worked-example-position-initial-rate-60" data-rank="3"><h3 id="23-2-2-worked-example-position-initial-rate-60" data-label="23.2.2 Worked Example: position = initial + rate  60">23.2.2 Worked Example: <code>position = initial + rate * 60</code> <span class="badge must">★★★ Must-know</span></h3><p>(All three variables are <code>float</code>.)</p>
 <p><strong>1. Lexical analysis</strong> → tokens (identifiers point to symbol-table entries 1, 2, 3):</p>
@@ -1933,7 +1933,7 @@ L2: ...
 <li><strong>Lexical analysis</strong> = scanning; output = <strong>tokens</strong>. <strong>Syntax analysis</strong> = parsing; output = <strong>parse tree</strong>.</li>
 <li><strong>Type checking</strong> is done in <strong>semantic analysis</strong>.</li>
 <li>The <strong>symbol table</strong> and the <strong>error handler</strong> are used by <strong>all</strong> phases.</li>
-<li><strong>Analysis (front end):</strong> lexical, syntax, semantic. <strong>Synthesis (back end):</strong> optimisation, code generation.</li>
+<li><strong>Analysis (front end):</strong> lexical, syntax, semantic, intermediate-code generation. <strong>Synthesis (back end):</strong> optimisation, code generation.</li>
 <li>A <strong>compiler</strong> translates the whole program at once; an <strong>interpreter</strong> line by line; an <strong>assembler</strong> assembly → machine code.</li>
 <li>A <strong>linker</strong> joins object files; a <strong>loader</strong> loads the program into memory.</li>
 <li><strong>Cross-compiler</strong> = produces code for a different machine; <strong>bootstrapping</strong> = a compiler written in its own language.</li>

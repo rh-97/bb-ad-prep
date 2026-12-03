@@ -137,7 +137,7 @@ textarea { width: 100%; min-height: 90px; font: 13px var(--f-mono); background: 
 
 .rev { margin-bottom: 12px; } .rev summary { cursor: pointer; font-family: var(--f-head); font-weight: 700; font-size: 18px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
 .rev .k { font: 600 12px var(--f-mono); color: var(--accent); } .rev .go { margin-left: auto; font: 500 13px var(--f-body); }
-.prose { font-size: 15px; } .prose ol, .prose ul { padding-left: 1.3em; } .prose li { margin: 3px 0; } .prose code { font-family: var(--f-mono); font-size: .9em; background: var(--soft); padding: 1px 4px; border-radius: 4px; }
+.prose { font-size: 15px; } .prose ol, .prose ul { padding-left: 1.3em; } .prose li { margin: 3px 0; } .prose code { font-family: var(--f-mono); font-size: .9em; background: var(--soft); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
 .prose table { font-size: 13.5px; } @media (min-width: 1300px) { .prose > ol, .prose > ul { columns: 2; column-gap: 40px; } .prose li { break-inside: avoid; } } .tbl { overflow-x: auto; margin: 10px 0; } .bar2 { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; }
 @media print { .top, .bar2, .go { display: none !important; } body { background: #fff; color: #000; } .card { border: 0; padding: 0; } details { page-break-inside: auto; } }
 
@@ -400,7 +400,7 @@ td .katex, th .katex { font-size: 1.12em; }
 <li>Functional = what; non-functional = how well. Good SRS: correct, unambiguous, complete, consistent, verifiable, traceable. MoSCoW.</li>
 <li>Cohesion best = functional, worst = coincidental. Coupling best = data (or none), worst = content.</li>
 <li>UML: 14 diagrams, 7 structural + 7 behavioural; created by Booch, Rumbaugh, Jacobson; managed by OMG. Use-case «include» = always, «extend» = optional.</li>
-<li>Error → fault/defect → failure. Verification = right product build (static); validation = right product (dynamic).</li>
+<li>Error → fault/defect → failure. Verification = building the product <strong>right</strong> (against the spec; static); validation = building the <strong>right product</strong> (against user needs; dynamic).</li>
 <li>Unit → integration (stubs top-down, drivers bottom-up) → system → acceptance (alpha, beta).</li>
 <li>Black-box: EP, BVA; white-box: statement &lt; branch &lt; path coverage. Regression after changes; smoke = build check.</li>
 <li>Cyclomatic complexity V(G) = E − N + 2 = decisions + 1 = regions.</li>
@@ -764,7 +764,7 @@ td .katex, th .katex { font-size: 1.12em; }
 <li><strong>Lexical analysis</strong> = scanning; output = <strong>tokens</strong>. <strong>Syntax analysis</strong> = parsing; output = <strong>parse tree</strong>.</li>
 <li><strong>Type checking</strong> is done in <strong>semantic analysis</strong>.</li>
 <li>The <strong>symbol table</strong> and the <strong>error handler</strong> are used by <strong>all</strong> phases.</li>
-<li><strong>Analysis (front end):</strong> lexical, syntax, semantic. <strong>Synthesis (back end):</strong> optimisation, code generation.</li>
+<li><strong>Analysis (front end):</strong> lexical, syntax, semantic, intermediate-code generation. <strong>Synthesis (back end):</strong> optimisation, code generation.</li>
 <li>A <strong>compiler</strong> translates the whole program at once; an <strong>interpreter</strong> line by line; an <strong>assembler</strong> assembly → machine code.</li>
 <li>A <strong>linker</strong> joins object files; a <strong>loader</strong> loads the program into memory.</li>
 <li><strong>Cross-compiler</strong> = produces code for a different machine; <strong>bootstrapping</strong> = a compiler written in its own language.</li>
