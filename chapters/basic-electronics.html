@@ -1,0 +1,1527 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0b6b4f">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/icon-32.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BB AD Prep">
+<script>
+// Theme switch: Auto (follow the device) → Light → Dark. Runs in <head> so the saved theme applies before the page draws.
+(function () {
+  var KEY = "bbad-theme", root = document.documentElement;
+  function saved() { try { return localStorage.getItem(KEY) || "auto"; } catch (e) { return "auto"; } }
+  function apply(t) { if (t === "light" || t === "dark") root.setAttribute("data-theme", t); else root.removeAttribute("data-theme"); }
+  apply(saved());
+  var ICON = {
+    auto: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg>',
+    light: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></g></svg>',
+    dark: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z" fill="currentColor"/></svg>'
+  };
+  var NEXT = { auto: "light", light: "dark", dark: "auto" }, NAME = { auto: "Auto (device)", light: "Light", dark: "Dark" };
+  function mount() {
+    var host = document.querySelector(".bar-in, .top .wrap, .top .in");
+    if (!host || document.getElementById("theme-btn")) return;
+    var b = document.createElement("button");
+    b.id = "theme-btn"; b.type = "button";
+    b.style.cssText = "flex:none;display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid var(--rule);background:var(--sheet);color:var(--muted);cursor:pointer;margin-left:4px";
+    function show() { var t = saved(); b.innerHTML = ICON[t]; b.title = "Theme: " + NAME[t] + " — click to change"; b.setAttribute("aria-label", "Theme: " + NAME[t] + ". Change theme"); }
+    b.onclick = function () { var t = NEXT[saved()]; try { localStorage.setItem(KEY, t); } catch (e) {} apply(t); show(); };
+    b.onmouseenter = function () { b.style.color = "var(--ink)"; }; b.onmouseleave = function () { b.style.color = "var(--muted)"; };
+    show(); host.appendChild(b);
+    // Trash button: opens the trash page; a small number shows how many items are waiting there.
+    if (!document.getElementById("trash-btn")) {
+      var t = document.createElement("a"); t.id = "trash-btn"; t.href = (/\/chapters\//.test(location.pathname) ? "../" : "") + "trash.html";
+      t.style.cssText = b.style.cssText + ";position:relative;text-decoration:none";
+      var ICON_T = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 4h11M6 4V2.6h4V4M4 4l.7 9.4h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      var paint = function () {
+        var n = 0; try { var cut = Date.now() - 7 * 864e5; n = (JSON.parse(localStorage.getItem("bbad-trash") || "[]") || []).filter(function (x) { return x && x.at > cut; }).length; } catch (e) {}
+        t.title = n ? "Trash: " + n + " item" + (n > 1 ? "s" : "") + " (kept for 7 days)" : "Trash"; t.setAttribute("aria-label", t.title);
+        t.innerHTML = ICON_T + (n ? '<span style="position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--accent);color:var(--sheet);font:700 10px/16px system-ui;text-align:center">' + (n > 99 ? "99+" : n) + '</span>' : '');
+      };
+      paint(); window.addEventListener("bbad-trash-changed", paint); window.addEventListener("storage", function (e) { if (e.key === "bbad-trash") paint(); });
+      t.onmouseenter = function () { t.style.color = "var(--ink)"; }; t.onmouseleave = function () { t.style.color = "var(--muted)"; };
+      host.insertBefore(t, b);
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Basic Electronics Study Notes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Bengali:wght@400;600&display=swap">
+<style>
+html, body { margin: 0; } [hidden] { display: none !important; } html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Layout: a study-book reader. Sticky bar, contents rail on wide screens (drawer on phones), one readable column. */
+:root {
+  --paper: #fbfcfb; --sheet: #ffffff; --ink: #18211d; --muted: #5a6761; --rule: #d9e1dc; --soft: #eef3f0;
+  --accent: #0b6b4f; --accent-soft: #dcefe7;
+  --must: #b4232c; --must-soft: #fbe4e5; --imp: #9a5b00; --imp-soft: #fbedd4; --opt: #5a6761; --opt-soft: #eceff0;
+  --code-bg: #f2f5f3; --mark: #fff2a8;
+  --f-body: "IBM Plex Sans", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-head: "IBM Plex Sans Condensed", "IBM Plex Sans", "Noto Sans Bengali", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px) + 10px); }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.62; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--sheet); }
+a { color: var(--accent); }
+.prose a { overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--sheet); border-bottom: 1px solid var(--rule);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px; }
+.bar-in { max-width: 2400px; margin: 0 auto; display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
+.bar .crumb { font-family: var(--f-head); font-weight: 600; font-size: 15px; letter-spacing: .01em; flex: 1 1 200px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .crumb small { color: var(--muted); font-weight: 500; margin-right: 6px; letter-spacing: .06em; text-transform: uppercase; font-size: 11.5px; }
+.btn { font: 600 13px var(--f-body); border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 6px; padding: 6px 11px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.seg button { font: 600 12.5px var(--f-body); border: 0; background: transparent; color: var(--muted); padding: 6px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.progress { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--accent); width: 0; }
+
+.layout { max-width: 2400px; margin: 0 auto; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 80px; }
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 70px); align-self: start; max-height: calc(100vh - 90px); overflow: auto; font-size: 13.5px; line-height: 1.4; padding-right: 6px; }
+.toc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.toc h2 { font: 600 11.5px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; flex: 1; }
+.linkbtn { font: 600 12px var(--f-body); color: var(--accent); background: none; border: 0; padding: 4px 2px; cursor: pointer; }
+.linkbtn:hover { text-decoration: underline; }
+.gh { display: flex; align-items: flex-start; }
+.gh a { flex: 1; min-width: 0; }
+.tw, .tw-gap { flex: none; width: 24px; height: 26px; }
+.tw { border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 5px; display: grid; place-items: center; padding: 0; }
+.tw:hover { background: var(--soft); color: var(--ink); }
+.tw svg { width: 10px; height: 10px; transition: transform .15s ease; }
+.tw[aria-expanded="true"] svg { transform: rotate(90deg); }
+.layout.toc-off { grid-template-columns: minmax(0, 1fr); }
+.layout.toc-off .toc { display: none; }
+.layout.toc-off main { margin: 0 auto; }
+.totop { position: fixed; z-index: 15; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,.12); display: grid; place-items: center; font-size: 18px; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; }
+.toc a { display: flex; gap: 6px; align-items: baseline; text-decoration: none; color: var(--ink); padding: 4px 8px; border-radius: 5px; border-left: 2px solid transparent; }
+.toc a:hover { background: var(--soft); }
+.toc a.on { background: var(--accent-soft); border-left-color: var(--accent); }
+.toc .l3 a { padding-left: 32px; color: var(--muted); font-size: 12.5px; }
+.toc .l3.top a { padding-left: 8px; }
+.toc .sub { margin: 1px 0 4px; }
+.toc .l3 a.on { color: var(--ink); }
+.toc .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; transform: translateY(-1px); }
+.dot.must { background: var(--must); } .dot.imp { background: var(--imp); } .dot.opt { background: var(--opt); opacity: .6; }
+.toc li.hide { display: none; }
+
+main { min-width: 0; }
+.hero { border-bottom: 1px solid var(--rule); padding-bottom: 20px; margin-bottom: 8px; }
+.hero .eyebrow { font: 600 12px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.hero h1 { font-family: var(--f-head); font-weight: 700; font-size: clamp(30px, 5vw, 44px); line-height: 1.08; margin: 6px 0 14px; text-wrap: balance; }
+.hero .stats { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hero .stats b { color: var(--ink); }
+.resume { margin-top: 14px; display: none; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; background: var(--soft); border-radius: 8px; padding: 10px 12px; }
+.resume.show { display: flex; }
+
+.sec[hidden] { display: none !important; }
+.prose h2, .prose h3, .prose h4 { font-family: var(--f-head); line-height: 1.2; text-wrap: balance; }
+.prose h2 { font-size: 27px; font-weight: 700; margin: 52px 0 14px; padding-top: 18px; border-top: 2px solid var(--ink); }
+.prose h3 { font-size: 21px; font-weight: 600; margin: 36px 0 10px; }
+.prose h4 { font-size: 17.5px; font-weight: 600; margin: 26px 0 8px; }
+.prose p, .prose li { max-width: 125ch; }
+@media (min-width: 1100px) { .mcq-opts { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1700px) { body { font-size: 17px; } .prose h2 { font-size: 30px; } }
+@media (min-width: 1000px) { .bar, .layout { padding-left: max(16px, env(safe-area-inset-left, 0px), 4vw); padding-right: max(16px, env(safe-area-inset-right, 0px), 4vw); } }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose li + li { margin-top: 3px; }
+.prose blockquote { margin: 18px 0; padding: 12px 16px; background: var(--soft); border-radius: 8px; color: var(--ink); }
+.prose blockquote p { margin: 6px 0; }
+.prose hr { border: 0; border-top: 1px solid var(--rule); margin: 30px 0; }
+.prose code { font-family: var(--f-mono); font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.prose pre { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+.prose pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.tbl { overflow-x: auto; margin: 16px 0; border: 1px solid var(--rule); border-radius: 8px; }
+.prose table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+.prose th { background: var(--soft); font-weight: 600; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose td { font-variant-numeric: tabular-nums; }
+
+.badge { display: inline-block; font: 600 11.5px/1.5 var(--f-body); letter-spacing: .02em; padding: 1px 8px; border-radius: 99px; vertical-align: 3px; white-space: nowrap; margin-left: 4px; }
+p > .badge:first-child, li > .badge:first-child { margin-left: 0; margin-right: 4px; vertical-align: 1px; }
+.badge.must { color: var(--must); background: var(--must-soft); }
+.badge.imp { color: var(--imp); background: var(--imp-soft); }
+.badge.opt { color: var(--opt); background: var(--opt-soft); }
+.mcq { border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; margin: 12px 0; background: var(--sheet); }
+.mcq-q { margin: 0 0 10px; }
+.mcq-opts { display: grid; gap: 6px; }
+.mcq-o { display: flex; gap: 10px; align-items: baseline; text-align: left; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+.mcq-o:hover { border-color: var(--accent); }
+.mcq-o:disabled { cursor: default; }
+.mcq-l { font: 600 12px var(--f-mono); width: 22px; height: 22px; flex: none; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 50%; }
+.mcq-o.right { border-color: var(--accent); background: var(--accent-soft); }
+.mcq-o.right .mcq-l { background: var(--accent); color: var(--sheet); border-color: var(--accent); }
+.mcq-o.wrong { border-color: var(--must); background: var(--must-soft); }
+.mcq-o.wrong .mcq-l { background: var(--must); color: var(--sheet); border-color: var(--must); }
+.mcq-e { margin: 10px 0 0; font-size: 14.5px; color: var(--muted); }
+.mcq-e b { color: var(--ink); }
+.mcq-e .secref { display: inline-block; margin-top: 6px; font-size: 13.5px; font-weight: 500; }
+.mcq-report { display: inline-block; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+.mcq-report:hover { color: var(--accent); }
+.suggest { margin: 28px 0 8px; padding: 12px 14px; border: 1px dashed var(--rule); border-radius: 10px; font-size: 14px; color: var(--muted); }
+.suggest a { color: var(--accent); font-weight: 600; }
+.mcq-bar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px)); z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--soft); border-radius: 8px; padding: 8px 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.guide { border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); margin: 18px 0; }
+.guide > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 10px 14px; font-weight: 600; }
+.guide > summary::-webkit-details-marker { display: none; }
+.guide > summary::before { content: "▸"; font-size: 12px; color: var(--muted); transition: transform .15s; }
+.guide[open] > summary::before { transform: rotate(90deg); }
+.guide > summary .g-h { font-weight: 400; font-size: 13px; color: var(--muted); }
+.guide[open] > summary .g-h { display: none; }
+.guide > summary:hover { color: var(--accent); }
+.guide > .sec { padding: 0 16px 6px; }
+.guide > .sec:first-of-type > h2 { margin-top: 8px; border-top: 0; padding-top: 0; }
+.filter-note { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+.homelink { font: 600 13px var(--f-body); color: var(--accent); text-decoration: none; padding: 6px 4px; white-space: nowrap; }
+.homelink:hover { text-decoration: underline; }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.pager a { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 8px; text-decoration: none; color: var(--ink); min-width: 0; }
+.pager a:hover { border-color: var(--accent); }
+.pager small { color: var(--muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.pager .next { text-align: right; grid-column: 2; }
+body.drawer-open { overflow: hidden; }
+@media (max-width: 600px) { .pager { grid-template-columns: 1fr; } .pager .next { grid-column: 1; } }
+.tocbtn { display: inline-flex; align-items: center; gap: 6px; }
+.tocbtn svg { width: 14px; height: 14px; }
+.scrim { display: none; }
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 20px 70px; }
+  .layout.toc-off .toc { display: block; }
+  .toc a { padding-block: 7px; }
+  .toc { position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: min(86vw, 340px); align-self: stretch; height: 100vh; height: 100dvh; max-height: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--sheet); border-right: 1px solid var(--rule);
+    padding: calc(env(safe-area-inset-top, 0px) + 16px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px) max(14px, env(safe-area-inset-left, 0px)); transform: translateX(-105%); transition: transform .2s ease; }
+  .toc.open { transform: none; box-shadow: 0 0 40px rgba(0,0,0,.25); }
+  .scrim.open { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.35); }
+  .prose h2 { font-size: 23px; } .prose h3 { font-size: 19px; }
+  body { font-size: 15.5px; }
+}
+@media (max-width: 600px) {
+  .bar { padding-block: 8px; }
+  .bar-in { gap: 8px; }
+  .bar .crumb { flex: 1 1 0; font-size: 14px; }
+  .seg { order: 3; width: 100%; }
+  .seg button { flex: 1; padding: 8px 4px; font-size: 12.5px; }
+  .layout { padding-block: 16px 90px; }
+  .hero h1 { font-size: 28px; }
+  .hero .stats { font-size: 12.5px; gap: 4px 12px; }
+  .prose h2 { font-size: 21px; margin-top: 40px; }
+  .prose h3 { font-size: 18px; margin-top: 28px; }
+  .prose h4 { font-size: 16px; }
+  .prose ul, .prose ol { padding-left: 1.15em; }
+  .prose blockquote { padding: 10px 12px; }
+  .prose pre { font-size: 12.5px; padding: 10px; margin-inline: -4px; }
+  .prose table { font-size: 13px; }
+  .prose th, .prose td { padding: 6px 8px; }
+  .badge { font-size: 11px; padding: 1px 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .toc, .tw svg { transition: none; } html { scroll-behavior: auto; } }
+
+.dg { margin: 18px 0 20px; }
+.dg .dg-box { text-align: center; padding: 4px 0; }
+.dg .dg-hint { display: none; margin-top: 2px; font-size: 12.5px; color: var(--accent); text-align: center; }
+.dg.can-zoom .dg-box { cursor: zoom-in; } .dg.can-zoom .dg-hint { display: block; }
+.dg-ov { position: fixed; inset: 0; z-index: 1000; margin: 0; background: var(--paper); overflow: auto; padding: 56px 14px 28px; }
+.dg-ov .dg-box { text-align: left; } .dg-ov .dg-box svg { max-width: none !important; }
+.dg-ov .dg-x { position: fixed; top: 10px; right: 12px; z-index: 1; font: 600 14px var(--f-body); padding: 8px 14px; border-radius: 99px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
+@media print { .dg .dg-hint { display: none !important; } .dg svg { max-width: 100% !important; } }
+.dg svg { height: auto; display: inline-block; vertical-align: top; }
+.dg svg text { font-family: Helvetica, Arial, sans-serif; white-space: pre; }
+.dg figcaption { margin-top: 6px; font-size: 13.5px; color: var(--muted); text-align: center; line-height: 1.45; }
+.dg [fill="#010101"]{fill:var(--ink)}.dg [stroke="#010101"]{stroke:var(--ink)}
+.dg [fill="#020202"]{fill:var(--muted)}.dg [stroke="#020202"]{stroke:var(--muted)}
+.dg [fill="#030303"]{fill:var(--accent)}.dg [stroke="#030303"]{stroke:var(--accent)}
+.dg [fill="#040404"]{fill:var(--soft)}.dg [stroke="#040404"]{stroke:var(--soft)}
+.dg [fill="#050505"]{fill:var(--accent-soft)}.dg [stroke="#050505"]{stroke:var(--accent-soft)}
+.dg [fill="#060606"]{fill:var(--sheet)}.dg [stroke="#060606"]{stroke:var(--sheet)}
+.dg [fill="#070707"]{fill:var(--rule)}.dg [stroke="#070707"]{stroke:var(--rule)}
+.dg [fill="#080808"]{fill:var(--must)}.dg [stroke="#080808"]{stroke:var(--must)}
+.dg [fill="#090909"]{fill:var(--must-soft)}.dg [stroke="#090909"]{stroke:var(--must-soft)}
+.dg [fill="#0a0a0a"]{fill:var(--imp)}.dg [stroke="#0a0a0a"]{stroke:var(--imp)}
+.dg [fill="#0b0b0b"]{fill:var(--imp-soft)}.dg [stroke="#0b0b0b"]{stroke:var(--imp-soft)}
+.dg [fill="#0c0c0c"]{fill:var(--paper)}.dg [stroke="#0c0c0c"]{stroke:var(--paper)}
+.dg [fill="#0d0d0d"]{fill:var(--code-bg)}.dg [stroke="#0d0d0d"]{stroke:var(--code-bg)}
+.dg [fill="white"]{fill:var(--sheet)}.dg [fill="black"]{fill:var(--ink)}.dg [stroke="black"]{stroke:var(--ink)}
+
+.mathblock { margin: 14px 0; overflow-x: auto; overflow-y: hidden; }
+.mathblock .katex-display { margin: 0; }
+.mathblock figcaption { font-size: 13px; color: var(--muted); text-align: center; margin-top: 4px; }
+.katex { font-size: 1.05em; }
+td .katex, th .katex { font-size: 1.12em; }
+</style>
+<link rel="stylesheet" href="../katex/katex.min.css">
+
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="homelink" href="../index.html" title="Back to the home page">← Home</a><button class="btn tocbtn" id="tocbtn" aria-controls="toc" aria-expanded="false" title="Show or hide the contents"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 3.5h10M2 7h10M2 10.5h10" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>Contents</button>
+    <div class="crumb"><small>Ch 27</small>Basic Electronics &amp; Circuit Analysis</div>
+    <div class="seg" role="group" aria-label="Show sections by priority">
+      <button id="f3" data-f="3" aria-pressed="false">★★★ only</button>
+      <button id="f2" data-f="2" aria-pressed="false">★★★ + ★★</button>
+      <button id="f1" data-f="1" aria-pressed="true">All</button>
+    </div>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+  <nav class="toc" id="toc" aria-label="Chapter contents">
+    <div class="toc-head"><h2>Contents</h2><button class="linkbtn" id="exp-all">Expand all</button><button class="linkbtn" id="col-all">Collapse all</button></div>
+    <ol><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#27-1-electrical-quantities-and-resistance"><span class="dot must"></span><span>27.1 Electrical Quantities and Resistance</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#27-2-ohms-law-power-and-energy"><span class="dot must"></span><span>27.2 Ohm&#39;s Law, Power and Energy</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#27-3-series-and-parallel-circuits-kirchhoffs-laws"><span class="dot must"></span><span>27.3 Series and Parallel Circuits; Kirchhoff&#39;s Laws</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#27-4-network-theorems"><span class="dot imp"></span><span>27.4 Network Theorems</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#27-5-capacitors-and-inductors"><span class="dot must"></span><span>27.5 Capacitors and Inductors</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#27-6-alternating-current"><span class="dot imp"></span><span>27.6 Alternating Current</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#27-7-semiconductors-and-the-pn-junction"><span class="dot must"></span><span>27.7 Semiconductors and the PN Junction</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg8" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#27-8-diodes-rectifiers-and-the-zener-regulator"><span class="dot must"></span><span>27.8 Diodes, Rectifiers and the Zener Regulator</span></a></div><ol class="sub" id="tg8" hidden><li class="l3"><a href="#27-8-1-diode-types"><span class="dot" style="background:transparent"></span><span>27.8.1 Diode types</span></a></li><li class="l3"><a href="#27-8-2-rectifiers"><span class="dot must"></span><span>27.8.2 Rectifiers</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg9" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#27-9-transistors"><span class="dot imp"></span><span>27.9 Transistors</span></a></div><ol class="sub" id="tg9" hidden><li class="l3"><a href="#27-9-1-bipolar-junction-transistor-bjt"><span class="dot" style="background:transparent"></span><span>27.9.1 Bipolar junction transistor (BJT)</span></a></li><li class="l3"><a href="#27-9-2-field-effect-transistors-fet-mosfet"><span class="dot" style="background:transparent"></span><span>27.9.2 Field-effect transistors (FET, MOSFET)</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg10" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#27-10-transformers-power-supplies-and-op-amps"><span class="dot imp"></span><span>27.10 Transformers, Power Supplies and Op-Amps</span></a></div><ol class="sub" id="tg10" hidden><li class="l3"><a href="#27-10-1-transformer"><span class="dot" style="background:transparent"></span><span>27.10.1 Transformer</span></a></li><li class="l3"><a href="#27-10-2-converters-and-power-devices"><span class="dot must"></span><span>27.10.2 Converters and power devices</span></a></li><li class="l3"><a href="#27-10-3-operational-amplifier"><span class="dot opt"></span><span>27.10.3 Operational amplifier</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#27-11-key-differences-quick-revision-table"><span class="dot must"></span><span>27.11 Key Differences — Quick Revision Table</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#27-12-one-line-facts-rapid-revision-mcq-booster"><span class="dot must"></span><span>27.12 One-Line Facts (rapid revision / MCQ booster)</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#27-13-practice-written-questions-with-model-answers"><span class="dot must"></span><span>27.13 Practice Written Questions with Model Answers</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg14" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#27-14-study-plan-for-this-chapter-½-day"><span class="dot" style="background:transparent"></span><span>27.14 Study Plan for This Chapter (≈ ½ day)</span></a></div><ol class="sub" id="tg14" hidden><li class="l3"><a href="#common-mistakes"><span class="dot imp"></span><span>Common mistakes</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#sources-and-further-reading"><span class="dot" style="background:transparent"></span><span>Sources and Further Reading</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg16" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#mcq-practice"><span class="dot" style="background:transparent"></span><span>MCQ practice (30)</span></a></div><ol class="sub" id="tg16" hidden><li class="l3"><a href="#mcq-quantities-ohms-law"><span class="dot" style="background:transparent"></span><span>Quantities &amp; Ohm's law</span></a></li><li class="l3"><a href="#mcq-series-parallel-theorems"><span class="dot" style="background:transparent"></span><span>Series, parallel &amp; theorems</span></a></li><li class="l3"><a href="#mcq-capacitors-inductors-ac"><span class="dot" style="background:transparent"></span><span>Capacitors, inductors &amp; AC</span></a></li><li class="l3"><a href="#mcq-semiconductors-diodes"><span class="dot" style="background:transparent"></span><span>Semiconductors &amp; diodes</span></a></li><li class="l3"><a href="#mcq-rectifiers-power-supplies"><span class="dot" style="background:transparent"></span><span>Rectifiers &amp; power supplies</span></a></li><li class="l3"><a href="#mcq-transistors-transformers"><span class="dot" style="background:transparent"></span><span>Transistors &amp; transformers</span></a></li></ol></li></ol>
+  </nav>
+  <main class="prose" id="main">
+    <div class="hero">
+      <div class="eyebrow">Bangladesh Bank AD (ICT) · Study book</div>
+      <h1>Basic Electronics &amp; Circuit Analysis</h1>
+      <div class="stats"><span><b>25</b> sections</span><span><b>11</b> ★★★ Must-know</span><span><b>5</b> ★★ Important</span><span><b>1</b> ★ Optional</span><span>about <b>20</b> min to read</span></div>
+      <div class="resume" id="resume"><span id="resume-text"></span><button class="btn" id="resume-go">Continue</button></div>
+      <p class="filter-note" id="filter-note" hidden></p>
+    </div>
+    <details class="guide guide-top"><summary><span class="g-t">About this chapter and how to use it</span><span class="g-h">click to show</span></summary><section class="sec" data-id="intro" data-rank="0"><blockquote>
+<p><strong>Bangladesh Bank AD (ICT) Written Preparation — Study Book</strong></p>
+<p>Syllabus topics: 27.1 Electrical quantities and resistance · 27.2 Ohm&#39;s law, power and energy · 27.3 Series and parallel circuits, Kirchhoff&#39;s laws · 27.4 Network theorems · 27.5 Capacitors and inductors · 27.6 Alternating current · 27.7 Semiconductors and the PN junction · 27.8 Diodes, rectifiers and the Zener regulator · 27.9 Transistors · 27.10 Transformers, power supplies and op-amps.</p>
+<p>Real Bangladesh Bank AD (ICT) papers ask basic electronics: in the papers on this site, <strong>5 of the 71 ICT questions</strong> are about <strong>rectifiers, Zener diodes, inductance and resistors in parallel</strong>. They are short one-step questions — learn the definitions and the formulas, and practise the small numericals. Logic gates and flip-flops are in Chapter 11; UPS and data-centre power in Chapter 21. Every number in this chapter was computed by a script.</p>
+<p>Every section carries a <strong>priority badge</strong>.</p>
+</blockquote>
+<hr>
+</section>
+<section class="sec" data-id="how-to-use-this-chapter" data-rank="0"><h2 id="how-to-use-this-chapter" data-label="How to use this chapter">How to use this chapter</h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Question type</th>
+<th>Typical marks</th>
+<th>Example</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Ohm&#39;s law and power</strong></td>
+<td>1–3</td>
+<td>&quot;A 100 W bulb on 220 V draws what current?&quot;</td>
+<td>§27.2</td>
+</tr>
+<tr>
+<td><strong>Series / parallel</strong></td>
+<td>1–4</td>
+<td>&quot;10 Ω, 20 Ω and 30 Ω in parallel across 60 V — total current?&quot;</td>
+<td>§27.3</td>
+</tr>
+<tr>
+<td><strong>Devices</strong></td>
+<td>1–2</td>
+<td>&quot;What does a rectifier do?&quot; &quot;A Zener diode works in which region?&quot;</td>
+<td>§27.8</td>
+</tr>
+<tr>
+<td><strong>Formulas</strong></td>
+<td>1–2</td>
+<td>&quot;Inductance of a coil depends on…&quot; &quot;X_C = ?&quot;</td>
+<td>§27.5, §27.6</td>
+</tr>
+<tr>
+<td><strong>Rectifiers</strong></td>
+<td>2–5</td>
+<td>&quot;Compare half-wave and full-wave rectifiers.&quot;</td>
+<td>§27.8.2</td>
+</tr>
+<tr>
+<td><strong>Transistors</strong></td>
+<td>1–4</td>
+<td>&quot;β = 100, I_B = 20 µA — find I_C.&quot;</td>
+<td>§27.9</td>
+</tr>
+<tr>
+<td><strong>MCQ one-liners</strong></td>
+<td>1</td>
+<td>&quot;Which device converts DC to AC?&quot;</td>
+<td>§27.12</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="priority-badges-how-to-read-them" data-rank="0"><h3 id="priority-badges-how-to-read-them" data-label="Priority badges — how to read them">Priority badges — how to read them</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Badge</th>
+<th>Meaning</th>
+<th>How to study it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong><span class="badge must">★★★ Must-know</span></strong></td>
+<td>Asked very often</td>
+<td>Learn thoroughly</td>
+</tr>
+<tr>
+<td><strong><span class="badge imp">★★ Important</span></strong></td>
+<td>Asked regularly</td>
+<td>Know the idea and one example</td>
+</tr>
+<tr>
+<td><strong><span class="badge opt">★ Optional</span></strong></td>
+<td>Asked rarely</td>
+<td>Read once if time allows</td>
+</tr>
+</tbody></table></div>
+<p>A sub-heading without its own badge carries the badge of the section above it.</p>
+<p><strong>Priority order if time is short:</strong> Ohm&#39;s law and power (§27.2) → series and parallel (§27.3) → diodes, rectifiers and Zener (§27.8) → semiconductors (§27.7) → inductors and capacitors (§27.5) → AC basics (§27.6) → transistors (§27.9) → transformers and power supplies (§27.10) → network theorems (§27.4).</p>
+<hr>
+</section>
+</details>
+<section class="sec" data-id="27-1-electrical-quantities-and-resistance" data-rank="3"><h2 id="27-1-electrical-quantities-and-resistance" data-label="27.1 Electrical Quantities and Resistance">27.1 Electrical Quantities and Resistance <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Symbol</th>
+<th>Unit</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Charge</td>
+<td>Q</td>
+<td><strong>coulomb (C)</strong></td>
+<td>An electron carries 1.6 × 10⁻¹⁹ C</td>
+</tr>
+<tr>
+<td>Current</td>
+<td>I</td>
+<td><strong>ampere (A)</strong></td>
+<td>Rate of flow of charge: I = Q / t</td>
+</tr>
+<tr>
+<td>Voltage (potential difference)</td>
+<td>V</td>
+<td><strong>volt (V)</strong></td>
+<td>Energy per unit charge — the &quot;push&quot;</td>
+</tr>
+<tr>
+<td>Resistance</td>
+<td>R</td>
+<td><strong>ohm (Ω)</strong></td>
+<td>Opposition to current</td>
+</tr>
+<tr>
+<td>Conductance</td>
+<td>G</td>
+<td><strong>siemens (S)</strong> (old: mho)</td>
+<td>G = 1 / R</td>
+</tr>
+<tr>
+<td>Power</td>
+<td>P</td>
+<td><strong>watt (W)</strong></td>
+<td>Energy per second</td>
+</tr>
+<tr>
+<td>Energy</td>
+<td>W</td>
+<td><strong>joule (J)</strong>; <strong>kWh</strong> for electricity bills</td>
+<td>1 kWh = 3.6 × 10⁶ J = one &quot;unit&quot;</td>
+</tr>
+<tr>
+<td>Capacitance</td>
+<td>C</td>
+<td><strong>farad (F)</strong></td>
+<td>Charge stored per volt</td>
+</tr>
+<tr>
+<td>Inductance</td>
+<td>L</td>
+<td><strong>henry (H)</strong></td>
+<td>Opposition to a change of current</td>
+</tr>
+<tr>
+<td>Frequency</td>
+<td>f</td>
+<td><strong>hertz (Hz)</strong></td>
+<td>Cycles per second</td>
+</tr>
+</tbody></table></div>
+<p><strong>Resistance of a wire</strong></p>
+<figure class="mathblock"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord mathnormal">ρ</span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">A</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">L</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></figure>
+<p>ρ = resistivity of the material; L = length; A = cross-sectional area. A longer or thinner wire has more resistance. <em>Example:</em> copper (ρ = 1.72 × 10⁻⁸ Ω·m), 100 m long, 1 mm² section → R = <strong>1.72 Ω</strong>. Resistance of metals <strong>rises</strong> with temperature; of semiconductors it <strong>falls</strong>.</p>
+<ul>
+<li><strong>Conductors</strong> (copper, silver — the best conductor, aluminium), <strong>insulators</strong> (rubber, glass, PVC), <strong>semiconductors</strong> (silicon, germanium).</li>
+</ul>
+<p><strong>Resistor colour code</strong> <span class="badge imp">★★ Important</span></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Colour</th>
+<th>Black</th>
+<th>Brown</th>
+<th>Red</th>
+<th>Orange</th>
+<th>Yellow</th>
+<th>Green</th>
+<th>Blue</th>
+<th>Violet</th>
+<th>Grey</th>
+<th>White</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Digit</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>6</td>
+<td>7</td>
+<td>8</td>
+<td>9</td>
+</tr>
+</tbody></table></div>
+<p>Bands: <strong>1st digit, 2nd digit, multiplier (× 10ⁿ), tolerance</strong> (gold ± 5 %, silver ± 10 %). <em>Example:</em> yellow–violet–red–gold = 47 × 10² = <strong>4.7 kΩ ± 5 %</strong>; brown–black–orange = 10 × 10³ = <strong>10 kΩ</strong>.</p>
+<hr>
+</section>
+<section class="sec" data-id="27-2-ohms-law-power-and-energy" data-rank="3"><h2 id="27-2-ohms-law-power-and-energy" data-label="27.2 Ohm's Law, Power and Energy">27.2 Ohm&#39;s Law, Power and Energy <span class="badge must">★★★ Must-know</span></h2><p><strong>Ohm&#39;s law:</strong> at constant temperature, the current through a conductor is proportional to the voltage across it.</p>
+<figure class="mathblock"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mspace" style="margin-right:2em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8641em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.1771em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.4911em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:2em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mord mathnormal">t</span></span></span></span></span></figure>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Example</th>
+<th>Working</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A 100 W bulb on 220 V: current and resistance</td>
+<td>I = 100 / 220; R = 220² / 100</td>
+<td><strong>0.45 A</strong>, <strong>484 Ω</strong></td>
+</tr>
+<tr>
+<td>12 V across 4 Ω</td>
+<td>I = 12 / 4</td>
+<td><strong>3 A</strong></td>
+</tr>
+<tr>
+<td>A 1.5 kW heater used 4 hours a day for 10 days</td>
+<td>1.5 × 4 × 10</td>
+<td><strong>60 kWh</strong> (60 units)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ohmic vs non-ohmic:</strong> metal wires obey Ohm&#39;s law (straight-line V–I graph); diodes, transistors and filament lamps do not.</p>
+<hr>
+</section>
+<section class="sec" data-id="27-3-series-and-parallel-circuits-kirchhoffs-laws" data-rank="3"><h2 id="27-3-series-and-parallel-circuits-kirchhoffs-laws" data-label="27.3 Series and Parallel Circuits; Kirchhoff's Laws">27.3 Series and Parallel Circuits; Kirchhoff&#39;s Laws <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th><strong>Series</strong></th>
+<th><strong>Parallel</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Current</td>
+<td><strong>Same</strong> through every resistor</td>
+<td>Divides between branches</td>
+</tr>
+<tr>
+<td>Voltage</td>
+<td>Divides between resistors</td>
+<td><strong>Same</strong> across every branch</td>
+</tr>
+<tr>
+<td>Total resistance</td>
+<td><strong>R = R₁ + R₂ + R₃</strong> (larger than the largest)</td>
+<td><strong>1/R = 1/R₁ + 1/R₂ + 1/R₃</strong> (smaller than the smallest)</td>
+</tr>
+<tr>
+<td>If one element fails (opens)</td>
+<td>Whole circuit stops</td>
+<td>Others keep working (house wiring)</td>
+</tr>
+</tbody></table></div>
+<p>Two resistors in parallel: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.1963em;vertical-align:-0.836em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span> (6 Ω ∥ 3 Ω = <strong>2 Ω</strong>). n equal resistors R in parallel: R / n.</p>
+<p><strong>Past-paper example (BB AD ICT):</strong> 10 Ω, 20 Ω and 30 Ω in <strong>parallel</strong> across <strong>60 V</strong>.
+Each branch has the full 60 V: 60/10 + 60/20 + 60/30 = 6 + 3 + 2 = <strong>11 A</strong>. (Check: R_total = 1 / (1/10 + 1/20 + 1/30) = 5.45 Ω, and 60 / 5.45 = 11 A.) In <strong>series</strong> the same resistors would give 60 / 60 = <strong>1 A</strong>.</p>
+<p><strong>Voltage divider (series):</strong> <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.1963em;vertical-align:-0.836em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span>. 12 V across 4 kΩ + 8 kΩ → <strong>8 V</strong> across the 8 kΩ.
+<strong>Current divider (parallel, two branches):</strong> <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.1963em;vertical-align:-0.836em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span>. 6 A into 3 Ω ∥ 6 Ω → <strong>4 A</strong> through 3 Ω, 2 A through 6 Ω.</p>
+<p><strong>Kirchhoff&#39;s laws</strong></p>
+<ul>
+<li><strong>KCL (current law):</strong> the total current <strong>entering a node equals the total leaving</strong> (Σ I = 0) — conservation of <strong>charge</strong>.</li>
+<li><strong>KVL (voltage law):</strong> around any <strong>closed loop</strong>, the sum of voltage rises equals the sum of drops (Σ V = 0) — conservation of <strong>energy</strong>.</li>
+<li><strong>Nodal analysis</strong> applies KCL at each node; <strong>mesh analysis</strong> applies KVL to each loop.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="27-4-network-theorems" data-rank="2"><h2 id="27-4-network-theorems" data-label="27.4 Network Theorems">27.4 Network Theorems <span class="badge imp">★★ Important</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Theorem</th>
+<th>Statement</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Thevenin&#39;s</strong></td>
+<td>Any linear two-terminal network = <strong>one voltage source V_th in series with R_th</strong></td>
+</tr>
+<tr>
+<td><strong>Norton&#39;s</strong></td>
+<td>The same network = <strong>one current source I_N in parallel with R_N</strong> (R_N = R_th; I_N = V_th / R_th)</td>
+</tr>
+<tr>
+<td><strong>Superposition</strong></td>
+<td>In a linear circuit with several sources, the response = the <strong>sum of the responses to each source acting alone</strong> (other voltage sources shorted, current sources opened)</td>
+</tr>
+<tr>
+<td><strong>Maximum power transfer</strong></td>
+<td>A load gets <strong>maximum power when R_L = R_th</strong>; then P_max = V_th² / (4 R_th) and efficiency is <strong>50 %</strong></td>
+</tr>
+<tr>
+<td><strong>Reciprocity, Millman&#39;s</strong></td>
+<td>Optional</td>
+</tr>
+</tbody></table></div>
+<p><em>Example:</em> a 12 V source with 4 Ω in series and 12 Ω across the output terminals. R_th = 4 ∥ 12 = <strong>3 Ω</strong>; V_th = 12 × 12/16 = <strong>9 V</strong>. Maximum power is drawn by a <strong>3 Ω</strong> load: P_max = 9² / (4 × 3) = <strong>6.75 W</strong>.</p>
+<p><strong>Star–delta:</strong> three equal delta resistors R_Δ become star resistors R_Y = <strong>R_Δ / 3</strong> (30 Ω → 10 Ω); star to delta: R_Δ = 3 R_Y.</p>
+<hr>
+</section>
+<section class="sec" data-id="27-5-capacitors-and-inductors" data-rank="3"><h2 id="27-5-capacitors-and-inductors" data-label="27.5 Capacitors and Inductors">27.5 Capacitors and Inductors <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th><strong>Capacitor</strong></th>
+<th><strong>Inductor</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Stores energy in</td>
+<td><strong>Electric field</strong></td>
+<td><strong>Magnetic field</strong></td>
+</tr>
+<tr>
+<td>Basic relation</td>
+<td>Q = CV; <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">d</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">ε</span><span class="mord mathnormal">A</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></td>
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.1771em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.4911em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0197em;">l</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">μ</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord mathnormal">A</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>Energy</td>
+<td>½ C V²</td>
+<td>½ L I²</td>
+</tr>
+<tr>
+<td>Opposes a sudden change in</td>
+<td><strong>Voltage</strong></td>
+<td><strong>Current</strong></td>
+</tr>
+<tr>
+<td>To DC (steady state)</td>
+<td><strong>Open circuit</strong> (blocks DC)</td>
+<td><strong>Short circuit</strong> (passes DC)</td>
+</tr>
+<tr>
+<td>Reactance to AC</td>
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0715em;">C</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.2019em;vertical-align:-0.8804em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.8804em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span> — falls as f rises</td>
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">L</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mord mathnormal">L</span></span></span></span> — rises with f</td>
+</tr>
+<tr>
+<td>Series combination</td>
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">C</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.1574em;vertical-align:-0.836em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.1574em;vertical-align:-0.836em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></td>
+<td>L = L₁ + L₂ (no mutual coupling)</td>
+</tr>
+<tr>
+<td>Parallel combination</td>
+<td>C = C₁ + C₂</td>
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">L</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.1574em;vertical-align:-0.836em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.1574em;vertical-align:-0.836em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></td>
+</tr>
+<tr>
+<td>Time constant</td>
+<td>τ = <strong>RC</strong></td>
+<td>τ = <strong>L / R</strong></td>
+</tr>
+</tbody></table></div>
+<p><strong>Inductance of a coil depends on</strong> (past-paper question): the <strong>number of turns N</strong> (as N²), the <strong>permeability μ of the core</strong> (an iron core gives far more inductance than air), the <strong>cross-sectional area A</strong>, and inversely on the <strong>length l</strong>. Answer: <strong>all of these</strong>.
+<em>Example:</em> N = 100, A = 1 cm² (10⁻⁴ m²), l = 10 cm, air core (μ₀ = 4π × 10⁻⁷) → L ≈ <strong>12.6 µH</strong>.</p>
+<p><strong>Capacitor examples:</strong> 100 µF charged to 12 V stores ½ × 100 × 10⁻⁶ × 12² = <strong>7.2 mJ</strong>. 4 µF and 12 µF in series = <strong>3 µF</strong>; in parallel = <strong>16 µF</strong>.</p>
+<p><strong>Charging (RC):</strong> after <strong>one time constant</strong> a capacitor charges to <strong>63.2 %</strong> of the supply voltage; after <strong>5 τ</strong> it is ≈ <strong>99.3 %</strong> — taken as fully charged. 10 kΩ and 100 µF → τ = <strong>1 s</strong>.</p>
+<hr>
+</section>
+<section class="sec" data-id="27-6-alternating-current" data-rank="2"><h2 id="27-6-alternating-current" data-label="27.6 Alternating Current">27.6 Alternating Current <span class="badge imp">★★ Important</span></h2><ul>
+<li><strong>AC</strong> changes direction periodically; <strong>DC</strong> flows in one direction. Bangladesh mains: <strong>220 V, 50 Hz</strong>.</li>
+<li>Frequency f = 1 / T; angular frequency ω = 2πf.</li>
+<li>For a sine wave of peak V_m:</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Formula</th>
+<th>Factor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>RMS</strong> (effective)</td>
+<td>V_m / √2</td>
+<td><strong>0.707 V_m</strong></td>
+</tr>
+<tr>
+<td><strong>Average</strong> (over half a cycle)</td>
+<td>2 V_m / π</td>
+<td><strong>0.637 V_m</strong></td>
+</tr>
+<tr>
+<td><strong>Form factor</strong></td>
+<td>RMS / average</td>
+<td><strong>1.11</strong></td>
+</tr>
+<tr>
+<td><strong>Peak (crest) factor</strong></td>
+<td>peak / RMS</td>
+<td><strong>1.414</strong></td>
+</tr>
+</tbody></table></div>
+<p>Meters read <strong>RMS</strong>: 220 V mains has a peak of 220 × √2 ≈ <strong>311 V</strong>.</p>
+<ul>
+<li><strong>Impedance</strong> of a series RLC circuit: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">Z</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.24em;vertical-align:-0.305em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.935em;"><span class="svg-align" style="top:-3.2em;"><span class="pstrut" style="height:3.2em;"></span><span class="mord" style="padding-left:1em;"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">L</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0715em;">C</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span><span style="top:-2.895em;"><span class="pstrut" style="height:3.2em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.28em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.28em" viewBox="0 0 400000 1296" preserveAspectRatio="xMinYMin slice"><path d="M263,681c0.7,0,18,39.7,52,119
+c34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120
+c340,-704.7,510.7,-1060.3,512,-1067
+l0 -0
+c4.7,-7.3,11,-11,19,-11
+H40000v40H1012.3
+s-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232
+c-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1
+s-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26
+c-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z
+M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.305em;"><span></span></span></span></span></span></span></span></span>. R = 30 Ω, X_L = 80 Ω, X_C = 40 Ω → Z = <strong>50 Ω</strong>, power factor = R/Z = <strong>0.6</strong>.</li>
+<li><strong>Phase:</strong> in a pure resistor V and I are in phase; in a pure <strong>inductor current lags</strong> voltage by 90°; in a pure <strong>capacitor current leads</strong> by 90° (memory aid <strong>&quot;CIVIL&quot;</strong>: in C, I leads V; V leads I in L).</li>
+<li><strong>Resonance:</strong> X_L = X_C at <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.2514em;vertical-align:-0.93em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.1833em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0359em;">π</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9267em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord mathnormal">L</span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span></span></span><span style="top:-2.8867em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1133em;"><span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.93em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span> (L = 10 mH, C = 1 µF → <strong>≈ 1,592 Hz</strong>). A series circuit has <strong>minimum impedance (= R) and maximum current</strong> at resonance.</li>
+<li><strong>Power:</strong> real power <strong>P = VI cos φ</strong> (watts); reactive power <strong>Q = VI sin φ</strong> (VAR); apparent power <strong>S = VI</strong> (VA); <strong>power factor = cos φ = P / S</strong>. 220 V, 5 A, pf 0.8 → S = 1,100 VA, P = <strong>880 W</strong>.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="27-7-semiconductors-and-the-pn-junction" data-rank="3"><h2 id="27-7-semiconductors-and-the-pn-junction" data-label="27.7 Semiconductors and the PN Junction">27.7 Semiconductors and the PN Junction <span class="badge must">★★★ Must-know</span></h2><ul>
+<li><strong>Semiconductors</strong> (silicon, germanium) have conductivity between conductors and insulators; they have <strong>4 valence electrons</strong>. Silicon is used in almost all devices.</li>
+<li><strong>Intrinsic</strong> = pure semiconductor. <strong>Extrinsic</strong> = doped with impurities (<strong>doping</strong>).</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Impurity (dopant)</th>
+<th>Valence of dopant</th>
+<th>Majority carriers</th>
+<th>Minority carriers</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>N-type</strong></td>
+<td><strong>Pentavalent</strong> — phosphorus, arsenic, antimony (<strong>donors</strong>)</td>
+<td>5</td>
+<td><strong>Electrons</strong></td>
+<td>Holes</td>
+</tr>
+<tr>
+<td><strong>P-type</strong></td>
+<td><strong>Trivalent</strong> — boron, aluminium, gallium, indium (<strong>acceptors</strong>)</td>
+<td>3</td>
+<td><strong>Holes</strong></td>
+<td>Electrons</td>
+</tr>
+</tbody></table></div>
+<p><strong>PN junction</strong></p>
+<ul>
+<li>Where P and N meet, carriers diffuse and leave a <strong>depletion region</strong> with a <strong>barrier potential</strong>: about <strong>0.7 V for silicon</strong>, <strong>0.3 V for germanium</strong>.</li>
+<li><strong>Forward bias</strong> (P to +, N to −): the barrier falls and <strong>current flows</strong> once the voltage exceeds the knee (cut-in) voltage.</li>
+<li><strong>Reverse bias</strong> (P to −, N to +): the depletion region widens; only a tiny <strong>leakage (reverse saturation) current</strong> flows — until <strong>breakdown</strong>.</li>
+<li><strong>Breakdown:</strong> <strong>Zener breakdown</strong> (heavily doped junctions, low voltage, below about 5–6 V, strong electric field) and <strong>avalanche breakdown</strong> (lightly doped, higher voltage, carriers knock out more carriers).</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="27-8-diodes-rectifiers-and-the-zener-regulator" data-rank="3"><h2 id="27-8-diodes-rectifiers-and-the-zener-regulator" data-label="27.8 Diodes, Rectifiers and the Zener Regulator">27.8 Diodes, Rectifiers and the Zener Regulator <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="27-8-1-diode-types" data-rank="3"><h3 id="27-8-1-diode-types" data-label="27.8.1 Diode types">27.8.1 Diode types</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Diode</th>
+<th>Biased</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>PN (rectifier) diode</strong></td>
+<td>Forward to conduct</td>
+<td>Allows current <strong>one way only</strong> — rectification</td>
+</tr>
+<tr>
+<td><strong>Zener diode</strong></td>
+<td><strong>Reverse (breakdown region)</strong></td>
+<td><strong>Voltage regulation / reference</strong></td>
+</tr>
+<tr>
+<td><strong>LED</strong></td>
+<td>Forward</td>
+<td>Emits light (GaAs, GaAsP, GaN)</td>
+</tr>
+<tr>
+<td><strong>Photodiode</strong></td>
+<td>Reverse</td>
+<td>Light → current (sensors, optical receivers)</td>
+</tr>
+<tr>
+<td><strong>Varactor (varicap)</strong></td>
+<td>Reverse</td>
+<td>Voltage-controlled <strong>capacitance</strong> (tuning)</td>
+</tr>
+<tr>
+<td><strong>Schottky</strong></td>
+<td>Forward</td>
+<td>Metal–semiconductor; <strong>low forward drop (≈ 0.2–0.3 V)</strong>, very fast switching</td>
+</tr>
+<tr>
+<td><strong>Tunnel diode</strong></td>
+<td>Forward</td>
+<td><strong>Negative resistance</strong> region; very fast oscillators</td>
+</tr>
+</tbody></table></div>
+<p><strong>The Zener diode (past-paper favourite)</strong></p>
+<ul>
+<li><strong>Heavily doped</strong> PN diode designed to work in the <strong>reverse breakdown region</strong> without damage.</li>
+<li>It conducts <strong>forward</strong> like an ordinary diode <strong>and in reverse</strong> once the <strong>Zener voltage V_Z</strong> is reached — so exam papers call it a <strong>bidirectional</strong> conducting device (an ordinary diode is unidirectional).</li>
+<li>In breakdown its voltage stays almost <strong>constant</strong> over a wide range of current → used as a <strong>voltage regulator</strong>, connected <strong>in reverse bias, in parallel with the load</strong>, with a series resistor R_S.</li>
+</ul>
+<p><em>Zener regulator example:</em> V_in = 15 V, V_Z = 10 V, R_S = 250 Ω, R_L = 1 kΩ.
+I_S = (15 − 10) / 250 = <strong>20 mA</strong>; I_L = 10 / 1,000 = <strong>10 mA</strong>; I_Z = I_S − I_L = <strong>10 mA</strong>. If the load draws more current, I_Z falls and the output stays at 10 V.</p>
+</section>
+<section class="sec" data-id="27-8-2-rectifiers" data-rank="3"><h3 id="27-8-2-rectifiers" data-label="27.8.2 Rectifiers">27.8.2 Rectifiers <span class="badge must">★★★ Must-know</span></h3><p>A <strong>rectifier converts AC to DC</strong> (the reverse device, <strong>DC to AC, is an inverter</strong>).</p>
+<figure class="dg"><div class="dg-box"><svg
+ viewBox="0.00 0.00 144.51 362.60" xmlns="http://www.w3.org/2000/svg" width="173" role="img" aria-label="A DC power supply — each block's job" style="width:100%;max-width:173px"><g id="dc5cf2d0-graph0" transform="scale(1 1) rotate(0) translate(10.8 351.8)"><g id="dc5cf2d0-node1"><path fill="#060606" stroke="#010101" stroke-width="1.1" d="M82.78,-341C82.78,-341 40.12,-341 40.12,-341 34.12,-341 28.12,-335 28.12,-329 28.12,-329 28.12,-317 28.12,-317 28.12,-311 34.12,-305 40.12,-305 40.12,-305 82.78,-305 82.78,-305 88.78,-305 94.78,-311 94.78,-317 94.78,-317 94.78,-329 94.78,-329 94.78,-335 88.78,-341 82.78,-341"/><text text-anchor="middle" x="61.45" y="-324.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">220 V AC</text><text text-anchor="middle" x="61.45" y="-312.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">mains</text></g><g id="dc5cf2d0-node2"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M89.16,-280C89.16,-280 33.75,-280 33.75,-280 27.75,-280 21.75,-274 21.75,-268 21.75,-268 21.75,-256 21.75,-256 21.75,-250 27.75,-244 33.75,-244 33.75,-244 89.16,-244 89.16,-244 95.16,-244 101.16,-250 101.16,-256 101.16,-256 101.16,-268 101.16,-268 101.16,-274 95.16,-280 89.16,-280"/><text text-anchor="middle" x="61.45" y="-263.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Transformer</text><text text-anchor="middle" x="61.45" y="-251.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">(step down)</text></g><g id="dc5cf2d0-edge1"><path fill="none" stroke="#010101" stroke-width="1.1" d="M61.45,-304.62C61.45,-299.74 61.45,-294.33 61.45,-289.06"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="63.91,-289.13 61.46,-282.13 59.01,-289.13 63.91,-289.13"/></g><g id="dc5cf2d0-node3"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M110.91,-219C110.91,-219 12,-219 12,-219 6,-219 0,-213 0,-207 0,-207 0,-195 0,-195 0,-189 6,-183 12,-183 12,-183 110.91,-183 110.91,-183 116.91,-183 122.91,-189 122.91,-195 122.91,-195 122.91,-207 122.91,-207 122.91,-213 116.91,-219 110.91,-219"/><text text-anchor="middle" x="61.45" y="-203.68" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Rectifier</text><text text-anchor="middle" x="61.45" y="-191.68" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">(AC → pulsating DC)</text></g><g id="dc5cf2d0-edge2"><path fill="none" stroke="#010101" stroke-width="1.1" d="M61.45,-243.62C61.45,-238.74 61.45,-233.33 61.45,-228.06"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="63.91,-228.13 61.46,-221.13 59.01,-228.13 63.91,-228.13"/></g><g id="dc5cf2d0-node4"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M105.66,-158C105.66,-158 17.25,-158 17.25,-158 11.25,-158 5.25,-152 5.25,-146 5.25,-146 5.25,-134 5.25,-134 5.25,-128 11.25,-122 17.25,-122 17.25,-122 105.66,-122 105.66,-122 111.66,-122 117.66,-128 117.66,-134 117.66,-134 117.66,-146 117.66,-146 117.66,-152 111.66,-158 105.66,-158"/><text text-anchor="middle" x="61.45" y="-141.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Filter</text><text text-anchor="middle" x="61.45" y="-129.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">(capacitor: smooth)</text></g><g id="dc5cf2d0-edge3"><path fill="none" stroke="#010101" stroke-width="1.1" d="M61.45,-182.62C61.45,-177.74 61.45,-172.33 61.45,-167.06"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="63.91,-167.13 61.46,-160.13 59.01,-167.13 63.91,-167.13"/></g><g id="dc5cf2d0-node5"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M101.16,-97C101.16,-97 21.75,-97 21.75,-97 15.75,-97 9.75,-91 9.75,-85 9.75,-85 9.75,-73 9.75,-73 9.75,-67 15.75,-61 21.75,-61 21.75,-61 101.16,-61 101.16,-61 107.16,-61 113.16,-67 113.16,-73 113.16,-73 113.16,-85 113.16,-85 113.16,-91 107.16,-97 101.16,-97"/><text text-anchor="middle" x="61.45" y="-80.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Regulator</text><text text-anchor="middle" x="61.45" y="-68.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">(Zener / IC 7805)</text></g><g id="dc5cf2d0-edge4"><path fill="none" stroke="#010101" stroke-width="1.1" d="M61.45,-121.62C61.45,-116.74 61.45,-111.33 61.45,-106.06"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="63.91,-106.13 61.46,-99.13 59.01,-106.13 63.91,-106.13"/></g><g id="dc5cf2d0-node6"><path fill="#060606" stroke="#010101" stroke-width="1.1" d="M86.16,-36C86.16,-36 36.75,-36 36.75,-36 30.75,-36 24.75,-30 24.75,-24 24.75,-24 24.75,-12 24.75,-12 24.75,-6 30.75,0 36.75,0 36.75,0 86.16,0 86.16,0 92.16,0 98.16,-6 98.16,-12 98.16,-12 98.16,-24 98.16,-24 98.16,-30 92.16,-36 86.16,-36"/><text text-anchor="middle" x="61.45" y="-19.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Steady DC</text><text text-anchor="middle" x="61.45" y="-7.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">(e.g. 5 V)</text></g><g id="dc5cf2d0-edge5"><path fill="none" stroke="#010101" stroke-width="1.1" d="M61.45,-60.62C61.45,-55.74 61.45,-50.33 61.45,-45.06"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="63.91,-45.13 61.46,-38.13 59.01,-45.13 63.91,-45.13"/></g></g></svg>
+</div><div class="dg-hint">Tap the diagram to enlarge</div><figcaption>A DC power supply — each block&#39;s job</figcaption></figure>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th><strong>Half-wave</strong></th>
+<th><strong>Full-wave centre-tap</strong></th>
+<th><strong>Full-wave bridge</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Diodes</td>
+<td>1</td>
+<td>2 (centre-tapped transformer)</td>
+<td><strong>4</strong> (no centre tap)</td>
+</tr>
+<tr>
+<td>Conducts during</td>
+<td>One half-cycle</td>
+<td>Both half-cycles</td>
+<td>Both half-cycles</td>
+</tr>
+<tr>
+<td>DC output (V_dc)</td>
+<td>V_m / π = <strong>0.318 V_m</strong></td>
+<td>2V_m / π = <strong>0.637 V_m</strong></td>
+<td>2V_m / π = <strong>0.637 V_m</strong></td>
+</tr>
+<tr>
+<td>Ripple frequency</td>
+<td>f (50 Hz)</td>
+<td><strong>2f (100 Hz)</strong></td>
+<td><strong>2f (100 Hz)</strong></td>
+</tr>
+<tr>
+<td>Ripple factor (no filter)</td>
+<td><strong>1.21</strong></td>
+<td><strong>0.48</strong></td>
+<td><strong>0.48</strong></td>
+</tr>
+<tr>
+<td>Maximum efficiency</td>
+<td><strong>40.6 %</strong></td>
+<td><strong>81.2 %</strong></td>
+<td><strong>81.2 %</strong></td>
+</tr>
+<tr>
+<td>Peak inverse voltage (PIV) per diode</td>
+<td>V_m</td>
+<td><strong>2 V_m</strong></td>
+<td>V_m</td>
+</tr>
+</tbody></table></div>
+<p>The efficiencies are the textbook figures used in exams; the exact values are 4/π² ≈ 40.5 % and 8/π² ≈ 81.1 %.</p>
+<p><em>Example:</em> V_m = 20 V → half-wave V_dc ≈ <strong>6.37 V</strong>; full-wave ≈ <strong>12.73 V</strong>.
+A <strong>filter capacitor</strong> across the output charges to the peak and smooths the ripple; IC regulators (<strong>7805</strong> = +5 V, 7812 = +12 V; 79xx negative) give a fixed output.</p>
+<hr>
+</section>
+<section class="sec" data-id="27-9-transistors" data-rank="2"><h2 id="27-9-transistors" data-label="27.9 Transistors">27.9 Transistors <span class="badge imp">★★ Important</span></h2></section>
+<section class="sec" data-id="27-9-1-bipolar-junction-transistor-bjt" data-rank="2"><h3 id="27-9-1-bipolar-junction-transistor-bjt" data-label="27.9.1 Bipolar junction transistor (BJT)">27.9.1 Bipolar junction transistor (BJT)</h3><ul>
+<li>Three layers: <strong>NPN</strong> or <strong>PNP</strong>; terminals <strong>emitter, base, collector</strong>. The <strong>emitter is heavily doped</strong>, the <strong>base is thin and lightly doped</strong>, the <strong>collector is the largest</strong> (it dissipates the most heat).</li>
+<li>A BJT is <strong>current-controlled</strong>: a small base current controls a large collector current.</li>
+</ul>
+<figure class="mathblock"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0576em;">E</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0715em;">C</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:2em;"></span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.1963em;vertical-align:-0.836em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0715em;">C</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:2em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.1963em;vertical-align:-0.836em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0576em;">E</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0715em;">C</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.2519em;vertical-align:-0.8804em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0528em;">β</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.8804em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></figure>
+<p><em>Example:</em> β = 100, I_B = 20 µA → I_C = <strong>2 mA</strong>, I_E = 2.02 mA, α = <strong>0.99</strong>.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Region</th>
+<th>Emitter–base junction</th>
+<th>Collector–base junction</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Cut-off</strong></td>
+<td>Reverse</td>
+<td>Reverse</td>
+<td>Switch <strong>OFF</strong></td>
+</tr>
+<tr>
+<td><strong>Active</strong></td>
+<td><strong>Forward</strong></td>
+<td><strong>Reverse</strong></td>
+<td><strong>Amplifier</strong></td>
+</tr>
+<tr>
+<td><strong>Saturation</strong></td>
+<td>Forward</td>
+<td>Forward</td>
+<td>Switch <strong>ON</strong></td>
+</tr>
+</tbody></table></div>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Voltage gain</th>
+<th>Current gain</th>
+<th>Input impedance</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Common emitter (CE)</strong></td>
+<td>High</td>
+<td>High (β)</td>
+<td>Medium</td>
+<td><strong>Most used amplifier</strong>; output <strong>180° out of phase</strong></td>
+</tr>
+<tr>
+<td>Common base (CB)</td>
+<td>High</td>
+<td>&lt; 1 (α)</td>
+<td>Low</td>
+<td>High-frequency use</td>
+</tr>
+<tr>
+<td>Common collector (CC) — <strong>emitter follower</strong></td>
+<td>≈ 1</td>
+<td>High</td>
+<td><strong>High</strong></td>
+<td><strong>Buffer</strong> (impedance matching)</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="27-9-2-field-effect-transistors-fet-mosfet" data-rank="2"><h3 id="27-9-2-field-effect-transistors-fet-mosfet" data-label="27.9.2 Field-effect transistors (FET, MOSFET)">27.9.2 Field-effect transistors (FET, MOSFET)</h3><ul>
+<li><strong>Voltage-controlled</strong>; <strong>unipolar</strong> (one type of carrier); <strong>very high input impedance</strong>; terminals <strong>gate, source, drain</strong>.</li>
+<li><strong>MOSFET</strong> — insulated gate; enhancement and depletion types; the building block of <strong>CMOS</strong> chips (processors, memory).</li>
+<li><strong>BJT vs FET:</strong> BJT is bipolar, current-controlled, lower input impedance; FET is unipolar, voltage-controlled, higher input impedance, less noise, smaller on chips.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="27-10-transformers-power-supplies-and-op-amps" data-rank="2"><h2 id="27-10-transformers-power-supplies-and-op-amps" data-label="27.10 Transformers, Power Supplies and Op-Amps">27.10 Transformers, Power Supplies and Op-Amps <span class="badge imp">★★ Important</span></h2></section>
+<section class="sec" data-id="27-10-1-transformer" data-rank="2"><h3 id="27-10-1-transformer" data-label="27.10.1 Transformer">27.10.1 Transformer</h3><ul>
+<li>Works on <strong>mutual induction</strong> — therefore <strong>only on AC</strong> (DC gives no changing flux).</li>
+<li><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.3324em;vertical-align:-0.9721em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">p</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.2222em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9721em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.3324em;vertical-align:-0.9721em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">p</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9721em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.1963em;vertical-align:-0.836em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">s</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">p</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span> (ideal). <strong>Step-up</strong>: N_s &gt; N_p; <strong>step-down</strong>: N_s &lt; N_p. Power in = power out (ideal).</li>
+<li><em>Example:</em> 220 V primary with 1,100 turns, secondary 55 turns → <strong>11 V</strong>.</li>
+<li>Losses: copper (I²R), iron/core (hysteresis and <strong>eddy current</strong> — reduced by a <strong>laminated</strong> core).</li>
+</ul>
+</section>
+<section class="sec" data-id="27-10-2-converters-and-power-devices" data-rank="3"><h3 id="27-10-2-converters-and-power-devices" data-label="27.10.2 Converters and power devices">27.10.2 Converters and power devices <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Device</th>
+<th>Converts</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Rectifier</strong></td>
+<td><strong>AC → DC</strong></td>
+</tr>
+<tr>
+<td><strong>Inverter</strong></td>
+<td><strong>DC → AC</strong></td>
+</tr>
+<tr>
+<td><strong>DC–DC converter (chopper)</strong></td>
+<td>DC at one voltage → DC at another</td>
+</tr>
+<tr>
+<td><strong>Transformer</strong></td>
+<td>AC voltage up or down (frequency unchanged)</td>
+</tr>
+<tr>
+<td><strong>Voltage regulator</strong></td>
+<td>Varying DC → steady DC</td>
+</tr>
+<tr>
+<td><strong>SMPS</strong> (switch-mode power supply)</td>
+<td>Mains → DC by fast switching; light and efficient — every PC power supply</td>
+</tr>
+<tr>
+<td><strong>UPS</strong></td>
+<td>Battery + inverter keeps power during an outage (online, line-interactive, offline — Chapter 21)</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="27-10-3-operational-amplifier" data-rank="1"><h3 id="27-10-3-operational-amplifier" data-label="27.10.3 Operational amplifier">27.10.3 Operational amplifier <span class="badge opt">★ Optional</span></h3><ul>
+<li>An <strong>op-amp</strong> (e.g. <strong>741</strong>) is a high-gain differential amplifier. <strong>Ideal:</strong> infinite gain and input impedance, zero output impedance, infinite bandwidth.</li>
+<li><strong>Inverting amplifier:</strong> gain = −R_f / R_in (100 kΩ / 10 kΩ → <strong>−10</strong>). <strong>Non-inverting:</strong> gain = 1 + R_f / R_in (→ <strong>11</strong>). <strong>Voltage follower:</strong> gain 1 (buffer).</li>
+<li>Other uses: summing amplifier, integrator, differentiator, comparator. The <strong>555</strong> IC is a timer (astable and monostable modes).</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="27-11-key-differences-quick-revision-table" data-rank="3"><h2 id="27-11-key-differences-quick-revision-table" data-label="27.11 Key Differences — Quick Revision Table">27.11 Key Differences — Quick Revision Table <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Pair</th>
+<th>First</th>
+<th>Second</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AC vs DC</td>
+<td>Changes direction; transformable; mains 220 V 50 Hz</td>
+<td>One direction; batteries, electronics</td>
+</tr>
+<tr>
+<td>Series vs parallel</td>
+<td>Same current; R adds; one break stops all</td>
+<td>Same voltage; 1/R adds; branches independent</td>
+</tr>
+<tr>
+<td>KCL vs KVL</td>
+<td>Currents at a node; conservation of charge</td>
+<td>Voltages round a loop; conservation of energy</td>
+</tr>
+<tr>
+<td>Capacitor vs inductor</td>
+<td>Electric field; blocks DC; opposes voltage change; X_C = 1/2πfC</td>
+<td>Magnetic field; passes DC; opposes current change; X_L = 2πfL</td>
+</tr>
+<tr>
+<td>N-type vs P-type</td>
+<td>Pentavalent donors; electrons majority</td>
+<td>Trivalent acceptors; holes majority</td>
+</tr>
+<tr>
+<td>Forward vs reverse bias</td>
+<td>P to +; barrier falls; large current</td>
+<td>P to −; depletion widens; tiny leakage</td>
+</tr>
+<tr>
+<td>Ordinary diode vs Zener</td>
+<td>Unidirectional; rectification; damaged by breakdown</td>
+<td>Conducts both ways; works in reverse breakdown; regulation</td>
+</tr>
+<tr>
+<td>Zener vs avalanche breakdown</td>
+<td>Heavy doping, low voltage, field effect</td>
+<td>Light doping, higher voltage, carrier multiplication</td>
+</tr>
+<tr>
+<td>Half-wave vs full-wave rectifier</td>
+<td>1 diode; 40.6 %; ripple 1.21; ripple frequency f</td>
+<td>2 or 4 diodes; 81.2 %; ripple 0.48; ripple frequency 2f</td>
+</tr>
+<tr>
+<td>Centre-tap vs bridge</td>
+<td>2 diodes, centre-tapped transformer, PIV 2V_m</td>
+<td>4 diodes, no centre tap, PIV V_m</td>
+</tr>
+<tr>
+<td>Rectifier vs inverter</td>
+<td>AC → DC</td>
+<td>DC → AC</td>
+</tr>
+<tr>
+<td>BJT vs FET</td>
+<td>Bipolar, current-controlled, lower input impedance</td>
+<td>Unipolar, voltage-controlled, high input impedance</td>
+</tr>
+<tr>
+<td>Step-up vs step-down transformer</td>
+<td>N_s &gt; N_p; voltage up, current down</td>
+<td>N_s &lt; N_p; voltage down, current up</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="27-12-one-line-facts-rapid-revision-mcq-booster" data-rank="3"><h2 id="27-12-one-line-facts-rapid-revision-mcq-booster" data-label="27.12 One-Line Facts (rapid revision / MCQ booster)">27.12 One-Line Facts (rapid revision / MCQ booster) <span class="badge must">★★★ Must-know</span></h2><ol>
+<li><strong>V = IR</strong>; P = VI = I²R = V²/R; 1 kWh = 1 unit = 3.6 MJ.</li>
+<li>Series: R = R₁ + R₂ + …; parallel: 1/R = 1/R₁ + 1/R₂ + ….</li>
+<li>10, 20, 30 Ω in parallel across 60 V → <strong>11 A</strong>.</li>
+<li><strong>KCL</strong> = charge conservation; <strong>KVL</strong> = energy conservation.</li>
+<li>Unit of conductance = <strong>siemens</strong>; of inductance = <strong>henry</strong>; of capacitance = <strong>farad</strong>.</li>
+<li>Inductance depends on <strong>turns (N²), core permeability, area</strong> (and inversely on length).</li>
+<li>A capacitor <strong>blocks DC</strong>; an inductor <strong>passes DC</strong>.</li>
+<li>X_L = 2πfL; X_C = 1/(2πfC).</li>
+<li>Time constant: RC or L/R; 63.2 % after one τ.</li>
+<li>RMS = 0.707 × peak; average = 0.637 × peak; form factor 1.11; peak factor 1.414.</li>
+<li>Bangladesh mains: <strong>220 V, 50 Hz</strong> (peak ≈ 311 V).</li>
+<li>Inductor: current <strong>lags</strong> voltage by 90°; capacitor: current <strong>leads</strong> by 90°.</li>
+<li>Resonance: f₀ = 1/(2π√LC); series resonance → minimum impedance.</li>
+<li>Silicon barrier ≈ <strong>0.7 V</strong>; germanium ≈ <strong>0.3 V</strong>.</li>
+<li><strong>N-type</strong>: pentavalent (P, As, Sb), electrons majority. <strong>P-type</strong>: trivalent (B, Al, Ga, In), holes majority.</li>
+<li><strong>Rectifier</strong> = AC → DC; <strong>inverter</strong> = DC → AC.</li>
+<li><strong>Zener</strong> works in <strong>reverse breakdown</strong>; used as a <strong>voltage regulator</strong>; conducts both ways.</li>
+<li>Bridge rectifier uses <strong>4 diodes</strong>; full-wave efficiency <strong>81.2 %</strong>, half-wave <strong>40.6 %</strong>.</li>
+<li>Ripple factor: half-wave <strong>1.21</strong>, full-wave <strong>0.48</strong>.</li>
+<li>LED and Schottky are forward-biased; photodiode, varactor and Zener are reverse-biased.</li>
+<li>BJT: I_E = I_B + I_C; β = I_C/I_B; α = β/(1 + β).</li>
+<li>Transistor as amplifier → <strong>active region</strong>; as switch → <strong>cut-off and saturation</strong>.</li>
+<li><strong>CE</strong> is the most used configuration; output is 180° out of phase.</li>
+<li>Emitter follower (CC) has voltage gain ≈ 1 — used as a buffer.</li>
+<li>FET/MOSFET is <strong>voltage-controlled</strong> with very high input impedance.</li>
+<li>A transformer works only on <strong>AC</strong> (mutual induction); laminations reduce <strong>eddy-current</strong> loss.</li>
+<li>7805 regulator → <strong>+5 V</strong>.</li>
+<li>Maximum power transfer when <strong>R_L = R_th</strong> (efficiency 50 %).</li>
+</ol>
+<hr>
+</section>
+<section class="sec" data-id="27-13-practice-written-questions-with-model-answers" data-rank="3"><h2 id="27-13-practice-written-questions-with-model-answers" data-label="27.13 Practice Written Questions with Model Answers">27.13 Practice Written Questions with Model Answers <span class="badge must">★★★ Must-know</span></h2><blockquote>
+<p>Attempt each on paper first. Answers are outlines — expand them with the section shown.</p>
+</blockquote>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q1. State Ohm&#39;s law. A 100 W lamp works on 220 V. Find its current and resistance. (3 marks)</strong>
+<em>Answer:</em> §27.2 — 0.45 A, 484 Ω.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q2. Resistors of 10 Ω, 20 Ω and 30 Ω are connected in parallel across 60 V. Find the total current and the equivalent resistance. What would the current be in series? (4 marks) — BB AD (ICT) past paper</strong>
+<em>Answer:</em> §27.3 — 11 A; 5.45 Ω; series 1 A.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q3. What is a rectifier? Compare half-wave, centre-tap and bridge rectifiers. (6 marks)</strong>
+<em>Answer:</em> §27.8.2 table — diodes, V_dc, ripple factor, efficiency, PIV, ripple frequency.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q4. What is a Zener diode? Explain how it regulates voltage, with an example. (5 marks) — BB AD (ICT) past paper (MCQ form)</strong>
+<em>Answer:</em> §27.8.1 — heavily doped, reverse breakdown, constant V_Z; the 15 V / 10 V / 250 Ω example.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q5. On what factors does the inductance of a coil depend? (3 marks) — BB AD (ICT) past paper (MCQ form)</strong>
+<em>Answer:</em> §27.5 — L = μN²A/l.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q6. State Kirchhoff&#39;s current and voltage laws. (3 marks)</strong>
+<em>Answer:</em> §27.3.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q7. Distinguish between N-type and P-type semiconductors. (4 marks)</strong>
+<em>Answer:</em> §27.7 table.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q8. Define RMS value, average value and form factor of a sine wave. Find the peak of 220 V mains. (4 marks)</strong>
+<em>Answer:</em> §27.6 — 311 V.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q9. Explain the three operating regions of a BJT. If β = 100 and I_B = 20 µA, find I_C, I_E and α. (5 marks)</strong>
+<em>Answer:</em> §27.9.1 — 2 mA, 2.02 mA, 0.99.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q10. Draw the block diagram of a regulated DC power supply and explain each block. (5 marks)</strong>
+<em>Answer:</em> §27.8.2 diagram.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q11. State Thevenin&#39;s and the maximum power transfer theorems. (4 marks)</strong>
+<em>Answer:</em> §27.4 and its 6.75 W example.</p>
+<p><span class="badge opt">★ Optional</span> <strong>Q12. Compare a capacitor and an inductor. (4 marks)</strong>
+<em>Answer:</em> §27.5 table.</p>
+<hr>
+</section>
+<details class="guide guide-plan"><summary><span class="g-t">Study Plan for This Chapter</span><span class="g-h">click to show</span></summary><section class="sec" data-id="27-14-study-plan-for-this-chapter-½-day" data-rank="0"><h2 id="27-14-study-plan-for-this-chapter-½-day" data-label="27.14 Study Plan for This Chapter (≈ ½ day)">27.14 Study Plan for This Chapter (≈ ½ day)</h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Read &amp; note</th>
+<th>Practise</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>First half</td>
+<td>§27.1–§27.6: quantities, Ohm&#39;s law, series/parallel, Kirchhoff, theorems, capacitors and inductors, AC</td>
+<td>Q1, Q2, Q5, Q6, Q8; redo the parallel-resistor and bulb examples</td>
+</tr>
+<tr>
+<td>Second half</td>
+<td>§27.7–§27.10: semiconductors, diodes, rectifiers, Zener, transistors, transformers</td>
+<td>Q3, Q4, Q7, Q9, Q10; read §27.11 and §27.12 aloud</td>
+</tr>
+</tbody></table></div>
+<p><strong>Self-check before moving on:</strong> can you, without notes, (1) solve a series and a parallel resistor problem, (2) give P in three forms, (3) state what inductance depends on, (4) compare the three rectifiers, (5) explain how a Zener regulates, (6) name the dopants for N- and P-type, and (7) say what a rectifier, an inverter and a transformer each do? If yes, this chapter is exam-ready.</p>
+</section>
+<section class="sec" data-id="common-mistakes" data-rank="2"><h3 id="common-mistakes" data-label="Common mistakes">Common mistakes <span class="badge imp">★★ Important</span></h3><ul>
+<li><strong>&quot;Parallel resistors add.&quot;</strong> — Their <strong>reciprocals</strong> add; the total is smaller than the smallest resistor.</li>
+<li><strong>&quot;A Zener diode is used in forward bias to regulate.&quot;</strong> — It regulates in <strong>reverse breakdown</strong>.</li>
+<li><strong>&quot;An inverter converts AC to DC.&quot;</strong> — That is a <strong>rectifier</strong>; an inverter makes AC from DC.</li>
+<li><strong>&quot;A transformer can step up DC.&quot;</strong> — It works only on <strong>AC</strong>.</li>
+<li><strong>&quot;Meters show the peak value of AC.&quot;</strong> — They show <strong>RMS</strong>.</li>
+<li><strong>&quot;P-type material has more electrons.&quot;</strong> — Its majority carriers are <strong>holes</strong>.</li>
+</ul>
+<hr>
+</section>
+</details>
+<section class="sec" data-id="sources-and-further-reading" data-rank="0"><h2 id="sources-and-further-reading" data-label="Sources and Further Reading">Sources and Further Reading</h2><ul>
+<li>Robert L. Boylestad and Louis Nashelsky — <em>Electronic Devices and Circuit Theory</em> (Pearson).</li>
+<li>B. L. Theraja and A. K. Theraja — <em>A Textbook of Electrical Technology</em>, Vol. 1 and Vol. 4 (S. Chand).</li>
+<li>V. K. Mehta — <em>Principles of Electronics</em> (S. Chand).</li>
+<li>NCTB <em>Physics</em> (Class 11–12), chapters on current electricity and semiconductors.</li>
+<li>All About Circuits — free online textbook (DC, AC, semiconductors): <a href="https://www.allaboutcircuits.com/textbook/">https://www.allaboutcircuits.com/textbook/</a></li>
+</ul>
+<hr>
+<p><em>End of Chapter 27. The other chapters are listed on the home page.</em></p>
+</section>
+<section class="sec" data-id="mcq-practice" data-rank="0"><h2 id="mcq-practice" data-label="MCQ practice">MCQ practice</h2>
+<p>30 multiple-choice questions on this chapter, grouped by topic. Tap an option to check it straight away; there is no timer and no negative marking here. For exam conditions, <a href="../mock-tests.html#c27">build a timed test on this chapter</a> (−0.25 per wrong answer).</p>
+<div class="mcq-bar" id="mcq-bar"><span id="mcq-score">0 answered</span><button class="btn" id="mcq-reset" type="button">Clear my answers</button></div><h3 id="mcq-quantities-ohms-law" data-label="Quantities &amp; Ohm's law">Quantities &amp; Ohm's law</h3><div class="mcq" data-a="2" data-n="1" data-s="Quantities &amp; Ohm's law"><p class="mcq-q"><b>1.</b> The SI unit of conductance is the:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Tesla</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Henry</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Siemens</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Ohm</span></button></div><p class="mcq-e" hidden data-e="Conductance = 1 / resistance; its old name was the mho."><b>Answer C.</b> Conductance = 1 / resistance; its old name was the mho.<br><a class="secref" href="#27-1-electrical-quantities-and-resistance">📖 Read: 27.1 Electrical Quantities and Resistance</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="2" data-s="Quantities &amp; Ohm's law"><p class="mcq-q"><b>2.</b> A 100 W lamp works on 220 V. The current it draws is about:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>0.22 A</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>2.2 A</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>0.45 A</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>4.5 A</span></button></div><p class="mcq-e" hidden data-e="I = P / V = 100 / 220."><b>Answer C.</b> I = P / V = 100 / 220.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="3" data-s="Quantities &amp; Ohm's law"><p class="mcq-q"><b>3.</b> A heater of 1.5 kW runs 4 hours a day for 10 days. Energy used:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>15 kWh</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>600 kWh</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>60 kWh</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>6 kWh</span></button></div><p class="mcq-e" hidden data-e="1.5 × 4 × 10."><b>Answer C.</b> 1.5 × 4 × 10.<br><a class="secref" href="#27-2-ohms-law-power-and-energy">📖 Read: 27.2 Ohm's Law, Power and Energy</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="4" data-s="Quantities &amp; Ohm's law"><p class="mcq-q"><b>4.</b> The resistor colour bands yellow–violet–red–gold mean:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>4.7 kΩ ± 5%</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>47 Ω ± 5%</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>4.7 kΩ ± 10%</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>472 Ω ± 10%</span></button></div><p class="mcq-e" hidden data-e="47 × 10² Ω; gold = ± 5 %."><b>Answer A.</b> 47 × 10² Ω; gold = ± 5 %.<br><a class="secref" href="#27-1-electrical-quantities-and-resistance">📖 Read: 27.1 Electrical Quantities and Resistance</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="5" data-s="Quantities &amp; Ohm's law"><p class="mcq-q"><b>5.</b> If the length of a wire is doubled and everything else is unchanged, its resistance:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Becomes four times</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Stays the same</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Halves</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Doubles</span></button></div><p class="mcq-e" hidden data-e="R = ρL/A."><b>Answer D.</b> R = ρL/A.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-series-parallel-theorems" data-label="Series, parallel &amp; theorems">Series, parallel &amp; theorems</h3><div class="mcq" data-a="2" data-n="6" data-s="Series, parallel &amp; theorems"><p class="mcq-q"><b>6.</b> Two resistors of 6 Ω and 3 Ω in parallel have an equivalent resistance of:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>18 Ω</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>9 Ω</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>2 Ω</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>4.5 Ω</span></button></div><p class="mcq-e" hidden data-e="6 × 3 / (6 + 3)."><b>Answer C.</b> 6 × 3 / (6 + 3).<br><a class="secref" href="#27-3-series-and-parallel-circuits-kirchhoffs-laws">📖 Read: 27.3 Series and Parallel Circuits; Kirchhoff's Laws</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="7" data-s="Series, parallel &amp; theorems"><p class="mcq-q"><b>7.</b> Resistors of 10 Ω, 20 Ω and 30 Ω in series across 60 V carry a current of:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>2 A</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>1 A</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>11 A</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>6 A</span></button></div><p class="mcq-e" hidden data-e="60 / (10 + 20 + 30)."><b>Answer B.</b> 60 / (10 + 20 + 30).<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="8" data-s="Series, parallel &amp; theorems"><p class="mcq-q"><b>8.</b> In a parallel circuit, which quantity is the same for every branch?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Current</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Power</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Voltage</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Resistance</span></button></div><p class="mcq-e" hidden data-e="In series the current is the same."><b>Answer C.</b> In series the current is the same.<br><a class="secref" href="#27-3-series-and-parallel-circuits-kirchhoffs-laws">📖 Read: 27.3 Series and Parallel Circuits; Kirchhoff's Laws</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="9" data-s="Series, parallel &amp; theorems"><p class="mcq-q"><b>9.</b> Kirchhoff's current law is based on the conservation of:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Charge</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Momentum</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Energy</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Power</span></button></div><p class="mcq-e" hidden data-e="KVL is based on conservation of energy."><b>Answer A.</b> KVL is based on conservation of energy.<br><a class="secref" href="#27-3-series-and-parallel-circuits-kirchhoffs-laws">📖 Read: 27.3 Series and Parallel Circuits; Kirchhoff's Laws</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="10" data-s="Series, parallel &amp; theorems"><p class="mcq-q"><b>10.</b> 12 V is applied across 4 kΩ and 8 kΩ in series. The voltage across the 8 kΩ resistor is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>6 V</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>8 V</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>12 V</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>4 V</span></button></div><p class="mcq-e" hidden data-e="12 × 8 / 12."><b>Answer B.</b> 12 × 8 / 12.<br><a class="secref" href="#27-3-series-and-parallel-circuits-kirchhoffs-laws">📖 Read: 27.3 Series and Parallel Circuits; Kirchhoff's Laws</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="11" data-s="Series, parallel &amp; theorems"><p class="mcq-q"><b>11.</b> Maximum power is transferred to a load when the load resistance equals:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Infinity</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Zero</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Twice the source resistance</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>The Thevenin (source) resistance</span></button></div><p class="mcq-e" hidden data-e="Efficiency is then 50 %."><b>Answer D.</b> Efficiency is then 50 %.<br><a class="secref" href="#27-4-network-theorems">📖 Read: 27.4 Network Theorems</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-capacitors-inductors-ac" data-label="Capacitors, inductors &amp; AC">Capacitors, inductors &amp; AC</h3><div class="mcq" data-a="1" data-n="12" data-s="Capacitors, inductors &amp; AC"><p class="mcq-q"><b>12.</b> A capacitor in a steady DC circuit behaves as:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>A resistor of 1 Ω</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>An open circuit</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>An inductor</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>A short circuit</span></button></div><p class="mcq-e" hidden data-e="Once charged, no DC current flows."><b>Answer B.</b> Once charged, no DC current flows.<br><a class="secref" href="#27-5-capacitors-and-inductors">📖 Read: 27.5 Capacitors and Inductors</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="13" data-s="Capacitors, inductors &amp; AC"><p class="mcq-q"><b>13.</b> Inductive reactance X_L:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Decreases with frequency</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Is zero for AC</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Does not depend on frequency</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Increases with frequency</span></button></div><p class="mcq-e" hidden data-e="X_L = 2πfL."><b>Answer D.</b> X_L = 2πfL.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="14" data-s="Capacitors, inductors &amp; AC"><p class="mcq-q"><b>14.</b> Capacitors of 4 µF and 12 µF in series give:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>48 µF</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>3 µF</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>8 µF</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>16 µF</span></button></div><p class="mcq-e" hidden data-e="4 × 12 / (4 + 12)."><b>Answer B.</b> 4 × 12 / (4 + 12).<br><a class="secref" href="#27-5-capacitors-and-inductors">📖 Read: 27.5 Capacitors and Inductors</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="15" data-s="Capacitors, inductors &amp; AC"><p class="mcq-q"><b>15.</b> A capacitor charging through a resistor reaches what share of the supply voltage after one time constant?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>About 63%</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>About 37%</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>50%</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>About 99%</span></button></div><p class="mcq-e" hidden data-e="1 − e⁻¹ = 0.632."><b>Answer A.</b> 1 − e⁻¹ = 0.632.<br><a class="secref" href="#27-5-capacitors-and-inductors">📖 Read: 27.5 Capacitors and Inductors</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="16" data-s="Capacitors, inductors &amp; AC"><p class="mcq-q"><b>16.</b> The RMS value of a sine wave with a peak of V_m is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>1.414 V_m</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>0.707 V_m</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>V_m / 2</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>0.637 V_m</span></button></div><p class="mcq-e" hidden data-e="V_m / √2."><b>Answer B.</b> V_m / √2.<br><a class="secref" href="#27-6-alternating-current">📖 Read: 27.6 Alternating Current</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="17" data-s="Capacitors, inductors &amp; AC"><p class="mcq-q"><b>17.</b> In a purely inductive AC circuit, the current:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Lags the voltage by 90°</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Leads the voltage by 90°</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Is in phase with the voltage</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Lags by 180°</span></button></div><p class="mcq-e" hidden data-e="In a capacitor the current leads."><b>Answer A.</b> In a capacitor the current leads.<br><a class="secref" href="#27-6-alternating-current">📖 Read: 27.6 Alternating Current</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-semiconductors-diodes" data-label="Semiconductors &amp; diodes">Semiconductors &amp; diodes</h3><div class="mcq" data-a="3" data-n="18" data-s="Semiconductors &amp; diodes"><p class="mcq-q"><b>18.</b> Pure silicon is called:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>An N-type semiconductor</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>An extrinsic semiconductor</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>A conductor</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>An intrinsic semiconductor</span></button></div><p class="mcq-e" hidden data-e="Doping makes it extrinsic."><b>Answer D.</b> Doping makes it extrinsic.<br><a class="secref" href="#27-7-semiconductors-and-the-pn-junction">📖 Read: 27.7 Semiconductors and the PN Junction</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="19" data-s="Semiconductors &amp; diodes"><p class="mcq-q"><b>19.</b> Adding arsenic to silicon produces:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>An intrinsic semiconductor</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>A P-type semiconductor</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>An N-type semiconductor</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>An insulator</span></button></div><p class="mcq-e" hidden data-e="Arsenic is pentavalent — a donor."><b>Answer C.</b> Arsenic is pentavalent — a donor.<br><a class="secref" href="#27-7-semiconductors-and-the-pn-junction">📖 Read: 27.7 Semiconductors and the PN Junction</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="20" data-s="Semiconductors &amp; diodes"><p class="mcq-q"><b>20.</b> The barrier potential of a silicon PN junction is about:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>5 V</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>1.5 V</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>0.3 V</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>0.7 V</span></button></div><p class="mcq-e" hidden data-e="Germanium is about 0.3 V."><b>Answer D.</b> Germanium is about 0.3 V.<br><a class="secref" href="#27-7-semiconductors-and-the-pn-junction">📖 Read: 27.7 Semiconductors and the PN Junction</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="21" data-s="Semiconductors &amp; diodes"><p class="mcq-q"><b>21.</b> A diode is forward-biased when:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>The P side is connected to the positive terminal</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>No voltage is applied</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>The N side is connected to the positive terminal</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Both sides are at the same potential</span></button></div><p class="mcq-e" hidden data-e="The barrier is reduced and current flows."><b>Answer A.</b> The barrier is reduced and current flows.<br><a class="secref" href="#27-8-1-diode-types">📖 Read: 27.8.1 Diode types</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="22" data-s="Semiconductors &amp; diodes"><p class="mcq-q"><b>22.</b> Which diode is normally operated in reverse bias to give a voltage-controlled capacitance?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Tunnel</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Varactor</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>LED</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Schottky</span></button></div><p class="mcq-e" hidden data-e="Used in tuning circuits."><b>Answer B.</b> Used in tuning circuits.<br><a class="secref" href="#27-8-1-diode-types">📖 Read: 27.8.1 Diode types</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="23" data-s="Semiconductors &amp; diodes"><p class="mcq-q"><b>23.</b> A Zener diode regulator is connected:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>In forward bias, in series with the load</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>In reverse bias, in series with the load</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>In forward bias, in parallel with the load</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>In reverse bias, in parallel with the load</span></button></div><p class="mcq-e" hidden data-e="A series resistor drops the extra voltage."><b>Answer D.</b> A series resistor drops the extra voltage.<br><a class="secref" href="#27-8-1-diode-types">📖 Read: 27.8.1 Diode types</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-rectifiers-power-supplies" data-label="Rectifiers &amp; power supplies">Rectifiers &amp; power supplies</h3><div class="mcq" data-a="1" data-n="24" data-s="Rectifiers &amp; power supplies"><p class="mcq-q"><b>24.</b> How many diodes does a bridge rectifier use?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>1</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>4</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>2</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>6</span></button></div><p class="mcq-e" hidden data-e="A centre-tap full-wave rectifier uses 2."><b>Answer B.</b> A centre-tap full-wave rectifier uses 2.<br><a class="secref" href="#27-8-2-rectifiers">📖 Read: 27.8.2 Rectifiers</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="25" data-s="Rectifiers &amp; power supplies"><p class="mcq-q"><b>25.</b> The maximum efficiency of a half-wave rectifier is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>40.6%</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>81.2%</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>100%</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>50%</span></button></div><p class="mcq-e" hidden data-e="Full-wave rectifiers reach 81.2 %."><b>Answer A.</b> Full-wave rectifiers reach 81.2 %.<br><a class="secref" href="#27-8-2-rectifiers">📖 Read: 27.8.2 Rectifiers</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="26" data-s="Rectifiers &amp; power supplies"><p class="mcq-q"><b>26.</b> With 50 Hz mains, the ripple frequency at the output of a full-wave rectifier is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>50 Hz</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>200 Hz</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>100 Hz</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>25 Hz</span></button></div><p class="mcq-e" hidden data-e="Both half-cycles are used, so 2f."><b>Answer C.</b> Both half-cycles are used, so 2f.<br><a class="secref" href="#27-8-2-rectifiers">📖 Read: 27.8.2 Rectifiers</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="27" data-s="Rectifiers &amp; power supplies"><p class="mcq-q"><b>27.</b> The device that converts DC into AC is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>A transformer</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>A Zener diode</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>An inverter</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>A rectifier</span></button></div><p class="mcq-e" hidden data-e="A rectifier does the opposite."><b>Answer C.</b> A rectifier does the opposite.<br><a class="secref" href="#27-10-2-converters-and-power-devices">📖 Read: 27.10.2 Converters and power devices</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-transistors-transformers" data-label="Transistors &amp; transformers">Transistors &amp; transformers</h3><div class="mcq" data-a="3" data-n="28" data-s="Transistors &amp; transformers"><p class="mcq-q"><b>28.</b> In a BJT with β = 100 and I_B = 20 µA, the collector current is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>20 mA</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>0.2 mA</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>2 A</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>2 mA</span></button></div><p class="mcq-e" hidden data-e="I_C = β × I_B."><b>Answer D.</b> I_C = β × I_B.<br><a class="secref" href="#27-9-1-bipolar-junction-transistor-bjt">📖 Read: 27.9.1 Bipolar junction transistor (BJT)</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="29" data-s="Transistors &amp; transformers"><p class="mcq-q"><b>29.</b> For a transistor to work as an amplifier, it must be in the:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Saturation region</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Breakdown region</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Cut-off region</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Active region</span></button></div><p class="mcq-e" hidden data-e="Emitter–base forward, collector–base reverse biased."><b>Answer D.</b> Emitter–base forward, collector–base reverse biased.<br><a class="secref" href="#27-9-1-bipolar-junction-transistor-bjt">📖 Read: 27.9.1 Bipolar junction transistor (BJT)</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="30" data-s="Transistors &amp; transformers"><p class="mcq-q"><b>30.</b> A transformer has 1,100 primary turns on 220 V and 55 secondary turns. The secondary voltage is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>11 V</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>44 V</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>22 V</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>4,400 V</span></button></div><p class="mcq-e" hidden data-e="220 × 55 / 1,100."><b>Answer A.</b> 220 × 55 / 1,100.<br><a class="secref" href="#27-10-1-transformer">📖 Read: 27.10.1 Transformer</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div></section>
+
+    <nav class="pager" aria-label="Other chapters"><a class="prev" href="computer-fundamentals.html"><small>← Chapter 01</small>Computer Fundamentals</a><a class="next" href="digital-logic.html"><small>Chapter 11 →</small>Digital Logic Design</a></nav>
+    <p class="suggest">Missed an important topic in this chapter? <a id="suggest-link" href="#" target="_blank" rel="noopener">Suggest a topic</a> — it opens a short form on GitHub.</p>
+  </main>
+</div>
+<button class="totop" id="totop" aria-label="Back to top" hidden>↑</button>
+
+<script>
+// Shared mistake-notebook store. Inlined into chapter pages, the mock-test app, the quiz and the notebook.
+// Everything lives in this browser's localStorage under one key; nothing is sent anywhere.
+var QS = (function () {
+  var KEY = "bbad-mistakes";
+  var REPO = "https://github.com/rh-97/bb-ad-prep/issues/new";
+  // Stable id from the question text and its correct option (same function is used at build time).
+  function id(q) {
+    var s = q.q + "|" + q.o[q.a], h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  }
+  // Link to the chapter section that explains a question (r = [href from the site root, section label]).
+  function ref(q, rel) {
+    var r = q && q.r; if (!r) return "";
+    var e = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    return '<a class="secref" href="' + e((rel || "") + r[0]) + '">📖 Read: ' + e(r[1]) + '</a>';
+  }
+  function all() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function save(m) { try { localStorage.setItem(KEY, JSON.stringify(m)); return true; } catch (e) { return false; } }
+  // Delete markers ("tombstones"): when something is removed on purpose, remember what and when,
+  // so merging a backup or syncing another device does not bring it back. Kind: mis (mistake), star (saved), att (test).
+  var DKEY = "bbad-deleted";
+  function deleted() { try { return JSON.parse(localStorage.getItem(DKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function forget(kind, k) { var d = deleted(); d[kind + ":" + k] = Date.now(); try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} }
+  function forgetMany(kind, ks) { var d = deleted(), now = Date.now(); ks.forEach(function (k) { d[kind + ":" + k] = now; }); try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} }
+  function unforget(kind, k) { var d = deleted(); if (d[kind + ":" + k]) { delete d[kind + ":" + k]; try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} } }
+  // A wrong answer adds (or re-opens) the question; two correct answers in a row clear it.
+  function wrong(q, subject, src) {
+    var m = all(), k = id(q);
+    var e = m[k] || { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", n: 0, ok: 0, first: Date.now() };
+    if (q.r) e.r = q.r;
+    e.n = (e.n || 0) + 1; e.ok = 0; e.t = Date.now(); m[k] = e; save(m);
+  }
+  function right(q) {
+    var m = all(), k = id(q);
+    if (m[k]) { m[k].ok = (m[k].ok || 0) + 1; m[k].t = Date.now(); save(m); }
+  }
+  function open() { var m = all(), c = 0; for (var k in m) if ((m[k].ok || 0) < 2) c++; return c; }
+  function report(q, where) {
+    var L = "ABCD";
+    var title = "Mistake report: " + q.q.slice(0, 70);
+    var body = "Page: " + where + "\n\nQuestion: " + q.q + "\n" +
+      q.o.map(function (o, i) { return L[i] + ") " + o; }).join("\n") +
+      "\n\nAnswer given on the site: " + L[q.a] + ") " + q.o[q.a] +
+      "\n\nWhat is wrong (please add a source if you have one):\n";
+    return REPO + "?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body) + "&labels=content-error";
+  }
+  // Suggest a topic the book or question bank has missed: opens a pre-filled GitHub issue.
+  function suggest(where) {
+    var body = "Section or chapter: " + (where || "") + "\n\nTopic that seems to be missing:\n\n" +
+      "Why it matters for the BB AD exam (asked in a past paper? which exam and year?):\n\n" +
+      "Source or link (optional):\n";
+    return REPO + "?title=" + encodeURIComponent("Topic suggestion: ") + "&body=" + encodeURIComponent(body) + "&labels=topic-suggestion";
+  }
+  // ★ Saved questions: kept separately from mistakes, until the user removes them.
+  var SKEY = "bbad-saved";
+  function saved() { try { return JSON.parse(localStorage.getItem(SKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function isStar(q) { return !!saved()[id(q)]; }
+  function toggleStar(q, subject, src) {
+    var m = saved(), k = id(q);
+    if (m[k]) { delete m[k]; forget("star", k); } else { m[k] = { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", t: Date.now() }; if (q.r) m[k].r = q.r; unforget("star", k); }
+    try { localStorage.setItem(SKEY, JSON.stringify(m)); } catch (e) {}
+    return !!m[k];
+  }
+  // ---------- Trash: removed items wait here for 7 days, then they are deleted for good ----------
+  // Kept on this device only (not synced). Each entry: { id, kind: mis|star|att|old, key, item, label, sub, at }.
+  var TKEY = "bbad-trash", TDAYS = 7, DAY = 864e5;
+  function trash() {
+    var a; try { a = JSON.parse(localStorage.getItem(TKEY) || "[]") || []; } catch (e) { a = []; }
+    var cut = Date.now() - TDAYS * DAY, kept = a.filter(function (x) { return x && x.at > cut; });
+    if (kept.length !== a.length) saveTrash(kept);
+    return kept;
+  }
+  function saveTrash(a) {
+    try { localStorage.setItem(TKEY, JSON.stringify(a)); } catch (e) { return false; }
+    try { if (typeof window !== "undefined" && window.dispatchEvent && typeof CustomEvent === "function") window.dispatchEvent(new CustomEvent("bbad-trash-changed")); } catch (e) {}
+    return true;
+  }
+  function short(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+  // Move items to the trash. entries: [{ key, item }]. Returns the trash ids (for Undo).
+  function toTrash(kind, entries) {
+    var a = trash(), now = Date.now(), ids = [];
+    entries.forEach(function (e, i) {
+      var it = e.item || {}, label, sub;
+      if (kind === "mis") { label = short(it.q, 140); sub = "Mistake" + (it.subject ? " · " + it.subject : ""); }
+      else if (kind === "star") { label = short(it.q, 140); sub = "Saved question" + (it.subject ? " · " + it.subject : ""); }
+      else if (kind === "att") { label = (it.title || "Test") + " — " + (it.score != null ? (+it.score).toFixed(2) + " / " + ((it.qs || []).length || "?") : ""); sub = "Mock test · taken " + new Date(it.at || now).toLocaleDateString(undefined, { day: "numeric", month: "short" }); }
+      else { label = "Scores from the earlier fixed papers"; sub = "Old scores"; }
+      a = a.filter(function (x) { return !(x.kind === kind && x.key === e.key); });
+      var id = kind + ":" + e.key + ":" + now + ":" + i; ids.push(id);
+      a.push({ id: id, kind: kind, key: e.key, item: it, label: label, sub: sub, at: now });
+    });
+    if (!saveTrash(a)) {  // storage full: drop the oldest tests in the trash and try again
+      a.sort(function (x, y) { return x.at - y.at; });
+      while (a.length && !saveTrash(a)) { var j = a.findIndex(function (x) { return x.kind === "att"; }); a.splice(j < 0 ? 0 : j, 1); }
+    }
+    if (kind !== "old") forgetMany(kind, entries.map(function (e) { return e.key; }));
+    return ids;
+  }
+  // Put items back where they came from. A restored item is stamped "now", so it beats the deletion on synced devices.
+  function restoreTrash(ids) {
+    var a = trash(), want = {}, n = 0, now = Date.now();
+    ids.forEach(function (id) { want[id] = 1; });
+    var mis = all(), sv = saved(), atts; try { atts = JSON.parse(localStorage.getItem("bbad-attempts") || "[]") || []; } catch (e) { atts = []; }
+    var d = deleted(), left = [];
+    a.forEach(function (x) {
+      if (!want[x.id]) { left.push(x); return; }
+      n++;
+      if (x.kind === "mis") { x.item.t = now; mis[x.key] = x.item; }
+      else if (x.kind === "star") { x.item.t = now; sv[x.key] = x.item; }
+      else if (x.kind === "att") { x.item.ra = now; atts = atts.filter(function (t) { return t.id !== x.key; }); atts.push(x.item); }
+      else if (x.kind === "old") { try { localStorage.setItem("bbad-history", JSON.stringify(x.item)); } catch (e) {} }
+      delete d[x.kind + ":" + x.key];
+    });
+    atts.sort(function (p, q) { return q.at - p.at; });
+    save(mis); try { localStorage.setItem(SKEY, JSON.stringify(sv)); localStorage.setItem("bbad-attempts", JSON.stringify(atts.slice(0, 50))); localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {}
+    saveTrash(left);
+    return n;
+  }
+  function purgeTrash(ids) { var want = {}; ids.forEach(function (id) { want[id] = 1; }); saveTrash(trash().filter(function (x) { return !want[x.id]; })); }
+  // Convenience removers used by the notebook.
+  function removeMistakes(keys) { var m = all(), es = []; keys.forEach(function (k) { if (m[k]) { es.push({ key: k, item: m[k] }); delete m[k]; } }); save(m); return toTrash("mis", es); }
+  function removeSaved(keys) { var s = saved(), es = []; keys.forEach(function (k) { if (s[k]) { es.push({ key: k, item: s[k] }); delete s[k]; } }); try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch (e) {} return toTrash("star", es); }
+  // A small message at the bottom of the screen with Undo and a link to the trash.
+  function toast(msg, ids, onUndo) {
+    if (typeof document === "undefined") return;
+    var old = document.getElementById("bbad-toast"); if (old) old.remove();
+    var inCh = /\/chapters\//.test(location.pathname), el = document.createElement("div"); el.id = "bbad-toast";
+    el.setAttribute("role", "status");
+    el.style.cssText = "position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;max-width:calc(100% - 32px);display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--sheet);font:500 14px var(--f-body,system-ui);box-shadow:0 6px 24px rgba(0,0,0,.25)";
+    el.innerHTML = '<span></span><button type="button" style="font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline">Undo</button><a style="color:inherit;opacity:.8" href="' + (inCh ? "../" : "") + 'trash.html">Open trash</a>';
+    el.firstChild.textContent = msg;
+    el.querySelector("button").onclick = function () { restoreTrash(ids); el.remove(); if (onUndo) onUndo(); };
+    document.body.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.remove(); }, 7000);
+  }
+  // Backup: every key this site uses starts with "bbad-".
+  function backup() {
+    var data = {};
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf("bbad-") === 0) data[k] = localStorage.getItem(k); }
+    return { app: "bb-ad-prep", version: 1, saved: new Date().toISOString(), data: data };
+  }
+  // Restore merges: mistakes/saved by newest entry, tests by id, seen counts by max; other settings only fill gaps.
+  // Delete markers from either side win over entries that are not newer than the deletion.
+  // Returns the number of keys whose stored value actually changed.
+  function restore(obj) {
+    if (!obj || obj.app !== "bb-ad-prep" || !obj.data) throw new Error("not a backup");
+    var n = 0, parse = function (s, d) { try { return JSON.parse(s); } catch (e) { return d; } };
+    var inD = parse(obj.data[DKEY], {}) || {}, del = deleted();
+    for (var dk in inD) if (!del[dk] || inD[dk] > del[dk]) del[dk] = inD[dk];
+    var gone = function (kind, k, t) { var w = del[kind + ":" + k]; return w != null && (t || 0) <= w; };
+    var keys = {}; Object.keys(obj.data).forEach(function (k) { keys[k] = 1; }); [KEY, SKEY, "bbad-attempts"].forEach(function (k) { keys[k] = 1; });
+    Object.keys(keys).forEach(function (k) {
+      if (k.indexOf("bbad-") !== 0 || k === DKEY || k === TKEY) return;
+      var before = localStorage.getItem(k), inc = parse(obj.data[k], null), cur = parse(before, null), out;
+      if (k === KEY || k === SKEY) {
+        var kind = k === KEY ? "mis" : "star"; out = {};
+        [cur || {}, inc || {}].forEach(function (src) { for (var x in src) if (!gone(kind, x, src[x].t) && (!out[x] || (src[x].t || 0) > (out[x].t || 0))) out[x] = src[x]; });
+      } else if (k === "bbad-attempts") {
+        var seen = {}; out = [];
+        (cur || []).concat(inc || []).forEach(function (a) { if (a && !seen[a.id] && !gone("att", a.id, a.ra || 0)) { seen[a.id] = 1; out.push(a); } });
+        out.sort(function (a, b) { return b.at - a.at; }); out = out.slice(0, 50);
+      } else if (k === "bbad-seen") { out = cur || {}; inc = inc || {}; for (var y in inc) out[y] = Math.max(out[y] || 0, inc[y]); }
+      else {  // any other setting (some are plain strings, e.g. the theme): copy only if this device has none
+        if (before == null && obj.data[k] != null) { try { localStorage.setItem(k, obj.data[k]); n++; } catch (e) {} }
+        return;
+      }
+      if (out == null) return;
+      var str = JSON.stringify(out);
+      if (str !== before) { try { localStorage.setItem(k, str); n++; } catch (e) {} }
+    });
+    var dstr = JSON.stringify(del);
+    if (dstr !== (localStorage.getItem(DKEY) || "{}")) { try { localStorage.setItem(DKEY, dstr); } catch (e) {} }
+    return n;
+  }
+  return { KEY: KEY, id: id, ref: ref, all: all, save: save, wrong: wrong, right: right, open: open, report: report, suggest: suggest, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore, forget: forget, forgetMany: forgetMany, deleted: deleted,
+    trash: trash, toTrash: toTrash, restoreTrash: restoreTrash, purgeTrash: purgeTrash, removeMistakes: removeMistakes, removeSaved: removeSaved, toast: toast, TRASH_DAYS: TDAYS };
+})();
+
+</script>
+<script>
+(function () {
+  const KEY = "bbad-ch-27";
+  const SUBJECT = "ICT";
+  const SRC = "Basic Electronics & Circuit Analysis · practice";
+  { const sg = document.getElementById("suggest-link"); if (sg && window.QS) sg.href = QS.suggest(SRC.replace(" · practice", "")); else if (sg) sg.closest(".suggest").hidden = true; }
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const secs = [...document.querySelectorAll(".sec")];
+  const links = new Map([...document.querySelectorAll(".toc a")].map(a => [a.getAttribute("href").slice(1), a]));
+  const note = document.getElementById("filter-note");
+
+  // Keep sticky offsets equal to the real header height (it wraps to two rows on phones)
+  const header = document.querySelector(".bar");
+  function setBarH() { document.documentElement.style.setProperty("--bar-h", header.offsetHeight + "px"); }
+  setBarH(); window.addEventListener("resize", setBarH);
+
+  // Open folded guides when something inside them is targeted (contents link, #hash, resume)
+  function openTo(el) { for (let d = el && el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true; }
+  // A link to a section hidden by the priority filter (e.g. from a question's "Read" link) shows all sections first.
+  function openHash() { const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) { const s = t.closest("section.sec"); if (s && s.hidden) applyFilter(1); openTo(t); t.scrollIntoView(); } }
+  window.addEventListener("hashchange", openHash);
+  document.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const t = document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1))); if (t) openTo(t); });
+  if (location.hash) setTimeout(openHash, 0);
+
+  // Priority filter
+  function applyFilter(f) {
+    let shown = 0;
+    secs.forEach(s => { const r = +s.dataset.rank; const hide = r > 0 && r < f; s.hidden = hide; if (!hide) shown++;
+      const a = links.get(s.dataset.id); if (a) a.closest("li").classList.toggle("hide", hide); });
+    document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.f === f)));
+    note.hidden = f === 1;
+    note.textContent = f === 3 ? "Showing only ★★★ Must-know sections. Badges on individual questions inside a section are not filtered." :
+      "Showing ★★★ and ★★ sections; ★ Optional sections are hidden.";
+    const st = store.get(KEY) || {}; st.f = f; store.set(KEY, st);
+  }
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => applyFilter(+b.dataset.f)));
+
+  // Contents drawer (phones)
+  const toc = document.getElementById("toc"), scrim = document.getElementById("scrim"), tb = document.getElementById("tocbtn");
+  const layout = document.querySelector(".layout");
+  const narrow = window.matchMedia("(max-width: 980px)");
+  function drawer(open) { toc.classList.toggle("open", open); scrim.classList.toggle("open", open); document.body.classList.toggle("drawer-open", open); tb.setAttribute("aria-expanded", String(open)); }
+  function rail(show) { layout.classList.toggle("toc-off", !show); tb.setAttribute("aria-expanded", String(show)); store.set("bbad-toc-rail", show); }
+  tb.addEventListener("click", () => { if (narrow.matches) drawer(!toc.classList.contains("open")); else rail(layout.classList.contains("toc-off")); });
+  narrow.addEventListener("change", () => { drawer(false); tb.setAttribute("aria-expanded", String(!narrow.matches && !layout.classList.contains("toc-off"))); });
+  { const show = store.get("bbad-toc-rail"); if (show === false) layout.classList.add("toc-off"); tb.setAttribute("aria-expanded", String(!narrow.matches && show !== false)); }
+
+  // Collapsible sub-topics in the contents
+  function setGroup(btn, open) { btn.setAttribute("aria-expanded", String(open)); document.getElementById(btn.getAttribute("aria-controls")).hidden = !open; btn.setAttribute("aria-label", open ? "Hide sub-topics" : "Show sub-topics"); }
+  const twists = [...toc.querySelectorAll(".tw")];
+  twists.forEach(b => b.addEventListener("click", () => setGroup(b, b.getAttribute("aria-expanded") !== "true")));
+  document.getElementById("exp-all").addEventListener("click", () => twists.forEach(b => setGroup(b, true)));
+  document.getElementById("col-all").addEventListener("click", () => twists.forEach(b => setGroup(b, false)));
+  function revealInToc(a) { const sub = a.closest(".sub"); if (sub && sub.hidden) { const b = toc.querySelector(`.tw[aria-controls="${sub.id}"]`); if (b) setGroup(b, true); } }
+
+  const totop = document.getElementById("totop");
+  totop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+  scrim.addEventListener("click", () => drawer(false));
+  toc.addEventListener("click", e => { if (e.target.closest("a")) drawer(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") drawer(false); });
+
+  // Scroll spy, progress bar, remembered position
+  const heads = secs.map(s => s.querySelector("h2,h3,h4")).filter(Boolean);
+  const bar = document.getElementById("progress");
+  let current = null, saveT = null;
+  function onScroll() {
+    const y = window.scrollY, h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (h > 0 ? Math.min(100, y / h * 100) : 0) + "%";
+    totop.hidden = y < 800;
+    let cur = null;
+    for (const el of heads) { if (el.offsetParent === null || el.closest("details:not([open])")) continue; if (el.getBoundingClientRect().top < 120) cur = el; else break; }
+    if (cur !== current) {
+      if (current && links.get(current.id)) links.get(current.id).classList.remove("on");
+      current = cur;
+      if (cur && links.get(cur.id)) { const a = links.get(cur.id); a.classList.add("on"); revealInToc(a); if (!narrow.matches && !layout.classList.contains("toc-off")) { const tr = toc.getBoundingClientRect(), ar = a.getBoundingClientRect(); if (ar.top < tr.top || ar.bottom > tr.bottom) toc.scrollTop += ar.top - tr.top - tr.height / 3; } }
+      clearTimeout(saveT);
+      saveT = setTimeout(() => { if (current) { const st = store.get(KEY) || {}; st.at = current.id; st.t = Date.now(); st.label = current.dataset.label || current.textContent; store.set(KEY, st); } }, 800);
+    }
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  const st = store.get(KEY) || {};
+  applyFilter(st.f || 1);
+  if (st.at && document.getElementById(st.at)) {
+    const r = document.getElementById("resume");
+    document.getElementById("resume-text").textContent = "You were last reading: " + st.label;
+    r.classList.add("show");
+    document.getElementById("resume-go").addEventListener("click", () => { const el = document.getElementById(st.at); openTo(el); const s = el.closest(".sec"); if (s && s.hidden) applyFilter(1); el.scrollIntoView(); r.classList.remove("show"); });
+  }
+
+  // MCQ practice: instant checking, answers remembered per chapter
+  const PKEY = KEY + "-mcq";
+  const mcqs = [...document.querySelectorAll(".mcq")];
+  if (mcqs.length) {
+    const saved = store.get(PKEY) || {};
+    const scoreEl = document.getElementById("mcq-score");
+    function showScore() { const done = Object.keys(saved).length; const right = mcqs.filter(m => saved[m.dataset.n] === +m.dataset.a).length;
+      scoreEl.textContent = done ? `${right} correct out of ${done} answered (of ${mcqs.length})` : `${mcqs.length} questions · none answered yet`; }
+    function mark(m, pick) {
+      const a = +m.dataset.a;
+      m.querySelectorAll(".mcq-o").forEach(b => { const i = +b.dataset.i; b.disabled = true; b.classList.toggle("right", i === a); b.classList.toggle("wrong", i === pick && pick !== a); });
+      m.querySelector(".mcq-e").hidden = false;
+    }
+    function clear(m) { m.querySelectorAll(".mcq-o").forEach(b => { b.disabled = false; b.classList.remove("right", "wrong"); }); m.querySelector(".mcq-e").hidden = true; }
+    mcqs.forEach(m => {
+      if (saved[m.dataset.n] !== undefined) mark(m, saved[m.dataset.n]);
+      const qobj = () => ({ q: m.querySelector(".mcq-q").textContent.replace(/^\d+\.\s*/, ""), o: [...m.querySelectorAll(".mcq-o > span:last-child")].map(x => x.textContent), a: +m.dataset.a, e: m.querySelector(".mcq-e").dataset.e || "", s: m.dataset.s || "" });
+      const rep = m.querySelector(".mcq-report"); if (rep && window.QS) rep.href = QS.report(qobj(), SRC);
+      m.querySelectorAll(".mcq-o").forEach(b => b.addEventListener("click", () => { const pick = +b.dataset.i; saved[m.dataset.n] = pick; store.set(PKEY, saved); mark(m, pick); showScore();
+        if (window.QS) { const q = qobj(); if (pick === q.a) QS.right(q); else QS.wrong(q, SUBJECT, SRC); } }));
+    });
+    document.getElementById("mcq-reset").addEventListener("click", () => { for (const k in saved) delete saved[k]; store.set(PKEY, saved); mcqs.forEach(clear); showScore(); });
+    showScore();
+  }
+  onScroll();
+})();
+</script>
+
+<script>(function () {
+  function mark() { document.querySelectorAll("figure.dg:not(.dg-ov)").forEach(function (f) {
+    var s = f.querySelector("svg"); f.classList.toggle("can-zoom", s.getBoundingClientRect().width < +s.getAttribute("width") * 0.8); }); }
+  mark(); addEventListener("resize", mark); addEventListener("load", mark);
+  function close(ov) { ov.remove(); document.documentElement.style.overflow = ""; }
+  document.addEventListener("click", function (e) {
+    var x = e.target.closest(".dg-x"); if (x) { close(x.closest(".dg-ov")); return; }
+    var f = e.target.closest("figure.dg.can-zoom"); if (!f || f.classList.contains("dg-ov")) return;
+    var ov = document.createElement("figure"); ov.className = "dg dg-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+    ov.innerHTML = '<button class="dg-x" type="button">Close</button><div class="dg-box"></div>';
+    var s = f.querySelector("svg").cloneNode(true); s.style.width = s.getAttribute("width") + "px"; ov.querySelector(".dg-box").appendChild(s);
+    var c = f.querySelector("figcaption"); if (c) ov.appendChild(c.cloneNode(true));
+    document.body.appendChild(ov); document.documentElement.style.overflow = "hidden"; ov.querySelector(".dg-x").focus();
+  });
+  document.addEventListener("keydown", function (e) { var ov = document.querySelector(".dg-ov"); if (ov && e.key === "Escape") close(ov); });
+})();</script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("../sw.js").catch(() => {}));</script>
+<script src="../sync.js" defer></script>
+</body>
+</html>

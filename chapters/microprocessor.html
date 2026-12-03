@@ -1,0 +1,1932 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0b6b4f">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/icon-32.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BB AD Prep">
+<script>
+// Theme switch: Auto (follow the device) → Light → Dark. Runs in <head> so the saved theme applies before the page draws.
+(function () {
+  var KEY = "bbad-theme", root = document.documentElement;
+  function saved() { try { return localStorage.getItem(KEY) || "auto"; } catch (e) { return "auto"; } }
+  function apply(t) { if (t === "light" || t === "dark") root.setAttribute("data-theme", t); else root.removeAttribute("data-theme"); }
+  apply(saved());
+  var ICON = {
+    auto: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg>',
+    light: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></g></svg>',
+    dark: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z" fill="currentColor"/></svg>'
+  };
+  var NEXT = { auto: "light", light: "dark", dark: "auto" }, NAME = { auto: "Auto (device)", light: "Light", dark: "Dark" };
+  function mount() {
+    var host = document.querySelector(".bar-in, .top .wrap, .top .in");
+    if (!host || document.getElementById("theme-btn")) return;
+    var b = document.createElement("button");
+    b.id = "theme-btn"; b.type = "button";
+    b.style.cssText = "flex:none;display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid var(--rule);background:var(--sheet);color:var(--muted);cursor:pointer;margin-left:4px";
+    function show() { var t = saved(); b.innerHTML = ICON[t]; b.title = "Theme: " + NAME[t] + " — click to change"; b.setAttribute("aria-label", "Theme: " + NAME[t] + ". Change theme"); }
+    b.onclick = function () { var t = NEXT[saved()]; try { localStorage.setItem(KEY, t); } catch (e) {} apply(t); show(); };
+    b.onmouseenter = function () { b.style.color = "var(--ink)"; }; b.onmouseleave = function () { b.style.color = "var(--muted)"; };
+    show(); host.appendChild(b);
+    // Trash button: opens the trash page; a small number shows how many items are waiting there.
+    if (!document.getElementById("trash-btn")) {
+      var t = document.createElement("a"); t.id = "trash-btn"; t.href = (/\/chapters\//.test(location.pathname) ? "../" : "") + "trash.html";
+      t.style.cssText = b.style.cssText + ";position:relative;text-decoration:none";
+      var ICON_T = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 4h11M6 4V2.6h4V4M4 4l.7 9.4h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      var paint = function () {
+        var n = 0; try { var cut = Date.now() - 7 * 864e5; n = (JSON.parse(localStorage.getItem("bbad-trash") || "[]") || []).filter(function (x) { return x && x.at > cut; }).length; } catch (e) {}
+        t.title = n ? "Trash: " + n + " item" + (n > 1 ? "s" : "") + " (kept for 7 days)" : "Trash"; t.setAttribute("aria-label", t.title);
+        t.innerHTML = ICON_T + (n ? '<span style="position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--accent);color:var(--sheet);font:700 10px/16px system-ui;text-align:center">' + (n > 99 ? "99+" : n) + '</span>' : '');
+      };
+      paint(); window.addEventListener("bbad-trash-changed", paint); window.addEventListener("storage", function (e) { if (e.key === "bbad-trash") paint(); });
+      t.onmouseenter = function () { t.style.color = "var(--ink)"; }; t.onmouseleave = function () { t.style.color = "var(--muted)"; };
+      host.insertBefore(t, b);
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Microprocessor Study Notes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Bengali:wght@400;600&display=swap">
+<style>
+html, body { margin: 0; } [hidden] { display: none !important; } html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Layout: a study-book reader. Sticky bar, contents rail on wide screens (drawer on phones), one readable column. */
+:root {
+  --paper: #fbfcfb; --sheet: #ffffff; --ink: #18211d; --muted: #5a6761; --rule: #d9e1dc; --soft: #eef3f0;
+  --accent: #0b6b4f; --accent-soft: #dcefe7;
+  --must: #b4232c; --must-soft: #fbe4e5; --imp: #9a5b00; --imp-soft: #fbedd4; --opt: #5a6761; --opt-soft: #eceff0;
+  --code-bg: #f2f5f3; --mark: #fff2a8;
+  --f-body: "IBM Plex Sans", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-head: "IBM Plex Sans Condensed", "IBM Plex Sans", "Noto Sans Bengali", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px) + 10px); }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.62; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--sheet); }
+a { color: var(--accent); }
+.prose a { overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--sheet); border-bottom: 1px solid var(--rule);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px; }
+.bar-in { max-width: 2400px; margin: 0 auto; display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
+.bar .crumb { font-family: var(--f-head); font-weight: 600; font-size: 15px; letter-spacing: .01em; flex: 1 1 200px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .crumb small { color: var(--muted); font-weight: 500; margin-right: 6px; letter-spacing: .06em; text-transform: uppercase; font-size: 11.5px; }
+.btn { font: 600 13px var(--f-body); border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 6px; padding: 6px 11px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.seg button { font: 600 12.5px var(--f-body); border: 0; background: transparent; color: var(--muted); padding: 6px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.progress { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--accent); width: 0; }
+
+.layout { max-width: 2400px; margin: 0 auto; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 80px; }
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 70px); align-self: start; max-height: calc(100vh - 90px); overflow: auto; font-size: 13.5px; line-height: 1.4; padding-right: 6px; }
+.toc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.toc h2 { font: 600 11.5px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; flex: 1; }
+.linkbtn { font: 600 12px var(--f-body); color: var(--accent); background: none; border: 0; padding: 4px 2px; cursor: pointer; }
+.linkbtn:hover { text-decoration: underline; }
+.gh { display: flex; align-items: flex-start; }
+.gh a { flex: 1; min-width: 0; }
+.tw, .tw-gap { flex: none; width: 24px; height: 26px; }
+.tw { border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 5px; display: grid; place-items: center; padding: 0; }
+.tw:hover { background: var(--soft); color: var(--ink); }
+.tw svg { width: 10px; height: 10px; transition: transform .15s ease; }
+.tw[aria-expanded="true"] svg { transform: rotate(90deg); }
+.layout.toc-off { grid-template-columns: minmax(0, 1fr); }
+.layout.toc-off .toc { display: none; }
+.layout.toc-off main { margin: 0 auto; }
+.totop { position: fixed; z-index: 15; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,.12); display: grid; place-items: center; font-size: 18px; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; }
+.toc a { display: flex; gap: 6px; align-items: baseline; text-decoration: none; color: var(--ink); padding: 4px 8px; border-radius: 5px; border-left: 2px solid transparent; }
+.toc a:hover { background: var(--soft); }
+.toc a.on { background: var(--accent-soft); border-left-color: var(--accent); }
+.toc .l3 a { padding-left: 32px; color: var(--muted); font-size: 12.5px; }
+.toc .l3.top a { padding-left: 8px; }
+.toc .sub { margin: 1px 0 4px; }
+.toc .l3 a.on { color: var(--ink); }
+.toc .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; transform: translateY(-1px); }
+.dot.must { background: var(--must); } .dot.imp { background: var(--imp); } .dot.opt { background: var(--opt); opacity: .6; }
+.toc li.hide { display: none; }
+
+main { min-width: 0; }
+.hero { border-bottom: 1px solid var(--rule); padding-bottom: 20px; margin-bottom: 8px; }
+.hero .eyebrow { font: 600 12px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.hero h1 { font-family: var(--f-head); font-weight: 700; font-size: clamp(30px, 5vw, 44px); line-height: 1.08; margin: 6px 0 14px; text-wrap: balance; }
+.hero .stats { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hero .stats b { color: var(--ink); }
+.resume { margin-top: 14px; display: none; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; background: var(--soft); border-radius: 8px; padding: 10px 12px; }
+.resume.show { display: flex; }
+
+.sec[hidden] { display: none !important; }
+.prose h2, .prose h3, .prose h4 { font-family: var(--f-head); line-height: 1.2; text-wrap: balance; }
+.prose h2 { font-size: 27px; font-weight: 700; margin: 52px 0 14px; padding-top: 18px; border-top: 2px solid var(--ink); }
+.prose h3 { font-size: 21px; font-weight: 600; margin: 36px 0 10px; }
+.prose h4 { font-size: 17.5px; font-weight: 600; margin: 26px 0 8px; }
+.prose p, .prose li { max-width: 125ch; }
+@media (min-width: 1100px) { .mcq-opts { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1700px) { body { font-size: 17px; } .prose h2 { font-size: 30px; } }
+@media (min-width: 1000px) { .bar, .layout { padding-left: max(16px, env(safe-area-inset-left, 0px), 4vw); padding-right: max(16px, env(safe-area-inset-right, 0px), 4vw); } }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose li + li { margin-top: 3px; }
+.prose blockquote { margin: 18px 0; padding: 12px 16px; background: var(--soft); border-radius: 8px; color: var(--ink); }
+.prose blockquote p { margin: 6px 0; }
+.prose hr { border: 0; border-top: 1px solid var(--rule); margin: 30px 0; }
+.prose code { font-family: var(--f-mono); font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.prose pre { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+.prose pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.tbl { overflow-x: auto; margin: 16px 0; border: 1px solid var(--rule); border-radius: 8px; }
+.prose table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+.prose th { background: var(--soft); font-weight: 600; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose td { font-variant-numeric: tabular-nums; }
+
+.badge { display: inline-block; font: 600 11.5px/1.5 var(--f-body); letter-spacing: .02em; padding: 1px 8px; border-radius: 99px; vertical-align: 3px; white-space: nowrap; margin-left: 4px; }
+p > .badge:first-child, li > .badge:first-child { margin-left: 0; margin-right: 4px; vertical-align: 1px; }
+.badge.must { color: var(--must); background: var(--must-soft); }
+.badge.imp { color: var(--imp); background: var(--imp-soft); }
+.badge.opt { color: var(--opt); background: var(--opt-soft); }
+.mcq { border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; margin: 12px 0; background: var(--sheet); }
+.mcq-q { margin: 0 0 10px; }
+.mcq-opts { display: grid; gap: 6px; }
+.mcq-o { display: flex; gap: 10px; align-items: baseline; text-align: left; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+.mcq-o:hover { border-color: var(--accent); }
+.mcq-o:disabled { cursor: default; }
+.mcq-l { font: 600 12px var(--f-mono); width: 22px; height: 22px; flex: none; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 50%; }
+.mcq-o.right { border-color: var(--accent); background: var(--accent-soft); }
+.mcq-o.right .mcq-l { background: var(--accent); color: var(--sheet); border-color: var(--accent); }
+.mcq-o.wrong { border-color: var(--must); background: var(--must-soft); }
+.mcq-o.wrong .mcq-l { background: var(--must); color: var(--sheet); border-color: var(--must); }
+.mcq-e { margin: 10px 0 0; font-size: 14.5px; color: var(--muted); }
+.mcq-e b { color: var(--ink); }
+.mcq-e .secref { display: inline-block; margin-top: 6px; font-size: 13.5px; font-weight: 500; }
+.mcq-report { display: inline-block; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+.mcq-report:hover { color: var(--accent); }
+.suggest { margin: 28px 0 8px; padding: 12px 14px; border: 1px dashed var(--rule); border-radius: 10px; font-size: 14px; color: var(--muted); }
+.suggest a { color: var(--accent); font-weight: 600; }
+.mcq-bar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px)); z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--soft); border-radius: 8px; padding: 8px 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.guide { border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); margin: 18px 0; }
+.guide > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 10px 14px; font-weight: 600; }
+.guide > summary::-webkit-details-marker { display: none; }
+.guide > summary::before { content: "▸"; font-size: 12px; color: var(--muted); transition: transform .15s; }
+.guide[open] > summary::before { transform: rotate(90deg); }
+.guide > summary .g-h { font-weight: 400; font-size: 13px; color: var(--muted); }
+.guide[open] > summary .g-h { display: none; }
+.guide > summary:hover { color: var(--accent); }
+.guide > .sec { padding: 0 16px 6px; }
+.guide > .sec:first-of-type > h2 { margin-top: 8px; border-top: 0; padding-top: 0; }
+.filter-note { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+.homelink { font: 600 13px var(--f-body); color: var(--accent); text-decoration: none; padding: 6px 4px; white-space: nowrap; }
+.homelink:hover { text-decoration: underline; }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.pager a { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 8px; text-decoration: none; color: var(--ink); min-width: 0; }
+.pager a:hover { border-color: var(--accent); }
+.pager small { color: var(--muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.pager .next { text-align: right; grid-column: 2; }
+body.drawer-open { overflow: hidden; }
+@media (max-width: 600px) { .pager { grid-template-columns: 1fr; } .pager .next { grid-column: 1; } }
+.tocbtn { display: inline-flex; align-items: center; gap: 6px; }
+.tocbtn svg { width: 14px; height: 14px; }
+.scrim { display: none; }
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 20px 70px; }
+  .layout.toc-off .toc { display: block; }
+  .toc a { padding-block: 7px; }
+  .toc { position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: min(86vw, 340px); align-self: stretch; height: 100vh; height: 100dvh; max-height: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--sheet); border-right: 1px solid var(--rule);
+    padding: calc(env(safe-area-inset-top, 0px) + 16px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px) max(14px, env(safe-area-inset-left, 0px)); transform: translateX(-105%); transition: transform .2s ease; }
+  .toc.open { transform: none; box-shadow: 0 0 40px rgba(0,0,0,.25); }
+  .scrim.open { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.35); }
+  .prose h2 { font-size: 23px; } .prose h3 { font-size: 19px; }
+  body { font-size: 15.5px; }
+}
+@media (max-width: 600px) {
+  .bar { padding-block: 8px; }
+  .bar-in { gap: 8px; }
+  .bar .crumb { flex: 1 1 0; font-size: 14px; }
+  .seg { order: 3; width: 100%; }
+  .seg button { flex: 1; padding: 8px 4px; font-size: 12.5px; }
+  .layout { padding-block: 16px 90px; }
+  .hero h1 { font-size: 28px; }
+  .hero .stats { font-size: 12.5px; gap: 4px 12px; }
+  .prose h2 { font-size: 21px; margin-top: 40px; }
+  .prose h3 { font-size: 18px; margin-top: 28px; }
+  .prose h4 { font-size: 16px; }
+  .prose ul, .prose ol { padding-left: 1.15em; }
+  .prose blockquote { padding: 10px 12px; }
+  .prose pre { font-size: 12.5px; padding: 10px; margin-inline: -4px; }
+  .prose table { font-size: 13px; }
+  .prose th, .prose td { padding: 6px 8px; }
+  .badge { font-size: 11px; padding: 1px 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .toc, .tw svg { transition: none; } html { scroll-behavior: auto; } }
+
+.dg { margin: 18px 0 20px; }
+.dg .dg-box { text-align: center; padding: 4px 0; }
+.dg .dg-hint { display: none; margin-top: 2px; font-size: 12.5px; color: var(--accent); text-align: center; }
+.dg.can-zoom .dg-box { cursor: zoom-in; } .dg.can-zoom .dg-hint { display: block; }
+.dg-ov { position: fixed; inset: 0; z-index: 1000; margin: 0; background: var(--paper); overflow: auto; padding: 56px 14px 28px; }
+.dg-ov .dg-box { text-align: left; } .dg-ov .dg-box svg { max-width: none !important; }
+.dg-ov .dg-x { position: fixed; top: 10px; right: 12px; z-index: 1; font: 600 14px var(--f-body); padding: 8px 14px; border-radius: 99px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
+@media print { .dg .dg-hint { display: none !important; } .dg svg { max-width: 100% !important; } }
+.dg svg { height: auto; display: inline-block; vertical-align: top; }
+.dg svg text { font-family: Helvetica, Arial, sans-serif; white-space: pre; }
+.dg figcaption { margin-top: 6px; font-size: 13.5px; color: var(--muted); text-align: center; line-height: 1.45; }
+.dg [fill="#010101"]{fill:var(--ink)}.dg [stroke="#010101"]{stroke:var(--ink)}
+.dg [fill="#020202"]{fill:var(--muted)}.dg [stroke="#020202"]{stroke:var(--muted)}
+.dg [fill="#030303"]{fill:var(--accent)}.dg [stroke="#030303"]{stroke:var(--accent)}
+.dg [fill="#040404"]{fill:var(--soft)}.dg [stroke="#040404"]{stroke:var(--soft)}
+.dg [fill="#050505"]{fill:var(--accent-soft)}.dg [stroke="#050505"]{stroke:var(--accent-soft)}
+.dg [fill="#060606"]{fill:var(--sheet)}.dg [stroke="#060606"]{stroke:var(--sheet)}
+.dg [fill="#070707"]{fill:var(--rule)}.dg [stroke="#070707"]{stroke:var(--rule)}
+.dg [fill="#080808"]{fill:var(--must)}.dg [stroke="#080808"]{stroke:var(--must)}
+.dg [fill="#090909"]{fill:var(--must-soft)}.dg [stroke="#090909"]{stroke:var(--must-soft)}
+.dg [fill="#0a0a0a"]{fill:var(--imp)}.dg [stroke="#0a0a0a"]{stroke:var(--imp)}
+.dg [fill="#0b0b0b"]{fill:var(--imp-soft)}.dg [stroke="#0b0b0b"]{stroke:var(--imp-soft)}
+.dg [fill="#0c0c0c"]{fill:var(--paper)}.dg [stroke="#0c0c0c"]{stroke:var(--paper)}
+.dg [fill="#0d0d0d"]{fill:var(--code-bg)}.dg [stroke="#0d0d0d"]{stroke:var(--code-bg)}
+.dg [fill="white"]{fill:var(--sheet)}.dg [fill="black"]{fill:var(--ink)}.dg [stroke="black"]{stroke:var(--ink)}
+
+.mathblock { margin: 14px 0; overflow-x: auto; overflow-y: hidden; }
+.mathblock .katex-display { margin: 0; }
+.mathblock figcaption { font-size: 13px; color: var(--muted); text-align: center; margin-top: 4px; }
+.katex { font-size: 1.05em; }
+td .katex, th .katex { font-size: 1.12em; }
+</style>
+<link rel="stylesheet" href="../katex/katex.min.css">
+
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="homelink" href="../index.html" title="Back to the home page">← Home</a><button class="btn tocbtn" id="tocbtn" aria-controls="toc" aria-expanded="false" title="Show or hide the contents"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 3.5h10M2 7h10M2 10.5h10" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>Contents</button>
+    <div class="crumb"><small>Ch 12</small>Microprocessor &amp; Assembly Language</div>
+    <div class="seg" role="group" aria-label="Show sections by priority">
+      <button id="f3" data-f="3" aria-pressed="false">★★★ only</button>
+      <button id="f2" data-f="2" aria-pressed="false">★★★ + ★★</button>
+      <button id="f1" data-f="1" aria-pressed="true">All</button>
+    </div>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+  <nav class="toc" id="toc" aria-label="Chapter contents">
+    <div class="toc-head"><h2>Contents</h2><button class="linkbtn" id="exp-all">Expand all</button><button class="linkbtn" id="col-all">Collapse all</button></div>
+    <ol><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg1" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#12-1-microprocessor-basics"><span class="dot must"></span><span>12.1 Microprocessor Basics</span></a></div><ol class="sub" id="tg1" hidden><li class="l3"><a href="#12-1-1-what-a-microprocessor-is"><span class="dot" style="background:transparent"></span><span>12.1.1 What a microprocessor is</span></a></li><li class="l3"><a href="#12-1-2-terms"><span class="dot" style="background:transparent"></span><span>12.1.2 Terms</span></a></li><li class="l3"><a href="#12-1-3-the-intel-family"><span class="dot must"></span><span>12.1.3 The Intel family</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg2" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#12-2-the-intel-8085"><span class="dot must"></span><span>12.2 The Intel 8085</span></a></div><ol class="sub" id="tg2" hidden><li class="l3"><a href="#12-2-1-key-facts"><span class="dot" style="background:transparent"></span><span>12.2.1 Key facts</span></a></li><li class="l3"><a href="#12-2-2-pins-and-the-multiplexed-bus"><span class="dot imp"></span><span>12.2.2 Pins and the multiplexed bus</span></a></li><li class="l3"><a href="#12-2-3-registers-and-flags"><span class="dot must"></span><span>12.2.3 Registers and flags</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg3" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#12-3-8085-instructions-addressing-modes-and-timing"><span class="dot imp"></span><span>12.3 8085 Instructions, Addressing Modes and Timing</span></a></div><ol class="sub" id="tg3" hidden><li class="l3"><a href="#12-3-1-instruction-groups"><span class="dot" style="background:transparent"></span><span>12.3.1 Instruction groups</span></a></li><li class="l3"><a href="#12-3-2-addressing-modes-of-the-8085"><span class="dot must"></span><span>12.3.2 Addressing modes of the 8085</span></a></li><li class="l3"><a href="#12-3-3-timing"><span class="dot imp"></span><span>12.3.3 Timing</span></a></li><li class="l3"><a href="#12-3-4-two-short-8085-programs"><span class="dot must"></span><span>12.3.4 Two short 8085 programs</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#12-4-8085-interrupts"><span class="dot must"></span><span>12.4 8085 Interrupts</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg5" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#12-5-the-intel-8086"><span class="dot must"></span><span>12.5 The Intel 8086</span></a></div><ol class="sub" id="tg5" hidden><li class="l3"><a href="#12-5-1-key-facts"><span class="dot" style="background:transparent"></span><span>12.5.1 Key facts</span></a></li><li class="l3"><a href="#12-5-2-architecture-biu-and-eu"><span class="dot must"></span><span>12.5.2 Architecture: BIU and EU</span></a></li><li class="l3"><a href="#12-5-3-segmentation-and-the-physical-address"><span class="dot must"></span><span>12.5.3 Segmentation and the physical address</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg6" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#12-6-8086-addressing-modes-instructions-and-interrupts"><span class="dot imp"></span><span>12.6 8086 Addressing Modes, Instructions and Interrupts</span></a></div><ol class="sub" id="tg6" hidden><li class="l3"><a href="#12-6-1-addressing-modes"><span class="dot" style="background:transparent"></span><span>12.6.1 Addressing modes</span></a></li><li class="l3"><a href="#12-6-2-instructions-to-recognise"><span class="dot" style="background:transparent"></span><span>12.6.2 Instructions to recognise</span></a></li><li class="l3"><a href="#12-6-3-8086-interrupts"><span class="dot must"></span><span>12.6.3 8086 interrupts</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#12-7-8086-vs-8088-modes-and-later-processors"><span class="dot imp"></span><span>12.7 8086 vs 8088, Modes and Later Processors</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg8" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#12-8-memory-and-io-interfacing-support-chips"><span class="dot imp"></span><span>12.8 Memory and I/O Interfacing; Support Chips</span></a></div><ol class="sub" id="tg8" hidden><li class="l3"><a href="#12-8-1-memory-interfacing"><span class="dot" style="background:transparent"></span><span>12.8.1 Memory interfacing</span></a></li><li class="l3"><a href="#12-8-2-intel-support-chips"><span class="dot" style="background:transparent"></span><span>12.8.2 Intel support chips</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg9" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#12-9-assembly-language-programming"><span class="dot imp"></span><span>12.9 Assembly-Language Programming</span></a></div><ol class="sub" id="tg9" hidden><li class="l3"><a href="#12-9-1-assembler-and-directives"><span class="dot" style="background:transparent"></span><span>12.9.1 Assembler and directives</span></a></li><li class="l3"><a href="#12-9-2-an-8086-program-sum-of-five-bytes"><span class="dot" style="background:transparent"></span><span>12.9.2 An 8086 program: sum of five bytes</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#12-10-microcontrollers"><span class="dot must"></span><span>12.10 Microcontrollers</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#12-11-key-differences-quick-revision-table"><span class="dot must"></span><span>12.11 Key Differences — Quick Revision Table</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#12-12-one-line-facts-rapid-revision-mcq-booster"><span class="dot must"></span><span>12.12 One-Line Facts (rapid revision / MCQ booster)</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#12-13-practice-written-questions-with-model-answers"><span class="dot must"></span><span>12.13 Practice Written Questions with Model Answers</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg14" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#12-14-study-plan-for-this-chapter-1-day"><span class="dot" style="background:transparent"></span><span>12.14 Study Plan for This Chapter (≈ 1 day)</span></a></div><ol class="sub" id="tg14" hidden><li class="l3"><a href="#common-mistakes"><span class="dot imp"></span><span>Common mistakes</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#sources-and-further-reading"><span class="dot" style="background:transparent"></span><span>Sources and Further Reading</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg16" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#mcq-practice"><span class="dot" style="background:transparent"></span><span>MCQ practice (30)</span></a></div><ol class="sub" id="tg16" hidden><li class="l3"><a href="#mcq-basics-intel-family"><span class="dot" style="background:transparent"></span><span>Basics &amp; Intel family</span></a></li><li class="l3"><a href="#mcq-8085-architecture"><span class="dot" style="background:transparent"></span><span>8085 architecture</span></a></li><li class="l3"><a href="#mcq-8085-instructions-timing"><span class="dot" style="background:transparent"></span><span>8085 instructions &amp; timing</span></a></li><li class="l3"><a href="#mcq-interrupts"><span class="dot" style="background:transparent"></span><span>Interrupts</span></a></li><li class="l3"><a href="#mcq-8086-architecture-segmentation"><span class="dot" style="background:transparent"></span><span>8086 architecture &amp; segmentation</span></a></li><li class="l3"><a href="#mcq-8086-instructions-modes"><span class="dot" style="background:transparent"></span><span>8086 instructions &amp; modes</span></a></li><li class="l3"><a href="#mcq-interfacing-microcontrollers"><span class="dot" style="background:transparent"></span><span>Interfacing &amp; microcontrollers</span></a></li></ol></li></ol>
+  </nav>
+  <main class="prose" id="main">
+    <div class="hero">
+      <div class="eyebrow">Bangladesh Bank AD (ICT) · Study book</div>
+      <h1>Microprocessor &amp; Assembly Language</h1>
+      <div class="stats"><span><b>38</b> sections</span><span><b>15</b> ★★★ Must-know</span><span><b>8</b> ★★ Important</span><span><b>0</b> ★ Optional</span><span>about <b>30</b> min to read</span></div>
+      <div class="resume" id="resume"><span id="resume-text"></span><button class="btn" id="resume-go">Continue</button></div>
+      <p class="filter-note" id="filter-note" hidden></p>
+    </div>
+    <details class="guide guide-top"><summary><span class="g-t">About this chapter and how to use it</span><span class="g-h">click to show</span></summary><section class="sec" data-id="intro" data-rank="0"><blockquote>
+<p><strong>Bangladesh Bank AD (ICT) Written Preparation — Study Book</strong></p>
+<p>Syllabus topics: 12.1 Microprocessor basics and the Intel family · 12.2 The 8085: architecture, pins, registers and flags · 12.3 8085 instructions, addressing modes and timing · 12.4 8085 interrupts · 12.5 The 8086: architecture, registers and segmentation · 12.6 8086 addressing modes, instructions and interrupts · 12.7 8086 vs 8088, minimum and maximum mode, the later x86 processors · 12.8 Memory and I/O interfacing, support chips · 12.9 Assembly-language programming · 12.10 Microcontrollers (8051).</p>
+<p>Bank IT MCQs ask the same 8085/8086 facts again and again: <strong>data and address bus widths, memory size, registers, flags, segment:offset address calculation, interrupt vectors, BIU/EU, 8086 vs 8088</strong>. Written papers ask for short programs, a timing or delay calculation, or &quot;differentiate microprocessor and microcontroller&quot;. General processor ideas (instruction cycle, addressing modes in general, pipelining, cache, I/O methods) are in Chapter 02; logic gates and flip-flops in Chapter 11. Every address, vector, flag result and timing figure here was computed by a script.</p>
+<p>Every section carries a <strong>priority badge</strong>.</p>
+</blockquote>
+<hr>
+</section>
+<section class="sec" data-id="how-to-use-this-chapter" data-rank="0"><h2 id="how-to-use-this-chapter" data-label="How to use this chapter">How to use this chapter</h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Question type</th>
+<th>Typical marks</th>
+<th>Example</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Bus widths and memory</strong></td>
+<td>1–3</td>
+<td>&quot;The 8086 has a ___-bit data bus and can address ___.&quot;</td>
+<td>§12.2, §12.5</td>
+</tr>
+<tr>
+<td><strong>Registers and flags</strong></td>
+<td>2–5</td>
+<td>&quot;List the flags of the 8085.&quot; &quot;Name the 8086 segment registers.&quot;</td>
+<td>§12.2.3, §12.5.2</td>
+</tr>
+<tr>
+<td><strong>Physical address</strong></td>
+<td>2–4</td>
+<td>&quot;Find the physical address for CS = 1234H, IP = 5678H.&quot;</td>
+<td>§12.5.3</td>
+</tr>
+<tr>
+<td><strong>Interrupts</strong></td>
+<td>2–5</td>
+<td>&quot;Which 8085 interrupt is non-maskable?&quot; &quot;Where is the vector for INT 21H?&quot;</td>
+<td>§12.4, §12.6.3</td>
+</tr>
+<tr>
+<td><strong>Short programs and timing</strong></td>
+<td>4–8</td>
+<td>&quot;Write an 8085 program to add two numbers.&quot; &quot;Find the delay of this loop.&quot;</td>
+<td>§12.3, §12.9</td>
+</tr>
+<tr>
+<td><strong>Differences</strong></td>
+<td>3–6</td>
+<td>Microprocessor vs microcontroller; 8085 vs 8086; 8086 vs 8088</td>
+<td>§12.11</td>
+</tr>
+<tr>
+<td><strong>MCQ one-liners</strong></td>
+<td>1</td>
+<td>&quot;Which unit of the 8086 holds the instruction queue?&quot;</td>
+<td>§12.12</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="priority-badges-how-to-read-them" data-rank="0"><h3 id="priority-badges-how-to-read-them" data-label="Priority badges — how to read them">Priority badges — how to read them</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Badge</th>
+<th>Meaning</th>
+<th>How to study it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong><span class="badge must">★★★ Must-know</span></strong></td>
+<td>Asked very often</td>
+<td>Learn thoroughly</td>
+</tr>
+<tr>
+<td><strong><span class="badge imp">★★ Important</span></strong></td>
+<td>Asked regularly</td>
+<td>Know the idea and one example</td>
+</tr>
+<tr>
+<td><strong><span class="badge opt">★ Optional</span></strong></td>
+<td>Asked rarely</td>
+<td>Read once if time allows</td>
+</tr>
+</tbody></table></div>
+<p>A sub-heading without its own badge carries the badge of the section above it.</p>
+<p><strong>Priority order if time is short:</strong> 8086 facts and segmentation (§12.5) → 8085 registers, flags and buses (§12.2) → interrupts (§12.4, §12.6.3) → microprocessor vs microcontroller (§12.10, §12.11) → 8085 instructions and timing (§12.3) → the Intel family table (§12.1.3) → support chips (§12.8) → the rest.</p>
+<hr>
+</section>
+</details>
+<section class="sec" data-id="12-1-microprocessor-basics" data-rank="3"><h2 id="12-1-microprocessor-basics" data-label="12.1 Microprocessor Basics">12.1 Microprocessor Basics <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="12-1-1-what-a-microprocessor-is" data-rank="3"><h3 id="12-1-1-what-a-microprocessor-is" data-label="12.1.1 What a microprocessor is">12.1.1 What a microprocessor is</h3><p>A <strong>microprocessor</strong> is a <strong>CPU on a single integrated-circuit chip</strong>: it contains the <strong>ALU</strong>, the <strong>control unit</strong> and the <strong>registers</strong>, but <strong>not</strong> the memory or the I/O ports. Add memory (ROM, RAM), I/O devices and buses, and you have a <strong>microcomputer</strong>.</p>
+<p>A microprocessor repeats the <strong>fetch → decode → execute</strong> cycle (Chapter 02 §2.2). It talks to memory and I/O over three buses:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Bus</th>
+<th>Direction</th>
+<th>What decides its width</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Address bus</strong></td>
+<td>One-way, <strong>out</strong> of the processor</td>
+<td>The <strong>memory size</strong>: n address lines → <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span> locations</td>
+</tr>
+<tr>
+<td><strong>Data bus</strong></td>
+<td><strong>Two-way</strong></td>
+<td>The <strong>word size</strong> — how many bits move at once (8-bit, 16-bit…)</td>
+</tr>
+<tr>
+<td><strong>Control bus</strong></td>
+<td>Signals in both directions</td>
+<td>Read, write, ALE, interrupt, ready, hold…</td>
+</tr>
+</tbody></table></div>
+<p>The <strong>&quot;bit size&quot; of a processor</strong> (8-bit, 16-bit) is its <strong>word length — the width of its ALU and internal data path</strong> (usually also the data bus; the 8088 is the exception, with a 16-bit inside and an 8-bit external bus).</p>
+</section>
+<section class="sec" data-id="12-1-2-terms" data-rank="3"><h3 id="12-1-2-terms" data-label="12.1.2 Terms">12.1.2 Terms</h3><ul>
+<li><strong>Word length</strong> — bits processed at once. <strong>Instruction set</strong> — the list of instructions the processor understands.</li>
+<li><strong>Clock speed</strong> — in MHz/GHz; one clock period is a <strong>T-state</strong>.</li>
+<li><strong>Machine cycle</strong> — one bus operation (opcode fetch, memory read, memory write, I/O read/write). <strong>Instruction cycle</strong> — all the machine cycles needed for one instruction.</li>
+<li><strong>Mnemonic</strong> — the short name of an instruction (MOV, ADD). <strong>Opcode</strong> — the binary code for the operation; <strong>operand</strong> — the data or address it works on.</li>
+</ul>
+</section>
+<section class="sec" data-id="12-1-3-the-intel-family" data-rank="3"><h3 id="12-1-3-the-intel-family" data-label="12.1.3 The Intel family">12.1.3 The Intel family <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Processor</th>
+<th>Year</th>
+<th>Data bus / ALU</th>
+<th>Address bus</th>
+<th>Memory</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>4004</strong></td>
+<td>1971</td>
+<td>4-bit</td>
+<td>12-bit (multiplexed)</td>
+<td>4 KB ROM + 640 B RAM</td>
+<td><strong>First microprocessor</strong></td>
+</tr>
+<tr>
+<td>8008</td>
+<td>1972</td>
+<td>8-bit</td>
+<td>14-bit</td>
+<td>16 KB</td>
+<td>First 8-bit</td>
+</tr>
+<tr>
+<td>8080</td>
+<td>1974</td>
+<td>8-bit</td>
+<td>16-bit</td>
+<td>64 KB</td>
+<td>Needed three supply voltages</td>
+</tr>
+<tr>
+<td><strong>8085</strong></td>
+<td>1976 (some books: 1977)</td>
+<td><strong>8-bit</strong></td>
+<td><strong>16-bit</strong></td>
+<td><strong>64 KB</strong></td>
+<td>Single <strong>+5 V</strong> supply (&quot;5&quot; in the name)</td>
+</tr>
+<tr>
+<td><strong>8086</strong></td>
+<td>1978</td>
+<td><strong>16-bit</strong></td>
+<td><strong>20-bit</strong></td>
+<td><strong>1 MB</strong></td>
+<td>Start of the <strong>x86</strong> family</td>
+</tr>
+<tr>
+<td><strong>8088</strong></td>
+<td>1979</td>
+<td>16-bit inside, <strong>8-bit external</strong> data bus</td>
+<td>20-bit</td>
+<td>1 MB</td>
+<td>Used in the <strong>IBM PC</strong> (1981)</td>
+</tr>
+<tr>
+<td>80286</td>
+<td>1982</td>
+<td>16-bit</td>
+<td>24-bit</td>
+<td>16 MB</td>
+<td><strong>Protected mode</strong></td>
+</tr>
+<tr>
+<td>80386</td>
+<td>1985</td>
+<td><strong>32-bit</strong></td>
+<td>32-bit</td>
+<td><strong>4 GB</strong></td>
+<td>Paging, virtual-8086 mode</td>
+</tr>
+<tr>
+<td>80486</td>
+<td>1989</td>
+<td>32-bit</td>
+<td>32-bit</td>
+<td>4 GB</td>
+<td><strong>On-chip FPU and cache</strong>; pipelined</td>
+</tr>
+<tr>
+<td>Pentium</td>
+<td>1993</td>
+<td>32-bit (64-bit external data bus)</td>
+<td>32-bit</td>
+<td>4 GB</td>
+<td><strong>Superscalar</strong> (two pipelines)</td>
+</tr>
+</tbody></table></div>
+<p>Memory = <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8491em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">address lines</span></span></span></span></span></span></span></span></span></span></span></span></span>: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">16</span></span></span></span></span></span></span></span></span></span></span></span> = 65,536 = 64 KB; <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span></span></span></span> = 1,048,576 = 1 MB; <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">24</span></span></span></span></span></span></span></span></span></span></span></span> = 16 MB; <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">32</span></span></span></span></span></span></span></span></span></span></span></span> = 4 GB.</p>
+<hr>
+</section>
+<section class="sec" data-id="12-2-the-intel-8085" data-rank="3"><h2 id="12-2-the-intel-8085" data-label="12.2 The Intel 8085">12.2 The Intel 8085 <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="12-2-1-key-facts" data-rank="3"><h3 id="12-2-1-key-facts" data-label="12.2.1 Key facts">12.2.1 Key facts</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>8085</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Type</td>
+<td><strong>8-bit</strong> microprocessor, NMOS, <strong>40-pin</strong> DIP, 1976</td>
+</tr>
+<tr>
+<td>Power supply</td>
+<td>Single <strong>+5 V</strong></td>
+</tr>
+<tr>
+<td>Clock</td>
+<td>Crystal frequency is divided by 2 inside: a <strong>6 MHz</strong> crystal gives a <strong>3 MHz</strong> operating clock (T-state = 0.333 µs)</td>
+</tr>
+<tr>
+<td>Data bus</td>
+<td>8 bits (<strong>AD0–AD7</strong>, multiplexed with the low address byte)</td>
+</tr>
+<tr>
+<td>Address bus</td>
+<td><strong>16 bits</strong> (A8–A15 + AD0–AD7) → <strong>64 KB</strong> of memory</td>
+</tr>
+<tr>
+<td>I/O ports</td>
+<td>8-bit port address → <strong>256 input + 256 output ports</strong></td>
+</tr>
+<tr>
+<td>Instructions</td>
+<td><strong>74</strong> instruction types (246 opcodes)</td>
+</tr>
+<tr>
+<td>Interrupts</td>
+<td>5 hardware: <strong>TRAP, RST 7.5, RST 6.5, RST 5.5, INTR</strong></td>
+</tr>
+<tr>
+<td>Serial I/O</td>
+<td><strong>SID</strong> (serial input data) and <strong>SOD</strong> (serial output data) pins</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="12-2-2-pins-and-the-multiplexed-bus" data-rank="2"><h3 id="12-2-2-pins-and-the-multiplexed-bus" data-label="12.2.2 Pins and the multiplexed bus">12.2.2 Pins and the multiplexed bus <span class="badge imp">★★ Important</span></h3><ul>
+<li><strong>AD0–AD7</strong> carry the <strong>low byte of the address</strong> in the first clock of a machine cycle and <strong>data</strong> afterwards. The <strong>ALE</strong> (Address Latch Enable) pulse tells an external <strong>latch</strong> (74LS373) to hold the low address byte — this is called <strong>demultiplexing</strong> the bus.</li>
+<li><strong>A8–A15</strong> — high byte of the address (not multiplexed).</li>
+<li><strong>IO/M̅</strong> — high for an I/O operation, low for memory. <strong>RD̅</strong>, <strong>WR̅</strong> — read and write strobes. <strong>S0, S1</strong> — status.</li>
+<li><strong>READY</strong> — a slow device holds it low to add <strong>wait states</strong>.</li>
+<li><strong>HOLD / HLDA</strong> — a <strong>DMA</strong> controller requests the buses with HOLD; the 8085 answers HLDA and floats its buses.</li>
+<li><strong>RESET IN̅</strong> (reset the processor; PC = 0000H) and <strong>RESET OUT</strong> (reset other chips). <strong>X1, X2</strong> — crystal. <strong>CLK OUT</strong> — clock for other chips.</li>
+<li><strong>INTA̅</strong> — interrupt acknowledge for INTR.</li>
+</ul>
+</section>
+<section class="sec" data-id="12-2-3-registers-and-flags" data-rank="3"><h3 id="12-2-3-registers-and-flags" data-label="12.2.3 Registers and flags">12.2.3 Registers and flags <span class="badge must">★★★ Must-know</span></h3><figure class="dg"><div class="dg-box"><svg
+ viewBox="0.00 0.00 294.38 347.60" xmlns="http://www.w3.org/2000/svg" width="353" role="img" aria-label="The 8085 programmer's model — six general registers form three 16-bit pairs; A works with the flags" style="width:100%;max-width:353px"><g id="d74cf973-graph0" transform="scale(1 1) rotate(0) translate(10.8 336.8)"><g id="d74cf973-node1"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M121.03,-326C121.03,-326 49.13,-326 49.13,-326 43.12,-326 37.12,-320 37.12,-314 37.12,-314 37.12,-302 37.12,-302 37.12,-296 43.12,-290 49.12,-290 49.12,-290 121.03,-290 121.03,-290 127.03,-290 133.03,-296 133.03,-302 133.03,-302 133.03,-314 133.03,-314 133.03,-320 127.03,-326 121.03,-326"/><text text-anchor="middle" x="85.08" y="-303.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">A (accumulator)</text></g><g id="d74cf973-node3"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M100.08,-268C100.08,-268 70.08,-268 70.08,-268 64.08,-268 58.08,-262 58.08,-256 58.08,-256 58.08,-244 58.08,-244 58.08,-238 64.08,-232 70.08,-232 70.08,-232 100.08,-232 100.08,-232 106.08,-232 112.08,-238 112.08,-244 112.08,-244 112.08,-256 112.08,-256 112.08,-262 106.08,-268 100.08,-268"/><text text-anchor="middle" x="85.08" y="-245.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">B</text></g><g id="d74cf973-node2"><path fill="#060606" stroke="#010101" stroke-width="1.1" d="M260.78,-326C260.78,-326 163.38,-326 163.38,-326 157.38,-326 151.38,-320 151.38,-314 151.38,-314 151.38,-302 151.38,-302 151.38,-296 157.38,-290 163.38,-290 163.38,-290 260.78,-290 260.78,-290 266.78,-290 272.78,-296 272.78,-302 272.78,-302 272.78,-314 272.78,-314 272.78,-320 266.78,-326 260.78,-326"/><text text-anchor="middle" x="212.08" y="-303.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Flags (S Z AC P CY)</text></g><g id="d74cf973-node5"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M100.08,-210C100.08,-210 70.08,-210 70.08,-210 64.08,-210 58.08,-204 58.08,-198 58.08,-198 58.08,-186 58.08,-186 58.08,-180 64.08,-174 70.08,-174 70.08,-174 100.08,-174 100.08,-174 106.08,-174 112.08,-180 112.08,-186 112.08,-186 112.08,-198 112.08,-198 112.08,-204 106.08,-210 100.08,-210"/><text text-anchor="middle" x="85.08" y="-187.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">D</text></g><g id="d74cf973-node4"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M172.08,-268C172.08,-268 142.08,-268 142.08,-268 136.08,-268 130.08,-262 130.08,-256 130.08,-256 130.08,-244 130.08,-244 130.08,-238 136.08,-232 142.08,-232 142.08,-232 172.08,-232 172.08,-232 178.08,-232 184.08,-238 184.08,-244 184.08,-244 184.08,-256 184.08,-256 184.08,-262 178.08,-268 172.08,-268"/><text text-anchor="middle" x="157.08" y="-245.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">C</text></g><g id="d74cf973-node7"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M100.08,-152C100.08,-152 70.08,-152 70.08,-152 64.08,-152 58.08,-146 58.08,-140 58.08,-140 58.08,-128 58.08,-128 58.08,-122 64.08,-116 70.08,-116 70.08,-116 100.08,-116 100.08,-116 106.08,-116 112.08,-122 112.08,-128 112.08,-128 112.08,-140 112.08,-140 112.08,-146 106.08,-152 100.08,-152"/><text text-anchor="middle" x="85.08" y="-129.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">H</text></g><g id="d74cf973-node6"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M172.08,-210C172.08,-210 142.08,-210 142.08,-210 136.08,-210 130.08,-204 130.08,-198 130.08,-198 130.08,-186 130.08,-186 130.08,-180 136.08,-174 142.08,-174 142.08,-174 172.08,-174 172.08,-174 178.08,-174 184.08,-180 184.08,-186 184.08,-186 184.08,-198 184.08,-198 184.08,-204 178.08,-210 172.08,-210"/><text text-anchor="middle" x="157.08" y="-187.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">E</text></g><g id="d74cf973-node9"><path fill="#060606" stroke="#010101" stroke-width="1.1" d="M148.41,-94C148.41,-94 21.75,-94 21.75,-94 15.75,-94 9.75,-88 9.75,-82 9.75,-82 9.75,-70 9.75,-70 9.75,-64 15.75,-58 21.75,-58 21.75,-58 148.41,-58 148.41,-58 154.41,-58 160.41,-64 160.41,-70 160.41,-70 160.41,-82 160.41,-82 160.41,-88 154.41,-94 148.41,-94"/><text text-anchor="middle" x="85.08" y="-71.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">SP — stack pointer (16&#45;bit)</text></g><g id="d74cf973-node8"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M172.08,-152C172.08,-152 142.08,-152 142.08,-152 136.08,-152 130.08,-146 130.08,-140 130.08,-140 130.08,-128 130.08,-128 130.08,-122 136.08,-116 142.08,-116 142.08,-116 172.08,-116 172.08,-116 178.08,-116 184.08,-122 184.08,-128 184.08,-128 184.08,-140 184.08,-140 184.08,-146 178.08,-152 172.08,-152"/><text text-anchor="middle" x="157.08" y="-129.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">L</text></g><g id="d74cf973-node10"><path fill="#060606" stroke="#010101" stroke-width="1.1" d="M158.16,-36C158.16,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 158.16,0 158.16,0 164.16,0 170.16,-6 170.16,-12 170.16,-12 170.16,-24 170.16,-24 170.16,-30 164.16,-36 158.16,-36"/><text text-anchor="middle" x="85.08" y="-13.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">PC — program counter (16&#45;bit)</text></g></g></svg>
+</div><div class="dg-hint">Tap the diagram to enlarge</div><figcaption>The 8085 programmer&#39;s model — six general registers form three 16-bit pairs; A works with the flags</figcaption></figure>
+<ul>
+<li><strong>Accumulator (A)</strong> — 8-bit; one operand of most arithmetic and logic instructions, and where the <strong>result</strong> goes.</li>
+<li><strong>General-purpose registers B, C, D, E, H, L</strong> — 8-bit; used in pairs <strong>BC, DE, HL</strong> for 16-bit data or addresses. <strong>HL</strong> is the memory pointer: the operand <strong>M</strong> means &quot;the memory byte whose address is in HL&quot;.</li>
+<li><strong>Program counter (PC)</strong> — 16-bit; address of the <strong>next instruction</strong>.</li>
+<li><strong>Stack pointer (SP)</strong> — 16-bit; address of the <strong>top of the stack</strong>. The stack grows <strong>downwards</strong>: PUSH decrements SP by 2.</li>
+<li><strong>PSW</strong> (program status word) = <strong>A + flag register</strong> (pushed and popped together).</li>
+<li>Not accessible to the programmer: instruction register, temporary register, W and Z.</li>
+</ul>
+<p><strong>The flag register (5 flags)</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Bit</th>
+<th>D7</th>
+<th>D6</th>
+<th>D5</th>
+<th>D4</th>
+<th>D3</th>
+<th>D2</th>
+<th>D1</th>
+<th>D0</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Flag</td>
+<td><strong>S</strong></td>
+<td><strong>Z</strong></td>
+<td>—</td>
+<td><strong>AC</strong></td>
+<td>—</td>
+<td><strong>P</strong></td>
+<td>—</td>
+<td><strong>CY</strong></td>
+</tr>
+</tbody></table></div>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Set to 1 when the result…</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>S</strong> — sign</td>
+<td>has bit D7 = 1 (negative in signed arithmetic)</td>
+</tr>
+<tr>
+<td><strong>Z</strong> — zero</td>
+<td>is zero</td>
+</tr>
+<tr>
+<td><strong>AC</strong> — auxiliary carry</td>
+<td>produced a carry from bit D3 to D4 (used by <strong>DAA</strong> for BCD)</td>
+</tr>
+<tr>
+<td><strong>P</strong> — parity</td>
+<td>has an <strong>even</strong> number of 1s</td>
+</tr>
+<tr>
+<td><strong>CY</strong> — carry</td>
+<td>produced a carry out of D7 (or a borrow in subtraction)</td>
+</tr>
+</tbody></table></div>
+<p><em>Worked example (checked by script):</em> 49H + 56H = <strong>9FH</strong> (1001 1111). S = 1 (D7 is 1), Z = 0, AC = 0 (9 + 6 = 15, no carry from D3), P = 1 (six 1s — even), CY = 0.
+9AH + 89H = 123H → A = <strong>23H</strong>, CY = 1, AC = 1 (A + 9 = 19 &gt; 15), P = 0 (three 1s), S = 0, Z = 0.</p>
+<hr>
+</section>
+<section class="sec" data-id="12-3-8085-instructions-addressing-modes-and-timing" data-rank="2"><h2 id="12-3-8085-instructions-addressing-modes-and-timing" data-label="12.3 8085 Instructions, Addressing Modes and Timing">12.3 8085 Instructions, Addressing Modes and Timing <span class="badge imp">★★ Important</span></h2></section>
+<section class="sec" data-id="12-3-1-instruction-groups" data-rank="2"><h3 id="12-3-1-instruction-groups" data-label="12.3.1 Instruction groups">12.3.1 Instruction groups</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Data transfer</strong> (no flags change, except POP PSW)</td>
+<td>MOV, MVI, LDA, STA, LXI, LDAX, STAX, LHLD, SHLD, XCHG, IN, OUT, PUSH, POP</td>
+</tr>
+<tr>
+<td><strong>Arithmetic</strong></td>
+<td>ADD, ADI, ADC, SUB, SUI, SBB, INR, DCR, INX, DCX, DAD, <strong>DAA</strong></td>
+</tr>
+<tr>
+<td><strong>Logical</strong></td>
+<td>ANA, ANI, ORA, XRA, CMP, CPI, RLC, RRC, RAL, RAR, CMA, CMC, STC</td>
+</tr>
+<tr>
+<td><strong>Branch</strong></td>
+<td>JMP, JZ/JNZ, JC/JNC, JP/JM, JPE/JPO, CALL, RET, RST n, PCHL</td>
+</tr>
+<tr>
+<td><strong>Machine control</strong></td>
+<td>HLT, NOP, EI, DI, SIM, RIM</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>INX/DCX</strong> (16-bit increment/decrement) <strong>do not change any flag</strong>; <strong>INR/DCR</strong> change every flag <strong>except CY</strong>.</li>
+<li><strong>CMP B</strong> compares A with B by subtracting without storing: A &lt; B → CY = 1; A = B → Z = 1.</li>
+<li><strong>XRA A</strong> clears A and resets CY and AC — a common way to zero the accumulator.</li>
+</ul>
+<p><strong>Instruction length:</strong> 1-byte (MOV A,B; ADD B), 2-byte (MVI A,32H; IN 05H), 3-byte (LDA 2050H; JMP 2000H; LXI H,2050H). A 16-bit operand is stored <strong>low byte first</strong> (LDA 2050H is stored as 3A 50 20).</p>
+</section>
+<section class="sec" data-id="12-3-2-addressing-modes-of-the-8085" data-rank="3"><h3 id="12-3-2-addressing-modes-of-the-8085" data-label="12.3.2 Addressing modes of the 8085">12.3.2 Addressing modes of the 8085 <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Example</th>
+<th>Operand is…</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Immediate</strong></td>
+<td><code>MVI A, 32H</code></td>
+<td>in the instruction itself</td>
+</tr>
+<tr>
+<td><strong>Register</strong></td>
+<td><code>MOV A, B</code></td>
+<td>in a register</td>
+</tr>
+<tr>
+<td><strong>Direct</strong></td>
+<td><code>LDA 2050H</code></td>
+<td>in memory at the address given in the instruction</td>
+</tr>
+<tr>
+<td><strong>Register indirect</strong></td>
+<td><code>MOV A, M</code>, <code>LDAX B</code></td>
+<td>in memory at the address held in a register pair</td>
+</tr>
+<tr>
+<td><strong>Implied (implicit)</strong></td>
+<td><code>CMA</code>, <code>RAL</code></td>
+<td>understood from the opcode (the accumulator)</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="12-3-3-timing" data-rank="2"><h3 id="12-3-3-timing" data-label="12.3.3 Timing">12.3.3 Timing <span class="badge imp">★★ Important</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Machine cycle</th>
+<th>T-states</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Opcode fetch</td>
+<td>4 (6 for a few instructions such as INX, DCX, CALL)</td>
+</tr>
+<tr>
+<td>Memory read / write</td>
+<td>3</td>
+</tr>
+<tr>
+<td>I/O read / write</td>
+<td>3</td>
+</tr>
+</tbody></table></div>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Instruction</th>
+<th>Bytes</th>
+<th>T-states</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MOV r, r · ADD r · DCR r</td>
+<td>1</td>
+<td>4</td>
+</tr>
+<tr>
+<td>MOV r, M</td>
+<td>1</td>
+<td>7</td>
+</tr>
+<tr>
+<td>MVI r, data</td>
+<td>2</td>
+<td>7</td>
+</tr>
+<tr>
+<td>LXI rp, data16</td>
+<td>3</td>
+<td>10</td>
+</tr>
+<tr>
+<td>LDA / STA addr</td>
+<td>3</td>
+<td>13</td>
+</tr>
+<tr>
+<td>INX rp</td>
+<td>1</td>
+<td>6</td>
+</tr>
+<tr>
+<td>JMP</td>
+<td>3</td>
+<td>10</td>
+</tr>
+<tr>
+<td>JNZ / JZ / JC…</td>
+<td>3</td>
+<td>10 if the jump is taken, 7 if not</td>
+</tr>
+<tr>
+<td>CALL / RET</td>
+<td>3 / 1</td>
+<td>18 / 10</td>
+</tr>
+<tr>
+<td>HLT</td>
+<td>1</td>
+<td>5</td>
+</tr>
+</tbody></table></div>
+<p><em>Execution time</em> = T-states × clock period. At <strong>3 MHz</strong> (0.333 µs): LDA takes 13 × 0.333 = <strong>4.33 µs</strong>; MVI takes <strong>2.33 µs</strong>.</p>
+<p><em>Delay-loop example (checked by script):</em></p>
+<pre><code>        MVI C, FFH      ; 7 T   — load the count 255
+LOOP:   DCR C           ; 4 T   — runs 255 times
+        JNZ LOOP        ; 10 T when taken (254 times), 7 T on the last pass
+        HLT
+</code></pre>
+<p>T-states = 7 + 255 × 4 + 254 × 10 + 7 = <strong>3,574</strong> → at 3 MHz, 3,574 × 0.333 µs ≈ <strong>1,191 µs ≈ 1.19 ms</strong> (HLT not counted).</p>
+</section>
+<section class="sec" data-id="12-3-4-two-short-8085-programs" data-rank="3"><h3 id="12-3-4-two-short-8085-programs" data-label="12.3.4 Two short 8085 programs">12.3.4 Two short 8085 programs <span class="badge must">★★★ Must-know</span></h3><p><strong>Add two 8-bit numbers at 2050H and 2051H; store the sum at 2052H</strong></p>
+<pre><code>LDA 2050H     ; A ← [2050H]
+MOV B, A      ; B ← A
+LDA 2051H     ; A ← [2051H]
+ADD B         ; A ← A + B (flags set)
+STA 2052H     ; [2052H] ← A
+HLT
+</code></pre>
+<p>With 49H and 56H the result is <strong>9FH</strong> (flags as in §12.2.3).</p>
+<p><strong>Find the larger of two numbers at 2050H and 2051H; store it at 2052H</strong></p>
+<pre><code>LXI H, 2050H  ; HL points to the first number
+MOV A, M      ; A ← first number
+INX H         ; HL → 2051H
+CMP M         ; compare A with the second number
+JNC STORE     ; no borrow → A is larger (or equal)
+MOV A, M      ; otherwise take the second number
+STORE: STA 2052H
+HLT
+</code></pre>
+<hr>
+</section>
+<section class="sec" data-id="12-4-8085-interrupts" data-rank="3"><h2 id="12-4-8085-interrupts" data-label="12.4 8085 Interrupts">12.4 8085 Interrupts <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Interrupt</th>
+<th>Maskable?</th>
+<th>Vectored?</th>
+<th>Trigger</th>
+<th>Vector address</th>
+<th>Priority</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>TRAP</strong> (RST 4.5)</td>
+<td><strong>No — non-maskable</strong></td>
+<td>Yes</td>
+<td>Edge <strong>and</strong> level</td>
+<td><strong>0024H</strong></td>
+<td><strong>1 (highest)</strong></td>
+</tr>
+<tr>
+<td><strong>RST 7.5</strong></td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Rising <strong>edge</strong></td>
+<td><strong>003CH</strong></td>
+<td>2</td>
+</tr>
+<tr>
+<td><strong>RST 6.5</strong></td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Level</td>
+<td><strong>0034H</strong></td>
+<td>3</td>
+</tr>
+<tr>
+<td><strong>RST 5.5</strong></td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Level</td>
+<td><strong>002CH</strong></td>
+<td>4</td>
+</tr>
+<tr>
+<td><strong>INTR</strong></td>
+<td>Yes</td>
+<td><strong>No</strong> — the device supplies an RST or CALL instruction</td>
+<td>Level</td>
+<td>—</td>
+<td>5 (lowest)</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Vector address = n × 8</strong> in hex: RST 7.5 → 7.5 × 8 = 60 = <strong>3CH</strong>; TRAP (4.5) → 36 = <strong>24H</strong>.</li>
+<li>Software interrupts <strong>RST 0 – RST 7</strong> jump to <strong>0000H, 0008H, … 0038H</strong> (n × 8).</li>
+<li><strong>EI / DI</strong> enable or disable all maskable interrupts (TRAP cannot be disabled). <strong>SIM</strong> (set interrupt mask) masks RST 7.5/6.5/5.5 individually and sends serial data out on SOD; <strong>RIM</strong> (read interrupt mask) reads the masks, pending interrupts and the SID pin.</li>
+<li>TRAP is used for <strong>critical events</strong> such as <strong>power failure</strong>.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="12-5-the-intel-8086" data-rank="3"><h2 id="12-5-the-intel-8086" data-label="12.5 The Intel 8086">12.5 The Intel 8086 <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="12-5-1-key-facts" data-rank="3"><h3 id="12-5-1-key-facts" data-label="12.5.1 Key facts">12.5.1 Key facts</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>8086</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Type</td>
+<td><strong>16-bit</strong> microprocessor, HMOS, <strong>40-pin</strong>, 1978, about 29,000 transistors</td>
+</tr>
+<tr>
+<td>Data bus</td>
+<td><strong>16 bits</strong> (AD0–AD15, multiplexed with the address)</td>
+</tr>
+<tr>
+<td>Address bus</td>
+<td><strong>20 bits</strong> (AD0–AD15 + A16–A19) → <strong>1 MB</strong> (<span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span></span></span></span> bytes)</td>
+</tr>
+<tr>
+<td>Clock</td>
+<td>5 MHz (8086), 8 MHz (8086-2), 10 MHz (8086-1)</td>
+</tr>
+<tr>
+<td>I/O ports</td>
+<td>16-bit port address → <strong>65,536 (64K)</strong> ports</td>
+</tr>
+<tr>
+<td>Instruction queue</td>
+<td><strong>6 bytes</strong> (prefetched by the BIU)</td>
+</tr>
+<tr>
+<td>Interrupts</td>
+<td><strong>256</strong> types; pins <strong>NMI</strong> and <strong>INTR</strong></td>
+</tr>
+<tr>
+<td>Modes</td>
+<td><strong>Minimum</strong> mode (single processor) and <strong>maximum</strong> mode (multiprocessor, with the 8288 bus controller), chosen by the <strong>MN/MX̅</strong> pin</td>
+</tr>
+<tr>
+<td>Byte order</td>
+<td><strong>Little-endian</strong> — the low byte is stored at the lower address</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="12-5-2-architecture-biu-and-eu" data-rank="3"><h3 id="12-5-2-architecture-biu-and-eu" data-label="12.5.2 Architecture: BIU and EU">12.5.2 Architecture: BIU and EU <span class="badge must">★★★ Must-know</span></h3><figure class="dg"><div class="dg-box"><svg
+ viewBox="0.00 0.00 200.76 272.13" xmlns="http://www.w3.org/2000/svg" width="241" role="img" aria-label="The 8086 is split into two units that work in parallel — pipelining through the 6-byte queue" style="width:100%;max-width:241px"><g id="dfee7b94-graph0" transform="scale(1 1) rotate(0) translate(10.8 261.33)"><g id="dfee7b94-node1"><path fill="#060606" stroke="#010101" stroke-width="1.1" d="M126.28,-250.53C126.28,-250.53 52.88,-250.53 52.88,-250.53 46.87,-250.53 40.88,-244.53 40.88,-238.53 40.88,-238.53 40.88,-226.53 40.88,-226.53 40.88,-220.53 46.88,-214.53 52.88,-214.53 52.88,-214.53 126.28,-214.53 126.28,-214.53 132.28,-214.53 138.28,-220.53 138.28,-226.53 138.28,-226.53 138.28,-238.53 138.28,-238.53 138.28,-244.53 132.28,-250.53 126.28,-250.53"/><text text-anchor="middle" x="89.58" y="-234.08" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Memory and I/O</text><text text-anchor="middle" x="89.58" y="-222.08" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">(system bus)</text></g><g id="dfee7b94-node2"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M167.16,-174.78C167.16,-174.78 12,-174.78 12,-174.78 6,-174.78 0,-168.78 0,-162.78 0,-162.78 0,-130.14 0,-130.14 0,-124.14 6,-118.14 12,-118.14 12,-118.14 167.16,-118.14 167.16,-118.14 173.16,-118.14 179.16,-124.14 179.16,-130.14 179.16,-130.14 179.16,-162.78 179.16,-162.78 179.16,-168.78 173.16,-174.78 167.16,-174.78"/><text text-anchor="middle" x="89.58" y="-160.01" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">BIU — Bus Interface Unit</text><text text-anchor="middle" x="89.58" y="-148.01" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">segment registers CS DS SS ES</text><text text-anchor="middle" x="89.58" y="-136.01" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">IP · address adder (20&#45;bit)</text><text text-anchor="middle" x="89.58" y="-124.01" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">6&#45;byte instruction queue</text></g><g id="dfee7b94-edge1"><path fill="none" stroke="#010101" stroke-width="1.1" d="M89.58,-205.67C89.58,-198.71 89.58,-191.06 89.58,-183.65"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="87.13,-205.45 89.58,-212.45 92.03,-205.45 87.13,-205.45"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="92.03,-183.78 89.58,-176.78 87.13,-183.78 92.03,-183.78"/><text text-anchor="middle" x="126.33" y="-190.98" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#010101"> fetch / read / write</text></g><g id="dfee7b94-node3"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M139.03,-68.64C139.03,-68.64 40.12,-68.64 40.12,-68.64 34.13,-68.64 28.12,-62.64 28.12,-56.64 28.12,-56.64 28.12,-12 28.12,-12 28.12,-6 34.12,0 40.12,0 40.12,0 139.03,0 139.03,0 145.03,0 151.03,-6 151.03,-12 151.03,-12 151.03,-56.64 151.03,-56.64 151.03,-62.64 145.03,-68.64 139.03,-68.64"/><text text-anchor="middle" x="89.58" y="-53.87" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">EU — Execution Unit</text><text text-anchor="middle" x="89.58" y="-41.87" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">ALU · flags</text><text text-anchor="middle" x="89.58" y="-29.87" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">AX BX CX DX</text><text text-anchor="middle" x="89.58" y="-17.87" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">SP BP SI DI</text><text text-anchor="middle" x="89.58" y="-5.87" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">control unit (decoder)</text></g><g id="dfee7b94-edge2"><path fill="none" stroke="#010101" stroke-width="1.1" d="M60.05,-117.76C56.7,-113.21 53.79,-108.29 51.83,-103.14 48.74,-95.04 49.01,-91.83 51.83,-83.64 52.7,-81.12 53.75,-78.64 54.96,-76.2"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="56.86,-77.81 58.14,-70.51 52.59,-75.42 56.86,-77.81"/><text text-anchor="middle" x="76.2" y="-94.59" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#010101"> instructions</text><text text-anchor="middle" x="76.2" y="-84.84" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#010101"> from queue</text></g><g id="dfee7b94-edge3"><path fill="none" stroke="#010101" stroke-width="1.1" stroke-dasharray="5,2" d="M99.77,-69.05C101.92,-79.91 103.13,-92.01 101.58,-103.14 101.29,-105.26 100.91,-107.42 100.48,-109.59"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="98.12,-108.93 98.94,-116.3 102.89,-110.02 98.12,-108.93"/><text text-anchor="middle" x="138.28" y="-94.59" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#010101"> operand address</text><text text-anchor="middle" x="138.28" y="-84.84" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#010101"> requests</text></g></g></svg>
+</div><div class="dg-hint">Tap the diagram to enlarge</div><figcaption>The 8086 is split into two units that work in parallel — pipelining through the 6-byte queue</figcaption></figure>
+<ul>
+<li>The <strong>BIU</strong> (Bus Interface Unit) does <strong>all bus work</strong>: computes the 20-bit physical address, <strong>fetches instructions ahead</strong> into the <strong>6-byte queue</strong>, and reads/writes operands.</li>
+<li>The <strong>EU</strong> (Execution Unit) <strong>decodes and executes</strong> instructions from the queue; it never touches the bus directly.</li>
+<li>Because the BIU fetches while the EU executes, the 8086 has a simple <strong>two-stage pipeline</strong> (fetch overlapped with execute). A <strong>jump empties the queue</strong>.</li>
+</ul>
+<p><strong>The 14 registers (all 16-bit)</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Registers</th>
+<th>Typical use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>General purpose</strong></td>
+<td><strong>AX</strong> (AH, AL) — accumulator</td>
+<td>Arithmetic, I/O, MUL/DIV</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>BX</strong> (BH, BL) — base</td>
+<td>Base address of data in memory</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>CX</strong> (CH, CL) — count</td>
+<td><strong>Loop and string counter</strong> (LOOP, REP); CL = shift count</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>DX</strong> (DH, DL) — data</td>
+<td>High word of MUL/DIV; I/O port address</td>
+</tr>
+<tr>
+<td><strong>Pointer and index</strong></td>
+<td><strong>SP</strong> — stack pointer, <strong>BP</strong> — base pointer</td>
+<td>Stack top; parameters on the stack</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>SI</strong> — source index, <strong>DI</strong> — destination index</td>
+<td>String and array addresses</td>
+</tr>
+<tr>
+<td><strong>Segment</strong></td>
+<td><strong>CS</strong> (code), <strong>DS</strong> (data), <strong>SS</strong> (stack), <strong>ES</strong> (extra)</td>
+<td>Start of each 64 KB segment</td>
+</tr>
+<tr>
+<td><strong>Others</strong></td>
+<td><strong>IP</strong> — instruction pointer; <strong>FLAGS</strong></td>
+<td>Next instruction (offset in CS); status</td>
+</tr>
+</tbody></table></div>
+<p><strong>The flag register — 9 flags in a 16-bit register</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Flags</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>6 status (condition) flags</strong></td>
+<td><strong>CF</strong> carry, <strong>PF</strong> parity, <strong>AF</strong> auxiliary carry, <strong>ZF</strong> zero, <strong>SF</strong> sign, <strong>OF</strong> overflow</td>
+</tr>
+<tr>
+<td><strong>3 control flags</strong></td>
+<td><strong>TF</strong> trap (single-step), <strong>IF</strong> interrupt enable, <strong>DF</strong> direction (string instructions: 0 = increment, 1 = decrement)</td>
+</tr>
+</tbody></table></div>
+<p>The 8086 adds <strong>OF, TF, IF, DF</strong> to the five 8085 flags.</p>
+</section>
+<section class="sec" data-id="12-5-3-segmentation-and-the-physical-address" data-rank="3"><h3 id="12-5-3-segmentation-and-the-physical-address" data-label="12.5.3 Segmentation and the physical address">12.5.3 Segmentation and the physical address <span class="badge must">★★★ Must-know</span></h3><p>Memory (1 MB) is divided into <strong>segments of up to 64 KB</strong>. A segment starts at an address divisible by 16 (a <strong>paragraph</strong> boundary). Every memory address is written <strong>segment : offset</strong>, and the BIU forms the 20-bit <strong>physical address</strong>:</p>
+<figure class="mathblock"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">Physical address</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">Segment</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7944em;vertical-align:-0.15em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0813em;">H</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord text"><span class="mord">Offset</span></span></span></span></span></span></figure>
+<p>(Multiplying by 10H = 16 shifts the segment left by one hex digit.)</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Segment : offset</th>
+<th>Calculation</th>
+<th>Physical address</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2000H : 0050H</td>
+<td>20000H + 0050H</td>
+<td><strong>20050H</strong></td>
+</tr>
+<tr>
+<td>1234H : 5678H</td>
+<td>12340H + 5678H</td>
+<td><strong>179B8H</strong></td>
+</tr>
+<tr>
+<td>A000H : FFFFH</td>
+<td>A0000H + FFFFH</td>
+<td><strong>AFFFFH</strong> (last byte of that segment)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Default segment for each offset register</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Segment</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>IP</strong></td>
+<td><strong>CS</strong></td>
+<td>Next instruction</td>
+</tr>
+<tr>
+<td><strong>SP, BP</strong></td>
+<td><strong>SS</strong></td>
+<td>Stack</td>
+</tr>
+<tr>
+<td><strong>BX, SI</strong>, direct address</td>
+<td><strong>DS</strong></td>
+<td>Data</td>
+</tr>
+<tr>
+<td><strong>DI</strong> in string instructions</td>
+<td><strong>ES</strong></td>
+<td>String destination</td>
+</tr>
+</tbody></table></div>
+<p><strong>Why segmentation?</strong> It lets a 16-bit processor address 1 MB with 16-bit registers, separates code, data and stack, and makes programs <strong>relocatable</strong> (change only the segment register).</p>
+<hr>
+</section>
+<section class="sec" data-id="12-6-8086-addressing-modes-instructions-and-interrupts" data-rank="2"><h2 id="12-6-8086-addressing-modes-instructions-and-interrupts" data-label="12.6 8086 Addressing Modes, Instructions and Interrupts">12.6 8086 Addressing Modes, Instructions and Interrupts <span class="badge imp">★★ Important</span></h2></section>
+<section class="sec" data-id="12-6-1-addressing-modes" data-rank="2"><h3 id="12-6-1-addressing-modes" data-label="12.6.1 Addressing modes">12.6.1 Addressing modes</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Example</th>
+<th>Effective address (offset)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Immediate</strong></td>
+<td><code>MOV AX, 1234H</code></td>
+<td>— (data in the instruction)</td>
+</tr>
+<tr>
+<td><strong>Register</strong></td>
+<td><code>MOV AX, BX</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Direct</strong></td>
+<td><code>MOV AX, [5000H]</code></td>
+<td>5000H</td>
+</tr>
+<tr>
+<td><strong>Register indirect</strong></td>
+<td><code>MOV AX, [BX]</code></td>
+<td>BX (or SI, DI)</td>
+</tr>
+<tr>
+<td><strong>Based</strong></td>
+<td><code>MOV AX, [BX + 04H]</code></td>
+<td>BX + displacement (BP uses SS)</td>
+</tr>
+<tr>
+<td><strong>Indexed</strong></td>
+<td><code>MOV AX, [SI + 10H]</code></td>
+<td>SI or DI + displacement</td>
+</tr>
+<tr>
+<td><strong>Based-indexed</strong></td>
+<td><code>MOV AX, [BX + SI]</code></td>
+<td>BX + SI</td>
+</tr>
+<tr>
+<td><strong>Based-indexed with displacement</strong></td>
+<td><code>MOV AX, [BX + SI + 08H]</code></td>
+<td>BX + SI + displacement</td>
+</tr>
+<tr>
+<td><strong>String</strong></td>
+<td><code>MOVSB</code></td>
+<td>DS:SI → ES:DI</td>
+</tr>
+<tr>
+<td><strong>I/O port</strong></td>
+<td><code>IN AL, 60H</code> / <code>IN AL, DX</code></td>
+<td>8-bit port direct, or port in DX</td>
+</tr>
+<tr>
+<td><strong>Relative</strong></td>
+<td><code>JNZ NEXT</code></td>
+<td>IP + signed displacement</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="12-6-2-instructions-to-recognise" data-rank="2"><h3 id="12-6-2-instructions-to-recognise" data-label="12.6.2 Instructions to recognise">12.6.2 Instructions to recognise</h3><ul>
+<li><strong>Data transfer:</strong> MOV, PUSH, POP, XCHG, IN, OUT, <strong>LEA</strong> (load effective address), LDS/LES, XLAT.</li>
+<li><strong>Arithmetic:</strong> ADD, ADC, SUB, SBB, INC, DEC, NEG, CMP, <strong>MUL/IMUL</strong> (8-bit: AX ← AL × operand; 16-bit: <strong>DX:AX</strong> ← AX × operand), <strong>DIV/IDIV</strong> (8-bit: AX ÷ operand → quotient <strong>AL</strong>, remainder <strong>AH</strong>; 16-bit: DX:AX ÷ operand → AX, DX), DAA, AAA.</li>
+<li><strong>Logical and shift:</strong> AND, OR, XOR, NOT, TEST, SHL/SAL, SHR, SAR, ROL, ROR, RCL, RCR.</li>
+<li><strong>Control transfer:</strong> JMP, Jcc (JZ, JNZ, JC…), CALL, RET, <strong>LOOP</strong> (decrement CX, jump if CX ≠ 0), INT n, IRET.</li>
+<li><strong>String:</strong> MOVSB/MOVSW, CMPS, SCAS, LODS, STOS, with the <strong>REP</strong> prefix (repeat CX times).</li>
+<li><strong>Processor control:</strong> STC, CLC, CLD/STD (direction flag), CLI/STI (interrupt flag), HLT, NOP, WAIT, LOCK.</li>
+</ul>
+</section>
+<section class="sec" data-id="12-6-3-8086-interrupts" data-rank="3"><h3 id="12-6-3-8086-interrupts" data-label="12.6.3 8086 interrupts">12.6.3 8086 interrupts <span class="badge must">★★★ Must-know</span></h3><ul>
+<li><strong>256 interrupt types</strong> (0–255). Their addresses are kept in the <strong>Interrupt Vector Table (IVT)</strong> at <strong>00000H–003FFH</strong> (the first <strong>1 KB</strong>): <strong>4 bytes per type</strong> (2 for IP, 2 for CS). The vector for type n is at <strong>4 × n</strong>.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Meaning</th>
+<th>Vector address</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td><strong>Divide error</strong> (divide by zero)</td>
+<td>00000H</td>
+</tr>
+<tr>
+<td>1</td>
+<td><strong>Single step</strong> (TF = 1)</td>
+<td>00004H</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>NMI</strong> — non-maskable interrupt pin</td>
+<td>00008H</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Breakpoint</strong> (INT 3, a 1-byte instruction)</td>
+<td>0000CH</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Overflow</strong> (INTO when OF = 1)</td>
+<td>00010H</td>
+</tr>
+<tr>
+<td>21H (33)</td>
+<td>DOS services (INT 21H)</td>
+<td>00084H</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>NMI</strong> cannot be masked; <strong>INTR</strong> is masked by clearing <strong>IF</strong> (CLI). Order of priority: divide error / INT n / INTO (internal) &gt; NMI &gt; INTR &gt; single step.</li>
+<li><strong>IRET</strong> returns from an interrupt (restores IP, CS and flags).</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="12-7-8086-vs-8088-modes-and-later-processors" data-rank="2"><h2 id="12-7-8086-vs-8088-modes-and-later-processors" data-label="12.7 8086 vs 8088, Modes and Later Processors">12.7 8086 vs 8088, Modes and Later Processors <span class="badge imp">★★ Important</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>8086</th>
+<th>8088</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Internal ALU and registers</td>
+<td>16-bit</td>
+<td>16-bit</td>
+</tr>
+<tr>
+<td><strong>External data bus</strong></td>
+<td><strong>16-bit</strong></td>
+<td><strong>8-bit</strong></td>
+</tr>
+<tr>
+<td><strong>Instruction queue</strong></td>
+<td><strong>6 bytes</strong></td>
+<td><strong>4 bytes</strong></td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>1 MB</td>
+<td>1 MB</td>
+</tr>
+<tr>
+<td>Pin for the high byte</td>
+<td><strong>BHE̅</strong> (bus high enable)</td>
+<td>SS0̅</td>
+</tr>
+<tr>
+<td>Memory/IO pin</td>
+<td>M/IO̅</td>
+<td>IO/M̅ (like the 8085)</td>
+</tr>
+<tr>
+<td>Famous use</td>
+<td>—</td>
+<td><strong>Original IBM PC (1981)</strong></td>
+</tr>
+</tbody></table></div>
+<p><strong>Minimum vs maximum mode:</strong> in <strong>minimum mode</strong> (MN/MX̅ = 1) the 8086 generates all bus control signals itself — a single-processor system. In <strong>maximum mode</strong> (MN/MX̅ = 0) an <strong>8288 bus controller</strong> generates them so that a <strong>coprocessor (8087)</strong> or other processors can share the bus.</p>
+<p><strong>Coprocessor:</strong> the <strong>8087</strong> is the floating-point (math) coprocessor for the 8086/8088. From the <strong>80486DX</strong> onwards the FPU is on the processor chip (the cheaper 486SX had it disabled).</p>
+<p><strong>Real vs protected mode:</strong> the 8086 works only in <strong>real mode</strong> (1 MB, no memory protection). The <strong>80286</strong> added <strong>protected mode</strong> (16 MB, memory protection, multitasking support); the <strong>80386</strong> added <strong>paging</strong> and 32-bit operation.</p>
+<hr>
+</section>
+<section class="sec" data-id="12-8-memory-and-io-interfacing-support-chips" data-rank="2"><h2 id="12-8-memory-and-io-interfacing-support-chips" data-label="12.8 Memory and I/O Interfacing; Support Chips">12.8 Memory and I/O Interfacing; Support Chips <span class="badge imp">★★ Important</span></h2></section>
+<section class="sec" data-id="12-8-1-memory-interfacing" data-rank="2"><h3 id="12-8-1-memory-interfacing" data-label="12.8.1 Memory interfacing">12.8.1 Memory interfacing</h3><ul>
+<li>A memory chip of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8491em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span></span></span></span></span></span></span></span> locations needs <strong>k address lines</strong>: 2 KB (2,048 = <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">11</span></span></span></span></span></span></span></span></span></span></span></span>) → <strong>11 lines</strong>; 8 KB → 13; 64 KB → 16.</li>
+<li>The remaining high address lines go to a <strong>decoder</strong> (e.g. 74LS138) to produce the <strong>chip select (CS̅)</strong> signal, so that each chip answers only to its own address range.</li>
+<li><em>Example:</em> a 4 KB chip placed at 2000H occupies <strong>2000H–2FFFH</strong> (4 KB = 1000H). Four 2K × 8 chips make 8 KB.</li>
+<li><strong>Memory-mapped I/O</strong> — I/O devices get memory addresses and are used with memory instructions (MOV, LDA). <strong>I/O-mapped (isolated) I/O</strong> — a separate port address space with <strong>IN/OUT</strong> instructions (8085: 256 ports; 8086: 64K ports). Details in Chapter 02 §2.10.</li>
+</ul>
+</section>
+<section class="sec" data-id="12-8-2-intel-support-chips" data-rank="2"><h3 id="12-8-2-intel-support-chips" data-label="12.8.2 Intel support chips">12.8.2 Intel support chips</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Chip</th>
+<th>Name</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>8255</strong></td>
+<td><strong>Programmable Peripheral Interface (PPI)</strong></td>
+<td><strong>Three 8-bit ports</strong> (A, B, C); mode 0 simple I/O, mode 1 strobed I/O, mode 2 <strong>bidirectional</strong> (port A only); <strong>BSR</strong> mode sets/resets single bits of port C</td>
+</tr>
+<tr>
+<td><strong>8253 / 8254</strong></td>
+<td>Programmable Interval Timer</td>
+<td><strong>Three independent 16-bit counters</strong>, <strong>six modes</strong> (e.g. square-wave generator, rate generator)</td>
+</tr>
+<tr>
+<td><strong>8259A</strong></td>
+<td><strong>Programmable Interrupt Controller (PIC)</strong></td>
+<td>Handles <strong>8</strong> interrupt requests; <strong>cascaded</strong> (one master + 8 slaves) → <strong>64</strong></td>
+</tr>
+<tr>
+<td><strong>8237 / 8257</strong></td>
+<td><strong>DMA controller</strong></td>
+<td>Four channels; moves data between memory and I/O without the CPU (CPU gives up the bus via HOLD/HLDA)</td>
+</tr>
+<tr>
+<td><strong>8251</strong></td>
+<td><strong>USART</strong></td>
+<td>Serial communication (parallel ↔ serial conversion)</td>
+</tr>
+<tr>
+<td><strong>8279</strong></td>
+<td>Keyboard/display controller</td>
+<td>Scans a keyboard, refreshes LED displays</td>
+</tr>
+<tr>
+<td><strong>8284</strong></td>
+<td>Clock generator</td>
+<td>Clock, READY and RESET for the 8086</td>
+</tr>
+<tr>
+<td><strong>8288</strong></td>
+<td>Bus controller</td>
+<td>Control signals in maximum mode</td>
+</tr>
+<tr>
+<td><strong>8087</strong></td>
+<td>Math coprocessor</td>
+<td>Floating-point arithmetic</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="12-9-assembly-language-programming" data-rank="2"><h2 id="12-9-assembly-language-programming" data-label="12.9 Assembly-Language Programming">12.9 Assembly-Language Programming <span class="badge imp">★★ Important</span></h2></section>
+<section class="sec" data-id="12-9-1-assembler-and-directives" data-rank="2"><h3 id="12-9-1-assembler-and-directives" data-label="12.9.1 Assembler and directives">12.9.1 Assembler and directives</h3><ul>
+<li>An <strong>assembler</strong> translates assembly language (mnemonics) into machine code; a <strong>two-pass assembler</strong> builds the <strong>symbol table</strong> (labels and their addresses) in pass 1 and generates code in pass 2 (Chapter 23).</li>
+<li><strong>Directives (pseudo-ops)</strong> instruct the assembler and produce no machine code:</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Directive</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>ORG</strong></td>
+<td>Set the starting address</td>
+</tr>
+<tr>
+<td><strong>DB / DW / DD</strong></td>
+<td>Define byte / word / double word</td>
+</tr>
+<tr>
+<td><strong>EQU</strong></td>
+<td>Give a name to a constant</td>
+</tr>
+<tr>
+<td><strong>SEGMENT / ENDS</strong></td>
+<td>Start / end a segment</td>
+</tr>
+<tr>
+<td><strong>ASSUME</strong></td>
+<td>Tell the assembler which segment register points to which segment</td>
+</tr>
+<tr>
+<td><strong>PROC / ENDP</strong></td>
+<td>Start / end a procedure</td>
+</tr>
+<tr>
+<td><strong>END</strong></td>
+<td>End of the program</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Macro vs procedure:</strong> a <strong>macro</strong> is <strong>expanded in place</strong> every time it is used (faster, but the program grows); a <strong>procedure</strong> is stored <strong>once</strong> and reached with <strong>CALL/RET</strong> (smaller program, but call overhead; uses the stack).</li>
+<li><strong>Assembly vs high-level language:</strong> assembly is <strong>processor-specific</strong>, fast and compact, with direct hardware control, but harder to write, read and port.</li>
+</ul>
+</section>
+<section class="sec" data-id="12-9-2-an-8086-program-sum-of-five-bytes" data-rank="2"><h3 id="12-9-2-an-8086-program-sum-of-five-bytes" data-label="12.9.2 An 8086 program: sum of five bytes">12.9.2 An 8086 program: sum of five bytes</h3><pre><code>DATA SEGMENT
+  LIST   DB 12H, 05H, 20H, 01H, 0AH
+  RESULT DB ?
+DATA ENDS
+CODE SEGMENT
+  ASSUME CS:CODE, DS:DATA
+START: MOV AX, DATA
+       MOV DS, AX          ; a segment register cannot be loaded with an immediate value
+       MOV CX, 5           ; count
+       MOV SI, OFFSET LIST
+       MOV AL, 0
+NEXT:  ADD AL, [SI]
+       INC SI
+       LOOP NEXT           ; CX ← CX − 1; repeat while CX ≠ 0
+       MOV RESULT, AL      ; 12H + 05H + 20H + 01H + 0AH = 42H
+       MOV AH, 4CH
+       INT 21H             ; return to DOS
+CODE ENDS
+END START
+</code></pre>
+<p>Note: <code>MOV DS, 1234H</code> is <strong>illegal</strong> — load AX first, then copy it to DS.</p>
+<hr>
+</section>
+<section class="sec" data-id="12-10-microcontrollers" data-rank="3"><h2 id="12-10-microcontrollers" data-label="12.10 Microcontrollers">12.10 Microcontrollers <span class="badge must">★★★ Must-know</span></h2><p>A <strong>microcontroller</strong> is a <strong>complete computer on one chip</strong>: CPU + <strong>ROM + RAM + I/O ports + timers + serial port</strong>. It is built for <strong>embedded</strong> control — washing machines, ATMs&#39; card readers, POS terminals, smart meters, cars, IoT devices (Chapter 28).</p>
+<p><strong>The Intel 8051 (1980)</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>8051</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CPU</td>
+<td><strong>8-bit</strong></td>
+</tr>
+<tr>
+<td>On-chip ROM</td>
+<td><strong>4 KB</strong></td>
+</tr>
+<tr>
+<td>On-chip RAM</td>
+<td><strong>128 bytes</strong></td>
+</tr>
+<tr>
+<td>I/O</td>
+<td><strong>32 lines</strong> in <strong>four 8-bit ports</strong> (P0–P3)</td>
+</tr>
+<tr>
+<td>Timers</td>
+<td><strong>Two 16-bit</strong> timers/counters</td>
+</tr>
+<tr>
+<td>Serial port</td>
+<td>One full-duplex UART</td>
+</tr>
+<tr>
+<td>Interrupt sources</td>
+<td><strong>5</strong> (2 external, 2 timer, 1 serial); <strong>6</strong> if reset is counted, as many books do</td>
+</tr>
+<tr>
+<td>Architecture</td>
+<td><strong>Harvard</strong> (separate program and data memory)</td>
+</tr>
+<tr>
+<td>Package</td>
+<td>40 pins</td>
+</tr>
+</tbody></table></div>
+<p>Other families: <strong>PIC</strong> (Microchip), <strong>AVR</strong> (used in Arduino boards), <strong>ARM Cortex-M</strong>.</p>
+<hr>
+</section>
+<section class="sec" data-id="12-11-key-differences-quick-revision-table" data-rank="3"><h2 id="12-11-key-differences-quick-revision-table" data-label="12.11 Key Differences — Quick Revision Table">12.11 Key Differences — Quick Revision Table <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Pair</th>
+<th>First</th>
+<th>Second</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Microprocessor vs microcontroller</td>
+<td>CPU only; memory and I/O <strong>outside</strong>; general-purpose (PCs); more power; von Neumann usually</td>
+<td>CPU + memory + I/O <strong>on one chip</strong>; embedded, single task; cheap, low power; often Harvard</td>
+</tr>
+<tr>
+<td>8085 vs 8086</td>
+<td>8-bit; 16 address lines (64 KB); no segmentation; no queue; 5 flags; 3 MHz</td>
+<td>16-bit; 20 address lines (1 MB); segmentation; 6-byte queue (pipelining); 9 flags; 5–10 MHz</td>
+</tr>
+<tr>
+<td>8086 vs 8088</td>
+<td>16-bit external data bus; 6-byte queue</td>
+<td>8-bit external data bus; 4-byte queue</td>
+</tr>
+<tr>
+<td>BIU vs EU</td>
+<td>Fetches instructions, computes physical addresses, bus operations</td>
+<td>Decodes and executes; holds ALU, flags, general registers</td>
+</tr>
+<tr>
+<td>Maskable vs non-maskable</td>
+<td>Can be disabled (RST 7.5/6.5/5.5, INTR; 8086 INTR)</td>
+<td>Cannot be disabled (8085 <strong>TRAP</strong>, 8086 <strong>NMI</strong>)</td>
+</tr>
+<tr>
+<td>Vectored vs non-vectored</td>
+<td>Fixed service address (TRAP, RST n)</td>
+<td>Device supplies the address (INTR)</td>
+</tr>
+<tr>
+<td>Memory-mapped vs I/O-mapped I/O</td>
+<td>Memory instructions; uses memory address space</td>
+<td>IN/OUT; separate port space</td>
+</tr>
+<tr>
+<td>Macro vs procedure</td>
+<td>Expanded at each use; no CALL overhead</td>
+<td>One copy; CALL/RET; uses the stack</td>
+</tr>
+<tr>
+<td>Minimum vs maximum mode</td>
+<td>8086 makes control signals; single processor</td>
+<td>8288 makes them; multiprocessor/coprocessor</td>
+</tr>
+<tr>
+<td>Real vs protected mode</td>
+<td>1 MB, no protection (8086)</td>
+<td>Memory protection, multitasking (80286 onwards)</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="12-12-one-line-facts-rapid-revision-mcq-booster" data-rank="3"><h2 id="12-12-one-line-facts-rapid-revision-mcq-booster" data-label="12.12 One-Line Facts (rapid revision / MCQ booster)">12.12 One-Line Facts (rapid revision / MCQ booster) <span class="badge must">★★★ Must-know</span></h2><ol>
+<li>First microprocessor: <strong>Intel 4004</strong> (1971, 4-bit).</li>
+<li><strong>8085</strong>: 8-bit, 16-bit address bus, <strong>64 KB</strong>, 40 pins, +5 V, 3 MHz, 74 instructions.</li>
+<li><strong>8086</strong>: 16-bit, 20-bit address bus, <strong>1 MB</strong>, 40 pins, 6-byte queue, 1978.</li>
+<li><strong>8088</strong>: 8-bit external data bus, 4-byte queue, used in the IBM PC.</li>
+<li>8085 multiplexed bus <strong>AD0–AD7</strong> is separated with <strong>ALE</strong>.</li>
+<li>8085 flags: <strong>S, Z, AC, P, CY</strong> (5). 8086 adds <strong>OF, TF, IF, DF</strong> (9 in all).</li>
+<li>8085 register pairs: <strong>BC, DE, HL</strong>; HL is the memory pointer (M).</li>
+<li>8085 interrupt priority: <strong>TRAP &gt; RST 7.5 &gt; RST 6.5 &gt; RST 5.5 &gt; INTR</strong>.</li>
+<li><strong>TRAP</strong> is non-maskable, vector <strong>0024H</strong>; RST 7.5 → <strong>003CH</strong>; RST 6.5 → <strong>0034H</strong>; RST 5.5 → <strong>002CH</strong>.</li>
+<li><strong>INTR</strong> is the only non-vectored 8085 interrupt.</li>
+<li><strong>SIM/RIM</strong> set and read the 8085 interrupt masks.</li>
+<li>8086 = <strong>BIU + EU</strong> working in parallel; the queue is in the <strong>BIU</strong>.</li>
+<li>8086 segment registers: <strong>CS, DS, SS, ES</strong>; segment size up to <strong>64 KB</strong>.</li>
+<li>Physical address = <strong>segment × 10H + offset</strong> (e.g. 1234H:5678H → <strong>179B8H</strong>).</li>
+<li><strong>CS:IP</strong> = next instruction; <strong>SS:SP</strong> = stack top.</li>
+<li><strong>CX</strong> is the count register for <strong>LOOP</strong> and <strong>REP</strong>.</li>
+<li>8086 IVT: <strong>00000H–003FFH</strong>, 256 vectors × 4 bytes; type n at <strong>4n</strong>.</li>
+<li>Type 0 = divide error; type 2 = <strong>NMI</strong>; type 3 = breakpoint; type 4 = overflow.</li>
+<li>The 8086 is <strong>little-endian</strong>.</li>
+<li><strong>8255</strong> = PPI (3 ports); <strong>8253/8254</strong> = timer; <strong>8259</strong> = PIC; <strong>8237/8257</strong> = DMA; <strong>8251</strong> = USART; <strong>8087</strong> = math coprocessor.</li>
+<li>80286: protected mode, 16 MB. 80386: 32-bit, 4 GB. 80486: on-chip FPU and cache. Pentium: superscalar.</li>
+<li><strong>8051</strong>: 8-bit microcontroller, 4 KB ROM, 128 B RAM, 4 ports, 2 timers, Harvard.</li>
+<li><strong>DAA</strong> adjusts the accumulator for BCD addition, using the AC flag.</li>
+<li><strong>INX/DCX</strong> affect no flags; <strong>INR/DCR</strong> affect all except CY.</li>
+<li>A segment register cannot be loaded with an immediate value in the 8086.</li>
+</ol>
+<hr>
+</section>
+<section class="sec" data-id="12-13-practice-written-questions-with-model-answers" data-rank="3"><h2 id="12-13-practice-written-questions-with-model-answers" data-label="12.13 Practice Written Questions with Model Answers">12.13 Practice Written Questions with Model Answers <span class="badge must">★★★ Must-know</span></h2><blockquote>
+<p>Attempt each on paper first. Answers are outlines — expand them with the section shown.</p>
+</blockquote>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q1. Differentiate between a microprocessor and a microcontroller. Give an example of each. (4 marks)</strong>
+<em>Answer:</em> §12.11 first row. Examples: Intel 8085/8086, Core i7 (microprocessor); Intel 8051, PIC, AVR (microcontroller).</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q2. Draw the programmer&#39;s model of the 8085 and explain its flag register. (6 marks)</strong>
+<em>Answer:</em> §12.2.3 — A, B–L as pairs, SP, PC; flag bits D7 S, D6 Z, D4 AC, D2 P, D0 CY, each with its meaning. Add the 49H + 56H example.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q3. Explain the internal architecture of the 8086. Why is it said to be pipelined? (8 marks)</strong>
+<em>Answer:</em> §12.5.2 — BIU (segment registers, IP, address adder, 6-byte queue) and EU (ALU, flags, general and pointer/index registers, decoder); the BIU prefetches while the EU executes.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q4. What is segmentation? Calculate the physical address when CS = 1234H and IP = 5678H. (4 marks)</strong>
+<em>Answer:</em> §12.5.3 — 12340H + 5678H = <strong>179B8H</strong>; list the advantages of segmentation.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q5. List the interrupts of the 8085 with their priority, vector address and type of triggering. (5 marks)</strong>
+<em>Answer:</em> §12.4 table.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q6. Write an 8085 program to add two 8-bit numbers stored at 2050H and 2051H and store the result at 2052H. (5 marks)</strong>
+<em>Answer:</em> §12.3.4.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q7. Calculate the delay produced by an 8085 loop that loads C with FFH and counts it down with DCR C / JNZ, at 3 MHz. (4 marks)</strong>
+<em>Answer:</em> §12.3.3 — 3,574 T-states ≈ 1.19 ms.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q8. Explain the addressing modes of the 8086 with an example of each. (6 marks)</strong>
+<em>Answer:</em> §12.6.1.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q9. Differentiate between the 8086 and the 8088. (3 marks)</strong>
+<em>Answer:</em> §12.7 table — external data bus, queue length, BHE̅, IBM PC.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q10. What is the Interrupt Vector Table of the 8086? Where is the vector for INT 21H? (4 marks)</strong>
+<em>Answer:</em> §12.6.3 — 1 KB at 00000H–003FFH, 4 bytes (IP, CS) per type; 21H × 4 = <strong>84H</strong> → 00084H.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q11. Compare memory-mapped I/O and I/O-mapped I/O. (3 marks)</strong>
+<em>Answer:</em> §12.8.1 and §12.11.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q12. What is the 8255? Describe its modes. (4 marks)</strong>
+<em>Answer:</em> §12.8.2.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q13. Distinguish between a macro and a procedure. (3 marks)</strong>
+<em>Answer:</em> §12.9.1.</p>
+<p><span class="badge opt">★ Optional</span> <strong>Q14. Write an 8086 program to add five bytes stored in memory. (5 marks)</strong>
+<em>Answer:</em> §12.9.2 — the result is 42H.</p>
+<hr>
+</section>
+<details class="guide guide-plan"><summary><span class="g-t">Study Plan for This Chapter</span><span class="g-h">click to show</span></summary><section class="sec" data-id="12-14-study-plan-for-this-chapter-1-day" data-rank="0"><h2 id="12-14-study-plan-for-this-chapter-1-day" data-label="12.14 Study Plan for This Chapter (≈ 1 day)">12.14 Study Plan for This Chapter (≈ 1 day)</h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Read &amp; note</th>
+<th>Practise</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Morning</td>
+<td>§12.1–§12.4: family table, 8085 pins, registers, flags, instructions, timing, interrupts</td>
+<td>Flag example and delay loop from memory; Q1, Q2, Q5–Q7</td>
+</tr>
+<tr>
+<td>Evening</td>
+<td>§12.5–§12.10: 8086 architecture, segmentation, addressing modes, IVT, 8088, support chips, 8051</td>
+<td>Three physical-address sums; Q3, Q4, Q8–Q13; read §12.11 and §12.12 aloud</td>
+</tr>
+</tbody></table></div>
+<p><strong>Using the badges with this plan:</strong> finish every ★★★ item first; ★★ items the same day if time allows; leave ★ items (Q14) for the end.</p>
+<p><strong>Self-check before moving on:</strong> can you, without notes, (1) give the bus widths and memory of the 8085, 8086 and 8088, (2) list the 8085 and 8086 flags, (3) compute a physical address from segment:offset, (4) give the 8085 interrupt vectors and priority, (5) explain BIU and EU, (6) name the 8086 segment registers and their default offsets, (7) find the IVT address for any interrupt type, and (8) compare a microprocessor with a microcontroller? If yes, this chapter is exam-ready.</p>
+</section>
+<section class="sec" data-id="common-mistakes" data-rank="2"><h3 id="common-mistakes" data-label="Common mistakes">Common mistakes <span class="badge imp">★★ Important</span></h3><ul>
+<li><strong>&quot;The 8086 has a 20-bit data bus.&quot;</strong> — The <strong>address</strong> bus is 20-bit; the data bus is <strong>16-bit</strong>.</li>
+<li><strong>&quot;The 8088 is an 8-bit processor.&quot;</strong> — Inside it is 16-bit; only its <strong>external data bus</strong> is 8-bit.</li>
+<li><strong>&quot;Physical address = segment + offset.&quot;</strong> — The segment is <strong>multiplied by 10H</strong> first.</li>
+<li><strong>&quot;RST 7.5 has the highest priority.&quot;</strong> — <strong>TRAP</strong> is highest; RST 7.5 is the highest <strong>maskable</strong> one.</li>
+<li><strong>&quot;INX H sets the zero flag when HL becomes 0000H.&quot;</strong> — 16-bit INX/DCX change <strong>no flags</strong>.</li>
+<li><strong>&quot;The instruction queue is in the EU.&quot;</strong> — It is in the <strong>BIU</strong>.</li>
+<li><strong>&quot;A microcontroller is just a small microprocessor.&quot;</strong> — It also contains <strong>memory, I/O ports and timers</strong> on the same chip.</li>
+</ul>
+<hr>
+</section>
+</details>
+<section class="sec" data-id="sources-and-further-reading" data-rank="0"><h2 id="sources-and-further-reading" data-label="Sources and Further Reading">Sources and Further Reading</h2><ul>
+<li>Ramesh S. Gaonkar — <em>Microprocessor Architecture, Programming, and Applications with the 8085</em> (Penram).</li>
+<li>Douglas V. Hall — <em>Microprocessors and Interfacing: Programming and Hardware</em> (McGraw-Hill) — 8086.</li>
+<li>Barry B. Brey — <em>The Intel Microprocessors</em> (Pearson).</li>
+<li>Intel — <em>8086 16-bit HMOS Microprocessor</em> data sheet and <em>MCS-80/85 Family User&#39;s Manual</em> (archived copies are widely available online).</li>
+<li>GeeksforGeeks — 8085 and 8086 microprocessor tutorials: <a href="https://www.geeksforgeeks.org/architecture-of-8085-microprocessor/">https://www.geeksforgeeks.org/architecture-of-8085-microprocessor/</a></li>
+</ul>
+<hr>
+<p><em>End of Chapter 12. The other chapters are listed on the home page.</em></p>
+</section>
+<section class="sec" data-id="mcq-practice" data-rank="0"><h2 id="mcq-practice" data-label="MCQ practice">MCQ practice</h2>
+<p>30 multiple-choice questions on this chapter, grouped by topic. Tap an option to check it straight away; there is no timer and no negative marking here. For exam conditions, <a href="../mock-tests.html#c12">build a timed test on this chapter</a> (−0.25 per wrong answer).</p>
+<div class="mcq-bar" id="mcq-bar"><span id="mcq-score">0 answered</span><button class="btn" id="mcq-reset" type="button">Clear my answers</button></div><h3 id="mcq-basics-intel-family" data-label="Basics &amp; Intel family">Basics &amp; Intel family</h3><div class="mcq" data-a="3" data-n="1" data-s="Basics &amp; Intel family"><p class="mcq-q"><b>1.</b> A microprocessor is best described as:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>A program stored in ROM</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>A memory chip with a built-in ALU</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>A complete computer on one chip</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>A CPU on a single chip, without on-chip memory and I/O ports</span></button></div><p class="mcq-e" hidden data-e="Adding memory and I/O around it makes a microcomputer; a microcontroller has them on the chip."><b>Answer D.</b> Adding memory and I/O around it makes a microcomputer; a microcontroller has them on the chip.<br><a class="secref" href="#12-1-1-what-a-microprocessor-is">📖 Read: 12.1.1 What a microprocessor is</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="2" data-s="Basics &amp; Intel family"><p class="mcq-q"><b>2.</b> The 'bit size' of a microprocessor (8-bit, 16-bit) refers to the width of its:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Instruction queue</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>ALU and internal data path (word length)</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Address bus</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Control bus</span></button></div><p class="mcq-e" hidden data-e="The address bus width decides the memory size instead; the 8088 shows the external bus can be narrower than the word length."><b>Answer B.</b> The address bus width decides the memory size instead; the 8088 shows the external bus can be narrower than the word length.<br><a class="secref" href="#12-1-1-what-a-microprocessor-is">📖 Read: 12.1.1 What a microprocessor is</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="3" data-s="Basics &amp; Intel family"><p class="mcq-q"><b>3.</b> Which bus is one-way, carrying signals only out of the processor?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Both the address and data buses</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Address bus</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Neither</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Data bus</span></button></div><p class="mcq-e" hidden data-e="The data bus is bidirectional."><b>Answer B.</b> The data bus is bidirectional.<br><a class="secref" href="#12-1-1-what-a-microprocessor-is">📖 Read: 12.1.1 What a microprocessor is</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="4" data-s="Basics &amp; Intel family"><p class="mcq-q"><b>4.</b> The Intel processor that first offered protected mode was the:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>80186</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>8086</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>80286</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>8088</span></button></div><p class="mcq-e" hidden data-e="80286 (1982): protected mode and 16 MB."><b>Answer C.</b> 80286 (1982): protected mode and 16 MB.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="5" data-s="Basics &amp; Intel family"><p class="mcq-q"><b>5.</b> Which Intel processor was the first to put the floating-point unit on the processor chip?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>8088</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>80286</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>80386</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>80486</span></button></div><p class="mcq-e" hidden data-e="The 80486DX; earlier chips used a separate coprocessor such as the 8087 or 80387 (the 486SX had the FPU disabled)."><b>Answer D.</b> The 80486DX; earlier chips used a separate coprocessor such as the 8087 or 80387 (the 486SX had the FPU disabled).<br><a class="secref" href="#12-7-8086-vs-8088-modes-and-later-processors">📖 Read: 12.7 8086 vs 8088, Modes and Later Processors</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-8085-architecture" data-label="8085 architecture">8085 architecture</h3><div class="mcq" data-a="0" data-n="6" data-s="8085 architecture"><p class="mcq-q"><b>6.</b> The 8085 can address how many bytes of memory?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>64 KB</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>16 KB</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>1 MB</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>4 KB</span></button></div><p class="mcq-e" hidden data-e="16 address lines: 2¹⁶ = 65,536 bytes."><b>Answer A.</b> 16 address lines: 2¹⁶ = 65,536 bytes.<br><a class="secref" href="#12-1-1-what-a-microprocessor-is">📖 Read: 12.1.1 What a microprocessor is</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="7" data-s="8085 architecture"><p class="mcq-q"><b>7.</b> In the 8085, the signal used to separate the low address byte from data on AD0–AD7 is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>HLDA</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>INTA</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>ALE</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>READY</span></button></div><p class="mcq-e" hidden data-e="Address Latch Enable strobes an external latch."><b>Answer C.</b> Address Latch Enable strobes an external latch.<br><a class="secref" href="#12-2-2-pins-and-the-multiplexed-bus">📖 Read: 12.2.2 Pins and the multiplexed bus</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="8" data-s="8085 architecture"><p class="mcq-q"><b>8.</b> Which 8085 register pair is used as the memory pointer for the operand 'M'?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>BC</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>DE</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>HL</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>SP</span></button></div><p class="mcq-e" hidden data-e="M means the memory byte addressed by HL."><b>Answer C.</b> M means the memory byte addressed by HL.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="9" data-s="8085 architecture"><p class="mcq-q"><b>9.</b> The 8085 program status word (PSW) consists of:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>The H and L registers</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>The accumulator and the flag register</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>The program counter and stack pointer</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Registers B and C</span></button></div><p class="mcq-e" hidden data-e="PUSH PSW saves A and the flags together."><b>Answer B.</b> PUSH PSW saves A and the flags together.<br><a class="secref" href="#12-2-3-registers-and-flags">📖 Read: 12.2.3 Registers and flags</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="10" data-s="8085 architecture"><p class="mcq-q"><b>10.</b> In the 8085, after adding 49H and 56H the accumulator holds 9FH. The parity flag is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>1, because 9FH has an even number of 1s</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>1, because there was a carry</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>0, because the result is negative</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>0, because 9FH has an odd number of 1s</span></button></div><p class="mcq-e" hidden data-e="1001 1111 has six 1s — even parity sets P."><b>Answer A.</b> 1001 1111 has six 1s — even parity sets P.<br><a class="secref" href="#12-2-3-registers-and-flags">📖 Read: 12.2.3 Registers and flags</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="11" data-s="8085 architecture"><p class="mcq-q"><b>11.</b> Which flag does the 8085 DAA instruction use to adjust a BCD result?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Auxiliary carry (AC)</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Sign (S)</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Zero (Z)</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Parity (P)</span></button></div><p class="mcq-e" hidden data-e="AC records the carry from bit 3 to bit 4."><b>Answer A.</b> AC records the carry from bit 3 to bit 4.<br><a class="secref" href="#12-2-3-registers-and-flags">📖 Read: 12.2.3 Registers and flags</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-8085-instructions-timing" data-label="8085 instructions &amp; timing">8085 instructions &amp; timing</h3><div class="mcq" data-a="1" data-n="12" data-s="8085 instructions &amp; timing"><p class="mcq-q"><b>12.</b> MVI A, 32H uses which addressing mode?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Register indirect</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Immediate</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Direct</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Implied</span></button></div><p class="mcq-e" hidden data-e="The data byte is part of the instruction."><b>Answer B.</b> The data byte is part of the instruction.<br><a class="secref" href="#12-3-2-addressing-modes-of-the-8085">📖 Read: 12.3.2 Addressing modes of the 8085</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="13" data-s="8085 instructions &amp; timing"><p class="mcq-q"><b>13.</b> MOV A, M uses which addressing mode?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Direct</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Implied</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Immediate</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Register indirect</span></button></div><p class="mcq-e" hidden data-e="The address comes from the HL pair."><b>Answer D.</b> The address comes from the HL pair.<br><a class="secref" href="#12-3-2-addressing-modes-of-the-8085">📖 Read: 12.3.2 Addressing modes of the 8085</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="14" data-s="8085 instructions &amp; timing"><p class="mcq-q"><b>14.</b> How many bytes long is the 8085 instruction LDA 2050H?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>3</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>4</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>2</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>1</span></button></div><p class="mcq-e" hidden data-e="One opcode byte and a 16-bit address."><b>Answer A.</b> One opcode byte and a 16-bit address.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="15" data-s="8085 instructions &amp; timing"><p class="mcq-q"><b>15.</b> At an 8085 clock of 3 MHz, an instruction of 13 T-states takes about:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>39 µs</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>3 µs</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>13 µs</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>4.33 µs</span></button></div><p class="mcq-e" hidden data-e="13 × (1 / 3 MHz) = 13 × 0.333 µs."><b>Answer D.</b> 13 × (1 / 3 MHz) = 13 × 0.333 µs.<br><a class="secref" href="#12-3-3-timing">📖 Read: 12.3.3 Timing</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="16" data-s="8085 instructions &amp; timing"><p class="mcq-q"><b>16.</b> Which 8085 instruction changes no flags at all?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>CMP B</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>INX H</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>INR A</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>ADD B</span></button></div><p class="mcq-e" hidden data-e="16-bit increments and decrements do not affect flags."><b>Answer B.</b> 16-bit increments and decrements do not affect flags.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-interrupts" data-label="Interrupts">Interrupts</h3><div class="mcq" data-a="2" data-n="17" data-s="Interrupts"><p class="mcq-q"><b>17.</b> The vector address of the 8085 RST 7.5 interrupt is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>0024H</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>0034H</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>003CH</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>0038H</span></button></div><p class="mcq-e" hidden data-e="7.5 × 8 = 60 = 3CH."><b>Answer C.</b> 7.5 × 8 = 60 = 3CH.<br><a class="secref" href="#12-4-8085-interrupts">📖 Read: 12.4 8085 Interrupts</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="18" data-s="Interrupts"><p class="mcq-q"><b>18.</b> Which 8085 interrupt is non-vectored?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>INTR</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>RST 7.5</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>TRAP</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>RST 6.5</span></button></div><p class="mcq-e" hidden data-e="The interrupting device must supply an RST or CALL instruction."><b>Answer A.</b> The interrupting device must supply an RST or CALL instruction.<br><a class="secref" href="#12-4-8085-interrupts">📖 Read: 12.4 8085 Interrupts</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="19" data-s="Interrupts"><p class="mcq-q"><b>19.</b> The 8085 instruction that sets the masks for RST 7.5, 6.5 and 5.5 is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>DI</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>EI</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>SIM</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>RIM</span></button></div><p class="mcq-e" hidden data-e="RIM reads them back."><b>Answer C.</b> RIM reads them back.<br><a class="secref" href="#12-4-8085-interrupts">📖 Read: 12.4 8085 Interrupts</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="20" data-s="Interrupts"><p class="mcq-q"><b>20.</b> In the 8086, the interrupt vector for type 2 (NMI) is stored at:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>00008H</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>00004H</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>00020H</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>00002H</span></button></div><p class="mcq-e" hidden data-e="Each vector takes 4 bytes: 2 × 4 = 8."><b>Answer A.</b> Each vector takes 4 bytes: 2 × 4 = 8.<br><a class="secref" href="#12-6-3-8086-interrupts">📖 Read: 12.6.3 8086 interrupts</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-8086-architecture-segmentation" data-label="8086 architecture &amp; segmentation">8086 architecture &amp; segmentation</h3><div class="mcq" data-a="2" data-n="21" data-s="8086 architecture &amp; segmentation"><p class="mcq-q"><b>21.</b> The 8086 instruction queue is part of the:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>ALU</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Control unit of the EU</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Bus Interface Unit</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Execution Unit</span></button></div><p class="mcq-e" hidden data-e="The BIU prefetches up to 6 instruction bytes."><b>Answer C.</b> The BIU prefetches up to 6 instruction bytes.<br><a class="secref" href="#12-5-2-architecture-biu-and-eu">📖 Read: 12.5.2 Architecture: BIU and EU</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="22" data-s="8086 architecture &amp; segmentation"><p class="mcq-q"><b>22.</b> For CS = 1234H and IP = 5678H, the 8086 physical address of the next instruction is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>68ACH</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>179B8H</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>5678H</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>12345678H</span></button></div><p class="mcq-e" hidden data-e="12340H + 5678H."><b>Answer B.</b> 12340H + 5678H.<br><a class="secref" href="#12-5-3-segmentation-and-the-physical-address">📖 Read: 12.5.3 Segmentation and the physical address</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="23" data-s="8086 architecture &amp; segmentation"><p class="mcq-q"><b>23.</b> The maximum size of one 8086 segment is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>16 KB</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>1 MB</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>256 KB</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>64 KB</span></button></div><p class="mcq-e" hidden data-e="Offsets are 16-bit."><b>Answer D.</b> Offsets are 16-bit.<br><a class="secref" href="#12-1-1-what-a-microprocessor-is">📖 Read: 12.1.1 What a microprocessor is</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="24" data-s="8086 architecture &amp; segmentation"><p class="mcq-q"><b>24.</b> Which 8086 flag decides whether string instructions increment or decrement SI and DI?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>TF</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>OF</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>IF</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>DF</span></button></div><p class="mcq-e" hidden data-e="DF = 0 increments, DF = 1 decrements."><b>Answer D.</b> DF = 0 increments, DF = 1 decrements.<br><a class="secref" href="#12-5-2-architecture-biu-and-eu">📖 Read: 12.5.2 Architecture: BIU and EU</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="25" data-s="8086 architecture &amp; segmentation"><p class="mcq-q"><b>25.</b> The 8086 stores the word 1234H at address 2000H as:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>1234H in one byte</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Either order, chosen by the programmer</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>34H at 2000H and 12H at 2001H</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>12H at 2000H and 34H at 2001H</span></button></div><p class="mcq-e" hidden data-e="Little-endian: the low byte goes at the lower address."><b>Answer C.</b> Little-endian: the low byte goes at the lower address.<br><a class="secref" href="#12-5-1-key-facts">📖 Read: 12.5.1 Key facts</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-8086-instructions-modes" data-label="8086 instructions &amp; modes">8086 instructions &amp; modes</h3><div class="mcq" data-a="2" data-n="26" data-s="8086 instructions &amp; modes"><p class="mcq-q"><b>26.</b> MOV AX, [BX + SI] uses which 8086 addressing mode?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Register</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Immediate</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Based-indexed</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Direct</span></button></div><p class="mcq-e" hidden data-e="A base register plus an index register."><b>Answer C.</b> A base register plus an index register.<br><a class="secref" href="#12-6-1-addressing-modes">📖 Read: 12.6.1 Addressing modes</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="27" data-s="8086 instructions &amp; modes"><p class="mcq-q"><b>27.</b> Which register does the 8086 LOOP instruction decrement?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>SI</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>CX</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>AX</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>DX</span></button></div><p class="mcq-e" hidden data-e="It jumps back while CX ≠ 0."><b>Answer B.</b> It jumps back while CX ≠ 0.<br><a class="secref" href="#12-9-2-an-8086-program-sum-of-five-bytes">📖 Read: 12.9.2 An 8086 program: sum of five bytes</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="28" data-s="8086 instructions &amp; modes"><p class="mcq-q"><b>28.</b> For an 8-bit DIV in the 8086, the quotient and remainder go to:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>BL and BH</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>AH and AL</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>AX and DX</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>AL and AH</span></button></div><p class="mcq-e" hidden data-e="AX is divided by the operand."><b>Answer D.</b> AX is divided by the operand.<br><a class="secref" href="#12-6-2-instructions-to-recognise">📖 Read: 12.6.2 Instructions to recognise</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-interfacing-microcontrollers" data-label="Interfacing &amp; microcontrollers">Interfacing &amp; microcontrollers</h3><div class="mcq" data-a="0" data-n="29" data-s="Interfacing &amp; microcontrollers"><p class="mcq-q"><b>29.</b> The Intel 8259A is a:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Programmable interrupt controller</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>DMA controller</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Timer</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Programmable peripheral interface</span></button></div><p class="mcq-e" hidden data-e="8255 is the PPI; 8253/8254 the timer; 8237 DMA."><b>Answer A.</b> 8255 is the PPI; 8253/8254 the timer; 8237 DMA.<br><a class="secref" href="#12-8-2-intel-support-chips">📖 Read: 12.8.2 Intel support chips</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="30" data-s="Interfacing &amp; microcontrollers"><p class="mcq-q"><b>30.</b> The 8051 microcontroller has how much on-chip program ROM?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>128 bytes</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>4 KB</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>64 KB</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>1 MB</span></button></div><p class="mcq-e" hidden data-e="It also has 128 bytes of RAM."><b>Answer B.</b> It also has 128 bytes of RAM.<br><a class="secref" href="#12-10-microcontrollers">📖 Read: 12.10 Microcontrollers</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div></section>
+
+    <nav class="pager" aria-label="Other chapters"><a class="prev" href="computer-architecture.html"><small>← Chapter 02</small>Computer Organization &amp; Architecture</a><a class="next" href="c-programming.html"><small>Chapter 03 →</small>Programming in C</a></nav>
+    <p class="suggest">Missed an important topic in this chapter? <a id="suggest-link" href="#" target="_blank" rel="noopener">Suggest a topic</a> — it opens a short form on GitHub.</p>
+  </main>
+</div>
+<button class="totop" id="totop" aria-label="Back to top" hidden>↑</button>
+
+<script>
+// Shared mistake-notebook store. Inlined into chapter pages, the mock-test app, the quiz and the notebook.
+// Everything lives in this browser's localStorage under one key; nothing is sent anywhere.
+var QS = (function () {
+  var KEY = "bbad-mistakes";
+  var REPO = "https://github.com/rh-97/bb-ad-prep/issues/new";
+  // Stable id from the question text and its correct option (same function is used at build time).
+  function id(q) {
+    var s = q.q + "|" + q.o[q.a], h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  }
+  // Link to the chapter section that explains a question (r = [href from the site root, section label]).
+  function ref(q, rel) {
+    var r = q && q.r; if (!r) return "";
+    var e = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    return '<a class="secref" href="' + e((rel || "") + r[0]) + '">📖 Read: ' + e(r[1]) + '</a>';
+  }
+  function all() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function save(m) { try { localStorage.setItem(KEY, JSON.stringify(m)); return true; } catch (e) { return false; } }
+  // Delete markers ("tombstones"): when something is removed on purpose, remember what and when,
+  // so merging a backup or syncing another device does not bring it back. Kind: mis (mistake), star (saved), att (test).
+  var DKEY = "bbad-deleted";
+  function deleted() { try { return JSON.parse(localStorage.getItem(DKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function forget(kind, k) { var d = deleted(); d[kind + ":" + k] = Date.now(); try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} }
+  function forgetMany(kind, ks) { var d = deleted(), now = Date.now(); ks.forEach(function (k) { d[kind + ":" + k] = now; }); try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} }
+  function unforget(kind, k) { var d = deleted(); if (d[kind + ":" + k]) { delete d[kind + ":" + k]; try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} } }
+  // A wrong answer adds (or re-opens) the question; two correct answers in a row clear it.
+  function wrong(q, subject, src) {
+    var m = all(), k = id(q);
+    var e = m[k] || { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", n: 0, ok: 0, first: Date.now() };
+    if (q.r) e.r = q.r;
+    e.n = (e.n || 0) + 1; e.ok = 0; e.t = Date.now(); m[k] = e; save(m);
+  }
+  function right(q) {
+    var m = all(), k = id(q);
+    if (m[k]) { m[k].ok = (m[k].ok || 0) + 1; m[k].t = Date.now(); save(m); }
+  }
+  function open() { var m = all(), c = 0; for (var k in m) if ((m[k].ok || 0) < 2) c++; return c; }
+  function report(q, where) {
+    var L = "ABCD";
+    var title = "Mistake report: " + q.q.slice(0, 70);
+    var body = "Page: " + where + "\n\nQuestion: " + q.q + "\n" +
+      q.o.map(function (o, i) { return L[i] + ") " + o; }).join("\n") +
+      "\n\nAnswer given on the site: " + L[q.a] + ") " + q.o[q.a] +
+      "\n\nWhat is wrong (please add a source if you have one):\n";
+    return REPO + "?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body) + "&labels=content-error";
+  }
+  // Suggest a topic the book or question bank has missed: opens a pre-filled GitHub issue.
+  function suggest(where) {
+    var body = "Section or chapter: " + (where || "") + "\n\nTopic that seems to be missing:\n\n" +
+      "Why it matters for the BB AD exam (asked in a past paper? which exam and year?):\n\n" +
+      "Source or link (optional):\n";
+    return REPO + "?title=" + encodeURIComponent("Topic suggestion: ") + "&body=" + encodeURIComponent(body) + "&labels=topic-suggestion";
+  }
+  // ★ Saved questions: kept separately from mistakes, until the user removes them.
+  var SKEY = "bbad-saved";
+  function saved() { try { return JSON.parse(localStorage.getItem(SKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function isStar(q) { return !!saved()[id(q)]; }
+  function toggleStar(q, subject, src) {
+    var m = saved(), k = id(q);
+    if (m[k]) { delete m[k]; forget("star", k); } else { m[k] = { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", t: Date.now() }; if (q.r) m[k].r = q.r; unforget("star", k); }
+    try { localStorage.setItem(SKEY, JSON.stringify(m)); } catch (e) {}
+    return !!m[k];
+  }
+  // ---------- Trash: removed items wait here for 7 days, then they are deleted for good ----------
+  // Kept on this device only (not synced). Each entry: { id, kind: mis|star|att|old, key, item, label, sub, at }.
+  var TKEY = "bbad-trash", TDAYS = 7, DAY = 864e5;
+  function trash() {
+    var a; try { a = JSON.parse(localStorage.getItem(TKEY) || "[]") || []; } catch (e) { a = []; }
+    var cut = Date.now() - TDAYS * DAY, kept = a.filter(function (x) { return x && x.at > cut; });
+    if (kept.length !== a.length) saveTrash(kept);
+    return kept;
+  }
+  function saveTrash(a) {
+    try { localStorage.setItem(TKEY, JSON.stringify(a)); } catch (e) { return false; }
+    try { if (typeof window !== "undefined" && window.dispatchEvent && typeof CustomEvent === "function") window.dispatchEvent(new CustomEvent("bbad-trash-changed")); } catch (e) {}
+    return true;
+  }
+  function short(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+  // Move items to the trash. entries: [{ key, item }]. Returns the trash ids (for Undo).
+  function toTrash(kind, entries) {
+    var a = trash(), now = Date.now(), ids = [];
+    entries.forEach(function (e, i) {
+      var it = e.item || {}, label, sub;
+      if (kind === "mis") { label = short(it.q, 140); sub = "Mistake" + (it.subject ? " · " + it.subject : ""); }
+      else if (kind === "star") { label = short(it.q, 140); sub = "Saved question" + (it.subject ? " · " + it.subject : ""); }
+      else if (kind === "att") { label = (it.title || "Test") + " — " + (it.score != null ? (+it.score).toFixed(2) + " / " + ((it.qs || []).length || "?") : ""); sub = "Mock test · taken " + new Date(it.at || now).toLocaleDateString(undefined, { day: "numeric", month: "short" }); }
+      else { label = "Scores from the earlier fixed papers"; sub = "Old scores"; }
+      a = a.filter(function (x) { return !(x.kind === kind && x.key === e.key); });
+      var id = kind + ":" + e.key + ":" + now + ":" + i; ids.push(id);
+      a.push({ id: id, kind: kind, key: e.key, item: it, label: label, sub: sub, at: now });
+    });
+    if (!saveTrash(a)) {  // storage full: drop the oldest tests in the trash and try again
+      a.sort(function (x, y) { return x.at - y.at; });
+      while (a.length && !saveTrash(a)) { var j = a.findIndex(function (x) { return x.kind === "att"; }); a.splice(j < 0 ? 0 : j, 1); }
+    }
+    if (kind !== "old") forgetMany(kind, entries.map(function (e) { return e.key; }));
+    return ids;
+  }
+  // Put items back where they came from. A restored item is stamped "now", so it beats the deletion on synced devices.
+  function restoreTrash(ids) {
+    var a = trash(), want = {}, n = 0, now = Date.now();
+    ids.forEach(function (id) { want[id] = 1; });
+    var mis = all(), sv = saved(), atts; try { atts = JSON.parse(localStorage.getItem("bbad-attempts") || "[]") || []; } catch (e) { atts = []; }
+    var d = deleted(), left = [];
+    a.forEach(function (x) {
+      if (!want[x.id]) { left.push(x); return; }
+      n++;
+      if (x.kind === "mis") { x.item.t = now; mis[x.key] = x.item; }
+      else if (x.kind === "star") { x.item.t = now; sv[x.key] = x.item; }
+      else if (x.kind === "att") { x.item.ra = now; atts = atts.filter(function (t) { return t.id !== x.key; }); atts.push(x.item); }
+      else if (x.kind === "old") { try { localStorage.setItem("bbad-history", JSON.stringify(x.item)); } catch (e) {} }
+      delete d[x.kind + ":" + x.key];
+    });
+    atts.sort(function (p, q) { return q.at - p.at; });
+    save(mis); try { localStorage.setItem(SKEY, JSON.stringify(sv)); localStorage.setItem("bbad-attempts", JSON.stringify(atts.slice(0, 50))); localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {}
+    saveTrash(left);
+    return n;
+  }
+  function purgeTrash(ids) { var want = {}; ids.forEach(function (id) { want[id] = 1; }); saveTrash(trash().filter(function (x) { return !want[x.id]; })); }
+  // Convenience removers used by the notebook.
+  function removeMistakes(keys) { var m = all(), es = []; keys.forEach(function (k) { if (m[k]) { es.push({ key: k, item: m[k] }); delete m[k]; } }); save(m); return toTrash("mis", es); }
+  function removeSaved(keys) { var s = saved(), es = []; keys.forEach(function (k) { if (s[k]) { es.push({ key: k, item: s[k] }); delete s[k]; } }); try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch (e) {} return toTrash("star", es); }
+  // A small message at the bottom of the screen with Undo and a link to the trash.
+  function toast(msg, ids, onUndo) {
+    if (typeof document === "undefined") return;
+    var old = document.getElementById("bbad-toast"); if (old) old.remove();
+    var inCh = /\/chapters\//.test(location.pathname), el = document.createElement("div"); el.id = "bbad-toast";
+    el.setAttribute("role", "status");
+    el.style.cssText = "position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;max-width:calc(100% - 32px);display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--sheet);font:500 14px var(--f-body,system-ui);box-shadow:0 6px 24px rgba(0,0,0,.25)";
+    el.innerHTML = '<span></span><button type="button" style="font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline">Undo</button><a style="color:inherit;opacity:.8" href="' + (inCh ? "../" : "") + 'trash.html">Open trash</a>';
+    el.firstChild.textContent = msg;
+    el.querySelector("button").onclick = function () { restoreTrash(ids); el.remove(); if (onUndo) onUndo(); };
+    document.body.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.remove(); }, 7000);
+  }
+  // Backup: every key this site uses starts with "bbad-".
+  function backup() {
+    var data = {};
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf("bbad-") === 0) data[k] = localStorage.getItem(k); }
+    return { app: "bb-ad-prep", version: 1, saved: new Date().toISOString(), data: data };
+  }
+  // Restore merges: mistakes/saved by newest entry, tests by id, seen counts by max; other settings only fill gaps.
+  // Delete markers from either side win over entries that are not newer than the deletion.
+  // Returns the number of keys whose stored value actually changed.
+  function restore(obj) {
+    if (!obj || obj.app !== "bb-ad-prep" || !obj.data) throw new Error("not a backup");
+    var n = 0, parse = function (s, d) { try { return JSON.parse(s); } catch (e) { return d; } };
+    var inD = parse(obj.data[DKEY], {}) || {}, del = deleted();
+    for (var dk in inD) if (!del[dk] || inD[dk] > del[dk]) del[dk] = inD[dk];
+    var gone = function (kind, k, t) { var w = del[kind + ":" + k]; return w != null && (t || 0) <= w; };
+    var keys = {}; Object.keys(obj.data).forEach(function (k) { keys[k] = 1; }); [KEY, SKEY, "bbad-attempts"].forEach(function (k) { keys[k] = 1; });
+    Object.keys(keys).forEach(function (k) {
+      if (k.indexOf("bbad-") !== 0 || k === DKEY || k === TKEY) return;
+      var before = localStorage.getItem(k), inc = parse(obj.data[k], null), cur = parse(before, null), out;
+      if (k === KEY || k === SKEY) {
+        var kind = k === KEY ? "mis" : "star"; out = {};
+        [cur || {}, inc || {}].forEach(function (src) { for (var x in src) if (!gone(kind, x, src[x].t) && (!out[x] || (src[x].t || 0) > (out[x].t || 0))) out[x] = src[x]; });
+      } else if (k === "bbad-attempts") {
+        var seen = {}; out = [];
+        (cur || []).concat(inc || []).forEach(function (a) { if (a && !seen[a.id] && !gone("att", a.id, a.ra || 0)) { seen[a.id] = 1; out.push(a); } });
+        out.sort(function (a, b) { return b.at - a.at; }); out = out.slice(0, 50);
+      } else if (k === "bbad-seen") { out = cur || {}; inc = inc || {}; for (var y in inc) out[y] = Math.max(out[y] || 0, inc[y]); }
+      else {  // any other setting (some are plain strings, e.g. the theme): copy only if this device has none
+        if (before == null && obj.data[k] != null) { try { localStorage.setItem(k, obj.data[k]); n++; } catch (e) {} }
+        return;
+      }
+      if (out == null) return;
+      var str = JSON.stringify(out);
+      if (str !== before) { try { localStorage.setItem(k, str); n++; } catch (e) {} }
+    });
+    var dstr = JSON.stringify(del);
+    if (dstr !== (localStorage.getItem(DKEY) || "{}")) { try { localStorage.setItem(DKEY, dstr); } catch (e) {} }
+    return n;
+  }
+  return { KEY: KEY, id: id, ref: ref, all: all, save: save, wrong: wrong, right: right, open: open, report: report, suggest: suggest, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore, forget: forget, forgetMany: forgetMany, deleted: deleted,
+    trash: trash, toTrash: toTrash, restoreTrash: restoreTrash, purgeTrash: purgeTrash, removeMistakes: removeMistakes, removeSaved: removeSaved, toast: toast, TRASH_DAYS: TDAYS };
+})();
+
+</script>
+<script>
+(function () {
+  const KEY = "bbad-ch-12";
+  const SUBJECT = "ICT";
+  const SRC = "Microprocessor & Assembly Language · practice";
+  { const sg = document.getElementById("suggest-link"); if (sg && window.QS) sg.href = QS.suggest(SRC.replace(" · practice", "")); else if (sg) sg.closest(".suggest").hidden = true; }
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const secs = [...document.querySelectorAll(".sec")];
+  const links = new Map([...document.querySelectorAll(".toc a")].map(a => [a.getAttribute("href").slice(1), a]));
+  const note = document.getElementById("filter-note");
+
+  // Keep sticky offsets equal to the real header height (it wraps to two rows on phones)
+  const header = document.querySelector(".bar");
+  function setBarH() { document.documentElement.style.setProperty("--bar-h", header.offsetHeight + "px"); }
+  setBarH(); window.addEventListener("resize", setBarH);
+
+  // Open folded guides when something inside them is targeted (contents link, #hash, resume)
+  function openTo(el) { for (let d = el && el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true; }
+  // A link to a section hidden by the priority filter (e.g. from a question's "Read" link) shows all sections first.
+  function openHash() { const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) { const s = t.closest("section.sec"); if (s && s.hidden) applyFilter(1); openTo(t); t.scrollIntoView(); } }
+  window.addEventListener("hashchange", openHash);
+  document.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const t = document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1))); if (t) openTo(t); });
+  if (location.hash) setTimeout(openHash, 0);
+
+  // Priority filter
+  function applyFilter(f) {
+    let shown = 0;
+    secs.forEach(s => { const r = +s.dataset.rank; const hide = r > 0 && r < f; s.hidden = hide; if (!hide) shown++;
+      const a = links.get(s.dataset.id); if (a) a.closest("li").classList.toggle("hide", hide); });
+    document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.f === f)));
+    note.hidden = f === 1;
+    note.textContent = f === 3 ? "Showing only ★★★ Must-know sections. Badges on individual questions inside a section are not filtered." :
+      "Showing ★★★ and ★★ sections; ★ Optional sections are hidden.";
+    const st = store.get(KEY) || {}; st.f = f; store.set(KEY, st);
+  }
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => applyFilter(+b.dataset.f)));
+
+  // Contents drawer (phones)
+  const toc = document.getElementById("toc"), scrim = document.getElementById("scrim"), tb = document.getElementById("tocbtn");
+  const layout = document.querySelector(".layout");
+  const narrow = window.matchMedia("(max-width: 980px)");
+  function drawer(open) { toc.classList.toggle("open", open); scrim.classList.toggle("open", open); document.body.classList.toggle("drawer-open", open); tb.setAttribute("aria-expanded", String(open)); }
+  function rail(show) { layout.classList.toggle("toc-off", !show); tb.setAttribute("aria-expanded", String(show)); store.set("bbad-toc-rail", show); }
+  tb.addEventListener("click", () => { if (narrow.matches) drawer(!toc.classList.contains("open")); else rail(layout.classList.contains("toc-off")); });
+  narrow.addEventListener("change", () => { drawer(false); tb.setAttribute("aria-expanded", String(!narrow.matches && !layout.classList.contains("toc-off"))); });
+  { const show = store.get("bbad-toc-rail"); if (show === false) layout.classList.add("toc-off"); tb.setAttribute("aria-expanded", String(!narrow.matches && show !== false)); }
+
+  // Collapsible sub-topics in the contents
+  function setGroup(btn, open) { btn.setAttribute("aria-expanded", String(open)); document.getElementById(btn.getAttribute("aria-controls")).hidden = !open; btn.setAttribute("aria-label", open ? "Hide sub-topics" : "Show sub-topics"); }
+  const twists = [...toc.querySelectorAll(".tw")];
+  twists.forEach(b => b.addEventListener("click", () => setGroup(b, b.getAttribute("aria-expanded") !== "true")));
+  document.getElementById("exp-all").addEventListener("click", () => twists.forEach(b => setGroup(b, true)));
+  document.getElementById("col-all").addEventListener("click", () => twists.forEach(b => setGroup(b, false)));
+  function revealInToc(a) { const sub = a.closest(".sub"); if (sub && sub.hidden) { const b = toc.querySelector(`.tw[aria-controls="${sub.id}"]`); if (b) setGroup(b, true); } }
+
+  const totop = document.getElementById("totop");
+  totop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+  scrim.addEventListener("click", () => drawer(false));
+  toc.addEventListener("click", e => { if (e.target.closest("a")) drawer(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") drawer(false); });
+
+  // Scroll spy, progress bar, remembered position
+  const heads = secs.map(s => s.querySelector("h2,h3,h4")).filter(Boolean);
+  const bar = document.getElementById("progress");
+  let current = null, saveT = null;
+  function onScroll() {
+    const y = window.scrollY, h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (h > 0 ? Math.min(100, y / h * 100) : 0) + "%";
+    totop.hidden = y < 800;
+    let cur = null;
+    for (const el of heads) { if (el.offsetParent === null || el.closest("details:not([open])")) continue; if (el.getBoundingClientRect().top < 120) cur = el; else break; }
+    if (cur !== current) {
+      if (current && links.get(current.id)) links.get(current.id).classList.remove("on");
+      current = cur;
+      if (cur && links.get(cur.id)) { const a = links.get(cur.id); a.classList.add("on"); revealInToc(a); if (!narrow.matches && !layout.classList.contains("toc-off")) { const tr = toc.getBoundingClientRect(), ar = a.getBoundingClientRect(); if (ar.top < tr.top || ar.bottom > tr.bottom) toc.scrollTop += ar.top - tr.top - tr.height / 3; } }
+      clearTimeout(saveT);
+      saveT = setTimeout(() => { if (current) { const st = store.get(KEY) || {}; st.at = current.id; st.t = Date.now(); st.label = current.dataset.label || current.textContent; store.set(KEY, st); } }, 800);
+    }
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  const st = store.get(KEY) || {};
+  applyFilter(st.f || 1);
+  if (st.at && document.getElementById(st.at)) {
+    const r = document.getElementById("resume");
+    document.getElementById("resume-text").textContent = "You were last reading: " + st.label;
+    r.classList.add("show");
+    document.getElementById("resume-go").addEventListener("click", () => { const el = document.getElementById(st.at); openTo(el); const s = el.closest(".sec"); if (s && s.hidden) applyFilter(1); el.scrollIntoView(); r.classList.remove("show"); });
+  }
+
+  // MCQ practice: instant checking, answers remembered per chapter
+  const PKEY = KEY + "-mcq";
+  const mcqs = [...document.querySelectorAll(".mcq")];
+  if (mcqs.length) {
+    const saved = store.get(PKEY) || {};
+    const scoreEl = document.getElementById("mcq-score");
+    function showScore() { const done = Object.keys(saved).length; const right = mcqs.filter(m => saved[m.dataset.n] === +m.dataset.a).length;
+      scoreEl.textContent = done ? `${right} correct out of ${done} answered (of ${mcqs.length})` : `${mcqs.length} questions · none answered yet`; }
+    function mark(m, pick) {
+      const a = +m.dataset.a;
+      m.querySelectorAll(".mcq-o").forEach(b => { const i = +b.dataset.i; b.disabled = true; b.classList.toggle("right", i === a); b.classList.toggle("wrong", i === pick && pick !== a); });
+      m.querySelector(".mcq-e").hidden = false;
+    }
+    function clear(m) { m.querySelectorAll(".mcq-o").forEach(b => { b.disabled = false; b.classList.remove("right", "wrong"); }); m.querySelector(".mcq-e").hidden = true; }
+    mcqs.forEach(m => {
+      if (saved[m.dataset.n] !== undefined) mark(m, saved[m.dataset.n]);
+      const qobj = () => ({ q: m.querySelector(".mcq-q").textContent.replace(/^\d+\.\s*/, ""), o: [...m.querySelectorAll(".mcq-o > span:last-child")].map(x => x.textContent), a: +m.dataset.a, e: m.querySelector(".mcq-e").dataset.e || "", s: m.dataset.s || "" });
+      const rep = m.querySelector(".mcq-report"); if (rep && window.QS) rep.href = QS.report(qobj(), SRC);
+      m.querySelectorAll(".mcq-o").forEach(b => b.addEventListener("click", () => { const pick = +b.dataset.i; saved[m.dataset.n] = pick; store.set(PKEY, saved); mark(m, pick); showScore();
+        if (window.QS) { const q = qobj(); if (pick === q.a) QS.right(q); else QS.wrong(q, SUBJECT, SRC); } }));
+    });
+    document.getElementById("mcq-reset").addEventListener("click", () => { for (const k in saved) delete saved[k]; store.set(PKEY, saved); mcqs.forEach(clear); showScore(); });
+    showScore();
+  }
+  onScroll();
+})();
+</script>
+
+<script>(function () {
+  function mark() { document.querySelectorAll("figure.dg:not(.dg-ov)").forEach(function (f) {
+    var s = f.querySelector("svg"); f.classList.toggle("can-zoom", s.getBoundingClientRect().width < +s.getAttribute("width") * 0.8); }); }
+  mark(); addEventListener("resize", mark); addEventListener("load", mark);
+  function close(ov) { ov.remove(); document.documentElement.style.overflow = ""; }
+  document.addEventListener("click", function (e) {
+    var x = e.target.closest(".dg-x"); if (x) { close(x.closest(".dg-ov")); return; }
+    var f = e.target.closest("figure.dg.can-zoom"); if (!f || f.classList.contains("dg-ov")) return;
+    var ov = document.createElement("figure"); ov.className = "dg dg-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+    ov.innerHTML = '<button class="dg-x" type="button">Close</button><div class="dg-box"></div>';
+    var s = f.querySelector("svg").cloneNode(true); s.style.width = s.getAttribute("width") + "px"; ov.querySelector(".dg-box").appendChild(s);
+    var c = f.querySelector("figcaption"); if (c) ov.appendChild(c.cloneNode(true));
+    document.body.appendChild(ov); document.documentElement.style.overflow = "hidden"; ov.querySelector(".dg-x").focus();
+  });
+  document.addEventListener("keydown", function (e) { var ov = document.querySelector(".dg-ov"); if (ov && e.key === "Escape") close(ov); });
+})();</script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("../sw.js").catch(() => {}));</script>
+<script src="../sync.js" defer></script>
+</body>
+</html>
