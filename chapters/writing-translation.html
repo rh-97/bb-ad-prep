@@ -1,0 +1,1538 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0b6b4f">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/icon-32.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BB AD Prep">
+<script>
+// Theme switch: Auto (follow the device) → Light → Dark. Runs in <head> so the saved theme applies before the page draws.
+(function () {
+  var KEY = "bbad-theme", root = document.documentElement;
+  function saved() { try { return localStorage.getItem(KEY) || "auto"; } catch (e) { return "auto"; } }
+  function apply(t) { if (t === "light" || t === "dark") root.setAttribute("data-theme", t); else root.removeAttribute("data-theme"); }
+  apply(saved());
+  var ICON = {
+    auto: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg>',
+    light: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></g></svg>',
+    dark: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z" fill="currentColor"/></svg>'
+  };
+  var NEXT = { auto: "light", light: "dark", dark: "auto" }, NAME = { auto: "Auto (device)", light: "Light", dark: "Dark" };
+  function mount() {
+    var host = document.querySelector(".bar-in, .top .wrap, .top .in");
+    if (!host || document.getElementById("theme-btn")) return;
+    var b = document.createElement("button");
+    b.id = "theme-btn"; b.type = "button";
+    b.style.cssText = "flex:none;display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid var(--rule);background:var(--sheet);color:var(--muted);cursor:pointer;margin-left:4px";
+    function show() { var t = saved(); b.innerHTML = ICON[t]; b.title = "Theme: " + NAME[t] + " — click to change"; b.setAttribute("aria-label", "Theme: " + NAME[t] + ". Change theme"); }
+    b.onclick = function () { var t = NEXT[saved()]; try { localStorage.setItem(KEY, t); } catch (e) {} apply(t); show(); };
+    b.onmouseenter = function () { b.style.color = "var(--ink)"; }; b.onmouseleave = function () { b.style.color = "var(--muted)"; };
+    show(); host.appendChild(b);
+    // Trash button: opens the trash page; a small number shows how many items are waiting there.
+    if (!document.getElementById("trash-btn")) {
+      var t = document.createElement("a"); t.id = "trash-btn"; t.href = (/\/chapters\//.test(location.pathname) ? "../" : "") + "trash.html";
+      t.style.cssText = b.style.cssText + ";position:relative;text-decoration:none";
+      var ICON_T = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 4h11M6 4V2.6h4V4M4 4l.7 9.4h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      var paint = function () {
+        var n = 0; try { var cut = Date.now() - 7 * 864e5; n = (JSON.parse(localStorage.getItem("bbad-trash") || "[]") || []).filter(function (x) { return x && x.at > cut; }).length; } catch (e) {}
+        t.title = n ? "Trash: " + n + " item" + (n > 1 ? "s" : "") + " (kept for 7 days)" : "Trash"; t.setAttribute("aria-label", t.title);
+        t.innerHTML = ICON_T + (n ? '<span style="position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--accent);color:var(--sheet);font:700 10px/16px system-ui;text-align:center">' + (n > 99 ? "99+" : n) + '</span>' : '');
+      };
+      paint(); window.addEventListener("bbad-trash-changed", paint); window.addEventListener("storage", function (e) { if (e.key === "bbad-trash") paint(); });
+      t.onmouseenter = function () { t.style.color = "var(--ink)"; }; t.onmouseleave = function () { t.style.color = "var(--muted)"; };
+      host.insertBefore(t, b);
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Writing and Translation Study Notes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Bengali:wght@400;600&display=swap">
+<style>
+html, body { margin: 0; } [hidden] { display: none !important; } html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Layout: a study-book reader. Sticky bar, contents rail on wide screens (drawer on phones), one readable column. */
+:root {
+  --paper: #fbfcfb; --sheet: #ffffff; --ink: #18211d; --muted: #5a6761; --rule: #d9e1dc; --soft: #eef3f0;
+  --accent: #0b6b4f; --accent-soft: #dcefe7;
+  --must: #b4232c; --must-soft: #fbe4e5; --imp: #9a5b00; --imp-soft: #fbedd4; --opt: #5a6761; --opt-soft: #eceff0;
+  --code-bg: #f2f5f3; --mark: #fff2a8;
+  --f-body: "IBM Plex Sans", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-head: "IBM Plex Sans Condensed", "IBM Plex Sans", "Noto Sans Bengali", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px) + 10px); }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.62; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--sheet); }
+a { color: var(--accent); }
+.prose a { overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--sheet); border-bottom: 1px solid var(--rule);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px; }
+.bar-in { max-width: 2400px; margin: 0 auto; display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
+.bar .crumb { font-family: var(--f-head); font-weight: 600; font-size: 15px; letter-spacing: .01em; flex: 1 1 200px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .crumb small { color: var(--muted); font-weight: 500; margin-right: 6px; letter-spacing: .06em; text-transform: uppercase; font-size: 11.5px; }
+.btn { font: 600 13px var(--f-body); border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 6px; padding: 6px 11px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.seg button { font: 600 12.5px var(--f-body); border: 0; background: transparent; color: var(--muted); padding: 6px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.progress { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--accent); width: 0; }
+
+.layout { max-width: 2400px; margin: 0 auto; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 80px; }
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 70px); align-self: start; max-height: calc(100vh - 90px); overflow: auto; font-size: 13.5px; line-height: 1.4; padding-right: 6px; }
+.toc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.toc h2 { font: 600 11.5px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; flex: 1; }
+.linkbtn { font: 600 12px var(--f-body); color: var(--accent); background: none; border: 0; padding: 4px 2px; cursor: pointer; }
+.linkbtn:hover { text-decoration: underline; }
+.gh { display: flex; align-items: flex-start; }
+.gh a { flex: 1; min-width: 0; }
+.tw, .tw-gap { flex: none; width: 24px; height: 26px; }
+.tw { border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 5px; display: grid; place-items: center; padding: 0; }
+.tw:hover { background: var(--soft); color: var(--ink); }
+.tw svg { width: 10px; height: 10px; transition: transform .15s ease; }
+.tw[aria-expanded="true"] svg { transform: rotate(90deg); }
+.layout.toc-off { grid-template-columns: minmax(0, 1fr); }
+.layout.toc-off .toc { display: none; }
+.layout.toc-off main { margin: 0 auto; }
+.totop { position: fixed; z-index: 15; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,.12); display: grid; place-items: center; font-size: 18px; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; }
+.toc a { display: flex; gap: 6px; align-items: baseline; text-decoration: none; color: var(--ink); padding: 4px 8px; border-radius: 5px; border-left: 2px solid transparent; }
+.toc a:hover { background: var(--soft); }
+.toc a.on { background: var(--accent-soft); border-left-color: var(--accent); }
+.toc .l3 a { padding-left: 32px; color: var(--muted); font-size: 12.5px; }
+.toc .l3.top a { padding-left: 8px; }
+.toc .sub { margin: 1px 0 4px; }
+.toc .l3 a.on { color: var(--ink); }
+.toc .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; transform: translateY(-1px); }
+.dot.must { background: var(--must); } .dot.imp { background: var(--imp); } .dot.opt { background: var(--opt); opacity: .6; }
+.toc li.hide { display: none; }
+
+main { min-width: 0; }
+.hero { border-bottom: 1px solid var(--rule); padding-bottom: 20px; margin-bottom: 8px; }
+.hero .eyebrow { font: 600 12px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.hero h1 { font-family: var(--f-head); font-weight: 700; font-size: clamp(30px, 5vw, 44px); line-height: 1.08; margin: 6px 0 14px; text-wrap: balance; }
+.hero .stats { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hero .stats b { color: var(--ink); }
+.resume { margin-top: 14px; display: none; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; background: var(--soft); border-radius: 8px; padding: 10px 12px; }
+.resume.show { display: flex; }
+
+.sec[hidden] { display: none !important; }
+.prose h2, .prose h3, .prose h4 { font-family: var(--f-head); line-height: 1.2; text-wrap: balance; }
+.prose h2 { font-size: 27px; font-weight: 700; margin: 52px 0 14px; padding-top: 18px; border-top: 2px solid var(--ink); }
+.prose h3 { font-size: 21px; font-weight: 600; margin: 36px 0 10px; }
+.prose h4 { font-size: 17.5px; font-weight: 600; margin: 26px 0 8px; }
+.prose p, .prose li { max-width: 125ch; }
+@media (min-width: 1100px) { .mcq-opts { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1700px) { body { font-size: 17px; } .prose h2 { font-size: 30px; } }
+@media (min-width: 1000px) { .bar, .layout { padding-left: max(16px, env(safe-area-inset-left, 0px), 4vw); padding-right: max(16px, env(safe-area-inset-right, 0px), 4vw); } }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose li + li { margin-top: 3px; }
+.prose blockquote { margin: 18px 0; padding: 12px 16px; background: var(--soft); border-radius: 8px; color: var(--ink); }
+.prose blockquote p { margin: 6px 0; }
+.prose hr { border: 0; border-top: 1px solid var(--rule); margin: 30px 0; }
+.prose code { font-family: var(--f-mono); font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.prose pre { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+.prose pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.tbl { overflow-x: auto; margin: 16px 0; border: 1px solid var(--rule); border-radius: 8px; }
+.prose table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+.prose th { background: var(--soft); font-weight: 600; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose td { font-variant-numeric: tabular-nums; }
+
+.badge { display: inline-block; font: 600 11.5px/1.5 var(--f-body); letter-spacing: .02em; padding: 1px 8px; border-radius: 99px; vertical-align: 3px; white-space: nowrap; margin-left: 4px; }
+p > .badge:first-child, li > .badge:first-child { margin-left: 0; margin-right: 4px; vertical-align: 1px; }
+.badge.must { color: var(--must); background: var(--must-soft); }
+.badge.imp { color: var(--imp); background: var(--imp-soft); }
+.badge.opt { color: var(--opt); background: var(--opt-soft); }
+.mcq { border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; margin: 12px 0; background: var(--sheet); }
+.mcq-q { margin: 0 0 10px; }
+.mcq-opts { display: grid; gap: 6px; }
+.mcq-o { display: flex; gap: 10px; align-items: baseline; text-align: left; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+.mcq-o:hover { border-color: var(--accent); }
+.mcq-o:disabled { cursor: default; }
+.mcq-l { font: 600 12px var(--f-mono); width: 22px; height: 22px; flex: none; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 50%; }
+.mcq-o.right { border-color: var(--accent); background: var(--accent-soft); }
+.mcq-o.right .mcq-l { background: var(--accent); color: var(--sheet); border-color: var(--accent); }
+.mcq-o.wrong { border-color: var(--must); background: var(--must-soft); }
+.mcq-o.wrong .mcq-l { background: var(--must); color: var(--sheet); border-color: var(--must); }
+.mcq-e { margin: 10px 0 0; font-size: 14.5px; color: var(--muted); }
+.mcq-e b { color: var(--ink); }
+.mcq-e .secref { display: inline-block; margin-top: 6px; font-size: 13.5px; font-weight: 500; }
+.mcq-report { display: inline-block; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+.mcq-report:hover { color: var(--accent); }
+.suggest { margin: 28px 0 8px; padding: 12px 14px; border: 1px dashed var(--rule); border-radius: 10px; font-size: 14px; color: var(--muted); }
+.suggest a { color: var(--accent); font-weight: 600; }
+.mcq-bar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px)); z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--soft); border-radius: 8px; padding: 8px 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.guide { border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); margin: 18px 0; }
+.guide > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 10px 14px; font-weight: 600; }
+.guide > summary::-webkit-details-marker { display: none; }
+.guide > summary::before { content: "▸"; font-size: 12px; color: var(--muted); transition: transform .15s; }
+.guide[open] > summary::before { transform: rotate(90deg); }
+.guide > summary .g-h { font-weight: 400; font-size: 13px; color: var(--muted); }
+.guide[open] > summary .g-h { display: none; }
+.guide > summary:hover { color: var(--accent); }
+.guide > .sec { padding: 0 16px 6px; }
+.guide > .sec:first-of-type > h2 { margin-top: 8px; border-top: 0; padding-top: 0; }
+.filter-note { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+.homelink { font: 600 13px var(--f-body); color: var(--accent); text-decoration: none; padding: 6px 4px; white-space: nowrap; }
+.homelink:hover { text-decoration: underline; }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.pager a { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 8px; text-decoration: none; color: var(--ink); min-width: 0; }
+.pager a:hover { border-color: var(--accent); }
+.pager small { color: var(--muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.pager .next { text-align: right; grid-column: 2; }
+body.drawer-open { overflow: hidden; }
+@media (max-width: 600px) { .pager { grid-template-columns: 1fr; } .pager .next { grid-column: 1; } }
+.tocbtn { display: inline-flex; align-items: center; gap: 6px; }
+.tocbtn svg { width: 14px; height: 14px; }
+.scrim { display: none; }
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 20px 70px; }
+  .layout.toc-off .toc { display: block; }
+  .toc a { padding-block: 7px; }
+  .toc { position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: min(86vw, 340px); align-self: stretch; height: 100vh; height: 100dvh; max-height: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--sheet); border-right: 1px solid var(--rule);
+    padding: calc(env(safe-area-inset-top, 0px) + 16px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px) max(14px, env(safe-area-inset-left, 0px)); transform: translateX(-105%); transition: transform .2s ease; }
+  .toc.open { transform: none; box-shadow: 0 0 40px rgba(0,0,0,.25); }
+  .scrim.open { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.35); }
+  .prose h2 { font-size: 23px; } .prose h3 { font-size: 19px; }
+  body { font-size: 15.5px; }
+}
+@media (max-width: 600px) {
+  .bar { padding-block: 8px; }
+  .bar-in { gap: 8px; }
+  .bar .crumb { flex: 1 1 0; font-size: 14px; }
+  .seg { order: 3; width: 100%; }
+  .seg button { flex: 1; padding: 8px 4px; font-size: 12.5px; }
+  .layout { padding-block: 16px 90px; }
+  .hero h1 { font-size: 28px; }
+  .hero .stats { font-size: 12.5px; gap: 4px 12px; }
+  .prose h2 { font-size: 21px; margin-top: 40px; }
+  .prose h3 { font-size: 18px; margin-top: 28px; }
+  .prose h4 { font-size: 16px; }
+  .prose ul, .prose ol { padding-left: 1.15em; }
+  .prose blockquote { padding: 10px 12px; }
+  .prose pre { font-size: 12.5px; padding: 10px; margin-inline: -4px; }
+  .prose table { font-size: 13px; }
+  .prose th, .prose td { padding: 6px 8px; }
+  .badge { font-size: 11px; padding: 1px 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .toc, .tw svg { transition: none; } html { scroll-behavior: auto; } }
+
+.dg { margin: 18px 0 20px; }
+.dg .dg-box { text-align: center; padding: 4px 0; }
+.dg .dg-hint { display: none; margin-top: 2px; font-size: 12.5px; color: var(--accent); text-align: center; }
+.dg.can-zoom .dg-box { cursor: zoom-in; } .dg.can-zoom .dg-hint { display: block; }
+.dg-ov { position: fixed; inset: 0; z-index: 1000; margin: 0; background: var(--paper); overflow: auto; padding: 56px 14px 28px; }
+.dg-ov .dg-box { text-align: left; } .dg-ov .dg-box svg { max-width: none !important; }
+.dg-ov .dg-x { position: fixed; top: 10px; right: 12px; z-index: 1; font: 600 14px var(--f-body); padding: 8px 14px; border-radius: 99px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
+@media print { .dg .dg-hint { display: none !important; } .dg svg { max-width: 100% !important; } }
+.dg svg { height: auto; display: inline-block; vertical-align: top; }
+.dg svg text { font-family: Helvetica, Arial, sans-serif; white-space: pre; }
+.dg figcaption { margin-top: 6px; font-size: 13.5px; color: var(--muted); text-align: center; line-height: 1.45; }
+.dg [fill="#010101"]{fill:var(--ink)}.dg [stroke="#010101"]{stroke:var(--ink)}
+.dg [fill="#020202"]{fill:var(--muted)}.dg [stroke="#020202"]{stroke:var(--muted)}
+.dg [fill="#030303"]{fill:var(--accent)}.dg [stroke="#030303"]{stroke:var(--accent)}
+.dg [fill="#040404"]{fill:var(--soft)}.dg [stroke="#040404"]{stroke:var(--soft)}
+.dg [fill="#050505"]{fill:var(--accent-soft)}.dg [stroke="#050505"]{stroke:var(--accent-soft)}
+.dg [fill="#060606"]{fill:var(--sheet)}.dg [stroke="#060606"]{stroke:var(--sheet)}
+.dg [fill="#070707"]{fill:var(--rule)}.dg [stroke="#070707"]{stroke:var(--rule)}
+.dg [fill="#080808"]{fill:var(--must)}.dg [stroke="#080808"]{stroke:var(--must)}
+.dg [fill="#090909"]{fill:var(--must-soft)}.dg [stroke="#090909"]{stroke:var(--must-soft)}
+.dg [fill="#0a0a0a"]{fill:var(--imp)}.dg [stroke="#0a0a0a"]{stroke:var(--imp)}
+.dg [fill="#0b0b0b"]{fill:var(--imp-soft)}.dg [stroke="#0b0b0b"]{stroke:var(--imp-soft)}
+.dg [fill="#0c0c0c"]{fill:var(--paper)}.dg [stroke="#0c0c0c"]{stroke:var(--paper)}
+.dg [fill="#0d0d0d"]{fill:var(--code-bg)}.dg [stroke="#0d0d0d"]{stroke:var(--code-bg)}
+.dg [fill="white"]{fill:var(--sheet)}.dg [fill="black"]{fill:var(--ink)}.dg [stroke="black"]{stroke:var(--ink)}
+</style>
+
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="homelink" href="../index.html" title="Back to the home page">← Home</a><button class="btn tocbtn" id="tocbtn" aria-controls="toc" aria-expanded="false" title="Show or hide the contents"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 3.5h10M2 7h10M2 10.5h10" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>Contents</button>
+    <div class="crumb"><small>Writing</small>Focus Writing &amp; Bangla→English Translation</div>
+    <div class="seg" role="group" aria-label="Show sections by priority">
+      <button id="f3" data-f="3" aria-pressed="false">★★★ only</button>
+      <button id="f2" data-f="2" aria-pressed="false">★★★ + ★★</button>
+      <button id="f1" data-f="1" aria-pressed="true">All</button>
+    </div>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+  <nav class="toc" id="toc" aria-label="Chapter contents">
+    <div class="toc-head"><h2>Contents</h2><button class="linkbtn" id="exp-all">Expand all</button><button class="linkbtn" id="col-all">Collapse all</button></div>
+    <ol><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#1-what-focus-writing-means"><span class="dot must"></span><span>1. What &quot;Focus Writing&quot; Means</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg2" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#2-the-structure"><span class="dot must"></span><span>2. The Structure</span></a></div><ol class="sub" id="tg2" hidden><li class="l3"><a href="#time-plan-2025-minutes"><span class="dot must"></span><span>Time plan (20–25 minutes)</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg3" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#3-language-toolkit"><span class="dot imp"></span><span>3. Language Toolkit</span></a></div><ol class="sub" id="tg3" hidden><li class="l3"><a href="#3-1-linking-words-by-function"><span class="dot" style="background:transparent"></span><span>3.1 Linking words by function</span></a></li><li class="l3"><a href="#3-2-useful-sentence-frames"><span class="dot" style="background:transparent"></span><span>3.2 Useful sentence frames</span></a></li><li class="l3"><a href="#3-3-topic-vocabulary"><span class="dot" style="background:transparent"></span><span>3.3 Topic vocabulary</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg4" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#4-model-answers"><span class="dot must"></span><span>4. Model Answers</span></a></div><ol class="sub" id="tg4" hidden><li class="l3"><a href="#4-1-cashless-bangladesh-prospects-and-challenges"><span class="dot" style="background:transparent"></span><span>4.1 Cashless Bangladesh: Prospects and Challenges</span></a></li><li class="l3"><a href="#4-2-cyber-security-in-the-banking-sector-of-bangladesh"><span class="dot" style="background:transparent"></span><span>4.2 Cyber Security in the Banking Sector of Bangladesh</span></a></li><li class="l3"><a href="#4-3-artificial-intelligence-opportunity-or-threat"><span class="dot" style="background:transparent"></span><span>4.3 Artificial Intelligence: Opportunity or Threat?</span></a></li><li class="l3"><a href="#4-4-remittances-the-lifeline-of-bangladeshs-economy"><span class="dot" style="background:transparent"></span><span>4.4 Remittances: The Lifeline of Bangladesh&#39;s Economy</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#5-common-mistakes-in-focus-writing"><span class="dot must"></span><span>5. Common Mistakes in Focus Writing</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#6-practice-topics"><span class="dot imp"></span><span>6. Practice Topics</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#7-how-to-translate"><span class="dot must"></span><span>7. How to Translate</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg8" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#8-structure-tables"><span class="dot must"></span><span>8. Structure Tables</span></a></div><ol class="sub" id="tg8" hidden><li class="l3"><a href="#8-1-bangla-verb-endings-english-tenses"><span class="dot" style="background:transparent"></span><span>8.1 Bangla verb endings → English tenses</span></a></li><li class="l3"><a href="#8-2-common-bangla-structures"><span class="dot" style="background:transparent"></span><span>8.2 Common Bangla structures</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg9" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#9-numbers-names-titles-and-idioms"><span class="dot must"></span><span>9. Numbers, Names, Titles and Idioms</span></a></div><ol class="sub" id="tg9" hidden><li class="l3"><a href="#9-1-numbers-and-money"><span class="dot" style="background:transparent"></span><span>9.1 Numbers and money</span></a></li><li class="l3"><a href="#9-2-names-titles-and-institutions"><span class="dot" style="background:transparent"></span><span>9.2 Names, titles and institutions</span></a></li><li class="l3"><a href="#9-3-idioms-and-proverbs-translate-the-sense"><span class="dot" style="background:transparent"></span><span>9.3 Idioms and proverbs — translate the sense</span></a></li><li class="l3"><a href="#9-4-banking-economics-and-ict-glossary"><span class="dot" style="background:transparent"></span><span>9.4 Banking, economics and ICT glossary</span></a></li><li class="l3"><a href="#9-5-pronouns-honorifics-punctuation-and-reported-speech"><span class="dot imp"></span><span>9.5 Pronouns, honorifics, punctuation and reported speech</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#10-common-mistakes-in-translation"><span class="dot must"></span><span>10. Common Mistakes in Translation</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg11" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#11-worked-passages"><span class="dot must"></span><span>11. Worked Passages</span></a></div><ol class="sub" id="tg11" hidden><li class="l3"><a href="#11-1-digital-banking"><span class="dot" style="background:transparent"></span><span>11.1 Digital banking</span></a></li><li class="l3"><a href="#11-2-inflation"><span class="dot" style="background:transparent"></span><span>11.2 Inflation</span></a></li><li class="l3"><a href="#11-3-remittances"><span class="dot" style="background:transparent"></span><span>11.3 Remittances</span></a></li><li class="l3"><a href="#11-4-cyber-security"><span class="dot" style="background:transparent"></span><span>11.4 Cyber security</span></a></li><li class="l3"><a href="#11-5-a-formal-notice"><span class="dot" style="background:transparent"></span><span>11.5 A formal notice</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#12-practice-passages"><span class="dot imp"></span><span>12. Practice Passages</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#13-self-check-before-the-exam"><span class="dot imp"></span><span>13. Self-Check Before the Exam</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#sources-and-further-reading"><span class="dot" style="background:transparent"></span><span>Sources and Further Reading</span></a></div></li></ol>
+  </nav>
+  <main class="prose" id="main">
+    <div class="hero">
+      <div class="eyebrow">Bangladesh Bank AD (ICT) · Study book</div>
+      <h1>Focus Writing and Bangla-to-English Translation</h1>
+      <div class="stats"><span><b>36</b> sections</span><span><b>10</b> ★★★ Must-know</span><span><b>5</b> ★★ Important</span><span><b>0</b> ★ Optional</span><span>about <b>30</b> min to read</span></div>
+      <div class="resume" id="resume"><span id="resume-text"></span><button class="btn" id="resume-go">Continue</button></div>
+      <p class="filter-note" id="filter-note" hidden></p>
+    </div>
+    <details class="guide guide-top"><summary><span class="g-t">About this chapter and how to use it</span><span class="g-h">click to show</span></summary><section class="sec" data-id="intro" data-rank="0"><blockquote>
+<p><strong>Bangladesh Bank AD (ICT) Written Preparation — Study Book</strong></p>
+<p>The 2026 written test has two 10-mark English questions: <strong>Focus Writing in English</strong> and <strong>Bangla to English Translation</strong>. Neither can be crammed, but both reward a <strong>method</strong>: a fixed structure for the essay, and a fixed routine for translation. Part A covers focus writing — structure, time plan, linking words, model answers and topics. Part B covers translation — how Bangla sentences map to English, tense and structure tables, numbers and names, a banking and economics glossary, worked passages and practice passages. The model essays and passages were written for this book.</p>
+<p>Every section carries a <strong>priority badge</strong>.</p>
+</blockquote>
+<hr>
+</section>
+<section class="sec" data-id="how-to-use-this-chapter" data-rank="0"><h2 id="how-to-use-this-chapter" data-label="How to use this chapter">How to use this chapter</h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Marks</th>
+<th>Time to spend</th>
+<th>What examiners look for</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Focus writing</strong></td>
+<td>10</td>
+<td>About 20–25 minutes</td>
+<td>Relevant content, clear structure, accurate grammar, suitable vocabulary, respecting the word limit</td>
+<td>Part A (§1–§6)</td>
+</tr>
+<tr>
+<td><strong>Bangla → English translation</strong></td>
+<td>10</td>
+<td>About 15–20 minutes</td>
+<td>Full and accurate meaning, natural English, correct tenses, no omissions</td>
+<td>Part B (§7–§12)</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="priority-badges-how-to-read-them" data-rank="0"><h3 id="priority-badges-how-to-read-them" data-label="Priority badges — how to read them">Priority badges — how to read them</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Badge</th>
+<th>Meaning</th>
+<th>How to study it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong><span class="badge must">★★★ Must-know</span></strong></td>
+<td>Essential for every answer</td>
+<td>Learn and practise</td>
+</tr>
+<tr>
+<td><strong><span class="badge imp">★★ Important</span></strong></td>
+<td>Improves the mark noticeably</td>
+<td>Read and use</td>
+</tr>
+<tr>
+<td><strong><span class="badge opt">★ Optional</span></strong></td>
+<td>Extra polish</td>
+<td>Read once</td>
+</tr>
+</tbody></table></div>
+<p><strong>Practice plan:</strong> write <strong>one focus-writing piece a day</strong> with a timer (§6 has 22 topics), and translate <strong>one passage a day</strong> (§11–§12). Then check against the models and the common-mistakes lists (§5, §10).</p>
+<hr>
+<blockquote>
+<p><strong>Part A — Focus Writing</strong> (§1–§6)</p>
+</blockquote>
+</section>
+</details>
+<section class="sec" data-id="1-what-focus-writing-means" data-rank="3"><h2 id="1-what-focus-writing-means" data-label="1. What &quot;Focus Writing&quot; Means">1. What &quot;Focus Writing&quot; Means <span class="badge must">★★★ Must-know</span></h2><p><strong>Focus writing</strong> is a short, <strong>focused composition</strong> on a given topic — a mini-essay of a few well-organised paragraphs that stays on <strong>one central idea</strong> and develops it with reasons and examples. In bank recruitment exams the topics are usually about the <strong>economy, banking, technology, development or a current social issue</strong> (e.g. &quot;Cashless Bangladesh&quot;, &quot;Cyber security in banking&quot;, &quot;Inflation&quot;, &quot;Women&#39;s empowerment&quot;).</p>
+<ul>
+<li><strong>Length:</strong> follow the word limit if one is given. If none is given, aim for about <strong>250–300 words</strong> for 10 marks — long enough to develop the idea, short enough to finish and check.</li>
+<li><strong>Register:</strong> formal, objective, clear. No slang, no contractions (write &quot;do not&quot;, not &quot;don&#39;t&quot;), no text-message style.</li>
+<li><strong>Focus:</strong> every paragraph must serve the <strong>topic sentence of the essay (the thesis)</strong>. A long but wandering answer scores less than a short, focused one.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="2-the-structure" data-rank="3"><h2 id="2-the-structure" data-label="2. The Structure">2. The Structure <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Length</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Title</strong></td>
+<td>One line</td>
+<td>Use the given topic as the title</td>
+</tr>
+<tr>
+<td><strong>Introduction</strong></td>
+<td>2–3 sentences</td>
+<td>A <strong>hook</strong> (a fact, a question or the context), then the <strong>thesis</strong> — your main point in one sentence</td>
+</tr>
+<tr>
+<td><strong>Body paragraph 1</strong></td>
+<td>3–5 sentences</td>
+<td>First main point</td>
+</tr>
+<tr>
+<td><strong>Body paragraph 2</strong></td>
+<td>3–5 sentences</td>
+<td>Second main point (or the challenges)</td>
+</tr>
+<tr>
+<td><strong>Body paragraph 3</strong> (optional)</td>
+<td>3–5 sentences</td>
+<td>Third point (or the solutions / way forward)</td>
+</tr>
+<tr>
+<td><strong>Conclusion</strong></td>
+<td>2–3 sentences</td>
+<td>Restate the thesis in new words; give a recommendation or a forward-looking line. <strong>No new arguments.</strong></td>
+</tr>
+</tbody></table></div>
+<p><strong>Build each body paragraph with PEEL:</strong></p>
+<ul>
+<li><strong>P</strong>oint — a topic sentence stating the paragraph&#39;s idea.</li>
+<li><strong>E</strong>vidence / example — a fact, a figure you are sure of, or a concrete example.</li>
+<li><strong>E</strong>xplain — why or how it matters.</li>
+<li><strong>L</strong>ink — connect back to the thesis or on to the next paragraph.</li>
+</ul>
+<p><strong>A safe pattern for most topics: Importance → Challenges → Solutions.</strong> For example, for &quot;Digital banking&quot;: what it is and why it matters → the problems (cyber fraud, digital literacy, rural internet) → what banks, Bangladesh Bank and customers should do.</p>
+</section>
+<section class="sec" data-id="time-plan-2025-minutes" data-rank="3"><h3 id="time-plan-2025-minutes" data-label="Time plan (20–25 minutes)">Time plan (20–25 minutes) <span class="badge must">★★★ Must-know</span></h3><ol>
+<li><strong>Plan — 3 to 4 minutes.</strong> Write the thesis and 3 key points with one example each in the margin.</li>
+<li><strong>Write — 14 to 16 minutes.</strong> Introduction → body → conclusion. Leave a line between paragraphs.</li>
+<li><strong>Check — 3 minutes.</strong> Read for subject–verb agreement, articles, tenses, spelling, and that every paragraph supports the thesis.</li>
+</ol>
+<hr>
+</section>
+<section class="sec" data-id="3-language-toolkit" data-rank="2"><h2 id="3-language-toolkit" data-label="3. Language Toolkit">3. Language Toolkit <span class="badge imp">★★ Important</span></h2></section>
+<section class="sec" data-id="3-1-linking-words-by-function" data-rank="2"><h3 id="3-1-linking-words-by-function" data-label="3.1 Linking words by function">3.1 Linking words by function</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Words and phrases</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Adding</td>
+<td>moreover, furthermore, in addition, besides, also, not only … but also</td>
+</tr>
+<tr>
+<td>Contrasting</td>
+<td>however, nevertheless, on the other hand, although, whereas, despite (+ noun)</td>
+</tr>
+<tr>
+<td>Cause and effect</td>
+<td>therefore, consequently, as a result, thus, because of (+ noun), owing to, hence</td>
+</tr>
+<tr>
+<td>Giving examples</td>
+<td>for example, for instance, such as, in particular, notably</td>
+</tr>
+<tr>
+<td>Sequencing</td>
+<td>first, second, finally, to begin with, then, subsequently</td>
+</tr>
+<tr>
+<td>Emphasising</td>
+<td>indeed, in fact, above all, especially, clearly</td>
+</tr>
+<tr>
+<td>Concluding</td>
+<td>in conclusion, to sum up, overall, in short, all things considered</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="3-2-useful-sentence-frames" data-rank="2"><h3 id="3-2-useful-sentence-frames" data-label="3.2 Useful sentence frames">3.2 Useful sentence frames</h3><ul>
+<li><em>Introduction:</em> &quot;In recent years, … has become one of the most important issues for Bangladesh&#39;s economy.&quot; · &quot;As Bangladesh moves towards …, the question of … deserves serious attention.&quot;</li>
+<li><em>Body:</em> &quot;The most obvious benefit of … is …&quot; · &quot;A major obstacle, however, is …&quot; · &quot;This is evident from …&quot; · &quot;If this problem is not addressed, …&quot;</li>
+<li><em>Solutions:</em> &quot;To overcome these challenges, the government, banks and citizens must work together.&quot; · &quot;A practical first step would be to …&quot;</li>
+<li><em>Conclusion:</em> &quot;In conclusion, … is not merely an option but a necessity.&quot; · &quot;If these measures are taken, Bangladesh can …&quot;</li>
+</ul>
+</section>
+<section class="sec" data-id="3-3-topic-vocabulary" data-rank="2"><h3 id="3-3-topic-vocabulary" data-label="3.3 Topic vocabulary">3.3 Topic vocabulary</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Useful words</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Economy</td>
+<td>inflation, purchasing power, foreign exchange reserves, remittance inflow, export diversification, fiscal deficit, sustainable growth, middle-income country, LDC graduation</td>
+</tr>
+<tr>
+<td>Banking</td>
+<td>financial inclusion, non-performing loans, liquidity, capital adequacy, good governance, digital transactions, mobile financial services, interoperability</td>
+</tr>
+<tr>
+<td>Technology</td>
+<td>digital transformation, cyber resilience, artificial intelligence, automation, data privacy, digital divide, e-governance</td>
+</tr>
+<tr>
+<td>Society</td>
+<td>inclusive development, women&#39;s empowerment, youth unemployment, skill development, climate vulnerability, social safety net</td>
+</tr>
+</tbody></table></div>
+<p><strong>Use figures only if you are sure of them.</strong> A wrong statistic does more harm than none; a general phrase (&quot;millions of people&quot;, &quot;a large share of remittances&quot;) is safer.</p>
+<hr>
+</section>
+<section class="sec" data-id="4-model-answers" data-rank="3"><h2 id="4-model-answers" data-label="4. Model Answers">4. Model Answers <span class="badge must">★★★ Must-know</span></h2><blockquote>
+<p>Each model is about 260–270 words and follows §2. Read them for <strong>structure and phrasing</strong>, not to memorise word for word.</p>
+</blockquote>
+</section>
+<section class="sec" data-id="4-1-cashless-bangladesh-prospects-and-challenges" data-rank="3"><h3 id="4-1-cashless-bangladesh-prospects-and-challenges" data-label="4.1 Cashless Bangladesh: Prospects and Challenges">4.1 Cashless Bangladesh: Prospects and Challenges</h3><p><strong>Cashless Bangladesh: Prospects and Challenges</strong></p>
+<p>Only a decade ago, most Bangladeshis paid for almost everything in cash. Today, millions send money, pay bills and buy goods with a few taps on a mobile phone. Moving towards a cashless economy can make Bangladesh&#39;s financial system more efficient, transparent and inclusive, but it will succeed only if trust and access keep pace with technology.</p>
+<p>The benefits are clear. Digital payments are faster and cheaper than handling cash, and they leave a record that reduces corruption, tax evasion and money laundering. Mobile financial services have already brought rural people, garment workers and small traders into the formal financial system. Interoperable systems and QR payments allow customers of one bank or wallet to pay anyone, which encourages small shops to accept digital money.</p>
+<p>However, several obstacles remain. Many people, especially elderly and rural citizens, lack digital literacy and still prefer cash. Internet coverage and smartphone ownership are uneven. Above all, frequent cyber fraud and social-engineering scams make users afraid of losing their savings. Some merchants also avoid digital payments because of transaction charges and fear of taxation.</p>
+<p>To overcome these challenges, the government and Bangladesh Bank should keep transaction costs low, make all payment systems fully interoperable and enforce strong consumer protection. Banks and MFS providers must invest in cyber security and run awareness campaigns in simple Bangla. Incentives for merchants and digital payment of salaries and allowances would further speed up adoption.</p>
+<p>In conclusion, a cashless Bangladesh is not a distant dream but a practical goal. With inclusive policies, secure technology and public confidence, digital money can become a powerful engine of growth and financial inclusion.</p>
+<p><em>(≈ 268 words)</em></p>
+</section>
+<section class="sec" data-id="4-2-cyber-security-in-the-banking-sector-of-bangladesh" data-rank="3"><h3 id="4-2-cyber-security-in-the-banking-sector-of-bangladesh" data-label="4.2 Cyber Security in the Banking Sector of Bangladesh">4.2 Cyber Security in the Banking Sector of Bangladesh</h3><p><strong>Cyber Security in the Banking Sector of Bangladesh</strong></p>
+<p>Banking in Bangladesh has moved rapidly from branch counters to internet banking, mobile apps and card networks. This digital shift has made banking more convenient, but it has also exposed banks and their customers to cyber attacks. Strong cyber security is therefore essential for protecting public money and trust in the financial system.</p>
+<p>The threats are serious and growing. The 2016 cyber heist on Bangladesh Bank&#39;s account at the Federal Reserve Bank of New York showed how criminals can misuse payment systems on a global scale. Today, banks face phishing e-mails, ransomware, card skimming, insider abuse and attacks on mobile wallets. A single successful attack can cause financial loss, disrupt services for days and damage a bank&#39;s reputation.</p>
+<p>Several weaknesses make banks vulnerable. Some institutions still run outdated software and do not patch systems on time. Many employees are not trained to recognise phishing, and customers often share passwords or one-time passwords with fraudsters. In addition, the shortage of skilled cyber security professionals makes it difficult to monitor systems around the clock.</p>
+<p>To strengthen cyber resilience, banks should follow Bangladesh Bank&#39;s ICT security guideline, adopt multi-factor authentication, segment their networks and monitor them through a security operations centre. Regular staff training, tested incident-response and disaster-recovery plans, and timely sharing of threat information among banks are equally important. Customers, too, must be educated never to disclose their PINs or OTPs.</p>
+<p>In short, cyber security is no longer only an IT issue; it is a matter of national financial stability. Banks that invest in people, processes and technology today will protect both their customers and the country&#39;s economy tomorrow.</p>
+<p><em>(≈ 267 words)</em></p>
+</section>
+<section class="sec" data-id="4-3-artificial-intelligence-opportunity-or-threat" data-rank="3"><h3 id="4-3-artificial-intelligence-opportunity-or-threat" data-label="4.3 Artificial Intelligence: Opportunity or Threat?">4.3 Artificial Intelligence: Opportunity or Threat?</h3><p><strong>Artificial Intelligence: Opportunity or Threat?</strong></p>
+<p>Artificial intelligence (AI), the ability of computers to learn from data and perform tasks that once required human intelligence, is changing the world at remarkable speed. From chatbots to fraud detection, AI is already part of daily life. Whether it becomes an opportunity or a threat for a country like Bangladesh depends on how wisely it is used.</p>
+<p>AI offers enormous opportunities. In banking, it can detect suspicious transactions in real time, assess the creditworthiness of people without formal records and answer customer queries at any hour. In agriculture and health, AI tools can predict crop diseases and support doctors in remote areas. Used well, AI can raise productivity and help Bangladesh compete in the global economy.</p>
+<p>At the same time, AI carries real risks. Automation may replace routine jobs in data entry, call centres and even garment factories. AI systems can be biased if they learn from unfair data, and deepfakes and AI-written scams can deceive people. There are also concerns about privacy, because AI depends on large amounts of personal data.</p>
+<p>The answer is not to fear AI but to govern it. Bangladesh needs a clear AI policy, strong data-protection rules and standards for transparency and accountability. Equally important, education must prepare young people with digital, analytical and creative skills, and workers whose jobs are at risk should receive retraining.</p>
+<p>To conclude, AI is neither a miracle nor a monster; it is a tool. With responsible regulation and investment in human skills, Bangladesh can turn AI into an opportunity for inclusive growth rather than a threat to its people.</p>
+<p><em>(≈ 261 words)</em></p>
+</section>
+<section class="sec" data-id="4-4-remittances-the-lifeline-of-bangladeshs-economy" data-rank="3"><h3 id="4-4-remittances-the-lifeline-of-bangladeshs-economy" data-label="4.4 Remittances: The Lifeline of Bangladesh's Economy">4.4 Remittances: The Lifeline of Bangladesh&#39;s Economy</h3><p><strong>Remittances: The Lifeline of Bangladesh&#39;s Economy</strong></p>
+<p>Millions of Bangladeshis work abroad, in the Middle East, Malaysia, Europe and elsewhere, and send part of their earnings home. These remittances are one of the strongest pillars of the national economy. Making the flow larger, safer and fully formal should therefore be a national priority.</p>
+<p>Remittances support the economy in several ways. They are a major source of foreign currency, which helps the country pay for imports of fuel, food and machinery and keeps the exchange rate stable. At the household level, they pay for food, education, health care and housing, and they help families start small businesses. In many villages, remittance income has visibly reduced poverty.</p>
+<p>However, the sector faces serious problems. A large share of money still comes through informal channels such as hundi, which deprives the country of foreign exchange and can support money laundering. Migrant workers often pay very high recruitment costs, have limited skills and earn low wages. Many families also spend remittances only on consumption instead of productive investment.</p>
+<p>Several steps can improve the situation. Sending money through banks and mobile financial services must be quick, cheap and easy, and the government&#39;s incentive for formal remittances should continue. Workers should receive proper training before going abroad so that they can earn more. Banks can offer savings and investment products designed for migrants and their families.</p>
+<p>In conclusion, remittances are a lifeline for Bangladesh, but their full benefit depends on formal channels, skilled migration and wise use of the money. With the right policies, migrant workers&#39; hard-earned income can drive the country&#39;s development even further.</p>
+<p><em>(≈ 261 words)</em></p>
+<hr>
+</section>
+<section class="sec" data-id="5-common-mistakes-in-focus-writing" data-rank="3"><h2 id="5-common-mistakes-in-focus-writing" data-label="5. Common Mistakes in Focus Writing">5. Common Mistakes in Focus Writing <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>Wrong</th>
+<th>Right</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Wandering off topic</td>
+<td>Writing the history of banking for &quot;Cyber security in banking&quot;</td>
+<td>Stay with the thesis; every paragraph supports it</td>
+</tr>
+<tr>
+<td>No paragraphs</td>
+<td>One long block</td>
+<td>4–5 paragraphs with clear topic sentences</td>
+</tr>
+<tr>
+<td>Subject–verb agreement</td>
+<td>&quot;The number of users <strong>are</strong> increasing.&quot;</td>
+<td>&quot;The number of users <strong>is</strong> increasing.&quot;</td>
+</tr>
+<tr>
+<td>Articles</td>
+<td>&quot;<strong>The</strong> inflation is rising.&quot; / &quot;Padma Bridge is <strong>a</strong> longest bridge.&quot;</td>
+<td>&quot;Inflation is rising.&quot; (no article for a general uncountable noun) / &quot;<strong>The</strong> Padma Bridge is <strong>the</strong> longest bridge in Bangladesh.&quot; (superlatives take <em>the</em>)</td>
+</tr>
+<tr>
+<td>Common &quot;Bangla-English&quot; errors</td>
+<td>&quot;discuss <strong>about</strong>&quot;, &quot;return <strong>back</strong>&quot;, &quot;cope <strong>up</strong> with&quot;, &quot;pay attention <strong>on</strong>&quot;, &quot;my <strong>cousin brother</strong>&quot;</td>
+<td>&quot;discuss&quot;, &quot;return&quot;, &quot;cope with&quot;, &quot;pay attention to&quot;, &quot;my cousin&quot;</td>
+</tr>
+<tr>
+<td>Wrong word form</td>
+<td>&quot;It is very <strong>benefit</strong> for people.&quot;</td>
+<td>&quot;It is very <strong>beneficial</strong> for people.&quot;</td>
+</tr>
+<tr>
+<td>Run-on sentences</td>
+<td>&quot;Digital banking is growing it has many benefits.&quot;</td>
+<td>&quot;Digital banking is growing, and it has many benefits.&quot; / two sentences</td>
+</tr>
+<tr>
+<td>Contractions and slang</td>
+<td>&quot;Banks can&#39;t ignore it, it&#39;s a big deal.&quot;</td>
+<td>&quot;Banks cannot ignore it; it is a serious issue.&quot;</td>
+</tr>
+<tr>
+<td>Overused phrases</td>
+<td>&quot;Since time immemorial…&quot;, &quot;In this modern era of science…&quot;</td>
+<td>Start with a specific fact or context</td>
+</tr>
+<tr>
+<td>Unsure statistics</td>
+<td>&quot;90 % of people use bKash.&quot;</td>
+<td>&quot;Millions of people use mobile financial services.&quot;</td>
+</tr>
+<tr>
+<td>New ideas in the conclusion</td>
+<td>Introducing a new problem in the last paragraph</td>
+<td>Summarise and recommend only</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="6-practice-topics" data-rank="2"><h2 id="6-practice-topics" data-label="6. Practice Topics">6. Practice Topics <span class="badge imp">★★ Important</span></h2><p><strong>Banking and finance:</strong> (1) Digital banking in Bangladesh (2) Financial inclusion: banking the unbanked (3) Non-performing loans and the health of the banking sector (4) Role of Bangladesh Bank in controlling inflation (5) Mobile financial services and rural life (6) Remittances and the economy of Bangladesh (model in §4.4) (7) Agent banking (8) Women&#39;s access to finance (9) A cashless society (model in §4.1) (10) Cyber security in banking (model in §4.2).</p>
+<p><strong>Economy and development:</strong> (11) LDC graduation (now due in November 2029): challenges and opportunities (12) Export diversification beyond garments (13) The blue economy (14) Climate change and Bangladesh&#39;s economy (15) Youth unemployment (16) The role of SMEs in development.</p>
+<p><strong>Technology and society:</strong> (17) Artificial intelligence: opportunity or threat? (model in §4.3) (18) Smart Bangladesh / digital transformation (19) Data privacy in the digital age (20) Social media: blessing or curse? (21) E-governance (22) The digital divide.</p>
+<p><strong>Outline example — &quot;Role of Bangladesh Bank in controlling inflation&quot;:</strong></p>
+<ul>
+<li><em>Thesis:</em> Bangladesh Bank uses monetary policy to keep prices stable, but it needs support from fiscal and supply-side measures.</li>
+<li><em>Point 1 — tools:</em> policy interest rate, open market operations, cash reserve ratio, exchange-rate management, credit growth targets.</li>
+<li><em>Point 2 — limits:</em> imported inflation (fuel, food, dollar rate), supply-chain and market problems, government borrowing.</li>
+<li><em>Point 3 — way forward:</em> credible and consistent policy, coordination with the government, market monitoring, data-driven decisions, clear communication.</li>
+<li><em>Conclusion:</em> price stability protects the poor most; central-bank independence and coordination are both needed.</li>
+</ul>
+<hr>
+<blockquote>
+<p><strong>Part B — Bangla to English Translation</strong> (§7–§13)</p>
+</blockquote>
+</section>
+<section class="sec" data-id="7-how-to-translate" data-rank="3"><h2 id="7-how-to-translate" data-label="7. How to Translate">7. How to Translate <span class="badge must">★★★ Must-know</span></h2><p><strong>Translate the meaning, not the words.</strong> A good translation says the same thing, completely and accurately, in natural English. Follow this routine:</p>
+<ol>
+<li><strong>Read the whole passage twice</strong> and understand it in Bangla first.</li>
+<li><strong>Mark each sentence&#39;s tense, subject and main verb.</strong> Bangla often drops the subject or puts the verb last.</li>
+<li><strong>Rearrange to English order — Subject + Verb + Object (SVO).</strong> Bangla is <strong>SOV</strong>: &quot;আমি ভাত খাই&quot; (I rice eat) → &quot;I eat rice&quot;.</li>
+<li><strong>Choose the English tense</strong> from the Bangla verb ending (§8.1).</li>
+<li><strong>Handle special words</strong> — numbers, names, titles, idioms, technical terms (§9).</li>
+<li><strong>Read your English alone.</strong> Does it sound natural? Are all ideas included? Check articles, prepositions and agreement.</li>
+</ol>
+<p><strong>Golden rules:</strong> never leave a sentence out; do not add your own ideas; you may split a very long Bangla sentence into two English sentences or join two short ones, as long as the meaning stays the same; keep the <strong>tone</strong> (formal news report, speech, story).</p>
+<hr>
+</section>
+<section class="sec" data-id="8-structure-tables" data-rank="3"><h2 id="8-structure-tables" data-label="8. Structure Tables">8. Structure Tables <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="8-1-bangla-verb-endings-english-tenses" data-rank="3"><h3 id="8-1-bangla-verb-endings-english-tenses" data-label="8.1 Bangla verb endings → English tenses">8.1 Bangla verb endings → English tenses</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Bangla (example with করা)</th>
+<th>English tense</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>করি / করে</td>
+<td>Present simple</td>
+<td>সে প্রতিদিন অফিসে যায়। → He goes to the office every day.</td>
+</tr>
+<tr>
+<td>করছি / করছে</td>
+<td>Present continuous</td>
+<td>তারা প্রকল্পটি নিয়ে কাজ করছে। → They are working on the project.</td>
+</tr>
+<tr>
+<td>করেছি / করেছে</td>
+<td>Present perfect</td>
+<td>ব্যাংক নতুন অ্যাপ চালু করেছে। → The bank has launched a new app.</td>
+</tr>
+<tr>
+<td>করছি (… ধরে / থেকে)</td>
+<td>Present perfect continuous</td>
+<td>আমি দুই বছর ধরে এখানে কাজ করছি। → I have been working here for two years.</td>
+</tr>
+<tr>
+<td>করলাম / করল / করেছিলাম (সাধারণ অতীত; কথ্য ভাষায়)</td>
+<td>Past simple</td>
+<td>গতকাল তিনি ঢাকায় পৌঁছালেন। → He reached Dhaka yesterday.</td>
+</tr>
+<tr>
+<td>করছিলাম / করছিল</td>
+<td>Past continuous</td>
+<td>আমরা যখন পৌঁছালাম, তখন সভা চলছিল। → When we arrived, the meeting was going on.</td>
+</tr>
+<tr>
+<td>করেছিলাম / করেছিল (আগের অতীত)</td>
+<td>Past perfect</td>
+<td>ট্রেন ছাড়ার আগেই আমরা স্টেশনে পৌঁছেছিলাম। → We had reached the station before the train left.</td>
+</tr>
+<tr>
+<td>করতাম / করত (অভ্যাস)</td>
+<td>&quot;used to&quot; / would</td>
+<td>ছোটবেলায় আমি নদীতে সাঁতার কাটতাম। → I used to swim in the river in my childhood.</td>
+</tr>
+<tr>
+<td>করব / করবে</td>
+<td>Future simple</td>
+<td>আগামী মাসে নতুন নীতি কার্যকর হবে। → The new policy will come into effect next month.</td>
+</tr>
+<tr>
+<td>করতে থাকব</td>
+<td>Future continuous (or &quot;keep + -ing&quot;)</td>
+<td>কাল এই সময়ে আমি পরীক্ষা দিতে থাকব। → This time tomorrow I will be sitting the exam. · আমরা চেষ্টা করতে থাকব। → We will keep trying.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Watch out:</strong> Bangla often uses the <strong>present</strong> form for a <strong>habit</strong> (&quot;সূর্য পূর্ব দিকে ওঠে&quot; → The sun rises in the east) and Bangla news uses &quot;করেছে&quot; both for a recent event and for a dated past event — choose the English tense from the context: &quot;সরকার নতুন বাজেট ঘোষণা করেছে&quot; → The government <strong>has announced</strong> the new budget; but &quot;সরকার গতকাল বাজেট ঘোষণা করেছে&quot; → The government <strong>announced</strong> the budget yesterday (a past time word needs the past simple). Similarly, colloquial Bangla often uses &quot;করেছিল&quot; as a plain past; use the English <strong>past perfect</strong> only when one past action happened before another.</p>
+</section>
+<section class="sec" data-id="8-2-common-bangla-structures" data-rank="3"><h3 id="8-2-common-bangla-structures" data-label="8.2 Common Bangla structures">8.2 Common Bangla structures</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Bangla structure</th>
+<th>English</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>আমার … আছে</td>
+<td>I have …</td>
+<td>আমার একটি সঞ্চয়ী হিসাব আছে। → I have a savings account.</td>
+</tr>
+<tr>
+<td>… উচিত</td>
+<td>should / ought to</td>
+<td>সবার কর দেওয়া উচিত। → Everyone should pay taxes.</td>
+</tr>
+<tr>
+<td>… পারা</td>
+<td>can / be able to</td>
+<td>তিনি ইংরেজিতে কথা বলতে পারেন। → He can speak English.</td>
+</tr>
+<tr>
+<td>… করতে হবে (বাধ্যবাধকতা)</td>
+<td>must / have to</td>
+<td>আপনাকে ফরমটি পূরণ করতে হবে। → You have to fill in the form.</td>
+</tr>
+<tr>
+<td>… চাই</td>
+<td>want / would like</td>
+<td>আমি একটি ঋণের জন্য আবেদন করতে চাই। → I would like to apply for a loan.</td>
+</tr>
+<tr>
+<td>যদি … তবে / তাহলে</td>
+<td>If …, …</td>
+<td>যদি বৃষ্টি হয়, তাহলে খেলা হবে না। → If it rains, the match will not be held.</td>
+</tr>
+<tr>
+<td>যদি … হতাম</td>
+<td>If I were … (unreal)</td>
+<td>আমি যদি গভর্নর হতাম, তাহলে … → If I were the governor, I would …</td>
+</tr>
+<tr>
+<td>যতই … ততই</td>
+<td>The more …, the more …</td>
+<td>যতই পড়বে, ততই শিখবে। → The more you read, the more you will learn.</td>
+</tr>
+<tr>
+<td>না … না</td>
+<td>neither … nor</td>
+<td>সে না চা খায়, না কফি। → He drinks neither tea nor coffee.</td>
+</tr>
+<tr>
+<td>যদিও … তবুও</td>
+<td>Although … , …</td>
+<td>যদিও সে অসুস্থ ছিল, তবুও অফিসে এসেছিল। → Although he was ill, he came to the office.</td>
+</tr>
+<tr>
+<td>… হয় / হয়েছে (কর্মবাচ্য)</td>
+<td>Passive voice</td>
+<td>সেতুটি ২০২২ সালে চালু করা হয়। → The bridge was opened in 2022.</td>
+</tr>
+<tr>
+<td>বলা হয় যে …</td>
+<td>It is said that …</td>
+<td>বলা হয় যে সময়ই সবচেয়ে বড় সম্পদ। → It is said that time is the greatest wealth.</td>
+</tr>
+<tr>
+<td>… মনে হয়</td>
+<td>It seems / It appears / It looks like</td>
+<td>মনে হচ্ছে বৃষ্টি হবে। → It looks like it will rain.</td>
+</tr>
+<tr>
+<td>… লাগে (অনুভূতি)</td>
+<td>feel / need (by meaning)</td>
+<td>আমার শীত লাগছে। → I feel cold. · এতে সময় লাগবে। → It will take time.</td>
+</tr>
+<tr>
+<td>… দরকার</td>
+<td>need</td>
+<td>আমাদের আরও দক্ষ জনবল দরকার। → We need more skilled manpower.</td>
+</tr>
+<tr>
+<td>… নয় / না</td>
+<td>not</td>
+<td>এটি সহজ কাজ নয়। → This is not an easy task.</td>
+</tr>
+<tr>
+<td>প্রশ্ন: কী, কেন, কখন, কোথায়</td>
+<td>Wh-questions with auxiliary</td>
+<td>আপনি কখন যোগ দেবেন? → When will you join?</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="9-numbers-names-titles-and-idioms" data-rank="3"><h2 id="9-numbers-names-titles-and-idioms" data-label="9. Numbers, Names, Titles and Idioms">9. Numbers, Names, Titles and Idioms <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="9-1-numbers-and-money" data-rank="3"><h3 id="9-1-numbers-and-money" data-label="9.1 Numbers and money">9.1 Numbers and money</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Bangla</th>
+<th>English (South Asian style)</th>
+<th>International style</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>১ লক্ষ / লাখ</td>
+<td>1 lakh (1,00,000)</td>
+<td>100,000 = one hundred thousand</td>
+</tr>
+<tr>
+<td>১০ লক্ষ</td>
+<td>10 lakh</td>
+<td>1 million</td>
+</tr>
+<tr>
+<td>১ কোটি</td>
+<td>1 crore (1,00,00,000)</td>
+<td>10 million</td>
+</tr>
+<tr>
+<td>১০০ কোটি</td>
+<td>100 crore</td>
+<td>1 billion</td>
+</tr>
+<tr>
+<td>১ হাজার কোটি</td>
+<td>1,000 crore</td>
+<td>10 billion</td>
+</tr>
+<tr>
+<td>২৫ হাজার কোটি টাকা</td>
+<td>Tk 25,000 crore</td>
+<td>Tk 250 billion</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>Write <strong>Tk</strong> (or BDT) before the amount: &quot;Tk 500 crore&quot;. Both &quot;crore/lakh&quot; and &quot;million/billion&quot; are acceptable in Bangladesh — <strong>be consistent</strong>.</li>
+<li>Convert Bangla numerals to English numerals: ২০২৬ → 2026. <strong>Percent:</strong> ৬ শতাংশ → 6 percent (or 6%).</li>
+<li><strong>Dates:</strong> ১৬ ডিসেম্বর ১৯৭১ → 16 December 1971. <strong>Fiscal year:</strong> ২০২৫-২৬ অর্থবছর → fiscal year 2025-26 / FY2025-26.</li>
+</ul>
+</section>
+<section class="sec" data-id="9-2-names-titles-and-institutions" data-rank="3"><h3 id="9-2-names-titles-and-institutions" data-label="9.2 Names, titles and institutions">9.2 Names, titles and institutions</h3><ul>
+<li>Keep <strong>proper names</strong> in their usual English spelling: বাংলাদেশ ব্যাংক → Bangladesh Bank; জাতীয় সংসদ → the Jatiya Sangsad / the National Parliament; প্রধান উপদেষ্টা → the Chief Adviser; প্রধানমন্ত্রী → the Prime Minister; অর্থ মন্ত্রণালয় → the Ministry of Finance; গভর্নর → the Governor.</li>
+<li>Use <strong>the</strong> with organisations and offices: &quot;the central bank&quot;, &quot;the Governor of Bangladesh Bank&quot;, &quot;the Planning Commission&quot;.</li>
+<li>Honorifics: জনাব → Mr; বেগম → Begum/Mrs (only if used as a title); ড. → Dr.</li>
+</ul>
+</section>
+<section class="sec" data-id="9-3-idioms-and-proverbs-translate-the-sense" data-rank="3"><h3 id="9-3-idioms-and-proverbs-translate-the-sense" data-label="9.3 Idioms and proverbs — translate the sense">9.3 Idioms and proverbs — translate the sense</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Bangla</th>
+<th>Natural English</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>অতি লোভে তাঁতি নষ্ট</td>
+<td>Grasp all, lose all. / Greed brings ruin.</td>
+</tr>
+<tr>
+<td>দশে মিলি করি কাজ, হারি জিতি নাহি লাজ</td>
+<td>Unity is strength.</td>
+</tr>
+<tr>
+<td>নাচতে না জানলে উঠান বাঁকা</td>
+<td>A bad workman blames his tools.</td>
+</tr>
+<tr>
+<td>অল্প বিদ্যা ভয়ংকরী</td>
+<td>A little learning is a dangerous thing.</td>
+</tr>
+<tr>
+<td>যত গর্জে তত বর্ষে না</td>
+<td>Barking dogs seldom bite. / Much noise, little result.</td>
+</tr>
+<tr>
+<td>সময়ের এক ফোঁড়, অসময়ের দশ ফোঁড়</td>
+<td>A stitch in time saves nine.</td>
+</tr>
+<tr>
+<td>চকচক করলেই সোনা হয় না</td>
+<td>All that glitters is not gold.</td>
+</tr>
+<tr>
+<td>ঠেলার নাম বাবাজি</td>
+<td>Necessity knows no law.</td>
+</tr>
+<tr>
+<td>মাথায় আকাশ ভেঙে পড়া</td>
+<td>To be thunderstruck / to be shattered</td>
+</tr>
+<tr>
+<td>হাতে-কলমে শেখা</td>
+<td>To learn by doing / hands-on learning</td>
+</tr>
+<tr>
+<td>গোড়ায় গলদ</td>
+<td>Wrong from the start / a basic flaw</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="9-4-banking-economics-and-ict-glossary" data-rank="3"><h3 id="9-4-banking-economics-and-ict-glossary" data-label="9.4 Banking, economics and ICT glossary">9.4 Banking, economics and ICT glossary</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Bangla</th>
+<th>English</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>মূল্যস্ফীতি</td>
+<td>inflation</td>
+</tr>
+<tr>
+<td>মুদ্রানীতি</td>
+<td>monetary policy</td>
+</tr>
+<tr>
+<td>রাজস্ব নীতি</td>
+<td>fiscal policy</td>
+</tr>
+<tr>
+<td>নীতি সুদহার</td>
+<td>policy rate</td>
+</tr>
+<tr>
+<td>সুদের হার</td>
+<td>interest rate</td>
+</tr>
+<tr>
+<td>বিনিময় হার</td>
+<td>exchange rate</td>
+</tr>
+<tr>
+<td>বৈদেশিক মুদ্রার রিজার্ভ</td>
+<td>foreign exchange reserves</td>
+</tr>
+<tr>
+<td>প্রবাসী আয় / রেমিট্যান্স</td>
+<td>remittance(s)</td>
+</tr>
+<tr>
+<td>রপ্তানি / আমদানি</td>
+<td>export / import</td>
+</tr>
+<tr>
+<td>বাণিজ্য ঘাটতি</td>
+<td>trade deficit</td>
+</tr>
+<tr>
+<td>বাজেট ঘাটতি</td>
+<td>budget deficit</td>
+</tr>
+<tr>
+<td>মোট দেশজ উৎপাদন (জিডিপি)</td>
+<td>gross domestic product (GDP)</td>
+</tr>
+<tr>
+<td>মাথাপিছু আয়</td>
+<td>per capita income</td>
+</tr>
+<tr>
+<td>প্রবৃদ্ধি</td>
+<td>growth</td>
+</tr>
+<tr>
+<td>খেলাপি ঋণ</td>
+<td>default loans / non-performing loans (NPLs)</td>
+</tr>
+<tr>
+<td>তারল্য সংকট</td>
+<td>liquidity crisis</td>
+</tr>
+<tr>
+<td>মূলধন ঘাটতি</td>
+<td>capital shortfall</td>
+</tr>
+<tr>
+<td>আমানত</td>
+<td>deposit</td>
+</tr>
+<tr>
+<td>ঋণ বিতরণ</td>
+<td>loan disbursement</td>
+</tr>
+<tr>
+<td>জামানত</td>
+<td>collateral</td>
+</tr>
+<tr>
+<td>কিস্তি</td>
+<td>instalment</td>
+</tr>
+<tr>
+<td>সঞ্চয়পত্র</td>
+<td>savings certificate</td>
+</tr>
+<tr>
+<td>তফসিলি ব্যাংক</td>
+<td>scheduled bank</td>
+</tr>
+<tr>
+<td>কেন্দ্রীয় ব্যাংক</td>
+<td>central bank</td>
+</tr>
+<tr>
+<td>আর্থিক অন্তর্ভুক্তি</td>
+<td>financial inclusion</td>
+</tr>
+<tr>
+<td>মোবাইল আর্থিক সেবা</td>
+<td>mobile financial services (MFS)</td>
+</tr>
+<tr>
+<td>এজেন্ট ব্যাংকিং</td>
+<td>agent banking</td>
+</tr>
+<tr>
+<td>অর্থপাচার</td>
+<td>money laundering</td>
+</tr>
+<tr>
+<td>সন্ত্রাসে অর্থায়ন</td>
+<td>terrorist financing</td>
+</tr>
+<tr>
+<td>সুশাসন</td>
+<td>good governance</td>
+</tr>
+<tr>
+<td>দুর্নীতি</td>
+<td>corruption</td>
+</tr>
+<tr>
+<td>সাইবার নিরাপত্তা</td>
+<td>cyber security</td>
+</tr>
+<tr>
+<td>তথ্যপ্রযুক্তি</td>
+<td>information technology</td>
+</tr>
+<tr>
+<td>ডিজিটাল লেনদেন</td>
+<td>digital transactions</td>
+</tr>
+<tr>
+<td>তথ্যের গোপনীয়তা</td>
+<td>data privacy</td>
+</tr>
+<tr>
+<td>কৃত্রিম বুদ্ধিমত্তা</td>
+<td>artificial intelligence</td>
+</tr>
+<tr>
+<td>উদ্যোক্তা</td>
+<td>entrepreneur</td>
+</tr>
+<tr>
+<td>ক্ষুদ্র ও মাঝারি উদ্যোগ (এসএমই)</td>
+<td>small and medium enterprises (SMEs)</td>
+</tr>
+<tr>
+<td>টেকসই উন্নয়ন</td>
+<td>sustainable development</td>
+</tr>
+<tr>
+<td>জলবায়ু পরিবর্তন</td>
+<td>climate change</td>
+</tr>
+<tr>
+<td>দারিদ্র্য বিমোচন</td>
+<td>poverty alleviation</td>
+</tr>
+<tr>
+<td>সামাজিক নিরাপত্তা বেষ্টনী</td>
+<td>social safety net</td>
+</tr>
+<tr>
+<td>স্বল্পোন্নত দেশ থেকে উত্তরণ</td>
+<td>graduation from the least developed country (LDC) category</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="9-5-pronouns-honorifics-punctuation-and-reported-speech" data-rank="2"><h3 id="9-5-pronouns-honorifics-punctuation-and-reported-speech" data-label="9.5 Pronouns, honorifics, punctuation and reported speech">9.5 Pronouns, honorifics, punctuation and reported speech <span class="badge imp">★★ Important</span></h3><ul>
+<li><strong>সে / তিনি / উনি</strong> have <strong>no gender</strong> in Bangla — choose <strong>he</strong> or <strong>she</strong> from the context (a name, a role, a later word); if it is truly unknown, &quot;the person&quot; or a plural rewrite avoids a wrong guess. Honorific forms (তিনি, আপনি, তাঁরা) have no English equivalent — translate them as he/she/you/they and show respect through word choice (&quot;the Governor said&quot;, not &quot;he says&quot;).</li>
+<li><strong>তুমি / তুই / আপনি</strong> all become <strong>you</strong>.</li>
+<li><strong>Punctuation:</strong> দাঁড়ি (।) → full stop; Bangla often joins clauses with commas where English needs a full stop or a conjunction — avoid <strong>comma splices</strong>.</li>
+<li><strong>Reported (indirect) speech:</strong> তিনি বললেন, &quot;আমি কাল আসব।&quot; → He said that he would come the next day. Change the <strong>pronoun</strong>, <strong>back-shift the tense</strong> (will → would, is → was) and adjust <strong>time words</strong> (কাল → the next day; আজ → that day; এখানে → there).</li>
+<li><strong>Questions and requests:</strong> তিনি জিজ্ঞাসা করলেন আমি কোথায় থাকি → He asked me where I lived. · অনুগ্রহ করে বসুন → Please sit down.</li>
+</ul>
+</section>
+<section class="sec" data-id="10-common-mistakes-in-translation" data-rank="3"><h2 id="10-common-mistakes-in-translation" data-label="10. Common Mistakes in Translation">10. Common Mistakes in Translation <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>Example (wrong)</th>
+<th>Correct</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Word-for-word order</td>
+<td>&quot;I rice eat.&quot;</td>
+<td>&quot;I eat rice.&quot;</td>
+</tr>
+<tr>
+<td>Wrong tense</td>
+<td>সরকার পদক্ষেপ নিয়েছে → &quot;The government took steps.&quot; (when it means a recent action with present relevance)</td>
+<td>&quot;The government has taken steps.&quot;</td>
+</tr>
+<tr>
+<td>Missing article</td>
+<td>&quot;Bangladesh Bank is central bank of country.&quot;</td>
+<td>&quot;Bangladesh Bank is <strong>the</strong> central bank of <strong>the</strong> country.&quot;</td>
+</tr>
+<tr>
+<td>Literal idiom</td>
+<td>অতি লোভে তাঁতি নষ্ট → &quot;Too much greed destroys the weaver.&quot;</td>
+<td>&quot;Grasp all, lose all.&quot;</td>
+</tr>
+<tr>
+<td>Omitting a clause</td>
+<td>Leaving out a &quot;because …&quot; part of a long sentence</td>
+<td>Translate every idea</td>
+</tr>
+<tr>
+<td>Adding ideas</td>
+<td>Explaining or commenting</td>
+<td>Translate only what is there</td>
+</tr>
+<tr>
+<td>&quot;Bangla-English&quot; prepositions</td>
+<td>&quot;He is angry <strong>on</strong> me.&quot; / &quot;married <strong>with</strong>&quot;</td>
+<td>&quot;angry <strong>with</strong> me&quot; / &quot;married <strong>to</strong>&quot;</td>
+</tr>
+<tr>
+<td>Double negatives / double conjunctions</td>
+<td>&quot;Although he worked hard, <strong>but</strong> he failed.&quot;</td>
+<td>&quot;Although he worked hard, he failed.&quot;</td>
+</tr>
+<tr>
+<td>Subject missing</td>
+<td>কাল আসব। → &quot;Will come tomorrow.&quot;</td>
+<td>&quot;I will come tomorrow.&quot;</td>
+</tr>
+<tr>
+<td>Wrong number style</td>
+<td>&quot;25 thousand crore taka&quot;</td>
+<td>&quot;Tk 25,000 crore&quot; (or Tk 250 billion)</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="11-worked-passages" data-rank="3"><h2 id="11-worked-passages" data-label="11. Worked Passages">11. Worked Passages <span class="badge must">★★★ Must-know</span></h2><blockquote>
+<p>Read the Bangla, try your own translation, then compare. Notes explain the main choices.</p>
+</blockquote>
+</section>
+<section class="sec" data-id="11-1-digital-banking" data-rank="3"><h3 id="11-1-digital-banking" data-label="11.1 Digital banking">11.1 Digital banking</h3><blockquote>
+<p>ডিজিটাল ব্যাংকিং বাংলাদেশের আর্থিক খাতে এক নতুন দিগন্তের সূচনা করেছে। আগে ব্যাংকে টাকা জমা দিতে বা তুলতে গ্রাহকদের দীর্ঘ লাইনে দাঁড়াতে হতো। এখন মোবাইল ফোনের মাধ্যমে ঘরে বসেই তাঁরা লেনদেন করতে পারছেন। তবে সাইবার প্রতারণা বেড়ে যাওয়ায় গ্রাহকদের আরও সচেতন হওয়া প্রয়োজন।</p>
+</blockquote>
+<p><strong>Translation:</strong> Digital banking has opened a new horizon in the financial sector of Bangladesh. In the past, customers had to stand in long queues to deposit or withdraw money at banks. Now they can carry out transactions from home through their mobile phones. However, as cyber fraud has increased, customers need to be more careful.</p>
+<p><em>Notes:</em> &quot;সূচনা করেছে&quot; → present perfect &quot;has opened&quot;. &quot;দাঁড়াতে হতো&quot; (past obligation) → &quot;had to stand&quot;. &quot;ঘরে বসেই&quot; → &quot;from home&quot; (not &quot;sitting at home&quot;). &quot;সচেতন&quot; here means <strong>careful/aware</strong>, not &quot;conscious&quot;.</p>
+</section>
+<section class="sec" data-id="11-2-inflation" data-rank="3"><h3 id="11-2-inflation" data-label="11.2 Inflation">11.2 Inflation</h3><blockquote>
+<p>উচ্চ মূল্যস্ফীতি সাধারণ মানুষের জীবনযাত্রাকে কঠিন করে তুলেছে। চাল, ডাল ও ভোজ্যতেলের মতো নিত্যপ্রয়োজনীয় পণ্যের দাম বাড়ায় নির্দিষ্ট আয়ের মানুষ সবচেয়ে বেশি কষ্টে আছেন। মূল্যস্ফীতি নিয়ন্ত্রণে বাংলাদেশ ব্যাংক নীতি সুদহার বাড়িয়েছে। তবে বাজার ব্যবস্থাপনার উন্নতি ছাড়া শুধু মুদ্রানীতি দিয়ে এই সমস্যার সমাধান সম্ভব নয়।</p>
+</blockquote>
+<p><strong>Translation:</strong> High inflation has made life difficult for ordinary people. As the prices of daily necessities such as rice, lentils and cooking oil have risen, people with fixed incomes are suffering the most. To control inflation, Bangladesh Bank has raised the policy rate. However, this problem cannot be solved through monetary policy alone, without better market management.</p>
+<p><em>Notes:</em> &quot;জীবনযাত্রাকে কঠিন করে তুলেছে&quot; → &quot;has made life difficult&quot; (natural English; avoid &quot;has made the lifestyle hard&quot;). &quot;নির্দিষ্ট আয়ের মানুষ&quot; → &quot;people with fixed incomes&quot;. &quot;সম্ভব নয়&quot; → &quot;cannot be&quot;.</p>
+</section>
+<section class="sec" data-id="11-3-remittances" data-rank="3"><h3 id="11-3-remittances" data-label="11.3 Remittances">11.3 Remittances</h3><blockquote>
+<p>প্রবাসী বাংলাদেশিদের পাঠানো রেমিট্যান্স দেশের অর্থনীতির অন্যতম চালিকাশক্তি। এই অর্থ বৈদেশিক মুদ্রার রিজার্ভ শক্তিশালী করে এবং গ্রামীণ পরিবারগুলোর জীবনমান উন্নত করে। হুন্ডির মতো অবৈধ পথে টাকা পাঠানো বন্ধ করতে বৈধ চ্যানেলে রেমিট্যান্স পাঠানোকে আরও সহজ ও সাশ্রয়ী করতে হবে।</p>
+</blockquote>
+<p><strong>Translation:</strong> Remittances sent by Bangladeshis living abroad are one of the main driving forces of the country&#39;s economy. This money strengthens the foreign exchange reserves and improves the living standards of rural families. Sending remittances through legal channels must be made easier and cheaper in order to stop money from being sent through illegal channels such as hundi.</p>
+<p><em>Notes:</em> &quot;প্রবাসী বাংলাদেশি&quot; → &quot;Bangladeshis living abroad&quot; / &quot;expatriate Bangladeshis&quot; / &quot;non-resident Bangladeshis&quot;. &quot;অন্যতম&quot; → &quot;one of the …&quot; + plural noun. &quot;করতে হবে&quot; → &quot;must be made&quot; (passive obligation). &quot;হুন্ডি&quot; → keep &quot;hundi&quot; (an informal money-transfer system).</p>
+</section>
+<section class="sec" data-id="11-4-cyber-security" data-rank="3"><h3 id="11-4-cyber-security" data-label="11.4 Cyber security">11.4 Cyber security</h3><blockquote>
+<p>তথ্যপ্রযুক্তির ব্যাপক ব্যবহারের ফলে সাইবার হামলার ঝুঁকিও বহুগুণ বেড়েছে। একটি সফল হামলা একটি ব্যাংকের কোটি কোটি টাকা ক্ষতির কারণ হতে পারে এবং গ্রাহকদের আস্থা নষ্ট করতে পারে। তাই প্রতিটি প্রতিষ্ঠানের উচিত নিয়মিত নিরাপত্তা নিরীক্ষা করা এবং কর্মীদের প্রশিক্ষণ দেওয়া। গ্রাহকদেরও কখনো কারও সঙ্গে পিন বা ওটিপি শেয়ার করা উচিত নয়।</p>
+</blockquote>
+<p><strong>Translation:</strong> With the widespread use of information technology, the risk of cyber attacks has also increased many times over. A single successful attack can cost a bank crores of taka and destroy customers&#39; trust. Therefore, every organisation should conduct regular security audits and train its staff. Customers, too, should never share their PIN or OTP with anyone.</p>
+<p><em>Notes:</em> &quot;ফলে&quot; → &quot;with / as a result of&quot;. &quot;কোটি কোটি টাকা&quot; → &quot;crores of taka&quot; (or &quot;huge sums&quot;). &quot;উচিত … নয়&quot; → &quot;should never/should not&quot;. &quot;গ্রাহকদেরও&quot; → &quot;Customers, too, …&quot;.</p>
+</section>
+<section class="sec" data-id="11-5-a-formal-notice" data-rank="3"><h3 id="11-5-a-formal-notice" data-label="11.5 A formal notice">11.5 A formal notice</h3><blockquote>
+<p>সংশ্লিষ্ট সকলের অবগতির জন্য জানানো যাচ্ছে যে, আগামী ১৫ ডিসেম্বর ২০২৬ তারিখে রক্ষণাবেক্ষণ কাজের জন্য সকাল ৯টা থেকে দুপুর ১২টা পর্যন্ত ব্যাংকের অনলাইন সেবা সাময়িকভাবে বন্ধ থাকবে। গ্রাহকদের সাময়িক অসুবিধার জন্য কর্তৃপক্ষ আন্তরিকভাবে দুঃখিত।</p>
+</blockquote>
+<p><strong>Translation:</strong> This is to inform all concerned that the bank&#39;s online services will remain temporarily suspended from 9 a.m. to 12 noon on 15 December 2026 for maintenance work. The authorities sincerely regret the temporary inconvenience caused to customers.</p>
+<p><em>Notes:</em> &quot;সংশ্লিষ্ট সকলের অবগতির জন্য জানানো যাচ্ছে যে&quot; → the fixed phrase &quot;This is to inform all concerned that&quot;. &quot;দুঃখিত&quot; in a notice → &quot;regrets the inconvenience&quot; (formal). Convert the date and time to English style.</p>
+<hr>
+</section>
+<section class="sec" data-id="12-practice-passages" data-rank="2"><h2 id="12-practice-passages" data-label="12. Practice Passages">12. Practice Passages <span class="badge imp">★★ Important</span></h2><blockquote>
+<p>Translate each, then check the suggested answer.</p>
+</blockquote>
+<p><strong>P1.</strong></p>
+<blockquote>
+<p>বাংলাদেশ এখন স্বল্পোন্নত দেশের তালিকা থেকে উত্তরণের পথে। এই উত্তরণ দেশের ভাবমূর্তি উজ্জ্বল করবে, তবে কিছু বাণিজ্য সুবিধাও হারাতে হবে। তাই রপ্তানি পণ্যে বৈচিত্র্য আনা এবং উৎপাদনশীলতা বাড়ানো এখন সময়ের দাবি।</p>
+</blockquote>
+<p><em>Suggested:</em> Bangladesh is now on the way to graduating from the list of least developed countries. This graduation will brighten the country&#39;s image, but the country will also lose some trade benefits. <em>(The UN deferred Bangladesh&#39;s graduation from November 2026 to November 2029, so &quot;on the way&quot; is still accurate.)</em> Therefore, diversifying export products and increasing productivity are now the need of the hour.</p>
+<p><strong>P2.</strong></p>
+<blockquote>
+<p>নারীর ক্ষমতায়ন ছাড়া টেকসই উন্নয়ন সম্ভব নয়। গ্রামীণ নারীরা ক্ষুদ্রঋণ ও মোবাইল আর্থিক সেবার মাধ্যমে নিজেরাই উদ্যোক্তা হয়ে উঠছেন। তাঁদের জন্য সহজ শর্তে ঋণ ও প্রশিক্ষণের ব্যবস্থা করা গেলে দেশের অর্থনীতি আরও এগিয়ে যাবে।</p>
+</blockquote>
+<p><em>Suggested:</em> Sustainable development is not possible without women&#39;s empowerment. Rural women are becoming entrepreneurs themselves through microcredit and mobile financial services. If loans on easy terms and training can be arranged for them, the country&#39;s economy will advance further.</p>
+<p><strong>P3.</strong></p>
+<blockquote>
+<p>জলবায়ু পরিবর্তনের ঝুঁকিতে থাকা দেশগুলোর মধ্যে বাংলাদেশ অন্যতম। ঘন ঘন বন্যা, ঘূর্ণিঝড় ও লবণাক্ততা উপকূলীয় মানুষের জীবন ও জীবিকাকে হুমকির মুখে ফেলছে। এ অবস্থায় ব্যাংকগুলোকে সবুজ অর্থায়নে আরও এগিয়ে আসতে হবে।</p>
+</blockquote>
+<p><em>Suggested:</em> Bangladesh is one of the countries at risk from climate change. Frequent floods, cyclones and salinity are threatening the lives and livelihoods of coastal people. In this situation, banks must come forward more strongly with green financing.</p>
+<p><strong>P4.</strong></p>
+<blockquote>
+<p>আমি যদি একজন ব্যাংক কর্মকর্তা হতে পারি, তাহলে সততা ও নিষ্ঠার সঙ্গে দায়িত্ব পালন করব। গ্রাহকসেবার মান উন্নয়ন এবং প্রযুক্তির সঠিক ব্যবহার নিশ্চিত করাই হবে আমার প্রধান লক্ষ্য।</p>
+</blockquote>
+<p><em>Suggested:</em> If I can become a bank officer, I will perform my duties with honesty and dedication. Improving the quality of customer service and ensuring the proper use of technology will be my main goals.</p>
+<p><strong>P5.</strong></p>
+<blockquote>
+<p>সময় ও স্রোত কারও জন্য অপেক্ষা করে না। যে ব্যক্তি সময়ের মূল্য বোঝে না, সে জীবনে কখনো সফল হতে পারে না। তাই ছাত্রজীবন থেকেই সময়ানুবর্তিতার অভ্যাস গড়ে তোলা উচিত।</p>
+</blockquote>
+<p><em>Suggested:</em> Time and tide wait for none. A person who does not understand the value of time can never succeed in life. Therefore, one should develop the habit of punctuality right from one&#39;s student days.</p>
+<hr>
+</section>
+<section class="sec" data-id="13-self-check-before-the-exam" data-rank="2"><h2 id="13-self-check-before-the-exam" data-label="13. Self-Check Before the Exam">13. Self-Check Before the Exam <span class="badge imp">★★ Important</span></h2><p><strong>Focus writing:</strong> Is there a clear thesis in the introduction? Does each body paragraph have one point with an example? Is the conclusion free of new ideas? Are there 250–300 words (or the given limit)? Have you checked articles, agreement and spelling?</p>
+<p><strong>Translation:</strong> Is every sentence translated? Are the tenses right? Is the English in SVO order and natural? Are numbers, dates, names and idioms handled correctly? Did you read your English once without looking at the Bangla?</p>
+<hr>
+</section>
+<section class="sec" data-id="sources-and-further-reading" data-rank="0"><h2 id="sources-and-further-reading" data-label="Sources and Further Reading">Sources and Further Reading</h2><ul>
+<li>P. C. Wren and H. Martin, <em>High School English Grammar and Composition</em> — composition and paragraph writing.</li>
+<li>Michael Swan, <em>Practical English Usage</em> (Oxford University Press) — reference for natural English usage and common errors.</li>
+<li>Bangladesh Bank publications (Monetary Policy Statement, Annual Report, press releases, in English and Bangla) — good parallel texts for banking vocabulary: <a href="https://www.bb.org.bd">https://www.bb.org.bd</a></li>
+<li>Bangla and English editions of national newspapers (e.g. Prothom Alo and its English edition) — compare the same news in both languages for translation practice.</li>
+<li>Bangla Academy English–Bangla and Bangla–English dictionaries.</li>
+</ul>
+<hr>
+<p><em>End of the Writing and Translation chapter. The other chapters are listed on the home page.</em></p>
+</section>
+
+    <nav class="pager" aria-label="Other chapters"><a class="prev" href="statistics.html"><small>← Statistics</small>Fundamentals of Statistics</a></nav>
+    <p class="suggest">Missed an important topic in this chapter? <a id="suggest-link" href="#" target="_blank" rel="noopener">Suggest a topic</a> — it opens a short form on GitHub.</p>
+  </main>
+</div>
+<button class="totop" id="totop" aria-label="Back to top" hidden>↑</button>
+
+<script>
+// Shared mistake-notebook store. Inlined into chapter pages, the mock-test app, the quiz and the notebook.
+// Everything lives in this browser's localStorage under one key; nothing is sent anywhere.
+var QS = (function () {
+  var KEY = "bbad-mistakes";
+  var REPO = "https://github.com/rh-97/bb-ad-prep/issues/new";
+  // Stable id from the question text and its correct option (same function is used at build time).
+  function id(q) {
+    var s = q.q + "|" + q.o[q.a], h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  }
+  // Link to the chapter section that explains a question (r = [href from the site root, section label]).
+  function ref(q, rel) {
+    var r = q && q.r; if (!r) return "";
+    var e = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    return '<a class="secref" href="' + e((rel || "") + r[0]) + '">📖 Read: ' + e(r[1]) + '</a>';
+  }
+  function all() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function save(m) { try { localStorage.setItem(KEY, JSON.stringify(m)); return true; } catch (e) { return false; } }
+  // Delete markers ("tombstones"): when something is removed on purpose, remember what and when,
+  // so merging a backup or syncing another device does not bring it back. Kind: mis (mistake), star (saved), att (test).
+  var DKEY = "bbad-deleted";
+  function deleted() { try { return JSON.parse(localStorage.getItem(DKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function forget(kind, k) { var d = deleted(); d[kind + ":" + k] = Date.now(); try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} }
+  function forgetMany(kind, ks) { var d = deleted(), now = Date.now(); ks.forEach(function (k) { d[kind + ":" + k] = now; }); try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} }
+  function unforget(kind, k) { var d = deleted(); if (d[kind + ":" + k]) { delete d[kind + ":" + k]; try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} } }
+  // A wrong answer adds (or re-opens) the question; two correct answers in a row clear it.
+  function wrong(q, subject, src) {
+    var m = all(), k = id(q);
+    var e = m[k] || { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", n: 0, ok: 0, first: Date.now() };
+    if (q.r) e.r = q.r;
+    e.n = (e.n || 0) + 1; e.ok = 0; e.t = Date.now(); m[k] = e; save(m);
+  }
+  function right(q) {
+    var m = all(), k = id(q);
+    if (m[k]) { m[k].ok = (m[k].ok || 0) + 1; m[k].t = Date.now(); save(m); }
+  }
+  function open() { var m = all(), c = 0; for (var k in m) if ((m[k].ok || 0) < 2) c++; return c; }
+  function report(q, where) {
+    var L = "ABCD";
+    var title = "Mistake report: " + q.q.slice(0, 70);
+    var body = "Page: " + where + "\n\nQuestion: " + q.q + "\n" +
+      q.o.map(function (o, i) { return L[i] + ") " + o; }).join("\n") +
+      "\n\nAnswer given on the site: " + L[q.a] + ") " + q.o[q.a] +
+      "\n\nWhat is wrong (please add a source if you have one):\n";
+    return REPO + "?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body) + "&labels=content-error";
+  }
+  // Suggest a topic the book or question bank has missed: opens a pre-filled GitHub issue.
+  function suggest(where) {
+    var body = "Section or chapter: " + (where || "") + "\n\nTopic that seems to be missing:\n\n" +
+      "Why it matters for the BB AD exam (asked in a past paper? which exam and year?):\n\n" +
+      "Source or link (optional):\n";
+    return REPO + "?title=" + encodeURIComponent("Topic suggestion: ") + "&body=" + encodeURIComponent(body) + "&labels=topic-suggestion";
+  }
+  // ★ Saved questions: kept separately from mistakes, until the user removes them.
+  var SKEY = "bbad-saved";
+  function saved() { try { return JSON.parse(localStorage.getItem(SKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function isStar(q) { return !!saved()[id(q)]; }
+  function toggleStar(q, subject, src) {
+    var m = saved(), k = id(q);
+    if (m[k]) { delete m[k]; forget("star", k); } else { m[k] = { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", t: Date.now() }; if (q.r) m[k].r = q.r; unforget("star", k); }
+    try { localStorage.setItem(SKEY, JSON.stringify(m)); } catch (e) {}
+    return !!m[k];
+  }
+  // ---------- Trash: removed items wait here for 7 days, then they are deleted for good ----------
+  // Kept on this device only (not synced). Each entry: { id, kind: mis|star|att|old, key, item, label, sub, at }.
+  var TKEY = "bbad-trash", TDAYS = 7, DAY = 864e5;
+  function trash() {
+    var a; try { a = JSON.parse(localStorage.getItem(TKEY) || "[]") || []; } catch (e) { a = []; }
+    var cut = Date.now() - TDAYS * DAY, kept = a.filter(function (x) { return x && x.at > cut; });
+    if (kept.length !== a.length) saveTrash(kept);
+    return kept;
+  }
+  function saveTrash(a) {
+    try { localStorage.setItem(TKEY, JSON.stringify(a)); } catch (e) { return false; }
+    try { if (typeof window !== "undefined" && window.dispatchEvent && typeof CustomEvent === "function") window.dispatchEvent(new CustomEvent("bbad-trash-changed")); } catch (e) {}
+    return true;
+  }
+  function short(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+  // Move items to the trash. entries: [{ key, item }]. Returns the trash ids (for Undo).
+  function toTrash(kind, entries) {
+    var a = trash(), now = Date.now(), ids = [];
+    entries.forEach(function (e, i) {
+      var it = e.item || {}, label, sub;
+      if (kind === "mis") { label = short(it.q, 140); sub = "Mistake" + (it.subject ? " · " + it.subject : ""); }
+      else if (kind === "star") { label = short(it.q, 140); sub = "Saved question" + (it.subject ? " · " + it.subject : ""); }
+      else if (kind === "att") { label = (it.title || "Test") + " — " + (it.score != null ? (+it.score).toFixed(2) + " / " + ((it.qs || []).length || "?") : ""); sub = "Mock test · taken " + new Date(it.at || now).toLocaleDateString(undefined, { day: "numeric", month: "short" }); }
+      else { label = "Scores from the earlier fixed papers"; sub = "Old scores"; }
+      a = a.filter(function (x) { return !(x.kind === kind && x.key === e.key); });
+      var id = kind + ":" + e.key + ":" + now + ":" + i; ids.push(id);
+      a.push({ id: id, kind: kind, key: e.key, item: it, label: label, sub: sub, at: now });
+    });
+    if (!saveTrash(a)) {  // storage full: drop the oldest tests in the trash and try again
+      a.sort(function (x, y) { return x.at - y.at; });
+      while (a.length && !saveTrash(a)) { var j = a.findIndex(function (x) { return x.kind === "att"; }); a.splice(j < 0 ? 0 : j, 1); }
+    }
+    if (kind !== "old") forgetMany(kind, entries.map(function (e) { return e.key; }));
+    return ids;
+  }
+  // Put items back where they came from. A restored item is stamped "now", so it beats the deletion on synced devices.
+  function restoreTrash(ids) {
+    var a = trash(), want = {}, n = 0, now = Date.now();
+    ids.forEach(function (id) { want[id] = 1; });
+    var mis = all(), sv = saved(), atts; try { atts = JSON.parse(localStorage.getItem("bbad-attempts") || "[]") || []; } catch (e) { atts = []; }
+    var d = deleted(), left = [];
+    a.forEach(function (x) {
+      if (!want[x.id]) { left.push(x); return; }
+      n++;
+      if (x.kind === "mis") { x.item.t = now; mis[x.key] = x.item; }
+      else if (x.kind === "star") { x.item.t = now; sv[x.key] = x.item; }
+      else if (x.kind === "att") { x.item.ra = now; atts = atts.filter(function (t) { return t.id !== x.key; }); atts.push(x.item); }
+      else if (x.kind === "old") { try { localStorage.setItem("bbad-history", JSON.stringify(x.item)); } catch (e) {} }
+      delete d[x.kind + ":" + x.key];
+    });
+    atts.sort(function (p, q) { return q.at - p.at; });
+    save(mis); try { localStorage.setItem(SKEY, JSON.stringify(sv)); localStorage.setItem("bbad-attempts", JSON.stringify(atts.slice(0, 50))); localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {}
+    saveTrash(left);
+    return n;
+  }
+  function purgeTrash(ids) { var want = {}; ids.forEach(function (id) { want[id] = 1; }); saveTrash(trash().filter(function (x) { return !want[x.id]; })); }
+  // Convenience removers used by the notebook.
+  function removeMistakes(keys) { var m = all(), es = []; keys.forEach(function (k) { if (m[k]) { es.push({ key: k, item: m[k] }); delete m[k]; } }); save(m); return toTrash("mis", es); }
+  function removeSaved(keys) { var s = saved(), es = []; keys.forEach(function (k) { if (s[k]) { es.push({ key: k, item: s[k] }); delete s[k]; } }); try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch (e) {} return toTrash("star", es); }
+  // A small message at the bottom of the screen with Undo and a link to the trash.
+  function toast(msg, ids, onUndo) {
+    if (typeof document === "undefined") return;
+    var old = document.getElementById("bbad-toast"); if (old) old.remove();
+    var inCh = /\/chapters\//.test(location.pathname), el = document.createElement("div"); el.id = "bbad-toast";
+    el.setAttribute("role", "status");
+    el.style.cssText = "position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;max-width:calc(100% - 32px);display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--sheet);font:500 14px var(--f-body,system-ui);box-shadow:0 6px 24px rgba(0,0,0,.25)";
+    el.innerHTML = '<span></span><button type="button" style="font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline">Undo</button><a style="color:inherit;opacity:.8" href="' + (inCh ? "../" : "") + 'trash.html">Open trash</a>';
+    el.firstChild.textContent = msg;
+    el.querySelector("button").onclick = function () { restoreTrash(ids); el.remove(); if (onUndo) onUndo(); };
+    document.body.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.remove(); }, 7000);
+  }
+  // Backup: every key this site uses starts with "bbad-".
+  function backup() {
+    var data = {};
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf("bbad-") === 0) data[k] = localStorage.getItem(k); }
+    return { app: "bb-ad-prep", version: 1, saved: new Date().toISOString(), data: data };
+  }
+  // Restore merges: mistakes/saved by newest entry, tests by id, seen counts by max; other settings only fill gaps.
+  // Delete markers from either side win over entries that are not newer than the deletion.
+  // Returns the number of keys whose stored value actually changed.
+  function restore(obj) {
+    if (!obj || obj.app !== "bb-ad-prep" || !obj.data) throw new Error("not a backup");
+    var n = 0, parse = function (s, d) { try { return JSON.parse(s); } catch (e) { return d; } };
+    var inD = parse(obj.data[DKEY], {}) || {}, del = deleted();
+    for (var dk in inD) if (!del[dk] || inD[dk] > del[dk]) del[dk] = inD[dk];
+    var gone = function (kind, k, t) { var w = del[kind + ":" + k]; return w != null && (t || 0) <= w; };
+    var keys = {}; Object.keys(obj.data).forEach(function (k) { keys[k] = 1; }); [KEY, SKEY, "bbad-attempts"].forEach(function (k) { keys[k] = 1; });
+    Object.keys(keys).forEach(function (k) {
+      if (k.indexOf("bbad-") !== 0 || k === DKEY || k === TKEY) return;
+      var before = localStorage.getItem(k), inc = parse(obj.data[k], null), cur = parse(before, null), out;
+      if (k === KEY || k === SKEY) {
+        var kind = k === KEY ? "mis" : "star"; out = {};
+        [cur || {}, inc || {}].forEach(function (src) { for (var x in src) if (!gone(kind, x, src[x].t) && (!out[x] || (src[x].t || 0) > (out[x].t || 0))) out[x] = src[x]; });
+      } else if (k === "bbad-attempts") {
+        var seen = {}; out = [];
+        (cur || []).concat(inc || []).forEach(function (a) { if (a && !seen[a.id] && !gone("att", a.id, a.ra || 0)) { seen[a.id] = 1; out.push(a); } });
+        out.sort(function (a, b) { return b.at - a.at; }); out = out.slice(0, 50);
+      } else if (k === "bbad-seen") { out = cur || {}; inc = inc || {}; for (var y in inc) out[y] = Math.max(out[y] || 0, inc[y]); }
+      else {  // any other setting (some are plain strings, e.g. the theme): copy only if this device has none
+        if (before == null && obj.data[k] != null) { try { localStorage.setItem(k, obj.data[k]); n++; } catch (e) {} }
+        return;
+      }
+      if (out == null) return;
+      var str = JSON.stringify(out);
+      if (str !== before) { try { localStorage.setItem(k, str); n++; } catch (e) {} }
+    });
+    var dstr = JSON.stringify(del);
+    if (dstr !== (localStorage.getItem(DKEY) || "{}")) { try { localStorage.setItem(DKEY, dstr); } catch (e) {} }
+    return n;
+  }
+  return { KEY: KEY, id: id, ref: ref, all: all, save: save, wrong: wrong, right: right, open: open, report: report, suggest: suggest, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore, forget: forget, forgetMany: forgetMany, deleted: deleted,
+    trash: trash, toTrash: toTrash, restoreTrash: restoreTrash, purgeTrash: purgeTrash, removeMistakes: removeMistakes, removeSaved: removeSaved, toast: toast, TRASH_DAYS: TDAYS };
+})();
+
+</script>
+<script>
+(function () {
+  const KEY = "bbad-ch-WR";
+  const SUBJECT = "WR";
+  const SRC = "Focus Writing & Bangla→English Translation · practice";
+  { const sg = document.getElementById("suggest-link"); if (sg && window.QS) sg.href = QS.suggest(SRC.replace(" · practice", "")); else if (sg) sg.closest(".suggest").hidden = true; }
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const secs = [...document.querySelectorAll(".sec")];
+  const links = new Map([...document.querySelectorAll(".toc a")].map(a => [a.getAttribute("href").slice(1), a]));
+  const note = document.getElementById("filter-note");
+
+  // Keep sticky offsets equal to the real header height (it wraps to two rows on phones)
+  const header = document.querySelector(".bar");
+  function setBarH() { document.documentElement.style.setProperty("--bar-h", header.offsetHeight + "px"); }
+  setBarH(); window.addEventListener("resize", setBarH);
+
+  // Open folded guides when something inside them is targeted (contents link, #hash, resume)
+  function openTo(el) { for (let d = el && el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true; }
+  // A link to a section hidden by the priority filter (e.g. from a question's "Read" link) shows all sections first.
+  function openHash() { const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) { const s = t.closest("section.sec"); if (s && s.hidden) applyFilter(1); openTo(t); t.scrollIntoView(); } }
+  window.addEventListener("hashchange", openHash);
+  document.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const t = document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1))); if (t) openTo(t); });
+  if (location.hash) setTimeout(openHash, 0);
+
+  // Priority filter
+  function applyFilter(f) {
+    let shown = 0;
+    secs.forEach(s => { const r = +s.dataset.rank; const hide = r > 0 && r < f; s.hidden = hide; if (!hide) shown++;
+      const a = links.get(s.dataset.id); if (a) a.closest("li").classList.toggle("hide", hide); });
+    document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.f === f)));
+    note.hidden = f === 1;
+    note.textContent = f === 3 ? "Showing only ★★★ Must-know sections. Badges on individual questions inside a section are not filtered." :
+      "Showing ★★★ and ★★ sections; ★ Optional sections are hidden.";
+    const st = store.get(KEY) || {}; st.f = f; store.set(KEY, st);
+  }
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => applyFilter(+b.dataset.f)));
+
+  // Contents drawer (phones)
+  const toc = document.getElementById("toc"), scrim = document.getElementById("scrim"), tb = document.getElementById("tocbtn");
+  const layout = document.querySelector(".layout");
+  const narrow = window.matchMedia("(max-width: 980px)");
+  function drawer(open) { toc.classList.toggle("open", open); scrim.classList.toggle("open", open); document.body.classList.toggle("drawer-open", open); tb.setAttribute("aria-expanded", String(open)); }
+  function rail(show) { layout.classList.toggle("toc-off", !show); tb.setAttribute("aria-expanded", String(show)); store.set("bbad-toc-rail", show); }
+  tb.addEventListener("click", () => { if (narrow.matches) drawer(!toc.classList.contains("open")); else rail(layout.classList.contains("toc-off")); });
+  narrow.addEventListener("change", () => { drawer(false); tb.setAttribute("aria-expanded", String(!narrow.matches && !layout.classList.contains("toc-off"))); });
+  { const show = store.get("bbad-toc-rail"); if (show === false) layout.classList.add("toc-off"); tb.setAttribute("aria-expanded", String(!narrow.matches && show !== false)); }
+
+  // Collapsible sub-topics in the contents
+  function setGroup(btn, open) { btn.setAttribute("aria-expanded", String(open)); document.getElementById(btn.getAttribute("aria-controls")).hidden = !open; btn.setAttribute("aria-label", open ? "Hide sub-topics" : "Show sub-topics"); }
+  const twists = [...toc.querySelectorAll(".tw")];
+  twists.forEach(b => b.addEventListener("click", () => setGroup(b, b.getAttribute("aria-expanded") !== "true")));
+  document.getElementById("exp-all").addEventListener("click", () => twists.forEach(b => setGroup(b, true)));
+  document.getElementById("col-all").addEventListener("click", () => twists.forEach(b => setGroup(b, false)));
+  function revealInToc(a) { const sub = a.closest(".sub"); if (sub && sub.hidden) { const b = toc.querySelector(`.tw[aria-controls="${sub.id}"]`); if (b) setGroup(b, true); } }
+
+  const totop = document.getElementById("totop");
+  totop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+  scrim.addEventListener("click", () => drawer(false));
+  toc.addEventListener("click", e => { if (e.target.closest("a")) drawer(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") drawer(false); });
+
+  // Scroll spy, progress bar, remembered position
+  const heads = secs.map(s => s.querySelector("h2,h3,h4")).filter(Boolean);
+  const bar = document.getElementById("progress");
+  let current = null, saveT = null;
+  function onScroll() {
+    const y = window.scrollY, h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (h > 0 ? Math.min(100, y / h * 100) : 0) + "%";
+    totop.hidden = y < 800;
+    let cur = null;
+    for (const el of heads) { if (el.offsetParent === null || el.closest("details:not([open])")) continue; if (el.getBoundingClientRect().top < 120) cur = el; else break; }
+    if (cur !== current) {
+      if (current && links.get(current.id)) links.get(current.id).classList.remove("on");
+      current = cur;
+      if (cur && links.get(cur.id)) { const a = links.get(cur.id); a.classList.add("on"); revealInToc(a); if (!narrow.matches && !layout.classList.contains("toc-off")) { const tr = toc.getBoundingClientRect(), ar = a.getBoundingClientRect(); if (ar.top < tr.top || ar.bottom > tr.bottom) toc.scrollTop += ar.top - tr.top - tr.height / 3; } }
+      clearTimeout(saveT);
+      saveT = setTimeout(() => { if (current) { const st = store.get(KEY) || {}; st.at = current.id; st.t = Date.now(); st.label = current.dataset.label || current.textContent; store.set(KEY, st); } }, 800);
+    }
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  const st = store.get(KEY) || {};
+  applyFilter(st.f || 1);
+  if (st.at && document.getElementById(st.at)) {
+    const r = document.getElementById("resume");
+    document.getElementById("resume-text").textContent = "You were last reading: " + st.label;
+    r.classList.add("show");
+    document.getElementById("resume-go").addEventListener("click", () => { const el = document.getElementById(st.at); openTo(el); const s = el.closest(".sec"); if (s && s.hidden) applyFilter(1); el.scrollIntoView(); r.classList.remove("show"); });
+  }
+
+  // MCQ practice: instant checking, answers remembered per chapter
+  const PKEY = KEY + "-mcq";
+  const mcqs = [...document.querySelectorAll(".mcq")];
+  if (mcqs.length) {
+    const saved = store.get(PKEY) || {};
+    const scoreEl = document.getElementById("mcq-score");
+    function showScore() { const done = Object.keys(saved).length; const right = mcqs.filter(m => saved[m.dataset.n] === +m.dataset.a).length;
+      scoreEl.textContent = done ? `${right} correct out of ${done} answered (of ${mcqs.length})` : `${mcqs.length} questions · none answered yet`; }
+    function mark(m, pick) {
+      const a = +m.dataset.a;
+      m.querySelectorAll(".mcq-o").forEach(b => { const i = +b.dataset.i; b.disabled = true; b.classList.toggle("right", i === a); b.classList.toggle("wrong", i === pick && pick !== a); });
+      m.querySelector(".mcq-e").hidden = false;
+    }
+    function clear(m) { m.querySelectorAll(".mcq-o").forEach(b => { b.disabled = false; b.classList.remove("right", "wrong"); }); m.querySelector(".mcq-e").hidden = true; }
+    mcqs.forEach(m => {
+      if (saved[m.dataset.n] !== undefined) mark(m, saved[m.dataset.n]);
+      const qobj = () => ({ q: m.querySelector(".mcq-q").textContent.replace(/^\d+\.\s*/, ""), o: [...m.querySelectorAll(".mcq-o > span:last-child")].map(x => x.textContent), a: +m.dataset.a, e: m.querySelector(".mcq-e").dataset.e || "", s: m.dataset.s || "" });
+      const rep = m.querySelector(".mcq-report"); if (rep && window.QS) rep.href = QS.report(qobj(), SRC);
+      m.querySelectorAll(".mcq-o").forEach(b => b.addEventListener("click", () => { const pick = +b.dataset.i; saved[m.dataset.n] = pick; store.set(PKEY, saved); mark(m, pick); showScore();
+        if (window.QS) { const q = qobj(); if (pick === q.a) QS.right(q); else QS.wrong(q, SUBJECT, SRC); } }));
+    });
+    document.getElementById("mcq-reset").addEventListener("click", () => { for (const k in saved) delete saved[k]; store.set(PKEY, saved); mcqs.forEach(clear); showScore(); });
+    showScore();
+  }
+  onScroll();
+})();
+</script>
+
+<script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("../sw.js").catch(() => {}));</script>
+<script src="../sync.js" defer></script>
+</body>
+</html>
