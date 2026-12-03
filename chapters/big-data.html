@@ -1,0 +1,1799 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0b6b4f">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/icon-32.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BB AD Prep">
+<script>
+// Theme switch: Auto (follow the device) → Light → Dark. Runs in <head> so the saved theme applies before the page draws.
+(function () {
+  var KEY = "bbad-theme", root = document.documentElement;
+  function saved() { try { return localStorage.getItem(KEY) || "auto"; } catch (e) { return "auto"; } }
+  function apply(t) { if (t === "light" || t === "dark") root.setAttribute("data-theme", t); else root.removeAttribute("data-theme"); }
+  apply(saved());
+  var ICON = {
+    auto: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg>',
+    light: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></g></svg>',
+    dark: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z" fill="currentColor"/></svg>'
+  };
+  var NEXT = { auto: "light", light: "dark", dark: "auto" }, NAME = { auto: "Auto (device)", light: "Light", dark: "Dark" };
+  function mount() {
+    var host = document.querySelector(".bar-in, .top .wrap, .top .in");
+    if (!host || document.getElementById("theme-btn")) return;
+    var b = document.createElement("button");
+    b.id = "theme-btn"; b.type = "button";
+    b.style.cssText = "flex:none;display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid var(--rule);background:var(--sheet);color:var(--muted);cursor:pointer;margin-left:4px";
+    function show() { var t = saved(); b.innerHTML = ICON[t]; b.title = "Theme: " + NAME[t] + " — click to change"; b.setAttribute("aria-label", "Theme: " + NAME[t] + ". Change theme"); }
+    b.onclick = function () { var t = NEXT[saved()]; try { localStorage.setItem(KEY, t); } catch (e) {} apply(t); show(); };
+    b.onmouseenter = function () { b.style.color = "var(--ink)"; }; b.onmouseleave = function () { b.style.color = "var(--muted)"; };
+    show(); host.appendChild(b);
+    // Trash button: opens the trash page; a small number shows how many items are waiting there.
+    if (!document.getElementById("trash-btn")) {
+      var t = document.createElement("a"); t.id = "trash-btn"; t.href = (/\/chapters\//.test(location.pathname) ? "../" : "") + "trash.html";
+      t.style.cssText = b.style.cssText + ";position:relative;text-decoration:none";
+      var ICON_T = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 4h11M6 4V2.6h4V4M4 4l.7 9.4h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      var paint = function () {
+        var n = 0; try { var cut = Date.now() - 7 * 864e5; n = (JSON.parse(localStorage.getItem("bbad-trash") || "[]") || []).filter(function (x) { return x && x.at > cut; }).length; } catch (e) {}
+        t.title = n ? "Trash: " + n + " item" + (n > 1 ? "s" : "") + " (kept for 7 days)" : "Trash"; t.setAttribute("aria-label", t.title);
+        t.innerHTML = ICON_T + (n ? '<span style="position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--accent);color:var(--sheet);font:700 10px/16px system-ui;text-align:center">' + (n > 99 ? "99+" : n) + '</span>' : '');
+      };
+      paint(); window.addEventListener("bbad-trash-changed", paint); window.addEventListener("storage", function (e) { if (e.key === "bbad-trash") paint(); });
+      t.onmouseenter = function () { t.style.color = "var(--ink)"; }; t.onmouseleave = function () { t.style.color = "var(--muted)"; };
+      host.insertBefore(t, b);
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Big Data Study Notes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Bengali:wght@400;600&display=swap">
+<style>
+html, body { margin: 0; } [hidden] { display: none !important; } html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Layout: a study-book reader. Sticky bar, contents rail on wide screens (drawer on phones), one readable column. */
+:root {
+  --paper: #fbfcfb; --sheet: #ffffff; --ink: #18211d; --muted: #5a6761; --rule: #d9e1dc; --soft: #eef3f0;
+  --accent: #0b6b4f; --accent-soft: #dcefe7;
+  --must: #b4232c; --must-soft: #fbe4e5; --imp: #9a5b00; --imp-soft: #fbedd4; --opt: #5a6761; --opt-soft: #eceff0;
+  --code-bg: #f2f5f3; --mark: #fff2a8;
+  --f-body: "IBM Plex Sans", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-head: "IBM Plex Sans Condensed", "IBM Plex Sans", "Noto Sans Bengali", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px) + 10px); }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.62; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--sheet); }
+a { color: var(--accent); }
+.prose a { overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--sheet); border-bottom: 1px solid var(--rule);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px; }
+.bar-in { max-width: 2400px; margin: 0 auto; display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
+.bar .crumb { font-family: var(--f-head); font-weight: 600; font-size: 15px; letter-spacing: .01em; flex: 1 1 200px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .crumb small { color: var(--muted); font-weight: 500; margin-right: 6px; letter-spacing: .06em; text-transform: uppercase; font-size: 11.5px; }
+.btn { font: 600 13px var(--f-body); border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 6px; padding: 6px 11px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.seg button { font: 600 12.5px var(--f-body); border: 0; background: transparent; color: var(--muted); padding: 6px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.progress { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--accent); width: 0; }
+
+.layout { max-width: 2400px; margin: 0 auto; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 80px; }
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 70px); align-self: start; max-height: calc(100vh - 90px); overflow: auto; font-size: 13.5px; line-height: 1.4; padding-right: 6px; }
+.toc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.toc h2 { font: 600 11.5px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; flex: 1; }
+.linkbtn { font: 600 12px var(--f-body); color: var(--accent); background: none; border: 0; padding: 4px 2px; cursor: pointer; }
+.linkbtn:hover { text-decoration: underline; }
+.gh { display: flex; align-items: flex-start; }
+.gh a { flex: 1; min-width: 0; }
+.tw, .tw-gap { flex: none; width: 24px; height: 26px; }
+.tw { border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 5px; display: grid; place-items: center; padding: 0; }
+.tw:hover { background: var(--soft); color: var(--ink); }
+.tw svg { width: 10px; height: 10px; transition: transform .15s ease; }
+.tw[aria-expanded="true"] svg { transform: rotate(90deg); }
+.layout.toc-off { grid-template-columns: minmax(0, 1fr); }
+.layout.toc-off .toc { display: none; }
+.layout.toc-off main { margin: 0 auto; }
+.totop { position: fixed; z-index: 15; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,.12); display: grid; place-items: center; font-size: 18px; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; }
+.toc a { display: flex; gap: 6px; align-items: baseline; text-decoration: none; color: var(--ink); padding: 4px 8px; border-radius: 5px; border-left: 2px solid transparent; }
+.toc a:hover { background: var(--soft); }
+.toc a.on { background: var(--accent-soft); border-left-color: var(--accent); }
+.toc .l3 a { padding-left: 32px; color: var(--muted); font-size: 12.5px; }
+.toc .l3.top a { padding-left: 8px; }
+.toc .sub { margin: 1px 0 4px; }
+.toc .l3 a.on { color: var(--ink); }
+.toc .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; transform: translateY(-1px); }
+.dot.must { background: var(--must); } .dot.imp { background: var(--imp); } .dot.opt { background: var(--opt); opacity: .6; }
+.toc li.hide { display: none; }
+
+main { min-width: 0; }
+.hero { border-bottom: 1px solid var(--rule); padding-bottom: 20px; margin-bottom: 8px; }
+.hero .eyebrow { font: 600 12px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.hero h1 { font-family: var(--f-head); font-weight: 700; font-size: clamp(30px, 5vw, 44px); line-height: 1.08; margin: 6px 0 14px; text-wrap: balance; }
+.hero .stats { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hero .stats b { color: var(--ink); }
+.resume { margin-top: 14px; display: none; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; background: var(--soft); border-radius: 8px; padding: 10px 12px; }
+.resume.show { display: flex; }
+
+.sec[hidden] { display: none !important; }
+.prose h2, .prose h3, .prose h4 { font-family: var(--f-head); line-height: 1.2; text-wrap: balance; }
+.prose h2 { font-size: 27px; font-weight: 700; margin: 52px 0 14px; padding-top: 18px; border-top: 2px solid var(--ink); }
+.prose h3 { font-size: 21px; font-weight: 600; margin: 36px 0 10px; }
+.prose h4 { font-size: 17.5px; font-weight: 600; margin: 26px 0 8px; }
+.prose p, .prose li { max-width: 125ch; }
+@media (min-width: 1100px) { .mcq-opts { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1700px) { body { font-size: 17px; } .prose h2 { font-size: 30px; } }
+@media (min-width: 1000px) { .bar, .layout { padding-left: max(16px, env(safe-area-inset-left, 0px), 4vw); padding-right: max(16px, env(safe-area-inset-right, 0px), 4vw); } }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose li + li { margin-top: 3px; }
+.prose blockquote { margin: 18px 0; padding: 12px 16px; background: var(--soft); border-radius: 8px; color: var(--ink); }
+.prose blockquote p { margin: 6px 0; }
+.prose hr { border: 0; border-top: 1px solid var(--rule); margin: 30px 0; }
+.prose code { font-family: var(--f-mono); font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.prose pre { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+.prose pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.tbl { overflow-x: auto; margin: 16px 0; border: 1px solid var(--rule); border-radius: 8px; }
+.prose table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+.prose th { background: var(--soft); font-weight: 600; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose td { font-variant-numeric: tabular-nums; }
+
+.badge { display: inline-block; font: 600 11.5px/1.5 var(--f-body); letter-spacing: .02em; padding: 1px 8px; border-radius: 99px; vertical-align: 3px; white-space: nowrap; margin-left: 4px; }
+p > .badge:first-child, li > .badge:first-child { margin-left: 0; margin-right: 4px; vertical-align: 1px; }
+.badge.must { color: var(--must); background: var(--must-soft); }
+.badge.imp { color: var(--imp); background: var(--imp-soft); }
+.badge.opt { color: var(--opt); background: var(--opt-soft); }
+.mcq { border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; margin: 12px 0; background: var(--sheet); }
+.mcq-q { margin: 0 0 10px; }
+.mcq-opts { display: grid; gap: 6px; }
+.mcq-o { display: flex; gap: 10px; align-items: baseline; text-align: left; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+.mcq-o:hover { border-color: var(--accent); }
+.mcq-o:disabled { cursor: default; }
+.mcq-l { font: 600 12px var(--f-mono); width: 22px; height: 22px; flex: none; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 50%; }
+.mcq-o.right { border-color: var(--accent); background: var(--accent-soft); }
+.mcq-o.right .mcq-l { background: var(--accent); color: var(--sheet); border-color: var(--accent); }
+.mcq-o.wrong { border-color: var(--must); background: var(--must-soft); }
+.mcq-o.wrong .mcq-l { background: var(--must); color: var(--sheet); border-color: var(--must); }
+.mcq-e { margin: 10px 0 0; font-size: 14.5px; color: var(--muted); }
+.mcq-e b { color: var(--ink); }
+.mcq-e .secref { display: inline-block; margin-top: 6px; font-size: 13.5px; font-weight: 500; }
+.mcq-report { display: inline-block; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+.mcq-report:hover { color: var(--accent); }
+.suggest { margin: 28px 0 8px; padding: 12px 14px; border: 1px dashed var(--rule); border-radius: 10px; font-size: 14px; color: var(--muted); }
+.suggest a { color: var(--accent); font-weight: 600; }
+.mcq-bar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px)); z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--soft); border-radius: 8px; padding: 8px 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.guide { border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); margin: 18px 0; }
+.guide > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 10px 14px; font-weight: 600; }
+.guide > summary::-webkit-details-marker { display: none; }
+.guide > summary::before { content: "▸"; font-size: 12px; color: var(--muted); transition: transform .15s; }
+.guide[open] > summary::before { transform: rotate(90deg); }
+.guide > summary .g-h { font-weight: 400; font-size: 13px; color: var(--muted); }
+.guide[open] > summary .g-h { display: none; }
+.guide > summary:hover { color: var(--accent); }
+.guide > .sec { padding: 0 16px 6px; }
+.guide > .sec:first-of-type > h2 { margin-top: 8px; border-top: 0; padding-top: 0; }
+.filter-note { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+.homelink { font: 600 13px var(--f-body); color: var(--accent); text-decoration: none; padding: 6px 4px; white-space: nowrap; }
+.homelink:hover { text-decoration: underline; }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.pager a { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 8px; text-decoration: none; color: var(--ink); min-width: 0; }
+.pager a:hover { border-color: var(--accent); }
+.pager small { color: var(--muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.pager .next { text-align: right; grid-column: 2; }
+body.drawer-open { overflow: hidden; }
+@media (max-width: 600px) { .pager { grid-template-columns: 1fr; } .pager .next { grid-column: 1; } }
+.tocbtn { display: inline-flex; align-items: center; gap: 6px; }
+.tocbtn svg { width: 14px; height: 14px; }
+.scrim { display: none; }
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 20px 70px; }
+  .layout.toc-off .toc { display: block; }
+  .toc a { padding-block: 7px; }
+  .toc { position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: min(86vw, 340px); align-self: stretch; height: 100vh; height: 100dvh; max-height: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--sheet); border-right: 1px solid var(--rule);
+    padding: calc(env(safe-area-inset-top, 0px) + 16px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px) max(14px, env(safe-area-inset-left, 0px)); transform: translateX(-105%); transition: transform .2s ease; }
+  .toc.open { transform: none; box-shadow: 0 0 40px rgba(0,0,0,.25); }
+  .scrim.open { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.35); }
+  .prose h2 { font-size: 23px; } .prose h3 { font-size: 19px; }
+  body { font-size: 15.5px; }
+}
+@media (max-width: 600px) {
+  .bar { padding-block: 8px; }
+  .bar-in { gap: 8px; }
+  .bar .crumb { flex: 1 1 0; font-size: 14px; }
+  .seg { order: 3; width: 100%; }
+  .seg button { flex: 1; padding: 8px 4px; font-size: 12.5px; }
+  .layout { padding-block: 16px 90px; }
+  .hero h1 { font-size: 28px; }
+  .hero .stats { font-size: 12.5px; gap: 4px 12px; }
+  .prose h2 { font-size: 21px; margin-top: 40px; }
+  .prose h3 { font-size: 18px; margin-top: 28px; }
+  .prose h4 { font-size: 16px; }
+  .prose ul, .prose ol { padding-left: 1.15em; }
+  .prose blockquote { padding: 10px 12px; }
+  .prose pre { font-size: 12.5px; padding: 10px; margin-inline: -4px; }
+  .prose table { font-size: 13px; }
+  .prose th, .prose td { padding: 6px 8px; }
+  .badge { font-size: 11px; padding: 1px 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .toc, .tw svg { transition: none; } html { scroll-behavior: auto; } }
+
+.dg { margin: 18px 0 20px; }
+.dg .dg-box { text-align: center; padding: 4px 0; }
+.dg .dg-hint { display: none; margin-top: 2px; font-size: 12.5px; color: var(--accent); text-align: center; }
+.dg.can-zoom .dg-box { cursor: zoom-in; } .dg.can-zoom .dg-hint { display: block; }
+.dg-ov { position: fixed; inset: 0; z-index: 1000; margin: 0; background: var(--paper); overflow: auto; padding: 56px 14px 28px; }
+.dg-ov .dg-box { text-align: left; } .dg-ov .dg-box svg { max-width: none !important; }
+.dg-ov .dg-x { position: fixed; top: 10px; right: 12px; z-index: 1; font: 600 14px var(--f-body); padding: 8px 14px; border-radius: 99px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
+@media print { .dg .dg-hint { display: none !important; } .dg svg { max-width: 100% !important; } }
+.dg svg { height: auto; display: inline-block; vertical-align: top; }
+.dg svg text { font-family: Helvetica, Arial, sans-serif; white-space: pre; }
+.dg figcaption { margin-top: 6px; font-size: 13.5px; color: var(--muted); text-align: center; line-height: 1.45; }
+.dg [fill="#010101"]{fill:var(--ink)}.dg [stroke="#010101"]{stroke:var(--ink)}
+.dg [fill="#020202"]{fill:var(--muted)}.dg [stroke="#020202"]{stroke:var(--muted)}
+.dg [fill="#030303"]{fill:var(--accent)}.dg [stroke="#030303"]{stroke:var(--accent)}
+.dg [fill="#040404"]{fill:var(--soft)}.dg [stroke="#040404"]{stroke:var(--soft)}
+.dg [fill="#050505"]{fill:var(--accent-soft)}.dg [stroke="#050505"]{stroke:var(--accent-soft)}
+.dg [fill="#060606"]{fill:var(--sheet)}.dg [stroke="#060606"]{stroke:var(--sheet)}
+.dg [fill="#070707"]{fill:var(--rule)}.dg [stroke="#070707"]{stroke:var(--rule)}
+.dg [fill="#080808"]{fill:var(--must)}.dg [stroke="#080808"]{stroke:var(--must)}
+.dg [fill="#090909"]{fill:var(--must-soft)}.dg [stroke="#090909"]{stroke:var(--must-soft)}
+.dg [fill="#0a0a0a"]{fill:var(--imp)}.dg [stroke="#0a0a0a"]{stroke:var(--imp)}
+.dg [fill="#0b0b0b"]{fill:var(--imp-soft)}.dg [stroke="#0b0b0b"]{stroke:var(--imp-soft)}
+.dg [fill="#0c0c0c"]{fill:var(--paper)}.dg [stroke="#0c0c0c"]{stroke:var(--paper)}
+.dg [fill="#0d0d0d"]{fill:var(--code-bg)}.dg [stroke="#0d0d0d"]{stroke:var(--code-bg)}
+.dg [fill="white"]{fill:var(--sheet)}.dg [fill="black"]{fill:var(--ink)}.dg [stroke="black"]{stroke:var(--ink)}
+
+.mathblock { margin: 14px 0; overflow-x: auto; overflow-y: hidden; }
+.mathblock .katex-display { margin: 0; }
+.mathblock figcaption { font-size: 13px; color: var(--muted); text-align: center; margin-top: 4px; }
+.katex { font-size: 1.05em; }
+td .katex, th .katex { font-size: 1.12em; }
+</style>
+<link rel="stylesheet" href="../katex/katex.min.css">
+
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="homelink" href="../index.html" title="Back to the home page">← Home</a><button class="btn tocbtn" id="tocbtn" aria-controls="toc" aria-expanded="false" title="Show or hide the contents"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 3.5h10M2 7h10M2 10.5h10" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>Contents</button>
+    <div class="crumb"><small>Ch 20</small>Big Data &amp; Data Science</div>
+    <div class="seg" role="group" aria-label="Show sections by priority">
+      <button id="f3" data-f="3" aria-pressed="false">★★★ only</button>
+      <button id="f2" data-f="2" aria-pressed="false">★★★ + ★★</button>
+      <button id="f1" data-f="1" aria-pressed="true">All</button>
+    </div>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+  <nav class="toc" id="toc" aria-label="Chapter contents">
+    <div class="toc-head"><h2>Contents</h2><button class="linkbtn" id="exp-all">Expand all</button><button class="linkbtn" id="col-all">Collapse all</button></div>
+    <ol><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg1" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#20-1-what-big-data-is"><span class="dot must"></span><span>20.1 What Big Data Is</span></a></div><ol class="sub" id="tg1" hidden><li class="l3"><a href="#20-1-1-definition"><span class="dot must"></span><span>20.1.1 Definition</span></a></li><li class="l3"><a href="#20-1-2-the-vs-of-big-data"><span class="dot must"></span><span>20.1.2 The Vs of big data</span></a></li><li class="l3"><a href="#20-1-3-types-of-data"><span class="dot must"></span><span>20.1.3 Types of data</span></a></li><li class="l3"><a href="#20-1-4-sources-of-big-data"><span class="dot imp"></span><span>20.1.4 Sources of big data</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#20-2-big-data-vs-traditional-data-processing"><span class="dot must"></span><span>20.2 Big Data vs Traditional Data Processing</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg3" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#20-3-hadoop-hdfs-mapreduce-and-yarn"><span class="dot must"></span><span>20.3 Hadoop: HDFS, MapReduce and YARN</span></a></div><ol class="sub" id="tg3" hidden><li class="l3"><a href="#20-3-1-hdfs-architecture"><span class="dot must"></span><span>20.3.1 HDFS architecture</span></a></li><li class="l3"><a href="#20-3-2-hdfs-numericals"><span class="dot imp"></span><span>20.3.2 HDFS numericals</span></a></li><li class="l3"><a href="#20-3-3-mapreduce"><span class="dot must"></span><span>20.3.3 MapReduce</span></a></li><li class="l3"><a href="#20-3-4-yarn"><span class="dot imp"></span><span>20.3.4 YARN</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#20-4-the-hadoop-ecosystem"><span class="dot imp"></span><span>20.4 The Hadoop Ecosystem</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#20-5-apache-spark"><span class="dot must"></span><span>20.5 Apache Spark</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#20-6-stream-processing-and-kafka"><span class="dot imp"></span><span>20.6 Stream Processing and Kafka</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg7" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#20-7-storage-for-big-data"><span class="dot must"></span><span>20.7 Storage for Big Data</span></a></div><ol class="sub" id="tg7" hidden><li class="l3"><a href="#20-7-1-nosql-and-cap-recap"><span class="dot imp"></span><span>20.7.1 NoSQL and CAP — recap</span></a></li><li class="l3"><a href="#20-7-2-data-warehouse-data-lake-and-lakehouse"><span class="dot must"></span><span>20.7.2 Data warehouse, data lake and lakehouse</span></a></li><li class="l3"><a href="#20-7-3-etl-vs-elt"><span class="dot must"></span><span>20.7.3 ETL vs ELT</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg8" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#20-8-data-science-and-analytics"><span class="dot must"></span><span>20.8 Data Science and Analytics</span></a></div><ol class="sub" id="tg8" hidden><li class="l3"><a href="#20-8-1-what-data-science-is"><span class="dot imp"></span><span>20.8.1 What data science is</span></a></li><li class="l3"><a href="#20-8-2-the-four-kinds-of-analytics"><span class="dot must"></span><span>20.8.2 The four kinds of analytics</span></a></li><li class="l3"><a href="#20-8-3-the-data-science-process-crisp-dm"><span class="dot imp"></span><span>20.8.3 The data-science process: CRISP-DM</span></a></li><li class="l3"><a href="#20-8-4-data-mining-tasks-and-association-rules"><span class="dot must"></span><span>20.8.4 Data mining tasks and association rules</span></a></li><li class="l3"><a href="#20-8-5-tools"><span class="dot imp"></span><span>20.8.5 Tools</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg9" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#20-9-data-governance-quality-and-security"><span class="dot must"></span><span>20.9 Data Governance, Quality and Security</span></a></div><ol class="sub" id="tg9" hidden><li class="l3"><a href="#20-9-1-data-governance"><span class="dot imp"></span><span>20.9.1 Data governance</span></a></li><li class="l3"><a href="#20-9-2-data-quality-dimensions"><span class="dot must"></span><span>20.9.2 Data-quality dimensions</span></a></li><li class="l3"><a href="#20-9-3-data-security-and-privacy-in-big-data"><span class="dot must"></span><span>20.9.3 Data security and privacy in big data</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#20-10-big-data-in-banking"><span class="dot must"></span><span>20.10 Big Data in Banking</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#20-11-challenges-of-big-data"><span class="dot imp"></span><span>20.11 Challenges of Big Data</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#20-12-key-differences-quick-revision-table"><span class="dot must"></span><span>20.12 Key Differences — Quick Revision Table</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#20-13-one-line-facts-rapid-revision-mcq-booster"><span class="dot must"></span><span>20.13 One-Line Facts (rapid revision / MCQ booster)</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#20-14-practice-written-questions-with-model-answers"><span class="dot must"></span><span>20.14 Practice Written Questions with Model Answers</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg15" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#20-15-study-plan-for-this-chapter-1½-days"><span class="dot" style="background:transparent"></span><span>20.15 Study Plan for This Chapter (≈ 1½ days)</span></a></div><ol class="sub" id="tg15" hidden><li class="l3"><a href="#common-mistakes"><span class="dot imp"></span><span>Common mistakes</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#sources-and-further-reading"><span class="dot" style="background:transparent"></span><span>Sources and Further Reading</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg17" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#mcq-practice"><span class="dot" style="background:transparent"></span><span>MCQ practice (30)</span></a></div><ol class="sub" id="tg17" hidden><li class="l3"><a href="#mcq-big-data-basics"><span class="dot" style="background:transparent"></span><span>Big data basics</span></a></li><li class="l3"><a href="#mcq-hadoop-hdfs"><span class="dot" style="background:transparent"></span><span>Hadoop &amp; HDFS</span></a></li><li class="l3"><a href="#mcq-spark-streaming"><span class="dot" style="background:transparent"></span><span>Spark &amp; streaming</span></a></li><li class="l3"><a href="#mcq-warehouses-lakes-pipelines"><span class="dot" style="background:transparent"></span><span>Warehouses, lakes &amp; pipelines</span></a></li><li class="l3"><a href="#mcq-analytics-data-science"><span class="dot" style="background:transparent"></span><span>Analytics &amp; data science</span></a></li><li class="l3"><a href="#mcq-governance-banking-uses"><span class="dot" style="background:transparent"></span><span>Governance &amp; banking uses</span></a></li></ol></li></ol>
+  </nav>
+  <main class="prose" id="main">
+    <div class="hero">
+      <div class="eyebrow">Bangladesh Bank AD (ICT) · Study book</div>
+      <h1>Big Data and Data Science</h1>
+      <div class="stats"><span><b>38</b> sections</span><span><b>22</b> ★★★ Must-know</span><span><b>12</b> ★★ Important</span><span><b>0</b> ★ Optional</span><span>about <b>35</b> min to read</span></div>
+      <div class="resume" id="resume"><span id="resume-text"></span><button class="btn" id="resume-go">Continue</button></div>
+      <p class="filter-note" id="filter-note" hidden></p>
+    </div>
+    <details class="guide guide-top"><summary><span class="g-t">About this chapter and how to use it</span><span class="g-h">click to show</span></summary><section class="sec" data-id="intro" data-rank="0"><blockquote>
+<p><strong>Bangladesh Bank AD (ICT) Written Preparation — Study Book</strong></p>
+<p>Syllabus topics: 20.1 What big data is · 20.2 Big data vs traditional data processing · 20.3 Hadoop: HDFS, MapReduce and YARN · 20.4 The Hadoop ecosystem · 20.5 Apache Spark · 20.6 Stream processing and Kafka · 20.7 Storage for big data: NoSQL, warehouse, lake, lakehouse · 20.8 Data science and analytics · 20.9 Data governance and quality · 20.10 Big data in banking · 20.11 Challenges.</p>
+<p>The 2026 written syllabus names <strong>&quot;Big Data&quot;</strong> directly and lists <strong>&quot;Data Security&quot;</strong> beside it. Expect definitions (the Vs of big data), differences (structured vs unstructured, Hadoop vs Spark, batch vs stream, data warehouse vs data lake, ETL vs ELT, the four kinds of analytics), short explanations with a diagram (HDFS architecture, MapReduce word count), small numericals (HDFS blocks and replication, support/confidence/lift), and applied questions (&quot;How can a bank use big data for fraud detection?&quot;). NoSQL, CAP, OLAP and the data warehouse are covered in the DBMS chapter (§6.14) and the confusion matrix in the AI chapter (§5.4); this chapter recaps them briefly and links there. Every number and trace in this chapter was computed by a script.</p>
+<p>Every section carries a <strong>priority badge</strong>.</p>
+</blockquote>
+<hr>
+</section>
+<section class="sec" data-id="how-to-use-this-chapter" data-rank="0"><h2 id="how-to-use-this-chapter" data-label="How to use this chapter">How to use this chapter</h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Question type</th>
+<th>Typical marks</th>
+<th>Example</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Define / list</strong></td>
+<td>2–5</td>
+<td>&quot;What is big data? Explain its 5 Vs.&quot;</td>
+<td>§20.1</td>
+</tr>
+<tr>
+<td><strong>Differentiate</strong></td>
+<td>3–6</td>
+<td>&quot;Hadoop vs Spark.&quot; &quot;Data warehouse vs data lake.&quot; &quot;Batch vs stream processing.&quot;</td>
+<td>§20.2, §20.5, §20.6, §20.7, §20.12</td>
+</tr>
+<tr>
+<td><strong>Explain with a diagram</strong></td>
+<td>5–8</td>
+<td>&quot;Explain HDFS architecture.&quot; &quot;Explain MapReduce with the word-count example.&quot;</td>
+<td>§20.3</td>
+</tr>
+<tr>
+<td><strong>Numericals</strong></td>
+<td>2–4</td>
+<td>HDFS blocks and storage with replication; support, confidence and lift</td>
+<td>§20.3.2, §20.8.4</td>
+</tr>
+<tr>
+<td><strong>Applied</strong></td>
+<td>5–10</td>
+<td>&quot;How can a bank use big data analytics?&quot; &quot;What is data governance?&quot;</td>
+<td>§20.9, §20.10</td>
+</tr>
+<tr>
+<td><strong>MCQ one-liners</strong></td>
+<td>1</td>
+<td>&quot;What is the default HDFS block size?&quot;</td>
+<td>§20.13</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="priority-badges-how-to-read-them" data-rank="0"><h3 id="priority-badges-how-to-read-them" data-label="Priority badges — how to read them">Priority badges — how to read them</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Badge</th>
+<th>Meaning</th>
+<th>How to study it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong><span class="badge must">★★★ Must-know</span></strong></td>
+<td>Asked very often</td>
+<td>Learn thoroughly</td>
+</tr>
+<tr>
+<td><strong><span class="badge imp">★★ Important</span></strong></td>
+<td>Asked regularly</td>
+<td>Know the idea and one example</td>
+</tr>
+<tr>
+<td><strong><span class="badge opt">★ Optional</span></strong></td>
+<td>Asked rarely</td>
+<td>Read once if time allows</td>
+</tr>
+</tbody></table></div>
+<p>A sub-heading without its own badge carries the badge of the section above it.</p>
+<p><strong>Priority order if time is short:</strong> the Vs and data types (§20.1) → HDFS and MapReduce (§20.3) → big data in banking (§20.10) → Hadoop vs Spark (§20.5) → kinds of analytics and the data-science process (§20.8) → warehouse vs lake and ETL vs ELT (§20.7) → batch vs stream (§20.6) → the ecosystem tools (§20.4) → governance and quality (§20.9) → the rest.</p>
+<hr>
+</section>
+</details>
+<section class="sec" data-id="20-1-what-big-data-is" data-rank="3"><h2 id="20-1-what-big-data-is" data-label="20.1 What Big Data Is">20.1 What Big Data Is <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="20-1-1-definition" data-rank="3"><h3 id="20-1-1-definition" data-label="20.1.1 Definition">20.1.1 Definition <span class="badge must">★★★ Must-know</span></h3><p><strong>Big data</strong> means data sets so <strong>large, fast-changing or varied</strong> that traditional database and processing tools cannot store, process or analyse them within an acceptable time and cost. <strong>Doug Laney</strong> (META Group, <strong>2001</strong>) introduced the original &quot;3 Vs&quot;; Gartner&#39;s later, widely quoted definition (about 2012) is: <em>high-volume, high-velocity and/or high-variety information assets that demand cost-effective, innovative forms of information processing for enhanced insight and decision making.</em></p>
+</section>
+<section class="sec" data-id="20-1-2-the-vs-of-big-data" data-rank="3"><h3 id="20-1-2-the-vs-of-big-data" data-label="20.1.2 The Vs of big data">20.1.2 The Vs of big data <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>V</th>
+<th>Meaning</th>
+<th>Banking example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Volume</strong></td>
+<td>The <strong>amount</strong> of data — terabytes to petabytes and beyond</td>
+<td>Years of transactions for millions of accounts; ATM and CCTV logs</td>
+</tr>
+<tr>
+<td><strong>Velocity</strong></td>
+<td>The <strong>speed</strong> at which data is generated and must be processed — often in real time</td>
+<td>Thousands of card and MFS transactions per second that need fraud checks in milliseconds</td>
+</tr>
+<tr>
+<td><strong>Variety</strong></td>
+<td>The <strong>different forms</strong> — structured, semi-structured, unstructured</td>
+<td>Ledger tables, JSON API logs, scanned cheques, call-centre recordings, social-media posts</td>
+</tr>
+<tr>
+<td><strong>Veracity</strong></td>
+<td><strong>Trustworthiness and quality</strong> — accuracy, noise, bias, missing values</td>
+<td>Duplicate customer records, wrong NID entries, fake reviews</td>
+</tr>
+<tr>
+<td><strong>Value</strong></td>
+<td>The <strong>business benefit</strong> that can be extracted — the reason to collect data at all</td>
+<td>Fewer fraud losses, better credit decisions, targeted products</td>
+</tr>
+</tbody></table></div>
+<p>The original model (Laney, 2001) had <strong>3 Vs</strong> — volume, velocity, variety. <strong>Veracity</strong> and <strong>value</strong> make the widely taught <strong>5 Vs</strong>; some authors add <strong>variability</strong> (meaning or rate changes over time) and <strong>visualisation</strong> (7 Vs).</p>
+</section>
+<section class="sec" data-id="20-1-3-types-of-data" data-rank="3"><h3 id="20-1-3-types-of-data" data-label="20.1.3 Types of data">20.1.3 Types of data <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+<th>Examples</th>
+<th>Typical storage</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Structured</strong></td>
+<td>Fixed schema; rows and columns; easy to query with SQL</td>
+<td>Account and transaction tables, spreadsheets</td>
+<td>RDBMS, data warehouse</td>
+</tr>
+<tr>
+<td><strong>Semi-structured</strong></td>
+<td>Has tags or keys that give some structure, but no fixed table schema</td>
+<td><strong>JSON</strong>, <strong>XML</strong>, e-mail headers, log files, ISO 20022 messages</td>
+<td>Document stores, data lakes</td>
+</tr>
+<tr>
+<td><strong>Unstructured</strong></td>
+<td>No predefined model; about <strong>80 %</strong> or more of all data</td>
+<td>Text documents, images, scanned forms, audio, video, social-media posts</td>
+<td>Object storage, data lakes, HDFS</td>
+</tr>
+</tbody></table></div>
+<p><strong>Data-size units (decimal, as storage vendors use):</strong> kilobyte (10³ bytes) → megabyte (10⁶) → gigabyte (10⁹) → terabyte (10¹²) → <strong>petabyte (10¹⁵)</strong> → <strong>exabyte (10¹⁸)</strong> → <strong>zettabyte (10²¹)</strong> → yottabyte (10²⁴). In binary units, 1 KiB = 1,024 bytes, and each step multiplies by 1,024.</p>
+</section>
+<section class="sec" data-id="20-1-4-sources-of-big-data" data-rank="2"><h3 id="20-1-4-sources-of-big-data" data-label="20.1.4 Sources of big data">20.1.4 Sources of big data <span class="badge imp">★★ Important</span></h3><p>Transactions (cards, MFS, ATMs, internet banking), <strong>machine and sensor data</strong> (IoT, server logs, network devices), <strong>clickstreams</strong> (what users do on websites and apps), <strong>social media</strong>, mobile location data, documents and images, call recordings, and public/open data (census, weather, market feeds).</p>
+<hr>
+</section>
+<section class="sec" data-id="20-2-big-data-vs-traditional-data-processing" data-rank="3"><h2 id="20-2-big-data-vs-traditional-data-processing" data-label="20.2 Big Data vs Traditional Data Processing">20.2 Big Data vs Traditional Data Processing <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Traditional (RDBMS)</th>
+<th>Big data systems</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Gigabytes to a few terabytes</td>
+<td>Terabytes to petabytes</td>
+</tr>
+<tr>
+<td>Mostly <strong>structured</strong> data</td>
+<td>Structured, semi-structured and unstructured</td>
+</tr>
+<tr>
+<td><strong>Schema-on-write</strong> — define the table first, then load</td>
+<td><strong>Schema-on-read</strong> — store raw data; apply structure when reading</td>
+</tr>
+<tr>
+<td><strong>Scale up</strong> (bigger server)</td>
+<td><strong>Scale out</strong> (add cheap commodity servers to a cluster)</td>
+</tr>
+<tr>
+<td>Data moved to the program (central server)</td>
+<td><strong>Program moved to the data</strong> (data locality)</td>
+</tr>
+<tr>
+<td>Strong ACID transactions</td>
+<td>Often eventual consistency (BASE) for scale</td>
+</tr>
+<tr>
+<td>Expensive proprietary hardware/software</td>
+<td>Open source on commodity hardware</td>
+</tr>
+<tr>
+<td>SQL</td>
+<td>SQL plus MapReduce, Spark, NoSQL APIs</td>
+</tr>
+</tbody></table></div>
+<p><strong>Distributed processing</strong> splits data across many machines and processes the pieces <strong>in parallel</strong>. Two ideas make it work: <strong>data locality</strong> (send the small program to the node that holds the large data, instead of moving terabytes over the network) and <strong>fault tolerance</strong> (with thousands of cheap servers, failures are normal, so data is replicated and failed tasks are re-run automatically).</p>
+<hr>
+</section>
+<section class="sec" data-id="20-3-hadoop-hdfs-mapreduce-and-yarn" data-rank="3"><h2 id="20-3-hadoop-hdfs-mapreduce-and-yarn" data-label="20.3 Hadoop: HDFS, MapReduce and YARN">20.3 Hadoop: HDFS, MapReduce and YARN <span class="badge must">★★★ Must-know</span></h2><p><strong>Apache Hadoop</strong> is an open-source framework for <strong>storing and processing big data across clusters of commodity computers</strong>. It was created by <strong>Doug Cutting and Mike Cafarella</strong> (2005–06, developed further at <strong>Yahoo!</strong>), based on Google&#39;s papers on the <strong>Google File System (2003)</strong> and <strong>MapReduce (2004)</strong>; it is named after Cutting&#39;s son&#39;s toy elephant.</p>
+<p><strong>Core components:</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>HDFS</strong> (Hadoop Distributed File System)</td>
+<td><strong>Storage</strong> — splits files into blocks spread across the cluster, with replication</td>
+</tr>
+<tr>
+<td><strong>MapReduce</strong></td>
+<td><strong>Processing</strong> — a programming model for parallel batch processing</td>
+</tr>
+<tr>
+<td><strong>YARN</strong> (Yet Another Resource Negotiator, Hadoop 2.0)</td>
+<td><strong>Resource management and job scheduling</strong> for the cluster</td>
+</tr>
+<tr>
+<td><strong>Hadoop Common</strong></td>
+<td>Shared libraries and utilities</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="20-3-1-hdfs-architecture" data-rank="3"><h3 id="20-3-1-hdfs-architecture" data-label="20.3.1 HDFS architecture">20.3.1 HDFS architecture <span class="badge must">★★★ Must-know</span></h3><p>HDFS has a <strong>master–slave</strong> architecture:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>NameNode</strong> (master)</td>
+<td>Holds the <strong>metadata</strong> — the file-system tree, which blocks make up each file, and which DataNodes hold each block. It stores <strong>no actual data</strong>. In Hadoop 1 it was a <strong>single point of failure</strong>; Hadoop 2 added <strong>NameNode high availability</strong> (active + standby)</td>
+</tr>
+<tr>
+<td><strong>DataNodes</strong> (slaves/workers)</td>
+<td>Store the actual <strong>data blocks</strong>; send <strong>heartbeats</strong> (every 3 seconds by default) and <strong>block reports</strong> to the NameNode; serve reads and writes</td>
+</tr>
+<tr>
+<td><strong>Secondary NameNode</strong></td>
+<td>Periodically <strong>merges</strong> the edit log into the file-system image (<strong>checkpointing</strong>) to keep the NameNode&#39;s restart fast. It is <strong>not</strong> a hot standby or backup NameNode — a common exam trap</td>
+</tr>
+</tbody></table></div>
+<p><strong>Key properties:</strong></p>
+<ul>
+<li>Files are split into large <strong>blocks</strong> — <strong>128 MB by default</strong> in Hadoop 2 and 3 (<strong>64 MB</strong> in Hadoop 1). Large blocks reduce metadata and disk seeks.</li>
+<li>Each block is <strong>replicated</strong> — <strong>default replication factor 3</strong> — on different DataNodes. <strong>Rack awareness:</strong> typically one copy on the writer&#39;s rack and two on one other rack, so a whole rack can fail without data loss.</li>
+<li><strong>Write-once, read-many</strong> — files are appended, not edited in place; built for <strong>high throughput</strong>, not low latency.</li>
+<li>If a DataNode stops sending heartbeats, the NameNode marks it dead and <strong>re-replicates</strong> its blocks elsewhere.</li>
+<li>Not good for <strong>many small files</strong> (each file and block uses NameNode memory) or for low-latency random access.</li>
+</ul>
+<figure class="dg"><div class="dg-box"><svg
+ viewBox="0.00 0.00 544.93 222.85" xmlns="http://www.w3.org/2000/svg" width="654" role="img" aria-label="HDFS — the NameNode keeps metadata; DataNodes store replicated blocks" style="width:100%;max-width:654px"><g id="d1a969670-graph0" transform="scale(1 1) rotate(0) translate(10.8 212.05)"><g id="d1a969670-node1"><path fill="#060606" stroke="#010101" stroke-width="1.1" d="M42,-201.25C42,-201.25 12,-201.25 12,-201.25 6,-201.25 0,-195.25 0,-189.25 0,-189.25 0,-177.25 0,-177.25 0,-171.25 6,-165.25 12,-165.25 12,-165.25 42,-165.25 42,-165.25 48,-165.25 54,-171.25 54,-177.25 54,-177.25 54,-189.25 54,-189.25 54,-195.25 48,-201.25 42,-201.25"/><text text-anchor="middle" x="27" y="-178.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Client</text></g><g id="d1a969670-node2"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M369.7,-36C369.7,-36 182.3,-36 182.3,-36 176.3,-36 170.3,-30 170.3,-24 170.3,-24 170.3,-12 170.3,-12 170.3,-6 176.3,0 182.3,0 182.3,0 369.7,0 369.7,0 375.7,0 381.7,-6 381.7,-12 381.7,-12 381.7,-24 381.7,-24 381.7,-30 375.7,-36 369.7,-36"/><text text-anchor="middle" x="276" y="-20.68" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">NameNode</text><text text-anchor="middle" x="276" y="-8.68" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">(metadata: file → blocks → DataNodes)</text></g><g id="d1a969670-edge1"><path fill="none" stroke="#010101" stroke-width="1.1" d="M18.9,-164.97C9.63,-142.35 -1.87,-102.66 18,-77.75 36.4,-54.69 101.3,-39.98 161.4,-31.04"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="161.61,-33.49 168.19,-30.06 160.91,-28.64 161.61,-33.49"/><text text-anchor="middle" x="69" y="-92.08" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#010101"> 1. where are the blocks?</text></g><g id="d1a969670-node3"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M199.33,-113.75C199.33,-113.75 144.67,-113.75 144.67,-113.75 138.67,-113.75 132.67,-107.75 132.67,-101.75 132.67,-101.75 132.67,-89.75 132.67,-89.75 132.67,-83.75 138.67,-77.75 144.67,-77.75 144.67,-77.75 199.33,-77.75 199.33,-77.75 205.33,-77.75 211.33,-83.75 211.33,-89.75 211.33,-89.75 211.33,-101.75 211.33,-101.75 211.33,-107.75 205.33,-113.75 199.33,-113.75"/><text text-anchor="middle" x="172" y="-97.3" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">DataNode 1</text><text text-anchor="middle" x="172" y="-85.3" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">B1 &#160;B2</text></g><g id="d1a969670-edge2"><path fill="none" stroke="#010101" stroke-width="1.1" stroke-dasharray="5,2" d="M54.27,-166.17C77.12,-152.7 109.95,-133.34 135.13,-118.49"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="136.13,-120.74 140.92,-115.08 133.65,-116.52 136.13,-120.74"/><text text-anchor="middle" x="142.49" y="-140.7" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#010101"> 2. read / write</text><text text-anchor="middle" x="142.49" y="-130.95" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#010101"> blocks directly</text></g><g id="d1a969670-edge3"><path fill="none" stroke="#010101" stroke-width="1.1" stroke-dasharray="1,5" d="M194.78,-77.3C205.09,-69.47 217.47,-60.19 228.75,-52 233.65,-48.45 238.87,-44.73 243.99,-41.12"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="245.18,-43.28 249.51,-37.26 242.37,-39.27 245.18,-43.28"/><text text-anchor="middle" x="249.38" y="-53.2" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#010101"> heartbeat</text></g><g id="d1a969670-node4"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M303.33,-113.75C303.33,-113.75 248.67,-113.75 248.67,-113.75 242.67,-113.75 236.67,-107.75 236.67,-101.75 236.67,-101.75 236.67,-89.75 236.67,-89.75 236.67,-83.75 242.67,-77.75 248.67,-77.75 248.67,-77.75 303.33,-77.75 303.33,-77.75 309.33,-77.75 315.33,-83.75 315.33,-89.75 315.33,-89.75 315.33,-101.75 315.33,-101.75 315.33,-107.75 309.33,-113.75 303.33,-113.75"/><text text-anchor="middle" x="276" y="-97.3" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">DataNode 2</text><text text-anchor="middle" x="276" y="-85.3" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">B1 &#160;B3</text></g><g id="d1a969670-edge4"><path fill="none" stroke="#010101" stroke-width="1.1" stroke-dasharray="1,5" d="M276,-77.56C276,-67.94 276,-55.76 276,-45"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="278.45,-45.05 276,-38.05 273.55,-45.05 278.45,-45.05"/></g><g id="d1a969670-node5"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M407.33,-113.75C407.33,-113.75 352.67,-113.75 352.67,-113.75 346.67,-113.75 340.67,-107.75 340.67,-101.75 340.67,-101.75 340.67,-89.75 340.67,-89.75 340.67,-83.75 346.67,-77.75 352.67,-77.75 352.67,-77.75 407.33,-77.75 407.33,-77.75 413.33,-77.75 419.33,-83.75 419.33,-89.75 419.33,-89.75 419.33,-101.75 419.33,-101.75 419.33,-107.75 413.33,-113.75 407.33,-113.75"/><text text-anchor="middle" x="380" y="-97.3" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">DataNode 3</text><text text-anchor="middle" x="380" y="-85.3" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">B2 &#160;B3</text></g><g id="d1a969670-edge5"><path fill="none" stroke="#010101" stroke-width="1.1" stroke-dasharray="1,5" d="M356.14,-77.37C341.47,-66.69 322.54,-52.9 306.75,-41.4"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="308.2,-39.42 301.09,-37.28 305.31,-43.38 308.2,-39.42"/></g><g id="d1a969670-node6"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M511.33,-113.75C511.33,-113.75 456.67,-113.75 456.67,-113.75 450.67,-113.75 444.67,-107.75 444.67,-101.75 444.67,-101.75 444.67,-89.75 444.67,-89.75 444.67,-83.75 450.67,-77.75 456.67,-77.75 456.67,-77.75 511.33,-77.75 511.33,-77.75 517.33,-77.75 523.33,-83.75 523.33,-89.75 523.33,-89.75 523.33,-101.75 523.33,-101.75 523.33,-107.75 517.33,-113.75 511.33,-113.75"/><text text-anchor="middle" x="484" y="-97.3" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">DataNode 4</text><text text-anchor="middle" x="484" y="-85.3" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">B1 &#160;B2 &#160;B3</text></g><g id="d1a969670-edge6"><path fill="none" stroke="#010101" stroke-width="1.1" stroke-dasharray="1,5" d="M444.39,-80.32C412.5,-68.71 367.3,-52.25 331.75,-39.3"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="332.84,-37.09 325.43,-37 331.17,-41.7 332.84,-37.09"/></g></g></svg>
+</div><div class="dg-hint">Tap the diagram to enlarge</div><figcaption>HDFS — the NameNode keeps metadata; DataNodes store replicated blocks</figcaption></figure>
+</section>
+<section class="sec" data-id="20-3-2-hdfs-numericals" data-rank="2"><h3 id="20-3-2-hdfs-numericals" data-label="20.3.2 HDFS numericals">20.3.2 HDFS numericals <span class="badge imp">★★ Important</span></h3><p><strong>Example 1:</strong> a <strong>1 GB</strong> file (1,024 MB), block size <strong>128 MB</strong>, replication <strong>3</strong>.</p>
+<ul>
+<li>Blocks = 1,024 ÷ 128 = <strong>8 blocks</strong>.</li>
+<li>Block copies stored = 8 × 3 = <strong>24</strong>.</li>
+<li>Raw disk used = 1,024 MB × 3 = <strong>3,072 MB = 3 GB</strong>.</li>
+</ul>
+<p><strong>Example 2:</strong> a <strong>300 MB</strong> file → ⌈300 ÷ 128⌉ = <strong>3 blocks</strong> — 128 MB, 128 MB and <strong>44 MB</strong>. The last block uses only 44 MB of disk; HDFS does <strong>not</strong> waste the unused part of a block.</p>
+<p><strong>Example 3 (capacity planning):</strong> a bank expects <strong>10 TB</strong> of data, replication 3, and wants to keep <strong>25 %</strong> of raw capacity free. Raw capacity needed = 10 × 3 ÷ 0.75 = <strong>40 TB</strong>.</p>
+</section>
+<section class="sec" data-id="20-3-3-mapreduce" data-rank="3"><h3 id="20-3-3-mapreduce" data-label="20.3.3 MapReduce">20.3.3 MapReduce <span class="badge must">★★★ Must-know</span></h3><p><strong>MapReduce</strong> processes data in parallel in two main phases, with the framework doing the work in between:</p>
+<ol>
+<li><strong>Input split</strong> — the input is divided into splits (usually one per HDFS block); each split goes to one <strong>mapper</strong>, preferably on the node that holds the block.</li>
+<li><strong>Map</strong> — each mapper reads records and emits <strong>(key, value)</strong> pairs.</li>
+<li><strong>Shuffle and sort</strong> — the framework groups all values with the <strong>same key</strong> and sends them to the same <strong>reducer</strong>, sorted by key.</li>
+<li><strong>Reduce</strong> — each reducer combines the values for each key and writes the final output to HDFS.</li>
+</ol>
+<p>A <strong>combiner</strong> (&quot;mini-reducer&quot;) can pre-aggregate the map output on the mapper&#39;s node to reduce network traffic. A <strong>partitioner</strong> decides which reducer gets each key (by default, a hash of the key).</p>
+<p><strong>Word count — the classic example.</strong> Input split into three lines: <code>bank loan bank</code> · <code>loan card</code> · <code>bank card card</code>.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Map (line 1)</td>
+<td>(bank,1) (loan,1) (bank,1)</td>
+</tr>
+<tr>
+<td>Map (line 2)</td>
+<td>(loan,1) (card,1)</td>
+</tr>
+<tr>
+<td>Map (line 3)</td>
+<td>(bank,1) (card,1) (card,1)</td>
+</tr>
+<tr>
+<td>Shuffle and sort</td>
+<td>bank → [1,1,1] · card → [1,1,1] · loan → [1,1]</td>
+</tr>
+<tr>
+<td>Reduce (sum)</td>
+<td><strong>bank 3 · card 3 · loan 2</strong></td>
+</tr>
+</tbody></table></div>
+<figure class="dg"><div class="dg-box"><svg
+ viewBox="0.00 0.00 356.76 165.60" xmlns="http://www.w3.org/2000/svg" width="428" role="img" aria-label="MapReduce word count — map emits (word, 1); shuffle groups by word; reduce sums" style="width:100%;max-width:428px"><g id="dff302971-graph0" transform="scale(1 1) rotate(0) translate(10.8 154.8)"><g id="dff302971-node1"><path fill="#060606" stroke="#010101" stroke-width="1.1" d="M74.16,-144C74.16,-144 12,-144 12,-144 6,-144 0,-138 0,-132 0,-132 0,-120 0,-120 0,-114 6,-108 12,-108 12,-108 74.16,-108 74.16,-108 80.16,-108 86.16,-114 86.16,-120 86.16,-120 86.16,-132 86.16,-132 86.16,-138 80.16,-144 74.16,-144"/><text text-anchor="middle" x="43.08" y="-122.12" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">bank loan bank</text></g><g id="dff302971-node4"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M157.16,-144C157.16,-144 127.16,-144 127.16,-144 121.16,-144 115.16,-138 115.16,-132 115.16,-132 115.16,-120 115.16,-120 115.16,-114 121.16,-108 127.16,-108 127.16,-108 157.16,-108 157.16,-108 163.16,-108 169.16,-114 169.16,-120 169.16,-120 169.16,-132 169.16,-132 169.16,-138 163.16,-144 157.16,-144"/><text text-anchor="middle" x="142.16" y="-122.12" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">Map 1</text></g><g id="dff302971-edge1"><path fill="none" stroke="#010101" stroke-width="1.1" d="M86.38,-126C93.05,-126 99.89,-126 106.37,-126"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="106.27,-128.45 113.27,-126 106.27,-123.55 106.27,-128.45"/></g><g id="dff302971-node2"><path fill="#060606" stroke="#010101" stroke-width="1.1" d="M61.03,-90C61.03,-90 25.12,-90 25.12,-90 19.12,-90 13.12,-84 13.12,-78 13.12,-78 13.12,-66 13.12,-66 13.12,-60 19.12,-54 25.12,-54 25.12,-54 61.03,-54 61.03,-54 67.03,-54 73.03,-60 73.03,-66 73.03,-66 73.03,-78 73.03,-78 73.03,-84 67.03,-90 61.03,-90"/><text text-anchor="middle" x="43.08" y="-68.12" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">loan card</text></g><g id="dff302971-node5"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M157.16,-90C157.16,-90 127.16,-90 127.16,-90 121.16,-90 115.16,-84 115.16,-78 115.16,-78 115.16,-66 115.16,-66 115.16,-60 121.16,-54 127.16,-54 127.16,-54 157.16,-54 157.16,-54 163.16,-54 169.16,-60 169.16,-66 169.16,-66 169.16,-78 169.16,-78 169.16,-84 163.16,-90 157.16,-90"/><text text-anchor="middle" x="142.16" y="-68.12" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">Map 2</text></g><g id="dff302971-edge2"><path fill="none" stroke="#010101" stroke-width="1.1" d="M73.47,-72C83.86,-72 95.65,-72 106.44,-72"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="106.17,-74.45 113.17,-72 106.17,-69.55 106.17,-74.45"/></g><g id="dff302971-node3"><path fill="#060606" stroke="#010101" stroke-width="1.1" d="M73.41,-36C73.41,-36 12.75,-36 12.75,-36 6.75,-36 0.75,-30 0.75,-24 0.75,-24 0.75,-12 0.75,-12 0.75,-6 6.75,0 12.75,0 12.75,0 73.41,0 73.41,0 79.41,0 85.41,-6 85.41,-12 85.41,-12 85.41,-24 85.41,-24 85.41,-30 79.41,-36 73.41,-36"/><text text-anchor="middle" x="43.08" y="-14.12" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">bank card card</text></g><g id="dff302971-node6"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M157.16,-36C157.16,-36 127.16,-36 127.16,-36 121.16,-36 115.16,-30 115.16,-24 115.16,-24 115.16,-12 115.16,-12 115.16,-6 121.16,0 127.16,0 127.16,0 157.16,0 157.16,0 163.16,0 169.16,-6 169.16,-12 169.16,-12 169.16,-24 169.16,-24 169.16,-30 163.16,-36 157.16,-36"/><text text-anchor="middle" x="142.16" y="-14.12" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">Map 3</text></g><g id="dff302971-edge3"><path fill="none" stroke="#010101" stroke-width="1.1" d="M85.81,-18C92.75,-18 99.88,-18 106.61,-18"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="106.22,-20.45 113.22,-18 106.22,-15.55 106.22,-20.45"/></g><g id="dff302971-node7"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M240.16,-90C240.16,-90 210.16,-90 210.16,-90 204.16,-90 198.16,-84 198.16,-78 198.16,-78 198.16,-66 198.16,-66 198.16,-60 204.16,-54 210.16,-54 210.16,-54 240.16,-54 240.16,-54 246.16,-54 252.16,-60 252.16,-66 252.16,-66 252.16,-78 252.16,-78 252.16,-84 246.16,-90 240.16,-90"/><text text-anchor="middle" x="225.16" y="-73.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">Shuffle</text><text text-anchor="middle" x="225.16" y="-62.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">&amp; sort</text></g><g id="dff302971-edge4"><path fill="none" stroke="#010101" stroke-width="1.1" d="M169.23,-108.62C176.1,-104.04 183.61,-99.04 190.8,-94.24"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="192.01,-96.38 196.47,-90.46 189.29,-92.3 192.01,-96.38"/></g><g id="dff302971-edge5"><path fill="none" stroke="#010101" stroke-width="1.1" d="M169.23,-72C175.67,-72 182.67,-72 189.45,-72"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="189.19,-74.45 196.19,-72 189.19,-69.55 189.19,-74.45"/></g><g id="dff302971-edge6"><path fill="none" stroke="#010101" stroke-width="1.1" d="M169.23,-35.38C176.1,-39.96 183.61,-44.96 190.8,-49.76"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="189.29,-51.7 196.47,-53.54 192.01,-47.62 189.29,-51.7"/></g><g id="dff302971-node8"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M323.16,-122.19C323.16,-122.19 293.16,-122.19 293.16,-122.19 287.16,-122.19 281.16,-116.19 281.16,-110.19 281.16,-110.19 281.16,-91.81 281.16,-91.81 281.16,-85.81 287.16,-79.81 293.16,-79.81 293.16,-79.81 323.16,-79.81 323.16,-79.81 329.16,-79.81 335.16,-85.81 335.16,-91.81 335.16,-91.81 335.16,-110.19 335.16,-110.19 335.16,-116.19 329.16,-122.19 323.16,-122.19"/><text text-anchor="middle" x="308.16" y="-108.38" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">Reduce</text><text text-anchor="middle" x="308.16" y="-97.12" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">bank 3</text><text text-anchor="middle" x="308.16" y="-85.88" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">card 3</text></g><g id="dff302971-edge7"><path fill="none" stroke="#010101" stroke-width="1.1" d="M252.23,-81.34C258.82,-83.69 265.98,-86.26 272.9,-88.73"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="271.87,-90.97 279.29,-91.02 273.52,-86.36 271.87,-90.97"/></g><g id="dff302971-node9"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M323.16,-62C323.16,-62 293.16,-62 293.16,-62 287.16,-62 281.16,-56 281.16,-50 281.16,-50 281.16,-38 281.16,-38 281.16,-32 287.16,-26 293.16,-26 293.16,-26 323.16,-26 323.16,-26 329.16,-26 335.16,-32 335.16,-38 335.16,-38 335.16,-50 335.16,-50 335.16,-56 329.16,-62 323.16,-62"/><text text-anchor="middle" x="308.16" y="-45.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">Reduce</text><text text-anchor="middle" x="308.16" y="-34.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">loan 2</text></g><g id="dff302971-edge8"><path fill="none" stroke="#010101" stroke-width="1.1" d="M252.23,-62.99C258.82,-60.71 265.98,-58.23 272.9,-55.84"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="273.47,-58.24 279.28,-53.64 271.87,-53.61 273.47,-58.24"/></g></g></svg>
+</div><div class="dg-hint">Tap the diagram to enlarge</div><figcaption>MapReduce word count — map emits (word, 1); shuffle groups by word; reduce sums</figcaption></figure>
+<p><strong>Strengths:</strong> scales to thousands of nodes, fault tolerant (failed tasks re-run elsewhere), simple model. <strong>Weaknesses:</strong> writes intermediate results to <strong>disk</strong> between steps → <strong>slow</strong> for iterative work (machine learning) and interactive queries; batch only; verbose code. This is why <strong>Spark</strong> largely replaced it.</p>
+</section>
+<section class="sec" data-id="20-3-4-yarn" data-rank="2"><h3 id="20-3-4-yarn" data-label="20.3.4 YARN">20.3.4 YARN <span class="badge imp">★★ Important</span></h3><p><strong>YARN</strong> (Hadoop 2, 2013) separates <strong>resource management</strong> from <strong>processing</strong>, so the cluster can run not only MapReduce but also Spark, Tez and others.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>ResourceManager</strong> (master)</td>
+<td>Allocates the cluster&#39;s resources among applications (scheduler)</td>
+</tr>
+<tr>
+<td><strong>NodeManager</strong> (one per node)</td>
+<td>Launches and monitors <strong>containers</strong> (CPU + memory slices) on its node</td>
+</tr>
+<tr>
+<td><strong>ApplicationMaster</strong> (one per job)</td>
+<td>Negotiates containers from the ResourceManager and manages its job&#39;s tasks</td>
+</tr>
+</tbody></table></div>
+<p>In Hadoop 1, a single <strong>JobTracker</strong> did both resource management and job tracking (with <strong>TaskTrackers</strong> on each node) — a bottleneck and single point of failure that YARN removed.</p>
+<hr>
+</section>
+<section class="sec" data-id="20-4-the-hadoop-ecosystem" data-rank="2"><h2 id="20-4-the-hadoop-ecosystem" data-label="20.4 The Hadoop Ecosystem">20.4 The Hadoop Ecosystem <span class="badge imp">★★ Important</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Hive</strong></td>
+<td><strong>SQL-like</strong> querying (HiveQL) of data in HDFS; a data-warehouse layer</td>
+<td>Developed at <strong>Facebook</strong>; turns queries into MapReduce/Tez/Spark jobs</td>
+</tr>
+<tr>
+<td><strong>Pig</strong></td>
+<td>Scripting language (<strong>Pig Latin</strong>) for data flows</td>
+<td>Developed at <strong>Yahoo!</strong></td>
+</tr>
+<tr>
+<td><strong>HBase</strong></td>
+<td><strong>NoSQL column-family</strong> database on HDFS, real-time random read/write</td>
+<td>Modelled on Google&#39;s <strong>Bigtable</strong></td>
+</tr>
+<tr>
+<td><strong>Sqoop</strong></td>
+<td>Bulk transfer between <strong>relational databases and Hadoop</strong></td>
+<td>&quot;SQL-to-Hadoop&quot;; retired to the Apache Attic in 2021</td>
+</tr>
+<tr>
+<td><strong>Flume</strong></td>
+<td>Collects and moves large volumes of <strong>log/event</strong> data into HDFS</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Kafka</strong></td>
+<td>Distributed <strong>streaming / messaging</strong> platform (§20.6)</td>
+<td>Developed at <strong>LinkedIn</strong></td>
+</tr>
+<tr>
+<td><strong>ZooKeeper</strong></td>
+<td><strong>Coordination</strong> service: configuration, naming, leader election, locks</td>
+<td>Used by HBase and older Kafka (Kafka 4.0, 2025, replaced it with its built-in <strong>KRaft</strong> mode)</td>
+</tr>
+<tr>
+<td><strong>Oozie</strong></td>
+<td><strong>Workflow scheduler</strong> for Hadoop jobs</td>
+<td>Modern alternative: Apache Airflow</td>
+</tr>
+<tr>
+<td><strong>Mahout</strong></td>
+<td>Scalable <strong>machine-learning</strong> library</td>
+<td>Largely replaced by Spark MLlib</td>
+</tr>
+<tr>
+<td><strong>Spark</strong></td>
+<td>Fast in-memory processing engine (§20.5)</td>
+<td>Runs on YARN, Kubernetes or standalone</td>
+</tr>
+<tr>
+<td><strong>Ambari</strong></td>
+<td>Cluster provisioning, management and monitoring</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Impala, Presto/Trino</strong></td>
+<td>Fast interactive SQL engines over big data</td>
+<td>—</td>
+</tr>
+</tbody></table></div>
+<p><strong>Distributions and cloud services:</strong> Cloudera (merged with Hortonworks in 2019); cloud services such as <strong>Amazon EMR</strong>, <strong>Azure HDInsight</strong> and <strong>Google Dataproc</strong> run Hadoop/Spark on demand; <strong>Databricks</strong> and <strong>Snowflake</strong> are popular cloud data platforms.</p>
+<hr>
+</section>
+<section class="sec" data-id="20-5-apache-spark" data-rank="3"><h2 id="20-5-apache-spark" data-label="20.5 Apache Spark">20.5 Apache Spark <span class="badge must">★★★ Must-know</span></h2><p><strong>Apache Spark</strong> is a fast, general-purpose <strong>in-memory</strong> cluster-computing engine, started by <strong>Matei Zaharia at UC Berkeley&#39;s AMPLab (2009)</strong>, open-sourced in 2010 and an Apache top-level project since <strong>2014</strong>. It keeps intermediate data <strong>in memory</strong> instead of writing it to disk after every step, so it is much faster than MapReduce for iterative and interactive work (the project has claimed up to <strong>100×</strong> in memory and about <strong>10×</strong> on disk for some workloads).</p>
+<p><strong>Core ideas:</strong></p>
+<ul>
+<li><strong>RDD (Resilient Distributed Dataset)</strong> — an immutable, partitioned collection of records spread across the cluster. &quot;<strong>Resilient</strong>&quot; because a lost partition can be <strong>recomputed from its lineage</strong> (the recorded chain of transformations) instead of being replicated. Higher-level <strong>DataFrames</strong> and <strong>Datasets</strong> (with a schema, like tables) are now preferred.</li>
+<li><strong>Transformations</strong> (map, filter, join, groupBy) are <strong>lazy</strong> — they only build a plan (a <strong>DAG</strong> of steps). <strong>Actions</strong> (count, collect, save) trigger the actual computation, letting Spark optimise the whole plan first.</li>
+<li><strong>Driver</strong> (runs the main program, builds the DAG) + <strong>executors</strong> (run tasks on worker nodes) + a <strong>cluster manager</strong> (YARN, Kubernetes or Spark&#39;s own standalone manager).</li>
+</ul>
+<p><strong>Spark components:</strong> <strong>Spark Core</strong> · <strong>Spark SQL</strong> (DataFrames and SQL) · <strong>Structured Streaming</strong> (stream processing) · <strong>MLlib</strong> (machine learning) · <strong>GraphX</strong> (graph processing). APIs in Scala, Java, <strong>Python (PySpark)</strong>, R and SQL.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Hadoop MapReduce</th>
+<th>Apache Spark</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Writes intermediate results to <strong>disk</strong></td>
+<td>Keeps intermediate data <strong>in memory</strong></td>
+</tr>
+<tr>
+<td>Batch processing only</td>
+<td>Batch, <strong>streaming</strong>, interactive SQL, ML, graph</td>
+</tr>
+<tr>
+<td>Slow for iterative algorithms (ML)</td>
+<td>Fast for iterative algorithms</td>
+</tr>
+<tr>
+<td>Fault tolerance by <strong>replication</strong> in HDFS and re-running tasks</td>
+<td>Fault tolerance by <strong>RDD lineage</strong> (recompute lost partitions)</td>
+</tr>
+<tr>
+<td>Verbose Java code (map and reduce functions)</td>
+<td>Concise high-level APIs (Python, Scala, SQL)</td>
+</tr>
+<tr>
+<td>Needs less memory; cheaper hardware</td>
+<td>Needs more RAM</td>
+</tr>
+<tr>
+<td>Part of Hadoop, which includes storage (HDFS)</td>
+<td><strong>No storage of its own</strong> — reads HDFS, S3, databases, Kafka</td>
+</tr>
+</tbody></table></div>
+<p>Spark is <strong>not</strong> a full replacement for Hadoop: it often runs <strong>on</strong> a Hadoop cluster, using HDFS for storage and YARN for resources, replacing only MapReduce.</p>
+<hr>
+</section>
+<section class="sec" data-id="20-6-stream-processing-and-kafka" data-rank="2"><h2 id="20-6-stream-processing-and-kafka" data-label="20.6 Stream Processing and Kafka">20.6 Stream Processing and Kafka <span class="badge imp">★★ Important</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Batch processing</th>
+<th>Stream processing</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Processes a <strong>large, bounded</strong> set of data collected over time</td>
+<td>Processes <strong>continuous, unbounded</strong> data <strong>as it arrives</strong></td>
+</tr>
+<tr>
+<td>Results after minutes or hours</td>
+<td>Results in <strong>milliseconds to seconds</strong></td>
+</tr>
+<tr>
+<td>End-of-day interest calculation, monthly reports, statement generation</td>
+<td>Real-time card-fraud scoring, live dashboards, ATM monitoring, instant AML alerts</td>
+</tr>
+<tr>
+<td>Hadoop MapReduce, Spark (batch), Hive</td>
+<td><strong>Kafka Streams</strong>, <strong>Apache Flink</strong>, Spark Structured Streaming, Apache Storm</td>
+</tr>
+</tbody></table></div>
+<p><strong>Apache Kafka</strong> — created at <strong>LinkedIn</strong> (open-sourced 2011) — is a distributed <strong>publish–subscribe</strong> event-streaming platform:</p>
+<ul>
+<li><strong>Producers</strong> write events to <strong>topics</strong>; <strong>consumers</strong> (in consumer groups) read them.</li>
+<li>A topic is split into <strong>partitions</strong> (for parallelism) that are <strong>replicated</strong> across <strong>brokers</strong> (servers); within a partition, events are kept <strong>in order</strong> with an <strong>offset</strong>.</li>
+<li>Events are <strong>stored durably</strong> for a set retention period, so consumers can re-read them — unlike a traditional queue that deletes a message once delivered.</li>
+<li>Uses: moving transaction events from the CBS to fraud, AML and analytics systems; log collection; connecting microservices.</li>
+</ul>
+<p><strong>Architectures:</strong> the <strong>Lambda architecture</strong> (Nathan Marz) runs a <strong>batch layer</strong> (complete, accurate, slow) and a <strong>speed layer</strong> (real-time, approximate) side by side, merged in a <strong>serving layer</strong>. The <strong>Kappa architecture</strong> (Jay Kreps) uses <strong>only a stream layer</strong>, re-processing history by replaying the stream — simpler, one code path.</p>
+<hr>
+</section>
+<section class="sec" data-id="20-7-storage-for-big-data" data-rank="3"><h2 id="20-7-storage-for-big-data" data-label="20.7 Storage for Big Data">20.7 Storage for Big Data <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="20-7-1-nosql-and-cap-recap" data-rank="2"><h3 id="20-7-1-nosql-and-cap-recap" data-label="20.7.1 NoSQL and CAP — recap">20.7.1 NoSQL and CAP — recap <span class="badge imp">★★ Important</span></h3><p>The four NoSQL families — <strong>key–value</strong> (Redis, DynamoDB), <strong>document</strong> (MongoDB), <strong>column-family</strong> (Cassandra, HBase) and <strong>graph</strong> (Neo4j) — and the <strong>CAP theorem</strong> and <strong>BASE vs ACID</strong> are explained in §6.14.2. In short: NoSQL systems scale <strong>horizontally</strong> with flexible schemas; under a network <strong>partition</strong> a distributed store must choose <strong>consistency (CP)</strong> or <strong>availability (AP)</strong>.</p>
+</section>
+<section class="sec" data-id="20-7-2-data-warehouse-data-lake-and-lakehouse" data-rank="3"><h3 id="20-7-2-data-warehouse-data-lake-and-lakehouse" data-label="20.7.2 Data warehouse, data lake and lakehouse">20.7.2 Data warehouse, data lake and lakehouse <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Data warehouse</th>
+<th>Data lake</th>
+<th>Lakehouse</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Curated, structured</strong> data for reporting and BI</td>
+<td><strong>Raw data of every type</strong> in its native format</td>
+<td>A data lake with warehouse features on top</td>
+</tr>
+<tr>
+<td><strong>Schema-on-write</strong></td>
+<td><strong>Schema-on-read</strong></td>
+<td>Table formats add schema, ACID transactions and versioning to lake files</td>
+</tr>
+<tr>
+<td>Cleaned and integrated through <strong>ETL</strong></td>
+<td>Loaded as-is (often <strong>ELT</strong>)</td>
+<td>ELT</td>
+</tr>
+<tr>
+<td>Expensive storage; fast SQL</td>
+<td>Cheap storage (HDFS, object storage like S3)</td>
+<td>Cheap storage + fast SQL</td>
+</tr>
+<tr>
+<td>Business analysts, MIS, regulatory returns</td>
+<td>Data scientists, ML, exploration</td>
+<td>Both</td>
+</tr>
+<tr>
+<td>Risk: rigid, slow to add new data</td>
+<td>Risk: becomes a disorganised &quot;<strong>data swamp</strong>&quot; without governance</td>
+<td>Newer, still maturing</td>
+</tr>
+<tr>
+<td>Oracle Exadata, Teradata, Amazon Redshift, Snowflake, BigQuery</td>
+<td>HDFS, Amazon S3, Azure Data Lake Storage</td>
+<td>Databricks (Delta Lake), Apache Iceberg, Apache Hudi</td>
+</tr>
+</tbody></table></div>
+<p><strong>Warehouse details</strong> (Inmon&#39;s definition, star and snowflake schemas, OLAP roll-up/drill-down/slice/dice, OLTP vs OLAP) are in §6.14.3.</p>
+</section>
+<section class="sec" data-id="20-7-3-etl-vs-elt" data-rank="3"><h3 id="20-7-3-etl-vs-elt" data-label="20.7.3 ETL vs ELT">20.7.3 ETL vs ELT <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>ETL — Extract, Transform, Load</th>
+<th>ELT — Extract, Load, Transform</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Data is <strong>transformed before loading</strong>, on a separate ETL server</td>
+<td>Raw data is <strong>loaded first</strong>; transformed <strong>inside</strong> the target system</td>
+</tr>
+<tr>
+<td>Suits traditional warehouses with limited compute</td>
+<td>Suits cloud warehouses and lakes with cheap, scalable compute</td>
+</tr>
+<tr>
+<td>Only cleaned data is stored; less storage</td>
+<td>Raw data is kept; can be re-transformed later</td>
+</tr>
+<tr>
+<td>Slower to add new sources</td>
+<td>Faster ingestion; flexible</td>
+</tr>
+<tr>
+<td>Tools: Informatica, SSIS, Talend, Oracle Data Integrator</td>
+<td>dbt, Spark, SQL inside Snowflake/BigQuery</td>
+</tr>
+</tbody></table></div>
+<p><strong>Other pipeline terms:</strong> <strong>data ingestion</strong> (batch or streaming), <strong>change data capture (CDC)</strong> — capturing only the changed rows from a source database&#39;s log (e.g. Debezium, Oracle GoldenGate), <strong>data pipeline orchestration</strong> (Apache Airflow).</p>
+<hr>
+</section>
+<section class="sec" data-id="20-8-data-science-and-analytics" data-rank="3"><h2 id="20-8-data-science-and-analytics" data-label="20.8 Data Science and Analytics">20.8 Data Science and Analytics <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="20-8-1-what-data-science-is" data-rank="2"><h3 id="20-8-1-what-data-science-is" data-label="20.8.1 What data science is">20.8.1 What data science is <span class="badge imp">★★ Important</span></h3><p><strong>Data science</strong> combines <strong>statistics, computer science (programming, databases, machine learning) and domain knowledge</strong> to extract knowledge and insight from data. A <strong>data scientist</strong> frames business questions, prepares data, builds models and communicates results; a <strong>data engineer</strong> builds the pipelines and platforms; a <strong>data analyst</strong> produces reports and dashboards; an <strong>ML engineer</strong> puts models into production.</p>
+</section>
+<section class="sec" data-id="20-8-2-the-four-kinds-of-analytics" data-rank="3"><h3 id="20-8-2-the-four-kinds-of-analytics" data-label="20.8.2 The four kinds of analytics">20.8.2 The four kinds of analytics <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Question</th>
+<th>Techniques</th>
+<th>Banking example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Descriptive</strong></td>
+<td><strong>What happened?</strong></td>
+<td>Reports, dashboards, aggregates, KPIs</td>
+<td>Monthly deposits by branch; NPL ratio</td>
+</tr>
+<tr>
+<td><strong>Diagnostic</strong></td>
+<td><strong>Why did it happen?</strong></td>
+<td>Drill-down, correlation, root-cause analysis</td>
+<td>Why did card fraud rise in October?</td>
+</tr>
+<tr>
+<td><strong>Predictive</strong></td>
+<td><strong>What is likely to happen?</strong></td>
+<td>Regression, classification, time-series forecasting, machine learning</td>
+<td>Which borrowers are likely to default? Which customers will leave?</td>
+</tr>
+<tr>
+<td><strong>Prescriptive</strong></td>
+<td><strong>What should we do?</strong></td>
+<td>Optimisation, simulation, recommendation engines</td>
+<td>Which loan offer and limit to give each customer; how much cash to load in each ATM</td>
+</tr>
+</tbody></table></div>
+<p>Value and difficulty increase from descriptive to prescriptive. (Some authors add <strong>cognitive</strong> analytics — AI systems that learn and reason.)</p>
+</section>
+<section class="sec" data-id="20-8-3-the-data-science-process-crisp-dm" data-rank="2"><h3 id="20-8-3-the-data-science-process-crisp-dm" data-label="20.8.3 The data-science process: CRISP-DM">20.8.3 The data-science process: CRISP-DM <span class="badge imp">★★ Important</span></h3><p><strong>CRISP-DM (Cross-Industry Standard Process for Data Mining)</strong> has six phases, with loops back as needed:</p>
+<ol>
+<li><strong>Business understanding</strong> — the objective (e.g. reduce card fraud losses by 30 %).</li>
+<li><strong>Data understanding</strong> — collect and explore the data; check quality.</li>
+<li><strong>Data preparation</strong> — clean, integrate, transform, select features (usually <strong>the most time-consuming</strong> step — often said to take 60–80 % of the effort).</li>
+<li><strong>Modelling</strong> — choose and train algorithms.</li>
+<li><strong>Evaluation</strong> — test against business goals (precision, recall, AUC — §5.4 of the AI chapter, Ch 25).</li>
+<li><strong>Deployment</strong> — put the model into production; <strong>monitor</strong> for drift.</li>
+</ol>
+<p>The older <strong>KDD</strong> process (selection → preprocessing → transformation → data mining → interpretation) is in §6.14.3.</p>
+<p><strong>Data preparation tasks:</strong> handle <strong>missing values</strong> (drop, impute mean/median), remove <strong>duplicates</strong>, fix <strong>outliers</strong>, <strong>normalise/scale</strong> values, encode categories, join sources, create <strong>features</strong> (e.g. &quot;number of transactions in the last hour&quot;).</p>
+</section>
+<section class="sec" data-id="20-8-4-data-mining-tasks-and-association-rules" data-rank="3"><h3 id="20-8-4-data-mining-tasks-and-association-rules" data-label="20.8.4 Data mining tasks and association rules">20.8.4 Data mining tasks and association rules <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Learning type</th>
+<th>Purpose</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Classification</strong></td>
+<td>Supervised</td>
+<td>Predict a <strong>category</strong></td>
+<td>Loan default: yes/no; transaction: fraud/genuine</td>
+</tr>
+<tr>
+<td><strong>Regression</strong></td>
+<td>Supervised</td>
+<td>Predict a <strong>number</strong></td>
+<td>Next month&#39;s deposits; a property&#39;s value</td>
+</tr>
+<tr>
+<td><strong>Clustering</strong></td>
+<td>Unsupervised</td>
+<td>Group similar items <strong>without labels</strong></td>
+<td>Customer segments (K-means)</td>
+</tr>
+<tr>
+<td><strong>Association rules</strong></td>
+<td>Unsupervised</td>
+<td>Find items that occur <strong>together</strong></td>
+<td>&quot;Customers with a savings account often open a DPS&quot;</td>
+</tr>
+<tr>
+<td><strong>Anomaly (outlier) detection</strong></td>
+<td>Usually unsupervised</td>
+<td>Find unusual records</td>
+<td>Unusual card transactions, insider abuse</td>
+</tr>
+<tr>
+<td><strong>Sequence / time-series analysis</strong></td>
+<td>—</td>
+<td>Patterns over time</td>
+<td>Seasonal cash demand before Eid</td>
+</tr>
+</tbody></table></div>
+<p><strong>Association rule measures</strong> for a rule A → B:</p>
+<figure class="mathblock"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">Support</span></span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0574em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">all transactions</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">transactions containing </span></span><span class="mord mathnormal">A</span><span class="mord text"><span class="mord"> and </span></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord">Confidence</span></span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.363em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">Support</span></span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mclose">)</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">Support</span></span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord">Lift</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.363em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">Support</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">)</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">Confidence</span></span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></figure>
+<p>Lift <strong>&gt; 1</strong> means A and B occur together <strong>more</strong> than by chance (a positive association); <strong>= 1</strong> means independent; <strong>&lt; 1</strong> means negative association. The <strong>Apriori</strong> algorithm finds frequent itemsets using the rule that every subset of a frequent itemset must also be frequent.</p>
+<p><strong>Worked example.</strong> Five customers hold these products:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Customer</th>
+<th>Products</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>C1</td>
+<td>Savings, DPS, Card</td>
+</tr>
+<tr>
+<td>C2</td>
+<td>Savings, Card</td>
+</tr>
+<tr>
+<td>C3</td>
+<td>Savings, DPS</td>
+</tr>
+<tr>
+<td>C4</td>
+<td>Loan, Card</td>
+</tr>
+<tr>
+<td>C5</td>
+<td>Savings, DPS, Loan</td>
+</tr>
+</tbody></table></div>
+<p>For the rule <strong>Savings → DPS</strong>:</p>
+<ul>
+<li>Customers with Savings = 4; with both Savings and DPS = 3; with DPS = 3; total = 5.</li>
+<li>Support = 3 ÷ 5 = <strong>0.6</strong>.</li>
+<li>Confidence = 3 ÷ 4 = <strong>0.75</strong>.</li>
+<li>Lift = 0.75 ÷ (3 ÷ 5) = 0.75 ÷ 0.6 = <strong>1.25</strong> → a positive association: a savings customer is 25 % more likely than average to hold a DPS.</li>
+</ul>
+</section>
+<section class="sec" data-id="20-8-5-tools" data-rank="2"><h3 id="20-8-5-tools" data-label="20.8.5 Tools">20.8.5 Tools <span class="badge imp">★★ Important</span></h3><p><strong>Languages:</strong> <strong>Python</strong> (pandas, NumPy, scikit-learn, PySpark), <strong>R</strong>, <strong>SQL</strong>, Scala. <strong>Notebooks:</strong> Jupyter. <strong>BI and visualisation:</strong> <strong>Tableau</strong>, <strong>Microsoft Power BI</strong>, Qlik, Apache Superset. <strong>Visualisation basics:</strong> bar charts to compare categories, line charts for trends over time, histograms for distributions, scatter plots for relationships between two variables, heat maps for density. A <strong>dashboard</strong> shows key performance indicators (<strong>KPIs</strong>) on one screen.</p>
+<hr>
+</section>
+<section class="sec" data-id="20-9-data-governance-quality-and-security" data-rank="3"><h2 id="20-9-data-governance-quality-and-security" data-label="20.9 Data Governance, Quality and Security">20.9 Data Governance, Quality and Security <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="20-9-1-data-governance" data-rank="2"><h3 id="20-9-1-data-governance" data-label="20.9.1 Data governance">20.9.1 Data governance <span class="badge imp">★★ Important</span></h3><p><strong>Data governance</strong> is the framework of <strong>policies, roles, standards and processes</strong> that make sure data is <strong>accurate, consistent, secure, available and used properly</strong> across the organisation.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Data owner</strong></td>
+<td>A senior business person <strong>accountable</strong> for a data domain (e.g. the head of retail for customer data); approves access</td>
+</tr>
+<tr>
+<td><strong>Data steward</strong></td>
+<td>Manages <strong>quality</strong>, definitions and rules day to day</td>
+</tr>
+<tr>
+<td><strong>Data custodian</strong></td>
+<td><strong>IT</strong> staff who store, secure, back up and operate the systems holding the data</td>
+</tr>
+<tr>
+<td><strong>Chief Data Officer (CDO)</strong></td>
+<td>Leads the data strategy and governance programme</td>
+</tr>
+</tbody></table></div>
+<p><strong>Related concepts:</strong> <strong>metadata</strong> (&quot;data about data&quot; — definitions, owners, formats) kept in a <strong>data catalogue</strong>; <strong>data lineage</strong> (where data came from and how it was transformed — required for regulatory reports); <strong>master data management (MDM)</strong> — one trusted &quot;golden record&quot; for key entities such as customers (e.g. one customer ID across CBS, cards and loans); <strong>data classification</strong> (public, internal, confidential, restricted).</p>
+</section>
+<section class="sec" data-id="20-9-2-data-quality-dimensions" data-rank="3"><h3 id="20-9-2-data-quality-dimensions" data-label="20.9.2 Data-quality dimensions">20.9.2 Data-quality dimensions <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Question</th>
+<th>Example of a failure</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Accuracy</strong></td>
+<td>Does the data reflect reality?</td>
+<td>Wrong date of birth</td>
+</tr>
+<tr>
+<td><strong>Completeness</strong></td>
+<td>Is anything missing?</td>
+<td>Missing NID number for a customer</td>
+</tr>
+<tr>
+<td><strong>Consistency</strong></td>
+<td>Do the same facts agree across systems?</td>
+<td>Different addresses in CBS and the card system</td>
+</tr>
+<tr>
+<td><strong>Timeliness</strong></td>
+<td>Is it up to date and available when needed?</td>
+<td>Yesterday&#39;s balances in a real-time fraud check</td>
+</tr>
+<tr>
+<td><strong>Validity</strong></td>
+<td>Does it follow formats and rules?</td>
+<td>A 9-digit mobile number</td>
+</tr>
+<tr>
+<td><strong>Uniqueness</strong></td>
+<td>Is each entity recorded once?</td>
+<td>The same customer with three CIF numbers</td>
+</tr>
+</tbody></table></div>
+<p>Poor data quality = <strong>&quot;garbage in, garbage out&quot;</strong>: wrong reports, wrong models, regulatory penalties.</p>
+</section>
+<section class="sec" data-id="20-9-3-data-security-and-privacy-in-big-data" data-rank="3"><h3 id="20-9-3-data-security-and-privacy-in-big-data" data-label="20.9.3 Data security and privacy in big data">20.9.3 Data security and privacy in big data <span class="badge must">★★★ Must-know</span></h3><p>Big data platforms concentrate huge amounts of sensitive data, so they need: <strong>access control</strong> (role-based, least privilege — Apache <strong>Ranger</strong>), <strong>authentication</strong> (Kerberos in Hadoop), <strong>encryption</strong> at rest (HDFS transparent encryption) and in transit (TLS), <strong>data masking</strong> and <strong>tokenisation</strong> of card and account numbers, <strong>anonymisation / pseudonymisation</strong> before analytics, <strong>audit logging</strong>, data <strong>retention and deletion</strong> rules, and compliance with <strong>data-protection law</strong> and Bangladesh Bank&#39;s ICT Security Guideline. <strong>Re-identification risk:</strong> &quot;anonymous&quot; records can often be re-identified by combining several fields (age, area, gender), so remove or generalise such quasi-identifiers. The CIA triad, encryption and access-control models are in Chapter 17.</p>
+<hr>
+</section>
+<section class="sec" data-id="20-10-big-data-in-banking" data-rank="3"><h2 id="20-10-big-data-in-banking" data-label="20.10 Big Data in Banking">20.10 Big Data in Banking <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Use</th>
+<th>How big data helps</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Fraud detection</strong></td>
+<td>Score every card/MFS transaction <strong>in real time</strong> against the customer&#39;s normal behaviour (location, amount, device, time); stream processing + machine learning; graph analysis to find fraud rings</td>
+</tr>
+<tr>
+<td><strong>AML / CFT monitoring</strong></td>
+<td>Analyse transaction networks to spot structuring, layering and mule accounts; generate alerts for <strong>suspicious transaction reports (STRs)</strong>, which banks file with the <strong>BFIU</strong> (Bangladesh Financial Intelligence Unit)</td>
+</tr>
+<tr>
+<td><strong>Credit scoring</strong></td>
+<td>Combine traditional data (CIB report, repayment history) with <strong>alternative data</strong> (MFS usage, utility bills, mobile top-ups) to lend to people with no credit history — important for financial inclusion</td>
+</tr>
+<tr>
+<td><strong>Customer 360 and personalisation</strong></td>
+<td>One view of each customer across channels; next-best-offer recommendations; cross-selling</td>
+</tr>
+<tr>
+<td><strong>Churn prediction</strong></td>
+<td>Identify customers likely to leave and act early</td>
+</tr>
+<tr>
+<td><strong>Risk management</strong></td>
+<td>Market, liquidity and credit risk models; stress testing; early-warning systems for loans</td>
+</tr>
+<tr>
+<td><strong>Operations</strong></td>
+<td><strong>ATM cash forecasting</strong> (how much cash each ATM needs), branch staffing, predicting system failures from logs</td>
+</tr>
+<tr>
+<td><strong>Regulatory reporting (RegTech)</strong></td>
+<td>Automated, consistent data for regulatory returns; <strong>SupTech</strong> lets the regulator analyse banks&#39; data directly</td>
+</tr>
+<tr>
+<td><strong>Sentiment analysis</strong></td>
+<td>Analyse complaints, call recordings and social media to improve service</td>
+</tr>
+</tbody></table></div>
+<p><strong>A typical bank big-data architecture:</strong> source systems (CBS, cards, MFS, internet banking, CRM) → <strong>ingestion</strong> (batch ETL/ELT, CDC, <strong>Kafka</strong> streams) → <strong>storage</strong> (data lake on HDFS or object storage + data warehouse) → <strong>processing</strong> (Spark, SQL engines, stream processors) → <strong>analytics and ML</strong> → <strong>consumption</strong> (dashboards, real-time fraud decisions, regulatory reports) — all wrapped in <strong>governance and security</strong>.</p>
+<hr>
+</section>
+<section class="sec" data-id="20-11-challenges-of-big-data" data-rank="2"><h2 id="20-11-challenges-of-big-data" data-label="20.11 Challenges of Big Data">20.11 Challenges of Big Data <span class="badge imp">★★ Important</span></h2><ul>
+<li><strong>Data quality and integration</strong> — many sources, formats and errors.</li>
+<li><strong>Storage and processing cost</strong> — infrastructure and cloud bills.</li>
+<li><strong>Skills shortage</strong> — data engineers and data scientists are scarce.</li>
+<li><strong>Security and privacy</strong> — large concentrations of personal data; breaches are costly.</li>
+<li><strong>Governance</strong> — ownership, definitions, lineage; avoiding the &quot;data swamp&quot;.</li>
+<li><strong>Real-time processing</strong> — low latency at high volume.</li>
+<li><strong>Bias and ethics</strong> — models can discriminate unfairly (e.g. in credit decisions) and must be explainable.</li>
+<li><strong>Regulation</strong> — data protection and data residency rules limit where and how data may be processed.</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="20-12-key-differences-quick-revision-table" data-rank="3"><h2 id="20-12-key-differences-quick-revision-table" data-label="20.12 Key Differences — Quick Revision Table">20.12 Key Differences — Quick Revision Table <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Pair</th>
+<th>First</th>
+<th>Second</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Structured vs unstructured data</td>
+<td>Fixed schema, tables</td>
+<td>No predefined model (text, images, audio)</td>
+</tr>
+<tr>
+<td>Semi-structured vs structured</td>
+<td>Tags/keys, flexible (JSON, XML)</td>
+<td>Fixed rows and columns</td>
+</tr>
+<tr>
+<td>Volume vs velocity</td>
+<td>How much data</td>
+<td>How fast it arrives and must be processed</td>
+</tr>
+<tr>
+<td>Veracity vs value</td>
+<td>How trustworthy</td>
+<td>How useful</td>
+</tr>
+<tr>
+<td>Schema-on-write vs schema-on-read</td>
+<td>Define structure before loading</td>
+<td>Apply structure when reading</td>
+</tr>
+<tr>
+<td>Scale up vs scale out</td>
+<td>Bigger server</td>
+<td>More servers</td>
+</tr>
+<tr>
+<td>NameNode vs DataNode</td>
+<td>Metadata (master)</td>
+<td>Actual blocks (worker)</td>
+</tr>
+<tr>
+<td>NameNode vs Secondary NameNode</td>
+<td>Live metadata server</td>
+<td>Checkpoints the metadata; not a backup</td>
+</tr>
+<tr>
+<td>HDFS block (Hadoop 1 vs 2/3)</td>
+<td>64 MB</td>
+<td>128 MB</td>
+</tr>
+<tr>
+<td>Map vs reduce</td>
+<td>Emit (key, value) pairs from input</td>
+<td>Combine all values for each key</td>
+</tr>
+<tr>
+<td>Combiner vs reducer</td>
+<td>Local pre-aggregation on the mapper node</td>
+<td>Final aggregation</td>
+</tr>
+<tr>
+<td>Hadoop 1 vs Hadoop 2</td>
+<td>JobTracker/TaskTracker; NameNode SPOF</td>
+<td>YARN; NameNode high availability</td>
+</tr>
+<tr>
+<td>MapReduce vs Spark</td>
+<td>Disk between steps; batch only</td>
+<td>In memory; batch, streaming, SQL, ML</td>
+</tr>
+<tr>
+<td>Transformation vs action (Spark)</td>
+<td>Lazy; builds the plan</td>
+<td>Triggers execution</td>
+</tr>
+<tr>
+<td>Hive vs HBase</td>
+<td>SQL querying (batch analytics)</td>
+<td>NoSQL database (real-time read/write)</td>
+</tr>
+<tr>
+<td>Hive vs Pig</td>
+<td>SQL-like HiveQL (Facebook)</td>
+<td>Pig Latin scripts (Yahoo!)</td>
+</tr>
+<tr>
+<td>Batch vs stream processing</td>
+<td>Bounded data, results later</td>
+<td>Unbounded data, results in real time</td>
+</tr>
+<tr>
+<td>Kafka vs traditional queue</td>
+<td>Stores events durably; many consumers can replay</td>
+<td>Deletes a message once consumed</td>
+</tr>
+<tr>
+<td>Lambda vs Kappa architecture</td>
+<td>Batch + speed layers</td>
+<td>Stream layer only</td>
+</tr>
+<tr>
+<td>Data warehouse vs data lake</td>
+<td>Curated, structured, schema-on-write</td>
+<td>Raw, all types, schema-on-read</td>
+</tr>
+<tr>
+<td>Data lake vs lakehouse</td>
+<td>Raw files only</td>
+<td>Raw files + ACID tables and SQL</td>
+</tr>
+<tr>
+<td>Data warehouse vs data mart</td>
+<td>Whole organisation</td>
+<td>One department</td>
+</tr>
+<tr>
+<td>ETL vs ELT</td>
+<td>Transform before loading</td>
+<td>Load first, transform inside the target</td>
+</tr>
+<tr>
+<td>OLTP vs OLAP</td>
+<td>Day-to-day transactions</td>
+<td>Analysis of history</td>
+</tr>
+<tr>
+<td>Descriptive vs diagnostic</td>
+<td>What happened?</td>
+<td>Why did it happen?</td>
+</tr>
+<tr>
+<td>Predictive vs prescriptive</td>
+<td>What will happen?</td>
+<td>What should we do?</td>
+</tr>
+<tr>
+<td>Classification vs clustering</td>
+<td>Supervised; known labels</td>
+<td>Unsupervised; finds groups</td>
+</tr>
+<tr>
+<td>Classification vs regression</td>
+<td>Predicts a category</td>
+<td>Predicts a number</td>
+</tr>
+<tr>
+<td>Support vs confidence</td>
+<td>How often A and B occur together overall</td>
+<td>How often B occurs when A does</td>
+</tr>
+<tr>
+<td>Data owner vs data custodian</td>
+<td>Business, accountable</td>
+<td>IT, operates and protects</td>
+</tr>
+<tr>
+<td>Data scientist vs data engineer</td>
+<td>Builds models and insights</td>
+<td>Builds pipelines and platforms</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="20-13-one-line-facts-rapid-revision-mcq-booster" data-rank="3"><h2 id="20-13-one-line-facts-rapid-revision-mcq-booster" data-label="20.13 One-Line Facts (rapid revision / MCQ booster)">20.13 One-Line Facts (rapid revision / MCQ booster) <span class="badge must">★★★ Must-know</span></h2><ol>
+<li>The original <strong>3 Vs</strong> (volume, velocity, variety) come from <strong>Doug Laney</strong> (2001).</li>
+<li>The <strong>5 Vs</strong>: volume, velocity, variety, <strong>veracity</strong>, <strong>value</strong>.</li>
+<li><strong>Veracity</strong> = trustworthiness and quality of the data.</li>
+<li><strong>Unstructured</strong> data (text, images, audio, video) is the largest share — about 80 % or more.</li>
+<li><strong>JSON</strong> and <strong>XML</strong> are <strong>semi-structured</strong>.</li>
+<li><strong>1 PB = 10¹⁵ bytes</strong>; <strong>1 EB = 10¹⁸</strong>; <strong>1 ZB = 10²¹</strong> (decimal units).</li>
+<li><strong>Hadoop</strong> was created by <strong>Doug Cutting</strong> and <strong>Mike Cafarella</strong>, inspired by Google&#39;s GFS (2003) and MapReduce (2004) papers.</li>
+<li>Hadoop&#39;s core: <strong>HDFS</strong> (storage), <strong>MapReduce</strong> (processing), <strong>YARN</strong> (resources), Hadoop Common.</li>
+<li>HDFS is <strong>master–slave</strong>: one <strong>NameNode</strong>, many <strong>DataNodes</strong>.</li>
+<li>The <strong>NameNode</strong> stores <strong>metadata only</strong>.</li>
+<li>The <strong>Secondary NameNode</strong> does <strong>checkpointing</strong> — it is <strong>not</strong> a backup NameNode.</li>
+<li>Default HDFS block size: <strong>128 MB</strong> (Hadoop 2/3); <strong>64 MB</strong> in Hadoop 1.</li>
+<li>Default HDFS <strong>replication factor = 3</strong>.</li>
+<li>HDFS is <strong>write-once, read-many</strong>, built for throughput, poor with many small files.</li>
+<li>DataNodes send <strong>heartbeats</strong> to the NameNode.</li>
+<li>MapReduce phases: <strong>map → shuffle and sort → reduce</strong>.</li>
+<li>A <strong>combiner</strong> reduces network traffic by pre-aggregating map output.</li>
+<li><strong>YARN</strong> = Yet Another Resource Negotiator (Hadoop 2): ResourceManager, NodeManager, ApplicationMaster.</li>
+<li>Hadoop 1 used <strong>JobTracker</strong> and <strong>TaskTracker</strong>.</li>
+<li><strong>Hive</strong> gives SQL (HiveQL) on Hadoop — from <strong>Facebook</strong>.</li>
+<li><strong>Pig</strong> uses <strong>Pig Latin</strong> — from <strong>Yahoo!</strong></li>
+<li><strong>HBase</strong> is a column-family NoSQL store modelled on Google&#39;s <strong>Bigtable</strong>.</li>
+<li><strong>Sqoop</strong> moves data between <strong>RDBMS and Hadoop</strong>; <strong>Flume</strong> collects <strong>logs</strong>.</li>
+<li><strong>ZooKeeper</strong> provides <strong>coordination</strong>; <strong>Oozie</strong> schedules workflows.</li>
+<li><strong>Spark</strong> (Berkeley AMPLab, Matei Zaharia) processes data <strong>in memory</strong>.</li>
+<li>Spark&#39;s basic abstraction is the <strong>RDD</strong> — Resilient Distributed Dataset.</li>
+<li>RDDs recover lost data through <strong>lineage</strong>.</li>
+<li>Spark <strong>transformations are lazy</strong>; <strong>actions</strong> trigger execution.</li>
+<li>Spark components: Core, <strong>SQL</strong>, <strong>Streaming</strong>, <strong>MLlib</strong>, <strong>GraphX</strong>.</li>
+<li>Spark has <strong>no storage of its own</strong> — it often uses HDFS and YARN.</li>
+<li><strong>Kafka</strong> (from <strong>LinkedIn</strong>) is a distributed <strong>publish–subscribe</strong> event-streaming platform.</li>
+<li>Kafka <strong>topics</strong> are split into <strong>partitions</strong>, stored on <strong>brokers</strong>.</li>
+<li><strong>Flink</strong> and Spark Structured Streaming do <strong>stream processing</strong>.</li>
+<li><strong>Lambda</strong> architecture = batch + speed layers; <strong>Kappa</strong> = stream only.</li>
+<li><strong>CAP</strong>: under a partition, choose <strong>consistency</strong> or <strong>availability</strong> (§6.14.2).</li>
+<li>A <strong>data lake</strong> stores raw data (<strong>schema-on-read</strong>); a <strong>warehouse</strong> stores curated data (<strong>schema-on-write</strong>).</li>
+<li>A lake without governance becomes a <strong>data swamp</strong>.</li>
+<li><strong>Delta Lake, Iceberg, Hudi</strong> are <strong>lakehouse</strong> table formats.</li>
+<li><strong>ETL</strong> transforms before loading; <strong>ELT</strong> loads first.</li>
+<li><strong>CDC</strong> (change data capture) copies only changed rows.</li>
+<li><strong>Descriptive</strong> = what happened; <strong>diagnostic</strong> = why; <strong>predictive</strong> = what will happen; <strong>prescriptive</strong> = what to do.</li>
+<li><strong>CRISP-DM</strong> has six phases; <strong>data preparation</strong> takes the most effort.</li>
+<li><strong>Clustering</strong> (e.g. K-means) is <strong>unsupervised</strong>; classification is <strong>supervised</strong>.</li>
+<li><strong>Apriori</strong> finds frequent itemsets for association rules.</li>
+<li><strong>Lift &gt; 1</strong> means a positive association.</li>
+<li><strong>Tableau</strong> and <strong>Power BI</strong> are BI/visualisation tools.</li>
+<li><strong>Data owner</strong> = accountable business person; <strong>data steward</strong> = quality; <strong>data custodian</strong> = IT.</li>
+<li><strong>Master data management</strong> creates a single &quot;golden record&quot;.</li>
+<li><strong>Data lineage</strong> shows where data came from and how it changed.</li>
+<li>Data-quality dimensions: <strong>accuracy, completeness, consistency, timeliness, validity, uniqueness</strong>.</li>
+<li>Banks file <strong>suspicious transaction reports</strong> with the <strong>BFIU</strong>.</li>
+<li><strong>Alternative data</strong> (MFS, utility payments) helps credit scoring for people with no credit history.</li>
+</ol>
+<hr>
+</section>
+<section class="sec" data-id="20-14-practice-written-questions-with-model-answers" data-rank="3"><h2 id="20-14-practice-written-questions-with-model-answers" data-label="20.14 Practice Written Questions with Model Answers">20.14 Practice Written Questions with Model Answers <span class="badge must">★★★ Must-know</span></h2><blockquote>
+<p>Attempt each on paper first. Answers are outlines — expand them with the section shown.</p>
+</blockquote>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q1. What is big data? Explain the 5 Vs with banking examples. (6 marks)</strong>
+<em>Answer:</em> §20.1.1–§20.1.2.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q2. Differentiate between structured, semi-structured and unstructured data with examples. (4 marks)</strong>
+<em>Answer:</em> Table in §20.1.3.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q3. Why can&#39;t traditional RDBMS handle big data well? Compare traditional and big-data processing. (5 marks)</strong>
+<em>Answer:</em> §20.2 — schema-on-write vs schema-on-read, scale up vs scale out, data locality, fault tolerance, cost.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q4. What is Hadoop? Name its core components and their roles. (5 marks)</strong>
+<em>Answer:</em> §20.3 intro table — HDFS, MapReduce, YARN, Common; origin (Cutting and Cafarella, GFS/MapReduce papers).</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q5. Explain the architecture of HDFS with a diagram. What is the role of the Secondary NameNode? (8 marks)</strong>
+<em>Answer:</em> §20.3.1 — NameNode/DataNodes, blocks, replication 3, rack awareness, heartbeats; Secondary NameNode checkpoints, not a backup.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q6. A 1 GB file is stored in HDFS with 128 MB blocks and replication factor 3. How many blocks and block copies are there, and how much raw disk is used? How is a 300 MB file split? (4 marks)</strong>
+<em>Answer:</em> §20.3.2 — 8 blocks, 24 copies, 3 GB; 128 + 128 + 44 MB.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q7. Explain MapReduce with the word-count example. What is a combiner? (8 marks)</strong>
+<em>Answer:</em> §20.3.3 — split, map, shuffle and sort, reduce; the bank/loan/card trace; combiner pre-aggregates.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q8. What is YARN? How did it improve on Hadoop 1? (4 marks)</strong>
+<em>Answer:</em> §20.3.4 — ResourceManager, NodeManager, ApplicationMaster; replaced the JobTracker bottleneck; runs Spark and others.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q9. Write short notes on Hive, Pig, HBase, Sqoop, Flume, ZooKeeper and Kafka. (7 marks)</strong>
+<em>Answer:</em> §20.4 table.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q10. What is Apache Spark? Explain RDDs, lazy evaluation and the components of Spark. Compare Spark with MapReduce. (8 marks)</strong>
+<em>Answer:</em> §20.5 and its comparison table.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q11. Differentiate between batch and stream processing. Explain how Kafka works. (6 marks)</strong>
+<em>Answer:</em> §20.6 — table; producers, topics, partitions, brokers, consumers, retention.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q12. Compare the Lambda and Kappa architectures. (3 marks)</strong>
+<em>Answer:</em> §20.6.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q13. Differentiate between a data warehouse, a data lake and a lakehouse. (6 marks)</strong>
+<em>Answer:</em> Table in §20.7.2.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q14. Differentiate between ETL and ELT. (4 marks)</strong>
+<em>Answer:</em> Table in §20.7.3.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q15. Explain descriptive, diagnostic, predictive and prescriptive analytics with banking examples. (6 marks)</strong>
+<em>Answer:</em> Table in §20.8.2.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q16. Describe the CRISP-DM process. (5 marks)</strong>
+<em>Answer:</em> §20.8.3.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q17. Define support, confidence and lift. From the five customers in §20.8.4, compute them for the rule Savings → DPS and interpret the lift. (6 marks)</strong>
+<em>Answer:</em> §20.8.4 — 0.6, 0.75, 1.25; positive association.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q18. Differentiate between classification, regression and clustering, with an example of each. (4 marks)</strong>
+<em>Answer:</em> Table in §20.8.4.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q19. What is data governance? Explain the roles of data owner, steward and custodian, and the dimensions of data quality. (8 marks)</strong>
+<em>Answer:</em> §20.9.1–§20.9.2.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q20. How should a bank protect data on its big-data platform? (5 marks)</strong>
+<em>Answer:</em> §20.9.3 — access control, Kerberos, encryption, masking/tokenisation, anonymisation and re-identification risk, audit, retention, law.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q21. How can a commercial bank in Bangladesh use big data analytics? Give at least five applications. (8 marks)</strong>
+<em>Answer:</em> §20.10 table — fraud, AML (STRs to BFIU), credit scoring with alternative data, customer 360, churn, risk, ATM cash forecasting, RegTech.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q22. Draw and explain a big-data architecture for real-time card-fraud detection in a bank. (8 marks)</strong>
+<em>Answer:</em> §20.10 architecture + §20.6: card switch events → Kafka → stream processor (Flink/Spark) scoring with an ML model trained on the data lake with Spark → decision back to the switch in milliseconds; alerts to a case-management dashboard; governance and security throughout.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q23. What are the main challenges of big data? (4 marks)</strong>
+<em>Answer:</em> §20.11.</p>
+<hr>
+</section>
+<details class="guide guide-plan"><summary><span class="g-t">Study Plan for This Chapter</span><span class="g-h">click to show</span></summary><section class="sec" data-id="20-15-study-plan-for-this-chapter-1½-days" data-rank="0"><h2 id="20-15-study-plan-for-this-chapter-1½-days" data-label="20.15 Study Plan for This Chapter (≈ 1½ days)">20.15 Study Plan for This Chapter (≈ 1½ days)</h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Day</th>
+<th>Morning (read &amp; note)</th>
+<th>Evening (practice)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>§20.1–§20.5: the Vs, data types, traditional vs big data, Hadoop, HDFS, MapReduce, YARN, ecosystem, Spark</td>
+<td>Draw HDFS and the word-count trace from memory; HDFS block numericals; Hadoop vs Spark table; Q1–Q10</td>
+</tr>
+<tr>
+<td>2 (half)</td>
+<td>§20.6–§20.11: streaming and Kafka, warehouse/lake/lakehouse, ETL/ELT, analytics, CRISP-DM, association rules, governance, banking uses</td>
+<td>Support/confidence/lift example; the banking-applications answer; Q11–Q23; read §20.12 and §20.13 aloud</td>
+</tr>
+</tbody></table></div>
+<p><strong>Using the badges with this plan:</strong> finish every ★★★ item first; ★★ items the same day if time allows.</p>
+<p><strong>Self-check before moving on:</strong> can you, without notes, (1) explain the 5 Vs with examples, (2) draw HDFS and explain the NameNode, DataNodes and Secondary NameNode, (3) compute blocks and raw storage for a file, (4) trace MapReduce word count, (5) give six Spark vs MapReduce differences, (6) contrast batch and stream processing and explain Kafka topics and partitions, (7) contrast warehouse, lake and lakehouse and ETL vs ELT, (8) name the four kinds of analytics, (9) compute support, confidence and lift, and (10) list six uses of big data in a bank? If yes, this chapter is exam-ready.</p>
+</section>
+<section class="sec" data-id="common-mistakes" data-rank="2"><h3 id="common-mistakes" data-label="Common mistakes">Common mistakes <span class="badge imp">★★ Important</span></h3><ul>
+<li><strong>&quot;Big data just means a lot of data.&quot;</strong> — Volume is only one V; velocity and variety matter as much.</li>
+<li><strong>&quot;The Secondary NameNode is a backup NameNode.&quot;</strong> — It only <strong>checkpoints</strong> metadata; NameNode HA uses a separate <strong>standby</strong> NameNode.</li>
+<li><strong>&quot;The NameNode stores the data.&quot;</strong> — It stores <strong>metadata</strong>; DataNodes store the blocks.</li>
+<li><strong>&quot;A 10 MB file uses a whole 128 MB block of disk.&quot;</strong> — HDFS stores only the actual 10 MB.</li>
+<li><strong>&quot;Spark replaces Hadoop.&quot;</strong> — Spark replaces <strong>MapReduce</strong>; it often still uses HDFS and YARN.</li>
+<li><strong>&quot;Hive is a database.&quot;</strong> — Hive is a SQL <strong>query layer</strong> over files in HDFS; HBase is the NoSQL database.</li>
+<li><strong>&quot;A data lake is a big data warehouse.&quot;</strong> — A lake holds <strong>raw</strong> data with schema-on-read; a warehouse holds <strong>curated</strong> data.</li>
+<li><strong>&quot;High confidence means a useful rule.&quot;</strong> — Check <strong>lift</strong>: if B is very common anyway, confidence can be high while lift ≈ 1.</li>
+<li><strong>&quot;Anonymised data is safe to share.&quot;</strong> — Combinations of quasi-identifiers can <strong>re-identify</strong> people.</li>
+</ul>
+<hr>
+</section>
+</details>
+<section class="sec" data-id="sources-and-further-reading" data-rank="0"><h2 id="sources-and-further-reading" data-label="Sources and Further Reading">Sources and Further Reading</h2><ul>
+<li>Apache Hadoop documentation — HDFS Architecture and YARN: <a href="https://hadoop.apache.org/docs/stable/">https://hadoop.apache.org/docs/stable/</a></li>
+<li>Apache Spark documentation — RDD Programming Guide, Structured Streaming: <a href="https://spark.apache.org/docs/latest/">https://spark.apache.org/docs/latest/</a></li>
+<li>Apache Kafka documentation — Introduction: <a href="https://kafka.apache.org/documentation/">https://kafka.apache.org/documentation/</a></li>
+<li>S. Ghemawat, H. Gobioff, S.-T. Leung, &quot;The Google File System&quot; (2003); J. Dean, S. Ghemawat, &quot;MapReduce: Simplified Data Processing on Large Clusters&quot; (2004).</li>
+<li>D. Laney, &quot;3D Data Management: Controlling Data Volume, Velocity and Variety&quot;, META Group (2001).</li>
+<li>P. Chapman et al., <em>CRISP-DM 1.0 Step-by-step data mining guide</em> (2000).</li>
+</ul>
+<hr>
+<p><em>End of Chapter 20. The other chapters are listed on the home page.</em></p>
+</section>
+<section class="sec" data-id="mcq-practice" data-rank="0"><h2 id="mcq-practice" data-label="MCQ practice">MCQ practice</h2>
+<p>30 multiple-choice questions on this chapter, grouped by topic. Tap an option to check it straight away; there is no timer and no negative marking here. For exam conditions, <a href="../mock-tests.html#c20">build a timed test on this chapter</a> (−0.25 per wrong answer).</p>
+<div class="mcq-bar" id="mcq-bar"><span id="mcq-score">0 answered</span><button class="btn" id="mcq-reset" type="button">Clear my answers</button></div><h3 id="mcq-big-data-basics" data-label="Big data basics">Big data basics</h3><div class="mcq" data-a="2" data-n="1" data-s="Big data basics"><p class="mcq-q"><b>1.</b> Which 'V' of big data refers to the trustworthiness and quality of data?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Variety</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Volume</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Veracity</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Velocity</span></button></div><p class="mcq-e" hidden data-e="Velocity is speed; variety is the range of formats; volume is size."><b>Answer C.</b> Velocity is speed; variety is the range of formats; volume is size.<br><a class="secref" href="#20-1-2-the-vs-of-big-data">📖 Read: 20.1.2 The Vs of big data</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="2" data-s="Big data basics"><p class="mcq-q"><b>2.</b> Card transactions that must be checked for fraud within milliseconds illustrate which V?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Velocity</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Variability</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Value</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Volume</span></button></div><p class="mcq-e" hidden data-e="Velocity is the speed of data arrival and processing."><b>Answer A.</b> Velocity is the speed of data arrival and processing.<br><a class="secref" href="#20-1-2-the-vs-of-big-data">📖 Read: 20.1.2 The Vs of big data</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="3" data-s="Big data basics"><p class="mcq-q"><b>3.</b> Who first described big data with the '3 Vs' (2001)?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Doug Cutting</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Bill Inmon</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Doug Laney</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Edgar Codd</span></button></div><p class="mcq-e" hidden data-e="Cutting co-created Hadoop; Codd the relational model; Inmon the data warehouse."><b>Answer C.</b> Cutting co-created Hadoop; Codd the relational model; Inmon the data warehouse.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="4" data-s="Big data basics"><p class="mcq-q"><b>4.</b> A scanned cheque image is an example of:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Semi-structured data</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Structured data</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Unstructured data</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Metadata</span></button></div><p class="mcq-e" hidden data-e="Images, audio, video and free text are unstructured."><b>Answer C.</b> Images, audio, video and free text are unstructured.<br><a class="secref" href="#20-1-3-types-of-data">📖 Read: 20.1.3 Types of data</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="5" data-s="Big data basics"><p class="mcq-q"><b>5.</b> Applying a structure to raw data only when it is read is called:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Normalisation</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Indexing</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Schema-on-write</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Schema-on-read</span></button></div><p class="mcq-e" hidden data-e="Data lakes use schema-on-read; warehouses schema-on-write."><b>Answer D.</b> Data lakes use schema-on-read; warehouses schema-on-write.<br><a class="secref" href="#20-2-big-data-vs-traditional-data-processing">📖 Read: 20.2 Big Data vs Traditional Data Processing</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-hadoop-hdfs" data-label="Hadoop &amp; HDFS">Hadoop &amp; HDFS</h3><div class="mcq" data-a="3" data-n="6" data-s="Hadoop &amp; HDFS"><p class="mcq-q"><b>6.</b> Which HDFS component stores the file-system metadata but no file data?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>ResourceManager</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>DataNode</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Secondary NameNode</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>NameNode</span></button></div><p class="mcq-e" hidden data-e="DataNodes store the blocks."><b>Answer D.</b> DataNodes store the blocks.<br><a class="secref" href="#20-3-1-hdfs-architecture">📖 Read: 20.3.1 HDFS architecture</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="7" data-s="Hadoop &amp; HDFS"><p class="mcq-q"><b>7.</b> The main job of the Secondary NameNode is to:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Merge the edit log into the file-system image (checkpointing)</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Schedule MapReduce jobs</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Take over instantly when the NameNode fails</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Store a second copy of every block</span></button></div><p class="mcq-e" hidden data-e="It is not a hot standby; NameNode HA uses a standby NameNode."><b>Answer A.</b> It is not a hot standby; NameNode HA uses a standby NameNode.<br><a class="secref" href="#20-3-1-hdfs-architecture">📖 Read: 20.3.1 HDFS architecture</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="8" data-s="Hadoop &amp; HDFS"><p class="mcq-q"><b>8.</b> A 1 GB (1,024 MB) file is stored with 128 MB blocks and replication factor 3. How many block copies are stored?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>8</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>3</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>16</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>24</span></button></div><p class="mcq-e" hidden data-e="1,024 / 128 = 8 blocks × 3 copies."><b>Answer D.</b> 1,024 / 128 = 8 blocks × 3 copies.<br><a class="secref" href="#20-3-2-hdfs-numericals">📖 Read: 20.3.2 HDFS numericals</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="9" data-s="Hadoop &amp; HDFS"><p class="mcq-q"><b>9.</b> A 300 MB file is stored with 128 MB blocks. How large is its last block?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>84 MB</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>44 MB</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>128 MB</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>172 MB</span></button></div><p class="mcq-e" hidden data-e="300 − 2 × 128 = 44 MB; HDFS does not pad the last block."><b>Answer B.</b> 300 − 2 × 128 = 44 MB; HDFS does not pad the last block.<br><a class="secref" href="#20-3-2-hdfs-numericals">📖 Read: 20.3.2 HDFS numericals</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="10" data-s="Hadoop &amp; HDFS"><p class="mcq-q"><b>10.</b> In MapReduce, grouping all values that share the same key and sending them to one reducer is the:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Combiner</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Input split</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Shuffle and sort phase</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Map phase</span></button></div><p class="mcq-e" hidden data-e="Map emits (key, value) pairs; reduce aggregates them."><b>Answer C.</b> Map emits (key, value) pairs; reduce aggregates them.<br><a class="secref" href="#20-3-3-mapreduce">📖 Read: 20.3.3 MapReduce</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="11" data-s="Hadoop &amp; HDFS"><p class="mcq-q"><b>11.</b> A combiner in MapReduce is used to:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Split the input into blocks</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Replace the reducer entirely</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Pre-aggregate map output locally and cut network traffic</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Store the final output</span></button></div><p class="mcq-e" hidden data-e="It acts like a mini-reducer on the mapper's node."><b>Answer C.</b> It acts like a mini-reducer on the mapper's node.<br><a class="secref" href="#20-3-3-mapreduce">📖 Read: 20.3.3 MapReduce</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="12" data-s="Hadoop &amp; HDFS"><p class="mcq-q"><b>12.</b> In YARN, which component launches and monitors containers on each node?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>NodeManager</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>ResourceManager</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>JobTracker</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>ApplicationMaster</span></button></div><p class="mcq-e" hidden data-e="The ResourceManager allocates cluster resources; the ApplicationMaster manages one job."><b>Answer A.</b> The ResourceManager allocates cluster resources; the ApplicationMaster manages one job.<br><a class="secref" href="#20-3-4-yarn">📖 Read: 20.3.4 YARN</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="13" data-s="Hadoop &amp; HDFS"><p class="mcq-q"><b>13.</b> Which ecosystem tool gives SQL-like querying (HiveQL) over data in HDFS?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Flume</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Hive</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Pig</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>ZooKeeper</span></button></div><p class="mcq-e" hidden data-e="Pig uses Pig Latin scripts; Flume collects logs; ZooKeeper coordinates."><b>Answer B.</b> Pig uses Pig Latin scripts; Flume collects logs; ZooKeeper coordinates.<br><a class="secref" href="#20-4-the-hadoop-ecosystem">📖 Read: 20.4 The Hadoop Ecosystem</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="14" data-s="Hadoop &amp; HDFS"><p class="mcq-q"><b>14.</b> Which tool transfers bulk data between relational databases and Hadoop?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Ambari</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Oozie</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Sqoop</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Mahout</span></button></div><p class="mcq-e" hidden data-e="Sqoop = 'SQL-to-Hadoop'."><b>Answer C.</b> Sqoop = 'SQL-to-Hadoop'.<br><a class="secref" href="#20-4-the-hadoop-ecosystem">📖 Read: 20.4 The Hadoop Ecosystem</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-spark-streaming" data-label="Spark &amp; streaming">Spark &amp; streaming</h3><div class="mcq" data-a="2" data-n="15" data-s="Spark &amp; streaming"><p class="mcq-q"><b>15.</b> Which Spark component processes live data streams?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>GraphX</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>MLlib</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Structured Streaming</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>HDFS</span></button></div><p class="mcq-e" hidden data-e="GraphX is for graphs, MLlib for machine learning; HDFS is Hadoop storage."><b>Answer C.</b> GraphX is for graphs, MLlib for machine learning; HDFS is Hadoop storage.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="16" data-s="Spark &amp; streaming"><p class="mcq-q"><b>16.</b> A lost Spark RDD partition is recovered by:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Restarting the whole cluster</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Reading a replica from three DataNodes</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Asking the user to reload the data</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Recomputing it from its lineage</span></button></div><p class="mcq-e" hidden data-e="Lineage records the transformations that produced the partition."><b>Answer D.</b> Lineage records the transformations that produced the partition.<br><a class="secref" href="#20-5-apache-spark">📖 Read: 20.5 Apache Spark</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="17" data-s="Spark &amp; streaming"><p class="mcq-q"><b>17.</b> In Spark, which of these triggers actual computation?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>map()</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>groupBy()</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>filter()</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>count()</span></button></div><p class="mcq-e" hidden data-e="count is an action; the others are lazy transformations."><b>Answer D.</b> count is an action; the others are lazy transformations.<br><a class="secref" href="#20-5-apache-spark">📖 Read: 20.5 Apache Spark</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="18" data-s="Spark &amp; streaming"><p class="mcq-q"><b>18.</b> Kafka stores events in ordered, append-only logs called partitions, grouped into:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Regions</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Tables</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Buckets</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Topics</span></button></div><p class="mcq-e" hidden data-e="Producers write to topics; consumers read them; brokers store them."><b>Answer D.</b> Producers write to topics; consumers read them; brokers store them.<br><a class="secref" href="#20-6-stream-processing-and-kafka">📖 Read: 20.6 Stream Processing and Kafka</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="19" data-s="Spark &amp; streaming"><p class="mcq-q"><b>19.</b> An architecture with a batch layer and a real-time speed layer side by side is the:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Star schema</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Three-tier architecture</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Lambda architecture</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Kappa architecture</span></button></div><p class="mcq-e" hidden data-e="Kappa uses only a streaming layer."><b>Answer C.</b> Kappa uses only a streaming layer.<br><a class="secref" href="#20-6-stream-processing-and-kafka">📖 Read: 20.6 Stream Processing and Kafka</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-warehouses-lakes-pipelines" data-label="Warehouses, lakes &amp; pipelines">Warehouses, lakes &amp; pipelines</h3><div class="mcq" data-a="0" data-n="20" data-s="Warehouses, lakes &amp; pipelines"><p class="mcq-q"><b>20.</b> Loading raw data first and transforming it inside a cloud warehouse is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>ELT</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>OLTP</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>CDC</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>ETL</span></button></div><p class="mcq-e" hidden data-e="ETL transforms before loading."><b>Answer A.</b> ETL transforms before loading.<br><a class="secref" href="#20-7-3-etl-vs-elt">📖 Read: 20.7.3 ETL vs ELT</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="21" data-s="Warehouses, lakes &amp; pipelines"><p class="mcq-q"><b>21.</b> A data lake that becomes disorganised because of poor governance is called a:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Data cube</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Data swamp</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Data mart</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Data mesh</span></button></div><p class="mcq-e" hidden data-e="Metadata, catalogues and ownership prevent it."><b>Answer B.</b> Metadata, catalogues and ownership prevent it.<br><a class="secref" href="#20-7-2-data-warehouse-data-lake-and-lakehouse">📖 Read: 20.7.2 Data warehouse, data lake and lakehouse</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="22" data-s="Warehouses, lakes &amp; pipelines"><p class="mcq-q"><b>22.</b> Delta Lake, Apache Iceberg and Apache Hudi are formats for building a:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Key-value cache</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Graph database</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Message queue</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Lakehouse</span></button></div><p class="mcq-e" hidden data-e="They add ACID tables and schemas on top of data-lake files."><b>Answer D.</b> They add ACID tables and schemas on top of data-lake files.<br><a class="secref" href="#20-7-2-data-warehouse-data-lake-and-lakehouse">📖 Read: 20.7.2 Data warehouse, data lake and lakehouse</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="23" data-s="Warehouses, lakes &amp; pipelines"><p class="mcq-q"><b>23.</b> Capturing only the rows changed in a source database from its log is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Full load</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Change data capture (CDC)</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Sharding</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Data masking</span></button></div><p class="mcq-e" hidden data-e="Tools include Debezium and Oracle GoldenGate."><b>Answer B.</b> Tools include Debezium and Oracle GoldenGate.<br><a class="secref" href="#20-7-3-etl-vs-elt">📖 Read: 20.7.3 ETL vs ELT</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-analytics-data-science" data-label="Analytics &amp; data science">Analytics &amp; data science</h3><div class="mcq" data-a="3" data-n="24" data-s="Analytics &amp; data science"><p class="mcq-q"><b>24.</b> 'Which customers are likely to close their accounts next quarter?' is which kind of analytics?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Descriptive</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Diagnostic</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Prescriptive</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Predictive</span></button></div><p class="mcq-e" hidden data-e="Prescriptive would recommend what to do about it."><b>Answer D.</b> Prescriptive would recommend what to do about it.<br><a class="secref" href="#20-8-2-the-four-kinds-of-analytics">📖 Read: 20.8.2 The four kinds of analytics</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="25" data-s="Analytics &amp; data science"><p class="mcq-q"><b>25.</b> In CRISP-DM, which phase usually takes the most time?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Data preparation</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Business understanding</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Evaluation</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Deployment</span></button></div><p class="mcq-e" hidden data-e="Cleaning, integrating and transforming data often takes 60–80 % of the effort."><b>Answer A.</b> Cleaning, integrating and transforming data often takes 60–80 % of the effort.<br><a class="secref" href="#20-8-3-the-data-science-process-crisp-dm">📖 Read: 20.8.3 The data-science process: CRISP-DM</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="26" data-s="Analytics &amp; data science"><p class="mcq-q"><b>26.</b> Out of 5 customers, 4 hold a savings account and 3 hold both savings and DPS. The confidence of Savings → DPS is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>0.8</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>0.75</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>0.6</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>1.25</span></button></div><p class="mcq-e" hidden data-e="Support(both) / Support(Savings) = (3/5) / (4/5)."><b>Answer B.</b> Support(both) / Support(Savings) = (3/5) / (4/5).<br><a class="secref" href="#20-8-4-data-mining-tasks-and-association-rules">📖 Read: 20.8.4 Data mining tasks and association rules</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="27" data-s="Analytics &amp; data science"><p class="mcq-q"><b>27.</b> Predicting next month's total deposits (a number) is a:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Regression task</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Clustering task</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Association task</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Classification task</span></button></div><p class="mcq-e" hidden data-e="Classification predicts a category; regression predicts a number."><b>Answer A.</b> Classification predicts a category; regression predicts a number.<br><a class="secref" href="#20-8-4-data-mining-tasks-and-association-rules">📖 Read: 20.8.4 Data mining tasks and association rules</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-governance-banking-uses" data-label="Governance &amp; banking uses">Governance &amp; banking uses</h3><div class="mcq" data-a="1" data-n="28" data-s="Governance &amp; banking uses"><p class="mcq-q"><b>28.</b> The IT staff who store, secure and back up data are its:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Data owners</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Data custodians</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Data subjects</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Data stewards</span></button></div><p class="mcq-e" hidden data-e="Owners are accountable business people; stewards manage quality."><b>Answer B.</b> Owners are accountable business people; stewards manage quality.<br><a class="secref" href="#20-9-1-data-governance">📖 Read: 20.9.1 Data governance</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="29" data-s="Governance &amp; banking uses"><p class="mcq-q"><b>29.</b> The same customer appearing under three different CIF numbers is a failure of which data-quality dimension?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Uniqueness</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Timeliness</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Validity</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Accuracy</span></button></div><p class="mcq-e" hidden data-e="Master data management builds one golden record."><b>Answer A.</b> Master data management builds one golden record.<br><a class="secref" href="#20-9-2-data-quality-dimensions">📖 Read: 20.9.2 Data-quality dimensions</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="30" data-s="Governance &amp; banking uses"><p class="mcq-q"><b>30.</b> Banks in Bangladesh file suspicious transaction reports (STRs) with the:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>BCC</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>BFIU</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>BTRC</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>BSEC</span></button></div><p class="mcq-e" hidden data-e="The Bangladesh Financial Intelligence Unit."><b>Answer B.</b> The Bangladesh Financial Intelligence Unit.<br><a class="secref" href="#20-10-big-data-in-banking">📖 Read: 20.10 Big Data in Banking</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div></section>
+
+    <nav class="pager" aria-label="Other chapters"><a class="prev" href="data-center.html"><small>← Chapter 21</small>Data Centre</a><a class="next" href="emerging-technologies.html"><small>Chapter 28 →</small>Emerging Technologies: IoT, Blockchain &amp; More</a></nav>
+    <p class="suggest">Missed an important topic in this chapter? <a id="suggest-link" href="#" target="_blank" rel="noopener">Suggest a topic</a> — it opens a short form on GitHub.</p>
+  </main>
+</div>
+<button class="totop" id="totop" aria-label="Back to top" hidden>↑</button>
+
+<script>
+// Shared mistake-notebook store. Inlined into chapter pages, the mock-test app, the quiz and the notebook.
+// Everything lives in this browser's localStorage under one key; nothing is sent anywhere.
+var QS = (function () {
+  var KEY = "bbad-mistakes";
+  var REPO = "https://github.com/rh-97/bb-ad-prep/issues/new";
+  // Stable id from the question text and its correct option (same function is used at build time).
+  function id(q) {
+    var s = q.q + "|" + q.o[q.a], h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  }
+  // Link to the chapter section that explains a question (r = [href from the site root, section label]).
+  function ref(q, rel) {
+    var r = q && q.r; if (!r) return "";
+    var e = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    return '<a class="secref" href="' + e((rel || "") + r[0]) + '">📖 Read: ' + e(r[1]) + '</a>';
+  }
+  function all() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function save(m) { try { localStorage.setItem(KEY, JSON.stringify(m)); return true; } catch (e) { return false; } }
+  // Delete markers ("tombstones"): when something is removed on purpose, remember what and when,
+  // so merging a backup or syncing another device does not bring it back. Kind: mis (mistake), star (saved), att (test).
+  var DKEY = "bbad-deleted";
+  function deleted() { try { return JSON.parse(localStorage.getItem(DKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function forget(kind, k) { var d = deleted(); d[kind + ":" + k] = Date.now(); try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} }
+  function forgetMany(kind, ks) { var d = deleted(), now = Date.now(); ks.forEach(function (k) { d[kind + ":" + k] = now; }); try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} }
+  function unforget(kind, k) { var d = deleted(); if (d[kind + ":" + k]) { delete d[kind + ":" + k]; try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} } }
+  // A wrong answer adds (or re-opens) the question; two correct answers in a row clear it.
+  function wrong(q, subject, src) {
+    var m = all(), k = id(q);
+    var e = m[k] || { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", n: 0, ok: 0, first: Date.now() };
+    if (q.r) e.r = q.r;
+    e.n = (e.n || 0) + 1; e.ok = 0; e.t = Date.now(); m[k] = e; save(m);
+  }
+  function right(q) {
+    var m = all(), k = id(q);
+    if (m[k]) { m[k].ok = (m[k].ok || 0) + 1; m[k].t = Date.now(); save(m); }
+  }
+  function open() { var m = all(), c = 0; for (var k in m) if ((m[k].ok || 0) < 2) c++; return c; }
+  function report(q, where) {
+    var L = "ABCD";
+    var title = "Mistake report: " + q.q.slice(0, 70);
+    var body = "Page: " + where + "\n\nQuestion: " + q.q + "\n" +
+      q.o.map(function (o, i) { return L[i] + ") " + o; }).join("\n") +
+      "\n\nAnswer given on the site: " + L[q.a] + ") " + q.o[q.a] +
+      "\n\nWhat is wrong (please add a source if you have one):\n";
+    return REPO + "?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body) + "&labels=content-error";
+  }
+  // Suggest a topic the book or question bank has missed: opens a pre-filled GitHub issue.
+  function suggest(where) {
+    var body = "Section or chapter: " + (where || "") + "\n\nTopic that seems to be missing:\n\n" +
+      "Why it matters for the BB AD exam (asked in a past paper? which exam and year?):\n\n" +
+      "Source or link (optional):\n";
+    return REPO + "?title=" + encodeURIComponent("Topic suggestion: ") + "&body=" + encodeURIComponent(body) + "&labels=topic-suggestion";
+  }
+  // ★ Saved questions: kept separately from mistakes, until the user removes them.
+  var SKEY = "bbad-saved";
+  function saved() { try { return JSON.parse(localStorage.getItem(SKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function isStar(q) { return !!saved()[id(q)]; }
+  function toggleStar(q, subject, src) {
+    var m = saved(), k = id(q);
+    if (m[k]) { delete m[k]; forget("star", k); } else { m[k] = { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", t: Date.now() }; if (q.r) m[k].r = q.r; unforget("star", k); }
+    try { localStorage.setItem(SKEY, JSON.stringify(m)); } catch (e) {}
+    return !!m[k];
+  }
+  // ---------- Trash: removed items wait here for 7 days, then they are deleted for good ----------
+  // Kept on this device only (not synced). Each entry: { id, kind: mis|star|att|old, key, item, label, sub, at }.
+  var TKEY = "bbad-trash", TDAYS = 7, DAY = 864e5;
+  function trash() {
+    var a; try { a = JSON.parse(localStorage.getItem(TKEY) || "[]") || []; } catch (e) { a = []; }
+    var cut = Date.now() - TDAYS * DAY, kept = a.filter(function (x) { return x && x.at > cut; });
+    if (kept.length !== a.length) saveTrash(kept);
+    return kept;
+  }
+  function saveTrash(a) {
+    try { localStorage.setItem(TKEY, JSON.stringify(a)); } catch (e) { return false; }
+    try { if (typeof window !== "undefined" && window.dispatchEvent && typeof CustomEvent === "function") window.dispatchEvent(new CustomEvent("bbad-trash-changed")); } catch (e) {}
+    return true;
+  }
+  function short(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+  // Move items to the trash. entries: [{ key, item }]. Returns the trash ids (for Undo).
+  function toTrash(kind, entries) {
+    var a = trash(), now = Date.now(), ids = [];
+    entries.forEach(function (e, i) {
+      var it = e.item || {}, label, sub;
+      if (kind === "mis") { label = short(it.q, 140); sub = "Mistake" + (it.subject ? " · " + it.subject : ""); }
+      else if (kind === "star") { label = short(it.q, 140); sub = "Saved question" + (it.subject ? " · " + it.subject : ""); }
+      else if (kind === "att") { label = (it.title || "Test") + " — " + (it.score != null ? (+it.score).toFixed(2) + " / " + ((it.qs || []).length || "?") : ""); sub = "Mock test · taken " + new Date(it.at || now).toLocaleDateString(undefined, { day: "numeric", month: "short" }); }
+      else { label = "Scores from the earlier fixed papers"; sub = "Old scores"; }
+      a = a.filter(function (x) { return !(x.kind === kind && x.key === e.key); });
+      var id = kind + ":" + e.key + ":" + now + ":" + i; ids.push(id);
+      a.push({ id: id, kind: kind, key: e.key, item: it, label: label, sub: sub, at: now });
+    });
+    if (!saveTrash(a)) {  // storage full: drop the oldest tests in the trash and try again
+      a.sort(function (x, y) { return x.at - y.at; });
+      while (a.length && !saveTrash(a)) { var j = a.findIndex(function (x) { return x.kind === "att"; }); a.splice(j < 0 ? 0 : j, 1); }
+    }
+    if (kind !== "old") forgetMany(kind, entries.map(function (e) { return e.key; }));
+    return ids;
+  }
+  // Put items back where they came from. A restored item is stamped "now", so it beats the deletion on synced devices.
+  function restoreTrash(ids) {
+    var a = trash(), want = {}, n = 0, now = Date.now();
+    ids.forEach(function (id) { want[id] = 1; });
+    var mis = all(), sv = saved(), atts; try { atts = JSON.parse(localStorage.getItem("bbad-attempts") || "[]") || []; } catch (e) { atts = []; }
+    var d = deleted(), left = [];
+    a.forEach(function (x) {
+      if (!want[x.id]) { left.push(x); return; }
+      n++;
+      if (x.kind === "mis") { x.item.t = now; mis[x.key] = x.item; }
+      else if (x.kind === "star") { x.item.t = now; sv[x.key] = x.item; }
+      else if (x.kind === "att") { x.item.ra = now; atts = atts.filter(function (t) { return t.id !== x.key; }); atts.push(x.item); }
+      else if (x.kind === "old") { try { localStorage.setItem("bbad-history", JSON.stringify(x.item)); } catch (e) {} }
+      delete d[x.kind + ":" + x.key];
+    });
+    atts.sort(function (p, q) { return q.at - p.at; });
+    save(mis); try { localStorage.setItem(SKEY, JSON.stringify(sv)); localStorage.setItem("bbad-attempts", JSON.stringify(atts.slice(0, 50))); localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {}
+    saveTrash(left);
+    return n;
+  }
+  function purgeTrash(ids) { var want = {}; ids.forEach(function (id) { want[id] = 1; }); saveTrash(trash().filter(function (x) { return !want[x.id]; })); }
+  // Convenience removers used by the notebook.
+  function removeMistakes(keys) { var m = all(), es = []; keys.forEach(function (k) { if (m[k]) { es.push({ key: k, item: m[k] }); delete m[k]; } }); save(m); return toTrash("mis", es); }
+  function removeSaved(keys) { var s = saved(), es = []; keys.forEach(function (k) { if (s[k]) { es.push({ key: k, item: s[k] }); delete s[k]; } }); try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch (e) {} return toTrash("star", es); }
+  // A small message at the bottom of the screen with Undo and a link to the trash.
+  function toast(msg, ids, onUndo) {
+    if (typeof document === "undefined") return;
+    var old = document.getElementById("bbad-toast"); if (old) old.remove();
+    var inCh = /\/chapters\//.test(location.pathname), el = document.createElement("div"); el.id = "bbad-toast";
+    el.setAttribute("role", "status");
+    el.style.cssText = "position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;max-width:calc(100% - 32px);display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--sheet);font:500 14px var(--f-body,system-ui);box-shadow:0 6px 24px rgba(0,0,0,.25)";
+    el.innerHTML = '<span></span><button type="button" style="font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline">Undo</button><a style="color:inherit;opacity:.8" href="' + (inCh ? "../" : "") + 'trash.html">Open trash</a>';
+    el.firstChild.textContent = msg;
+    el.querySelector("button").onclick = function () { restoreTrash(ids); el.remove(); if (onUndo) onUndo(); };
+    document.body.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.remove(); }, 7000);
+  }
+  // Backup: every key this site uses starts with "bbad-".
+  function backup() {
+    var data = {};
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf("bbad-") === 0) data[k] = localStorage.getItem(k); }
+    return { app: "bb-ad-prep", version: 1, saved: new Date().toISOString(), data: data };
+  }
+  // Restore merges: mistakes/saved by newest entry, tests by id, seen counts by max; other settings only fill gaps.
+  // Delete markers from either side win over entries that are not newer than the deletion.
+  // Returns the number of keys whose stored value actually changed.
+  function restore(obj) {
+    if (!obj || obj.app !== "bb-ad-prep" || !obj.data) throw new Error("not a backup");
+    var n = 0, parse = function (s, d) { try { return JSON.parse(s); } catch (e) { return d; } };
+    var inD = parse(obj.data[DKEY], {}) || {}, del = deleted();
+    for (var dk in inD) if (!del[dk] || inD[dk] > del[dk]) del[dk] = inD[dk];
+    var gone = function (kind, k, t) { var w = del[kind + ":" + k]; return w != null && (t || 0) <= w; };
+    var keys = {}; Object.keys(obj.data).forEach(function (k) { keys[k] = 1; }); [KEY, SKEY, "bbad-attempts"].forEach(function (k) { keys[k] = 1; });
+    Object.keys(keys).forEach(function (k) {
+      if (k.indexOf("bbad-") !== 0 || k === DKEY || k === TKEY) return;
+      var before = localStorage.getItem(k), inc = parse(obj.data[k], null), cur = parse(before, null), out;
+      if (k === KEY || k === SKEY) {
+        var kind = k === KEY ? "mis" : "star"; out = {};
+        [cur || {}, inc || {}].forEach(function (src) { for (var x in src) if (!gone(kind, x, src[x].t) && (!out[x] || (src[x].t || 0) > (out[x].t || 0))) out[x] = src[x]; });
+      } else if (k === "bbad-attempts") {
+        var seen = {}; out = [];
+        (cur || []).concat(inc || []).forEach(function (a) { if (a && !seen[a.id] && !gone("att", a.id, a.ra || 0)) { seen[a.id] = 1; out.push(a); } });
+        out.sort(function (a, b) { return b.at - a.at; }); out = out.slice(0, 50);
+      } else if (k === "bbad-seen") { out = cur || {}; inc = inc || {}; for (var y in inc) out[y] = Math.max(out[y] || 0, inc[y]); }
+      else {  // any other setting (some are plain strings, e.g. the theme): copy only if this device has none
+        if (before == null && obj.data[k] != null) { try { localStorage.setItem(k, obj.data[k]); n++; } catch (e) {} }
+        return;
+      }
+      if (out == null) return;
+      var str = JSON.stringify(out);
+      if (str !== before) { try { localStorage.setItem(k, str); n++; } catch (e) {} }
+    });
+    var dstr = JSON.stringify(del);
+    if (dstr !== (localStorage.getItem(DKEY) || "{}")) { try { localStorage.setItem(DKEY, dstr); } catch (e) {} }
+    return n;
+  }
+  return { KEY: KEY, id: id, ref: ref, all: all, save: save, wrong: wrong, right: right, open: open, report: report, suggest: suggest, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore, forget: forget, forgetMany: forgetMany, deleted: deleted,
+    trash: trash, toTrash: toTrash, restoreTrash: restoreTrash, purgeTrash: purgeTrash, removeMistakes: removeMistakes, removeSaved: removeSaved, toast: toast, TRASH_DAYS: TDAYS };
+})();
+
+</script>
+<script>
+(function () {
+  const KEY = "bbad-ch-20";
+  const SUBJECT = "ICT";
+  const SRC = "Big Data & Data Science · practice";
+  { const sg = document.getElementById("suggest-link"); if (sg && window.QS) sg.href = QS.suggest(SRC.replace(" · practice", "")); else if (sg) sg.closest(".suggest").hidden = true; }
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const secs = [...document.querySelectorAll(".sec")];
+  const links = new Map([...document.querySelectorAll(".toc a")].map(a => [a.getAttribute("href").slice(1), a]));
+  const note = document.getElementById("filter-note");
+
+  // Keep sticky offsets equal to the real header height (it wraps to two rows on phones)
+  const header = document.querySelector(".bar");
+  function setBarH() { document.documentElement.style.setProperty("--bar-h", header.offsetHeight + "px"); }
+  setBarH(); window.addEventListener("resize", setBarH);
+
+  // Open folded guides when something inside them is targeted (contents link, #hash, resume)
+  function openTo(el) { for (let d = el && el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true; }
+  // A link to a section hidden by the priority filter (e.g. from a question's "Read" link) shows all sections first.
+  function openHash() { const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) { const s = t.closest("section.sec"); if (s && s.hidden) applyFilter(1); openTo(t); t.scrollIntoView(); } }
+  window.addEventListener("hashchange", openHash);
+  document.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const t = document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1))); if (t) openTo(t); });
+  if (location.hash) setTimeout(openHash, 0);
+
+  // Priority filter
+  function applyFilter(f) {
+    let shown = 0;
+    secs.forEach(s => { const r = +s.dataset.rank; const hide = r > 0 && r < f; s.hidden = hide; if (!hide) shown++;
+      const a = links.get(s.dataset.id); if (a) a.closest("li").classList.toggle("hide", hide); });
+    document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.f === f)));
+    note.hidden = f === 1;
+    note.textContent = f === 3 ? "Showing only ★★★ Must-know sections. Badges on individual questions inside a section are not filtered." :
+      "Showing ★★★ and ★★ sections; ★ Optional sections are hidden.";
+    const st = store.get(KEY) || {}; st.f = f; store.set(KEY, st);
+  }
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => applyFilter(+b.dataset.f)));
+
+  // Contents drawer (phones)
+  const toc = document.getElementById("toc"), scrim = document.getElementById("scrim"), tb = document.getElementById("tocbtn");
+  const layout = document.querySelector(".layout");
+  const narrow = window.matchMedia("(max-width: 980px)");
+  function drawer(open) { toc.classList.toggle("open", open); scrim.classList.toggle("open", open); document.body.classList.toggle("drawer-open", open); tb.setAttribute("aria-expanded", String(open)); }
+  function rail(show) { layout.classList.toggle("toc-off", !show); tb.setAttribute("aria-expanded", String(show)); store.set("bbad-toc-rail", show); }
+  tb.addEventListener("click", () => { if (narrow.matches) drawer(!toc.classList.contains("open")); else rail(layout.classList.contains("toc-off")); });
+  narrow.addEventListener("change", () => { drawer(false); tb.setAttribute("aria-expanded", String(!narrow.matches && !layout.classList.contains("toc-off"))); });
+  { const show = store.get("bbad-toc-rail"); if (show === false) layout.classList.add("toc-off"); tb.setAttribute("aria-expanded", String(!narrow.matches && show !== false)); }
+
+  // Collapsible sub-topics in the contents
+  function setGroup(btn, open) { btn.setAttribute("aria-expanded", String(open)); document.getElementById(btn.getAttribute("aria-controls")).hidden = !open; btn.setAttribute("aria-label", open ? "Hide sub-topics" : "Show sub-topics"); }
+  const twists = [...toc.querySelectorAll(".tw")];
+  twists.forEach(b => b.addEventListener("click", () => setGroup(b, b.getAttribute("aria-expanded") !== "true")));
+  document.getElementById("exp-all").addEventListener("click", () => twists.forEach(b => setGroup(b, true)));
+  document.getElementById("col-all").addEventListener("click", () => twists.forEach(b => setGroup(b, false)));
+  function revealInToc(a) { const sub = a.closest(".sub"); if (sub && sub.hidden) { const b = toc.querySelector(`.tw[aria-controls="${sub.id}"]`); if (b) setGroup(b, true); } }
+
+  const totop = document.getElementById("totop");
+  totop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+  scrim.addEventListener("click", () => drawer(false));
+  toc.addEventListener("click", e => { if (e.target.closest("a")) drawer(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") drawer(false); });
+
+  // Scroll spy, progress bar, remembered position
+  const heads = secs.map(s => s.querySelector("h2,h3,h4")).filter(Boolean);
+  const bar = document.getElementById("progress");
+  let current = null, saveT = null;
+  function onScroll() {
+    const y = window.scrollY, h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (h > 0 ? Math.min(100, y / h * 100) : 0) + "%";
+    totop.hidden = y < 800;
+    let cur = null;
+    for (const el of heads) { if (el.offsetParent === null || el.closest("details:not([open])")) continue; if (el.getBoundingClientRect().top < 120) cur = el; else break; }
+    if (cur !== current) {
+      if (current && links.get(current.id)) links.get(current.id).classList.remove("on");
+      current = cur;
+      if (cur && links.get(cur.id)) { const a = links.get(cur.id); a.classList.add("on"); revealInToc(a); if (!narrow.matches && !layout.classList.contains("toc-off")) { const tr = toc.getBoundingClientRect(), ar = a.getBoundingClientRect(); if (ar.top < tr.top || ar.bottom > tr.bottom) toc.scrollTop += ar.top - tr.top - tr.height / 3; } }
+      clearTimeout(saveT);
+      saveT = setTimeout(() => { if (current) { const st = store.get(KEY) || {}; st.at = current.id; st.t = Date.now(); st.label = current.dataset.label || current.textContent; store.set(KEY, st); } }, 800);
+    }
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  const st = store.get(KEY) || {};
+  applyFilter(st.f || 1);
+  if (st.at && document.getElementById(st.at)) {
+    const r = document.getElementById("resume");
+    document.getElementById("resume-text").textContent = "You were last reading: " + st.label;
+    r.classList.add("show");
+    document.getElementById("resume-go").addEventListener("click", () => { const el = document.getElementById(st.at); openTo(el); const s = el.closest(".sec"); if (s && s.hidden) applyFilter(1); el.scrollIntoView(); r.classList.remove("show"); });
+  }
+
+  // MCQ practice: instant checking, answers remembered per chapter
+  const PKEY = KEY + "-mcq";
+  const mcqs = [...document.querySelectorAll(".mcq")];
+  if (mcqs.length) {
+    const saved = store.get(PKEY) || {};
+    const scoreEl = document.getElementById("mcq-score");
+    function showScore() { const done = Object.keys(saved).length; const right = mcqs.filter(m => saved[m.dataset.n] === +m.dataset.a).length;
+      scoreEl.textContent = done ? `${right} correct out of ${done} answered (of ${mcqs.length})` : `${mcqs.length} questions · none answered yet`; }
+    function mark(m, pick) {
+      const a = +m.dataset.a;
+      m.querySelectorAll(".mcq-o").forEach(b => { const i = +b.dataset.i; b.disabled = true; b.classList.toggle("right", i === a); b.classList.toggle("wrong", i === pick && pick !== a); });
+      m.querySelector(".mcq-e").hidden = false;
+    }
+    function clear(m) { m.querySelectorAll(".mcq-o").forEach(b => { b.disabled = false; b.classList.remove("right", "wrong"); }); m.querySelector(".mcq-e").hidden = true; }
+    mcqs.forEach(m => {
+      if (saved[m.dataset.n] !== undefined) mark(m, saved[m.dataset.n]);
+      const qobj = () => ({ q: m.querySelector(".mcq-q").textContent.replace(/^\d+\.\s*/, ""), o: [...m.querySelectorAll(".mcq-o > span:last-child")].map(x => x.textContent), a: +m.dataset.a, e: m.querySelector(".mcq-e").dataset.e || "", s: m.dataset.s || "" });
+      const rep = m.querySelector(".mcq-report"); if (rep && window.QS) rep.href = QS.report(qobj(), SRC);
+      m.querySelectorAll(".mcq-o").forEach(b => b.addEventListener("click", () => { const pick = +b.dataset.i; saved[m.dataset.n] = pick; store.set(PKEY, saved); mark(m, pick); showScore();
+        if (window.QS) { const q = qobj(); if (pick === q.a) QS.right(q); else QS.wrong(q, SUBJECT, SRC); } }));
+    });
+    document.getElementById("mcq-reset").addEventListener("click", () => { for (const k in saved) delete saved[k]; store.set(PKEY, saved); mcqs.forEach(clear); showScore(); });
+    showScore();
+  }
+  onScroll();
+})();
+</script>
+
+<script>(function () {
+  function mark() { document.querySelectorAll("figure.dg:not(.dg-ov)").forEach(function (f) {
+    var s = f.querySelector("svg"); f.classList.toggle("can-zoom", s.getBoundingClientRect().width < +s.getAttribute("width") * 0.8); }); }
+  mark(); addEventListener("resize", mark); addEventListener("load", mark);
+  function close(ov) { ov.remove(); document.documentElement.style.overflow = ""; }
+  document.addEventListener("click", function (e) {
+    var x = e.target.closest(".dg-x"); if (x) { close(x.closest(".dg-ov")); return; }
+    var f = e.target.closest("figure.dg.can-zoom"); if (!f || f.classList.contains("dg-ov")) return;
+    var ov = document.createElement("figure"); ov.className = "dg dg-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+    ov.innerHTML = '<button class="dg-x" type="button">Close</button><div class="dg-box"></div>';
+    var s = f.querySelector("svg").cloneNode(true); s.style.width = s.getAttribute("width") + "px"; ov.querySelector(".dg-box").appendChild(s);
+    var c = f.querySelector("figcaption"); if (c) ov.appendChild(c.cloneNode(true));
+    document.body.appendChild(ov); document.documentElement.style.overflow = "hidden"; ov.querySelector(".dg-x").focus();
+  });
+  document.addEventListener("keydown", function (e) { var ov = document.querySelector(".dg-ov"); if (ov && e.key === "Escape") close(ov); });
+})();</script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("../sw.js").catch(() => {}));</script>
+<script src="../sync.js" defer></script>
+</body>
+</html>

@@ -1053,6 +1053,110 @@ td .katex, th .katex { font-size: 1.12em; }
 </ol>
 <hr>
 </div></details>
+<details class="card rev" open><summary><span class="k">Chapter 20</span> Big Data &amp; Data Science <a class="go" href="chapters/big-data.html">open chapter</a></summary><div class="prose"><ol>
+<li>The original <strong>3 Vs</strong> (volume, velocity, variety) come from <strong>Doug Laney</strong> (2001).</li>
+<li>The <strong>5 Vs</strong>: volume, velocity, variety, <strong>veracity</strong>, <strong>value</strong>.</li>
+<li><strong>Veracity</strong> = trustworthiness and quality of the data.</li>
+<li><strong>Unstructured</strong> data (text, images, audio, video) is the largest share — about 80 % or more.</li>
+<li><strong>JSON</strong> and <strong>XML</strong> are <strong>semi-structured</strong>.</li>
+<li><strong>1 PB = 10¹⁵ bytes</strong>; <strong>1 EB = 10¹⁸</strong>; <strong>1 ZB = 10²¹</strong> (decimal units).</li>
+<li><strong>Hadoop</strong> was created by <strong>Doug Cutting</strong> and <strong>Mike Cafarella</strong>, inspired by Google&#39;s GFS (2003) and MapReduce (2004) papers.</li>
+<li>Hadoop&#39;s core: <strong>HDFS</strong> (storage), <strong>MapReduce</strong> (processing), <strong>YARN</strong> (resources), Hadoop Common.</li>
+<li>HDFS is <strong>master–slave</strong>: one <strong>NameNode</strong>, many <strong>DataNodes</strong>.</li>
+<li>The <strong>NameNode</strong> stores <strong>metadata only</strong>.</li>
+<li>The <strong>Secondary NameNode</strong> does <strong>checkpointing</strong> — it is <strong>not</strong> a backup NameNode.</li>
+<li>Default HDFS block size: <strong>128 MB</strong> (Hadoop 2/3); <strong>64 MB</strong> in Hadoop 1.</li>
+<li>Default HDFS <strong>replication factor = 3</strong>.</li>
+<li>HDFS is <strong>write-once, read-many</strong>, built for throughput, poor with many small files.</li>
+<li>DataNodes send <strong>heartbeats</strong> to the NameNode.</li>
+<li>MapReduce phases: <strong>map → shuffle and sort → reduce</strong>.</li>
+<li>A <strong>combiner</strong> reduces network traffic by pre-aggregating map output.</li>
+<li><strong>YARN</strong> = Yet Another Resource Negotiator (Hadoop 2): ResourceManager, NodeManager, ApplicationMaster.</li>
+<li>Hadoop 1 used <strong>JobTracker</strong> and <strong>TaskTracker</strong>.</li>
+<li><strong>Hive</strong> gives SQL (HiveQL) on Hadoop — from <strong>Facebook</strong>.</li>
+<li><strong>Pig</strong> uses <strong>Pig Latin</strong> — from <strong>Yahoo!</strong></li>
+<li><strong>HBase</strong> is a column-family NoSQL store modelled on Google&#39;s <strong>Bigtable</strong>.</li>
+<li><strong>Sqoop</strong> moves data between <strong>RDBMS and Hadoop</strong>; <strong>Flume</strong> collects <strong>logs</strong>.</li>
+<li><strong>ZooKeeper</strong> provides <strong>coordination</strong>; <strong>Oozie</strong> schedules workflows.</li>
+<li><strong>Spark</strong> (Berkeley AMPLab, Matei Zaharia) processes data <strong>in memory</strong>.</li>
+<li>Spark&#39;s basic abstraction is the <strong>RDD</strong> — Resilient Distributed Dataset.</li>
+<li>RDDs recover lost data through <strong>lineage</strong>.</li>
+<li>Spark <strong>transformations are lazy</strong>; <strong>actions</strong> trigger execution.</li>
+<li>Spark components: Core, <strong>SQL</strong>, <strong>Streaming</strong>, <strong>MLlib</strong>, <strong>GraphX</strong>.</li>
+<li>Spark has <strong>no storage of its own</strong> — it often uses HDFS and YARN.</li>
+<li><strong>Kafka</strong> (from <strong>LinkedIn</strong>) is a distributed <strong>publish–subscribe</strong> event-streaming platform.</li>
+<li>Kafka <strong>topics</strong> are split into <strong>partitions</strong>, stored on <strong>brokers</strong>.</li>
+<li><strong>Flink</strong> and Spark Structured Streaming do <strong>stream processing</strong>.</li>
+<li><strong>Lambda</strong> architecture = batch + speed layers; <strong>Kappa</strong> = stream only.</li>
+<li><strong>CAP</strong>: under a partition, choose <strong>consistency</strong> or <strong>availability</strong> (§6.14.2).</li>
+<li>A <strong>data lake</strong> stores raw data (<strong>schema-on-read</strong>); a <strong>warehouse</strong> stores curated data (<strong>schema-on-write</strong>).</li>
+<li>A lake without governance becomes a <strong>data swamp</strong>.</li>
+<li><strong>Delta Lake, Iceberg, Hudi</strong> are <strong>lakehouse</strong> table formats.</li>
+<li><strong>ETL</strong> transforms before loading; <strong>ELT</strong> loads first.</li>
+<li><strong>CDC</strong> (change data capture) copies only changed rows.</li>
+<li><strong>Descriptive</strong> = what happened; <strong>diagnostic</strong> = why; <strong>predictive</strong> = what will happen; <strong>prescriptive</strong> = what to do.</li>
+<li><strong>CRISP-DM</strong> has six phases; <strong>data preparation</strong> takes the most effort.</li>
+<li><strong>Clustering</strong> (e.g. K-means) is <strong>unsupervised</strong>; classification is <strong>supervised</strong>.</li>
+<li><strong>Apriori</strong> finds frequent itemsets for association rules.</li>
+<li><strong>Lift &gt; 1</strong> means a positive association.</li>
+<li><strong>Tableau</strong> and <strong>Power BI</strong> are BI/visualisation tools.</li>
+<li><strong>Data owner</strong> = accountable business person; <strong>data steward</strong> = quality; <strong>data custodian</strong> = IT.</li>
+<li><strong>Master data management</strong> creates a single &quot;golden record&quot;.</li>
+<li><strong>Data lineage</strong> shows where data came from and how it changed.</li>
+<li>Data-quality dimensions: <strong>accuracy, completeness, consistency, timeliness, validity, uniqueness</strong>.</li>
+<li>Banks file <strong>suspicious transaction reports</strong> with the <strong>BFIU</strong>.</li>
+<li><strong>Alternative data</strong> (MFS, utility payments) helps credit scoring for people with no credit history.</li>
+</ol>
+<hr>
+</div></details>
+<details class="card rev" open><summary><span class="k">Chapter 28</span> Emerging Technologies: IoT, Blockchain &amp; More <a class="go" href="chapters/emerging-technologies.html">open chapter</a></summary><div class="prose"><ol>
+<li>The term <strong>Internet of Things</strong> was coined by <strong>Kevin Ashton</strong> (1999).</li>
+<li>IoT three-layer model: <strong>perception → network → application</strong>.</li>
+<li><strong>MQTT</strong> is a lightweight <strong>publish–subscribe</strong> protocol using a <strong>broker</strong>; port <strong>1883</strong> (8883 with TLS).</li>
+<li><strong>CoAP</strong> is a REST-like protocol over <strong>UDP</strong> for constrained devices.</li>
+<li><strong>Zigbee</strong> uses <strong>IEEE 802.15.4</strong> and forms <strong>mesh</strong> networks.</li>
+<li><strong>LoRaWAN</strong> and <strong>NB-IoT</strong> are <strong>LPWAN</strong> technologies (long range, low power).</li>
+<li><strong>NFC</strong> works at about <strong>4 cm</strong> at <strong>13.56 MHz</strong>.</li>
+<li>Passive <strong>RFID</strong> tags have no battery.</li>
+<li>The <strong>Mirai</strong> botnet (2016) exploited IoT devices&#39; <strong>default passwords</strong>.</li>
+<li><strong>Satoshi Nakamoto</strong> published the Bitcoin white paper on <strong>31 October 2008</strong>; the genesis block was mined on <strong>3 January 2009</strong>.</li>
+<li>A block header holds the <strong>previous block&#39;s hash</strong>, the <strong>Merkle root</strong>, a <strong>timestamp</strong> and a <strong>nonce</strong>.</li>
+<li>Bitcoin uses <strong>SHA-256</strong> and <strong>proof of work</strong>.</li>
+<li>Changing an old block breaks the <strong>hash links</strong> of all later blocks — <strong>immutability</strong>.</li>
+<li>The <strong>Merkle root</strong> summarises all transactions in a block.</li>
+<li><strong>Ethereum</strong> moved from PoW to <strong>PoS</strong> in <strong>The Merge (15 September 2022)</strong>.</li>
+<li>A <strong>51 % attack</strong> lets an attacker rewrite recent blocks and <strong>double-spend</strong>.</li>
+<li>Bitcoin&#39;s supply is capped at <strong>21 million</strong>; <strong>1 satoshi = 10⁻⁸ BTC</strong>.</li>
+<li>Bitcoin&#39;s block reward halves every <strong>210,000 blocks</strong>; since April 2024 it is <strong>3.125 BTC</strong>.</li>
+<li>Bitcoin&#39;s block time is about <strong>10 minutes</strong>; difficulty adjusts every <strong>2,016 blocks</strong>.</li>
+<li><strong>Public</strong> blockchains are permissionless; <strong>private/consortium</strong> ones are permissioned.</li>
+<li><strong>Hyperledger Fabric</strong> (Linux Foundation) is permissioned; its smart contracts are <strong>chaincode</strong>.</li>
+<li><strong>R3 Corda</strong> was designed for <strong>financial institutions</strong>.</li>
+<li><strong>Smart contracts</strong> were proposed by <strong>Nick Szabo</strong> (1994).</li>
+<li><strong>Ethereum</strong> (Vitalik Buterin) launched on <strong>30 July 2015</strong>; contracts are written in <strong>Solidity</strong> and run on the <strong>EVM</strong>.</li>
+<li><strong>Gas</strong> is the fee for running Ethereum transactions.</li>
+<li><strong>Oracles</strong> feed outside data to smart contracts.</li>
+<li><strong>ERC-20</strong> = fungible tokens; <strong>ERC-721</strong> = NFTs.</li>
+<li><strong>USDT</strong> and <strong>USDC</strong> are fiat-backed <strong>stablecoins</strong>; <strong>TerraUSD</strong> (algorithmic) collapsed in 2022.</li>
+<li>Cryptocurrency is <strong>not legal tender</strong> in Bangladesh; Bangladesh Bank has warned against crypto trading.</li>
+<li><strong>CBDC</strong> is issued by a <strong>central bank</strong> and is legal tender.</li>
+<li>A <strong>qubit</strong> uses <strong>superposition</strong> and <strong>entanglement</strong>.</li>
+<li><strong>Shor&#39;s algorithm</strong> threatens <strong>RSA and ECC</strong>; <strong>Grover&#39;s</strong> halves symmetric key strength.</li>
+<li>NIST&#39;s first <strong>post-quantum</strong> standards (2024): <strong>FIPS 203 ML-KEM</strong>, <strong>FIPS 204 ML-DSA</strong>, <strong>FIPS 205 SLH-DSA</strong>.</li>
+<li><strong>Harvest now, decrypt later</strong> is today&#39;s quantum risk.</li>
+<li>5G = <strong>IMT-2020</strong>; categories <strong>eMBB, URLLC, mMTC</strong>.</li>
+<li>5G targets latency of about <strong>1 ms</strong> and up to <strong>1 million devices/km²</strong>.</li>
+<li><strong>Network slicing</strong> creates virtual networks on shared 5G infrastructure.</li>
+<li>Teletalk began <strong>5G trials in Bangladesh in December 2021</strong>.</li>
+<li><strong>AR</strong> overlays digital content on the real world; <strong>VR</strong> replaces it.</li>
+<li>A <strong>digital twin</strong> is a live virtual replica fed by real-time data.</li>
+<li><strong>RPA</strong> bots mimic human actions on user interfaces; tools: <strong>UiPath</strong>, Automation Anywhere, Blue Prism.</li>
+<li><strong>FAR</strong> = impostors accepted; <strong>FRR</strong> = genuine users rejected; lower <strong>CER</strong> = better biometric system.</li>
+<li>The <strong>Gartner Hype Cycle</strong> has five phases, from technology trigger to plateau of productivity.</li>
+<li>Use blockchain only when <strong>several mutually distrusting parties</strong> must share records.</li>
+</ol>
+<hr>
+</div></details>
 <details class="card rev" open><summary><span class="k">Chapter 17</span> Cyber Security <a class="go" href="chapters/cyber-security.html">open chapter</a></summary><div class="prose"><ol>
 <li><strong>CIA triad</strong> = Confidentiality, Integrity, Availability; <strong>AAA</strong> = Authentication, Authorization, Accounting.</li>
 <li><strong>Non-repudiation</strong> is provided by <strong>digital signatures</strong>.</li>
@@ -1150,9 +1254,19 @@ td .katex, th .katex { font-size: 1.12em; }
 <li>ATM, CDM, CRM, POS, IVR — know the full forms.</li>
 <li>EMV chip stops cloning; CVV for online payments; 3-D Secure adds OTP; PCI DSS protects card data.</li>
 <li>Visa starts with 4, Mastercard 5, Amex 34/37; last digit is the Luhn check digit.</li>
-<li>BACPS (cheques, MICR) and BEFTN (bulk/batch) = BACH; NPSB = interbank cards/ATM; RTGS = real-time high-value; Binimoy = interoperable; Bangla QR = one QR for all.</li>
+<li>BACPS (cheques, MICR) and BEFTN (bulk/batch) = BACH; NPSB = interbank cards/ATM; RTGS = real-time high-value; Bangla QR = one QR for all; TakaPay = national debit card (2023); Binimoy (2022) was suspended in 2025.</li>
 <li>SWIFT is messaging only; MT103 customer transfer, MT202 bank transfer; ISO 20022 = MX; ISO 8583 = card messages.</li>
 <li>DC + DRS in different seismic zones; RTO = downtime, RPO = data loss.</li>
+<li>Payment stages: <strong>authorisation → clearing → settlement</strong>; <strong>finality</strong> = irrevocable.</li>
+<li><strong>RTGS</strong> settles each payment gross and immediately (no interbank credit risk, more liquidity); <strong>DNS</strong> nets positions at the end of a session (saves liquidity, carries settlement risk).</li>
+<li>Card flow: cardholder, merchant, <strong>acquirer</strong>, <strong>scheme</strong>, <strong>issuer</strong>; MDR = interchange + scheme fee + acquirer margin.</li>
+<li>Instant payments: UPI, Pix, FedNow; Bangladesh: NPSB, Bangla QR, NPSB-based interoperability (Nov 2025, replacing the suspended Binimoy), <strong>IIPS on Mojaloop</strong> targeted for July 2027.</li>
+<li>Fintech segments: payments, lending/BNPL, neobanks, insurtech, wealthtech, <strong>RegTech</strong> (firms comply), <strong>SupTech</strong> (supervisors).</li>
+<li><strong>Open banking</strong> = customer-authorised data/payment access through APIs (PSD2, UK 2018); <strong>sandbox</strong> = controlled live testing (UK FCA 2016).</li>
+<li><strong>CBDC</strong> = central-bank digital money, legal tender; <strong>retail</strong> vs <strong>wholesale</strong>; <strong>two-tier</strong> design favoured; account- vs token-based; need not use blockchain.</li>
+<li>Launched: <strong>Sand Dollar</strong> (Bahamas, 2020, first), <strong>eNaira</strong> (Nigeria, 2021), <strong>JAM-DEX</strong> (Jamaica, 2022); <strong>e-CNY</strong> largest pilot; India e₹ pilots 2022; digital euro possibly 2029; US executive order (2025) against a CBDC.</li>
+<li>Bangladesh: research stage — BB working paper WP 2601 (Feb 2026) suggests a prototype <strong>e-taka</strong> trial; no decision to issue.</li>
+<li>Main CBDC risk: <strong>bank disintermediation</strong> / digital bank runs → holding limits, no interest, two-tier design.</li>
 </ol>
 <hr>
 </div></details>
@@ -1200,7 +1314,7 @@ td .katex, th .katex { font-size: 1.12em; }
 <li>BB Order 1972, effective 16 December 1971; head office Motijheel; first governor A. N. M. Hamidullah; current (14th) Md Mostaqur Rahman.</li>
 <li>To cut inflation: raise the policy rate, raise CRR, sell securities.</li>
 <li>Policy rate 9.50%, SDF 7.50%, SLF 11% (cut on 30 July 2026, effective 2 August); monetary policy is now quarterly — first quarterly MPS announced 30 September 2026.</li>
-<li>BACPS 2010, BEFTN 2011, NPSB 2012, RTGS 2015, Binimoy 2022.</li>
+<li>BACPS 2010, BEFTN 2011, NPSB 2012, RTGS 2015, Binimoy 2022 (suspended 2025), TakaPay 2023.</li>
 <li>CRAR minimum under Basel III in Bangladesh: 12.5% including the conservation buffer.</li>
 <li>Money Laundering Prevention Act 2012; Anti-Terrorism Act 2009; BFIU sits in Bangladesh Bank.</li>
 <li>IMF/World Bank: Washington; WTO, WHO, ILO: Geneva; UNESCO: Paris; FAO: Rome; ADB: Manila; IsDB: Jeddah; AIIB: Beijing; NDB: Shanghai; BIS: Basel; SAARC: Kathmandu; BIMSTEC: Dhaka.</li>

@@ -1,0 +1,1636 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0b6b4f">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/icon-32.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BB AD Prep">
+<script>
+// Theme switch: Auto (follow the device) → Light → Dark. Runs in <head> so the saved theme applies before the page draws.
+(function () {
+  var KEY = "bbad-theme", root = document.documentElement;
+  function saved() { try { return localStorage.getItem(KEY) || "auto"; } catch (e) { return "auto"; } }
+  function apply(t) { if (t === "light" || t === "dark") root.setAttribute("data-theme", t); else root.removeAttribute("data-theme"); }
+  apply(saved());
+  var ICON = {
+    auto: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg>',
+    light: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></g></svg>',
+    dark: '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z" fill="currentColor"/></svg>'
+  };
+  var NEXT = { auto: "light", light: "dark", dark: "auto" }, NAME = { auto: "Auto (device)", light: "Light", dark: "Dark" };
+  function mount() {
+    var host = document.querySelector(".bar-in, .top .wrap, .top .in");
+    if (!host || document.getElementById("theme-btn")) return;
+    var b = document.createElement("button");
+    b.id = "theme-btn"; b.type = "button";
+    b.style.cssText = "flex:none;display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid var(--rule);background:var(--sheet);color:var(--muted);cursor:pointer;margin-left:4px";
+    function show() { var t = saved(); b.innerHTML = ICON[t]; b.title = "Theme: " + NAME[t] + " — click to change"; b.setAttribute("aria-label", "Theme: " + NAME[t] + ". Change theme"); }
+    b.onclick = function () { var t = NEXT[saved()]; try { localStorage.setItem(KEY, t); } catch (e) {} apply(t); show(); };
+    b.onmouseenter = function () { b.style.color = "var(--ink)"; }; b.onmouseleave = function () { b.style.color = "var(--muted)"; };
+    show(); host.appendChild(b);
+    // Trash button: opens the trash page; a small number shows how many items are waiting there.
+    if (!document.getElementById("trash-btn")) {
+      var t = document.createElement("a"); t.id = "trash-btn"; t.href = (/\/chapters\//.test(location.pathname) ? "../" : "") + "trash.html";
+      t.style.cssText = b.style.cssText + ";position:relative;text-decoration:none";
+      var ICON_T = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 4h11M6 4V2.6h4V4M4 4l.7 9.4h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      var paint = function () {
+        var n = 0; try { var cut = Date.now() - 7 * 864e5; n = (JSON.parse(localStorage.getItem("bbad-trash") || "[]") || []).filter(function (x) { return x && x.at > cut; }).length; } catch (e) {}
+        t.title = n ? "Trash: " + n + " item" + (n > 1 ? "s" : "") + " (kept for 7 days)" : "Trash"; t.setAttribute("aria-label", t.title);
+        t.innerHTML = ICON_T + (n ? '<span style="position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--accent);color:var(--sheet);font:700 10px/16px system-ui;text-align:center">' + (n > 99 ? "99+" : n) + '</span>' : '');
+      };
+      paint(); window.addEventListener("bbad-trash-changed", paint); window.addEventListener("storage", function (e) { if (e.key === "bbad-trash") paint(); });
+      t.onmouseenter = function () { t.style.color = "var(--ink)"; }; t.onmouseleave = function () { t.style.color = "var(--muted)"; };
+      host.insertBefore(t, b);
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Emerging Technologies Study Notes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Bengali:wght@400;600&display=swap">
+<style>
+html, body { margin: 0; } [hidden] { display: none !important; } html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Layout: a study-book reader. Sticky bar, contents rail on wide screens (drawer on phones), one readable column. */
+:root {
+  --paper: #fbfcfb; --sheet: #ffffff; --ink: #18211d; --muted: #5a6761; --rule: #d9e1dc; --soft: #eef3f0;
+  --accent: #0b6b4f; --accent-soft: #dcefe7;
+  --must: #b4232c; --must-soft: #fbe4e5; --imp: #9a5b00; --imp-soft: #fbedd4; --opt: #5a6761; --opt-soft: #eceff0;
+  --code-bg: #f2f5f3; --mark: #fff2a8;
+  --f-body: "IBM Plex Sans", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-head: "IBM Plex Sans Condensed", "IBM Plex Sans", "Noto Sans Bengali", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #111614; --sheet: #161d1a; --ink: #e3ebe6; --muted: #9aa8a1; --rule: #2b3631; --soft: #1c2521;
+  --accent: #5fc9a2; --accent-soft: #173a2e;
+  --must: #ff8a8f; --must-soft: #3d1c1f; --imp: #f0b860; --imp-soft: #3a2c14; --opt: #a6b1ac; --opt-soft: #252d29;
+  --code-bg: #1b2420; --mark: #5a4b00; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px) + 10px); }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.62; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--sheet); }
+a { color: var(--accent); }
+.prose a { overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--sheet); border-bottom: 1px solid var(--rule);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px; }
+.bar-in { max-width: 2400px; margin: 0 auto; display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
+.bar .crumb { font-family: var(--f-head); font-weight: 600; font-size: 15px; letter-spacing: .01em; flex: 1 1 200px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .crumb small { color: var(--muted); font-weight: 500; margin-right: 6px; letter-spacing: .06em; text-transform: uppercase; font-size: 11.5px; }
+.btn { font: 600 13px var(--f-body); border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 6px; padding: 6px 11px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.seg button { font: 600 12.5px var(--f-body); border: 0; background: transparent; color: var(--muted); padding: 6px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.progress { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--accent); width: 0; }
+
+.layout { max-width: 2400px; margin: 0 auto; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 80px; }
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 70px); align-self: start; max-height: calc(100vh - 90px); overflow: auto; font-size: 13.5px; line-height: 1.4; padding-right: 6px; }
+.toc-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.toc h2 { font: 600 11.5px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; flex: 1; }
+.linkbtn { font: 600 12px var(--f-body); color: var(--accent); background: none; border: 0; padding: 4px 2px; cursor: pointer; }
+.linkbtn:hover { text-decoration: underline; }
+.gh { display: flex; align-items: flex-start; }
+.gh a { flex: 1; min-width: 0; }
+.tw, .tw-gap { flex: none; width: 24px; height: 26px; }
+.tw { border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 5px; display: grid; place-items: center; padding: 0; }
+.tw:hover { background: var(--soft); color: var(--ink); }
+.tw svg { width: 10px; height: 10px; transition: transform .15s ease; }
+.tw[aria-expanded="true"] svg { transform: rotate(90deg); }
+.layout.toc-off { grid-template-columns: minmax(0, 1fr); }
+.layout.toc-off .toc { display: none; }
+.layout.toc-off main { margin: 0 auto; }
+.totop { position: fixed; z-index: 15; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,.12); display: grid; place-items: center; font-size: 18px; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; }
+.toc a { display: flex; gap: 6px; align-items: baseline; text-decoration: none; color: var(--ink); padding: 4px 8px; border-radius: 5px; border-left: 2px solid transparent; }
+.toc a:hover { background: var(--soft); }
+.toc a.on { background: var(--accent-soft); border-left-color: var(--accent); }
+.toc .l3 a { padding-left: 32px; color: var(--muted); font-size: 12.5px; }
+.toc .l3.top a { padding-left: 8px; }
+.toc .sub { margin: 1px 0 4px; }
+.toc .l3 a.on { color: var(--ink); }
+.toc .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; transform: translateY(-1px); }
+.dot.must { background: var(--must); } .dot.imp { background: var(--imp); } .dot.opt { background: var(--opt); opacity: .6; }
+.toc li.hide { display: none; }
+
+main { min-width: 0; }
+.hero { border-bottom: 1px solid var(--rule); padding-bottom: 20px; margin-bottom: 8px; }
+.hero .eyebrow { font: 600 12px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.hero h1 { font-family: var(--f-head); font-weight: 700; font-size: clamp(30px, 5vw, 44px); line-height: 1.08; margin: 6px 0 14px; text-wrap: balance; }
+.hero .stats { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hero .stats b { color: var(--ink); }
+.resume { margin-top: 14px; display: none; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; background: var(--soft); border-radius: 8px; padding: 10px 12px; }
+.resume.show { display: flex; }
+
+.sec[hidden] { display: none !important; }
+.prose h2, .prose h3, .prose h4 { font-family: var(--f-head); line-height: 1.2; text-wrap: balance; }
+.prose h2 { font-size: 27px; font-weight: 700; margin: 52px 0 14px; padding-top: 18px; border-top: 2px solid var(--ink); }
+.prose h3 { font-size: 21px; font-weight: 600; margin: 36px 0 10px; }
+.prose h4 { font-size: 17.5px; font-weight: 600; margin: 26px 0 8px; }
+.prose p, .prose li { max-width: 125ch; }
+@media (min-width: 1100px) { .mcq-opts { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1700px) { body { font-size: 17px; } .prose h2 { font-size: 30px; } }
+@media (min-width: 1000px) { .bar, .layout { padding-left: max(16px, env(safe-area-inset-left, 0px), 4vw); padding-right: max(16px, env(safe-area-inset-right, 0px), 4vw); } }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose li + li { margin-top: 3px; }
+.prose blockquote { margin: 18px 0; padding: 12px 16px; background: var(--soft); border-radius: 8px; color: var(--ink); }
+.prose blockquote p { margin: 6px 0; }
+.prose hr { border: 0; border-top: 1px solid var(--rule); margin: 30px 0; }
+.prose code { font-family: var(--f-mono); font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.prose pre { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+.prose pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.tbl { overflow-x: auto; margin: 16px 0; border: 1px solid var(--rule); border-radius: 8px; }
+.prose table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+.prose th { background: var(--soft); font-weight: 600; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose td { font-variant-numeric: tabular-nums; }
+
+.badge { display: inline-block; font: 600 11.5px/1.5 var(--f-body); letter-spacing: .02em; padding: 1px 8px; border-radius: 99px; vertical-align: 3px; white-space: nowrap; margin-left: 4px; }
+p > .badge:first-child, li > .badge:first-child { margin-left: 0; margin-right: 4px; vertical-align: 1px; }
+.badge.must { color: var(--must); background: var(--must-soft); }
+.badge.imp { color: var(--imp); background: var(--imp-soft); }
+.badge.opt { color: var(--opt); background: var(--opt-soft); }
+.mcq { border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; margin: 12px 0; background: var(--sheet); }
+.mcq-q { margin: 0 0 10px; }
+.mcq-opts { display: grid; gap: 6px; }
+.mcq-o { display: flex; gap: 10px; align-items: baseline; text-align: left; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+.mcq-o:hover { border-color: var(--accent); }
+.mcq-o:disabled { cursor: default; }
+.mcq-l { font: 600 12px var(--f-mono); width: 22px; height: 22px; flex: none; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: 50%; }
+.mcq-o.right { border-color: var(--accent); background: var(--accent-soft); }
+.mcq-o.right .mcq-l { background: var(--accent); color: var(--sheet); border-color: var(--accent); }
+.mcq-o.wrong { border-color: var(--must); background: var(--must-soft); }
+.mcq-o.wrong .mcq-l { background: var(--must); color: var(--sheet); border-color: var(--must); }
+.mcq-e { margin: 10px 0 0; font-size: 14.5px; color: var(--muted); }
+.mcq-e b { color: var(--ink); }
+.mcq-e .secref { display: inline-block; margin-top: 6px; font-size: 13.5px; font-weight: 500; }
+.mcq-report { display: inline-block; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+.mcq-report:hover { color: var(--accent); }
+.suggest { margin: 28px 0 8px; padding: 12px 14px; border: 1px dashed var(--rule); border-radius: 10px; font-size: 14px; color: var(--muted); }
+.suggest a { color: var(--accent); font-weight: 600; }
+.mcq-bar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--bar-h, 62px)); z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--soft); border-radius: 8px; padding: 8px 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.guide { border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); margin: 18px 0; }
+.guide > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 10px 14px; font-weight: 600; }
+.guide > summary::-webkit-details-marker { display: none; }
+.guide > summary::before { content: "▸"; font-size: 12px; color: var(--muted); transition: transform .15s; }
+.guide[open] > summary::before { transform: rotate(90deg); }
+.guide > summary .g-h { font-weight: 400; font-size: 13px; color: var(--muted); }
+.guide[open] > summary .g-h { display: none; }
+.guide > summary:hover { color: var(--accent); }
+.guide > .sec { padding: 0 16px 6px; }
+.guide > .sec:first-of-type > h2 { margin-top: 8px; border-top: 0; padding-top: 0; }
+.filter-note { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+.homelink { font: 600 13px var(--f-body); color: var(--accent); text-decoration: none; padding: 6px 4px; white-space: nowrap; }
+.homelink:hover { text-decoration: underline; }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.pager a { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 8px; text-decoration: none; color: var(--ink); min-width: 0; }
+.pager a:hover { border-color: var(--accent); }
+.pager small { color: var(--muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.pager .next { text-align: right; grid-column: 2; }
+body.drawer-open { overflow: hidden; }
+@media (max-width: 600px) { .pager { grid-template-columns: 1fr; } .pager .next { grid-column: 1; } }
+.tocbtn { display: inline-flex; align-items: center; gap: 6px; }
+.tocbtn svg { width: 14px; height: 14px; }
+.scrim { display: none; }
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 20px 70px; }
+  .layout.toc-off .toc { display: block; }
+  .toc a { padding-block: 7px; }
+  .toc { position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: min(86vw, 340px); align-self: stretch; height: 100vh; height: 100dvh; max-height: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--sheet); border-right: 1px solid var(--rule);
+    padding: calc(env(safe-area-inset-top, 0px) + 16px) 12px calc(env(safe-area-inset-bottom, 0px) + 16px) max(14px, env(safe-area-inset-left, 0px)); transform: translateX(-105%); transition: transform .2s ease; }
+  .toc.open { transform: none; box-shadow: 0 0 40px rgba(0,0,0,.25); }
+  .scrim.open { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.35); }
+  .prose h2 { font-size: 23px; } .prose h3 { font-size: 19px; }
+  body { font-size: 15.5px; }
+}
+@media (max-width: 600px) {
+  .bar { padding-block: 8px; }
+  .bar-in { gap: 8px; }
+  .bar .crumb { flex: 1 1 0; font-size: 14px; }
+  .seg { order: 3; width: 100%; }
+  .seg button { flex: 1; padding: 8px 4px; font-size: 12.5px; }
+  .layout { padding-block: 16px 90px; }
+  .hero h1 { font-size: 28px; }
+  .hero .stats { font-size: 12.5px; gap: 4px 12px; }
+  .prose h2 { font-size: 21px; margin-top: 40px; }
+  .prose h3 { font-size: 18px; margin-top: 28px; }
+  .prose h4 { font-size: 16px; }
+  .prose ul, .prose ol { padding-left: 1.15em; }
+  .prose blockquote { padding: 10px 12px; }
+  .prose pre { font-size: 12.5px; padding: 10px; margin-inline: -4px; }
+  .prose table { font-size: 13px; }
+  .prose th, .prose td { padding: 6px 8px; }
+  .badge { font-size: 11px; padding: 1px 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .toc, .tw svg { transition: none; } html { scroll-behavior: auto; } }
+
+.dg { margin: 18px 0 20px; }
+.dg .dg-box { text-align: center; padding: 4px 0; }
+.dg .dg-hint { display: none; margin-top: 2px; font-size: 12.5px; color: var(--accent); text-align: center; }
+.dg.can-zoom .dg-box { cursor: zoom-in; } .dg.can-zoom .dg-hint { display: block; }
+.dg-ov { position: fixed; inset: 0; z-index: 1000; margin: 0; background: var(--paper); overflow: auto; padding: 56px 14px 28px; }
+.dg-ov .dg-box { text-align: left; } .dg-ov .dg-box svg { max-width: none !important; }
+.dg-ov .dg-x { position: fixed; top: 10px; right: 12px; z-index: 1; font: 600 14px var(--f-body); padding: 8px 14px; border-radius: 99px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
+@media print { .dg .dg-hint { display: none !important; } .dg svg { max-width: 100% !important; } }
+.dg svg { height: auto; display: inline-block; vertical-align: top; }
+.dg svg text { font-family: Helvetica, Arial, sans-serif; white-space: pre; }
+.dg figcaption { margin-top: 6px; font-size: 13.5px; color: var(--muted); text-align: center; line-height: 1.45; }
+.dg [fill="#010101"]{fill:var(--ink)}.dg [stroke="#010101"]{stroke:var(--ink)}
+.dg [fill="#020202"]{fill:var(--muted)}.dg [stroke="#020202"]{stroke:var(--muted)}
+.dg [fill="#030303"]{fill:var(--accent)}.dg [stroke="#030303"]{stroke:var(--accent)}
+.dg [fill="#040404"]{fill:var(--soft)}.dg [stroke="#040404"]{stroke:var(--soft)}
+.dg [fill="#050505"]{fill:var(--accent-soft)}.dg [stroke="#050505"]{stroke:var(--accent-soft)}
+.dg [fill="#060606"]{fill:var(--sheet)}.dg [stroke="#060606"]{stroke:var(--sheet)}
+.dg [fill="#070707"]{fill:var(--rule)}.dg [stroke="#070707"]{stroke:var(--rule)}
+.dg [fill="#080808"]{fill:var(--must)}.dg [stroke="#080808"]{stroke:var(--must)}
+.dg [fill="#090909"]{fill:var(--must-soft)}.dg [stroke="#090909"]{stroke:var(--must-soft)}
+.dg [fill="#0a0a0a"]{fill:var(--imp)}.dg [stroke="#0a0a0a"]{stroke:var(--imp)}
+.dg [fill="#0b0b0b"]{fill:var(--imp-soft)}.dg [stroke="#0b0b0b"]{stroke:var(--imp-soft)}
+.dg [fill="#0c0c0c"]{fill:var(--paper)}.dg [stroke="#0c0c0c"]{stroke:var(--paper)}
+.dg [fill="#0d0d0d"]{fill:var(--code-bg)}.dg [stroke="#0d0d0d"]{stroke:var(--code-bg)}
+.dg [fill="white"]{fill:var(--sheet)}.dg [fill="black"]{fill:var(--ink)}.dg [stroke="black"]{stroke:var(--ink)}
+</style>
+
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <a class="homelink" href="../index.html" title="Back to the home page">← Home</a><button class="btn tocbtn" id="tocbtn" aria-controls="toc" aria-expanded="false" title="Show or hide the contents"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 3.5h10M2 7h10M2 10.5h10" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>Contents</button>
+    <div class="crumb"><small>Ch 28</small>Emerging Technologies: IoT, Blockchain &amp; More</div>
+    <div class="seg" role="group" aria-label="Show sections by priority">
+      <button id="f3" data-f="3" aria-pressed="false">★★★ only</button>
+      <button id="f2" data-f="2" aria-pressed="false">★★★ + ★★</button>
+      <button id="f1" data-f="1" aria-pressed="true">All</button>
+    </div>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="layout">
+  <nav class="toc" id="toc" aria-label="Chapter contents">
+    <div class="toc-head"><h2>Contents</h2><button class="linkbtn" id="exp-all">Expand all</button><button class="linkbtn" id="col-all">Collapse all</button></div>
+    <ol><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#28-1-emerging-technologies-and-the-hype-cycle"><span class="dot imp"></span><span>28.1 Emerging Technologies and the Hype Cycle</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg2" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#28-2-internet-of-things-iot"><span class="dot must"></span><span>28.2 Internet of Things (IoT)</span></a></div><ol class="sub" id="tg2" hidden><li class="l3"><a href="#28-2-1-definition"><span class="dot must"></span><span>28.2.1 Definition</span></a></li><li class="l3"><a href="#28-2-2-iot-architecture"><span class="dot must"></span><span>28.2.2 IoT architecture</span></a></li><li class="l3"><a href="#28-2-3-iot-communication-technologies-and-protocols"><span class="dot imp"></span><span>28.2.3 IoT communication technologies and protocols</span></a></li><li class="l3"><a href="#28-2-4-applications"><span class="dot imp"></span><span>28.2.4 Applications</span></a></li><li class="l3"><a href="#28-2-5-iot-security-and-challenges"><span class="dot must"></span><span>28.2.5 IoT security and challenges</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg3" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#28-3-blockchain-and-distributed-ledgers"><span class="dot must"></span><span>28.3 Blockchain and Distributed Ledgers</span></a></div><ol class="sub" id="tg3" hidden><li class="l3"><a href="#28-3-1-definition"><span class="dot must"></span><span>28.3.1 Definition</span></a></li><li class="l3"><a href="#28-3-2-how-a-blockchain-works"><span class="dot must"></span><span>28.3.2 How a blockchain works</span></a></li><li class="l3"><a href="#28-3-3-key-properties"><span class="dot must"></span><span>28.3.3 Key properties</span></a></li><li class="l3"><a href="#28-3-4-consensus-mechanisms"><span class="dot must"></span><span>28.3.4 Consensus mechanisms</span></a></li><li class="l3"><a href="#28-3-5-types-of-blockchain"><span class="dot must"></span><span>28.3.5 Types of blockchain</span></a></li><li class="l3"><a href="#28-3-6-attacks-and-risks"><span class="dot imp"></span><span>28.3.6 Attacks and risks</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg4" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#28-4-cryptocurrencies-stablecoins-and-tokenisation"><span class="dot must"></span><span>28.4 Cryptocurrencies, Stablecoins and Tokenisation</span></a></div><ol class="sub" id="tg4" hidden><li class="l3"><a href="#28-4-1-cryptocurrency"><span class="dot must"></span><span>28.4.1 Cryptocurrency</span></a></li><li class="l3"><a href="#28-4-2-stablecoins"><span class="dot imp"></span><span>28.4.2 Stablecoins</span></a></li><li class="l3"><a href="#28-4-3-tokenisation-nfts-and-defi"><span class="dot imp"></span><span>28.4.3 Tokenisation, NFTs and DeFi</span></a></li><li class="l3"><a href="#28-4-4-cryptocurrency-in-bangladesh"><span class="dot must"></span><span>28.4.4 Cryptocurrency in Bangladesh</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#28-5-smart-contracts-and-platforms"><span class="dot must"></span><span>28.5 Smart Contracts and Platforms</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#28-6-quantum-computing"><span class="dot must"></span><span>28.6 Quantum Computing</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#28-7-5g-and-next-generation-networks"><span class="dot imp"></span><span>28.7 5G and Next-Generation Networks</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#28-8-extended-reality-digital-twins-and-the-metaverse"><span class="dot imp"></span><span>28.8 Extended Reality, Digital Twins and the Metaverse</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#28-9-robotic-process-automation-rpa"><span class="dot must"></span><span>28.9 Robotic Process Automation (RPA)</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#28-10-biometrics-and-other-technologies"><span class="dot imp"></span><span>28.10 Biometrics and Other Technologies</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#28-11-emerging-technologies-in-banking"><span class="dot must"></span><span>28.11 Emerging Technologies in Banking</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#28-12-key-differences-quick-revision-table"><span class="dot must"></span><span>28.12 Key Differences — Quick Revision Table</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#28-13-one-line-facts-rapid-revision-mcq-booster"><span class="dot must"></span><span>28.13 One-Line Facts (rapid revision / MCQ booster)</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#28-14-practice-written-questions-with-model-answers"><span class="dot must"></span><span>28.14 Practice Written Questions with Model Answers</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg15" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#28-15-study-plan-for-this-chapter-1-day"><span class="dot" style="background:transparent"></span><span>28.15 Study Plan for This Chapter (≈ 1 day)</span></a></div><ol class="sub" id="tg15" hidden><li class="l3"><a href="#common-mistakes"><span class="dot imp"></span><span>Common mistakes</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#sources-and-further-reading"><span class="dot" style="background:transparent"></span><span>Sources and Further Reading</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg17" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#mcq-practice"><span class="dot" style="background:transparent"></span><span>MCQ practice (30)</span></a></div><ol class="sub" id="tg17" hidden><li class="l3"><a href="#mcq-internet-of-things"><span class="dot" style="background:transparent"></span><span>Internet of Things</span></a></li><li class="l3"><a href="#mcq-blockchain"><span class="dot" style="background:transparent"></span><span>Blockchain</span></a></li><li class="l3"><a href="#mcq-crypto-smart-contracts"><span class="dot" style="background:transparent"></span><span>Crypto &amp; smart contracts</span></a></li><li class="l3"><a href="#mcq-quantum-computing"><span class="dot" style="background:transparent"></span><span>Quantum computing</span></a></li><li class="l3"><a href="#mcq-5g-xr-digital-twins"><span class="dot" style="background:transparent"></span><span>5G, XR &amp; digital twins</span></a></li><li class="l3"><a href="#mcq-rpa-biometrics-banking-uses"><span class="dot" style="background:transparent"></span><span>RPA, biometrics &amp; banking uses</span></a></li></ol></li></ol>
+  </nav>
+  <main class="prose" id="main">
+    <div class="hero">
+      <div class="eyebrow">Bangladesh Bank AD (ICT) · Study book</div>
+      <h1>Emerging Technologies: IoT, Blockchain and Beyond</h1>
+      <div class="stats"><span><b>34</b> sections</span><span><b>20</b> ★★★ Must-know</span><span><b>10</b> ★★ Important</span><span><b>0</b> ★ Optional</span><span>about <b>30</b> min to read</span></div>
+      <div class="resume" id="resume"><span id="resume-text"></span><button class="btn" id="resume-go">Continue</button></div>
+      <p class="filter-note" id="filter-note" hidden></p>
+    </div>
+    <details class="guide guide-top"><summary><span class="g-t">About this chapter and how to use it</span><span class="g-h">click to show</span></summary><section class="sec" data-id="intro" data-rank="0"><blockquote>
+<p><strong>Bangladesh Bank AD (ICT) Written Preparation — Study Book</strong></p>
+<p>Syllabus topics: 28.1 Emerging technologies and the hype cycle · 28.2 Internet of Things (IoT) · 28.3 Blockchain and distributed ledgers · 28.4 Cryptocurrencies, stablecoins and tokenisation · 28.5 Smart contracts and platforms · 28.6 Quantum computing · 28.7 5G and next-generation networks · 28.8 Extended reality, digital twins and the metaverse · 28.9 Robotic process automation · 28.10 Biometrics and other technologies · 28.11 Emerging technologies in banking.</p>
+<p>The 2026 written syllabus lists <strong>&quot;Emerging Technologies&quot;</strong> beside Fintech, Payment Systems and CBDC. Expect definitions and short notes (IoT, blockchain, smart contract, quantum computing, RPA, digital twin), differences (public vs private blockchain, proof of work vs proof of stake, cryptocurrency vs CBDC vs stablecoin, AR vs VR), architectures (IoT layers, block structure with a diagram), and applied questions (&quot;How can blockchain help trade finance?&quot;). Artificial intelligence and generative AI are in Chapter 25, edge and cloud computing in Chapter 18, big data in Chapter 20, and CBDC in depth in Chapter 29 (§11). Every hash and number in this chapter was computed by a script.</p>
+<p>Every section carries a <strong>priority badge</strong>.</p>
+</blockquote>
+<hr>
+</section>
+<section class="sec" data-id="how-to-use-this-chapter" data-rank="0"><h2 id="how-to-use-this-chapter" data-label="How to use this chapter">How to use this chapter</h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Question type</th>
+<th>Typical marks</th>
+<th>Example</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Short notes</strong></td>
+<td>2–4</td>
+<td>&quot;Write short notes on IoT, smart contract, RPA, digital twin.&quot;</td>
+<td>§28.2–§28.10</td>
+</tr>
+<tr>
+<td><strong>Explain with a diagram</strong></td>
+<td>5–8</td>
+<td>&quot;Explain how a blockchain works.&quot; &quot;Describe the IoT architecture.&quot;</td>
+<td>§28.2.2, §28.3</td>
+</tr>
+<tr>
+<td><strong>Differentiate</strong></td>
+<td>3–6</td>
+<td>&quot;Public vs private blockchain.&quot; &quot;PoW vs PoS.&quot; &quot;Cryptocurrency vs CBDC.&quot;</td>
+<td>§28.3–§28.4, §28.12</td>
+</tr>
+<tr>
+<td><strong>Applied</strong></td>
+<td>5–10</td>
+<td>&quot;How can banks use blockchain / IoT / RPA?&quot; &quot;Is cryptocurrency legal in Bangladesh?&quot;</td>
+<td>§28.4.4, §28.11</td>
+</tr>
+<tr>
+<td><strong>MCQ one-liners</strong></td>
+<td>1</td>
+<td>&quot;Who wrote the Bitcoin white paper?&quot;</td>
+<td>§28.13</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="priority-badges-how-to-read-them" data-rank="0"><h3 id="priority-badges-how-to-read-them" data-label="Priority badges — how to read them">Priority badges — how to read them</h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Badge</th>
+<th>Meaning</th>
+<th>How to study it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong><span class="badge must">★★★ Must-know</span></strong></td>
+<td>Asked very often</td>
+<td>Learn thoroughly</td>
+</tr>
+<tr>
+<td><strong><span class="badge imp">★★ Important</span></strong></td>
+<td>Asked regularly</td>
+<td>Know the idea and one example</td>
+</tr>
+<tr>
+<td><strong><span class="badge opt">★ Optional</span></strong></td>
+<td>Asked rarely</td>
+<td>Read once if time allows</td>
+</tr>
+</tbody></table></div>
+<p>A sub-heading without its own badge carries the badge of the section above it.</p>
+<p><strong>Priority order if time is short:</strong> blockchain (§28.3) → cryptocurrency and Bangladesh&#39;s position (§28.4) → IoT (§28.2) → smart contracts (§28.5) → emerging tech in banking (§28.11) → quantum computing (§28.6) → RPA (§28.9) → 5G (§28.7) → the rest.</p>
+<hr>
+</section>
+</details>
+<section class="sec" data-id="28-1-emerging-technologies-and-the-hype-cycle" data-rank="2"><h2 id="28-1-emerging-technologies-and-the-hype-cycle" data-label="28.1 Emerging Technologies and the Hype Cycle">28.1 Emerging Technologies and the Hype Cycle <span class="badge imp">★★ Important</span></h2><p>An <strong>emerging technology</strong> is one whose development and practical use are still largely <strong>being realised</strong> but which is expected to change industries significantly: AI and generative AI, IoT, blockchain, quantum computing, 5G/6G, extended reality, robotics and automation, biometrics, 3D printing, advanced materials.</p>
+<p><strong>Gartner Hype Cycle</strong> — how expectations of a new technology typically move over time:</p>
+<ol>
+<li><strong>Innovation (technology) trigger</strong> — a breakthrough attracts attention.</li>
+<li><strong>Peak of inflated expectations</strong> — excitement and over-promising.</li>
+<li><strong>Trough of disillusionment</strong> — failures; interest falls.</li>
+<li><strong>Slope of enlightenment</strong> — real benefits become clear; second-generation products.</li>
+<li><strong>Plateau of productivity</strong> — mainstream adoption.</li>
+</ol>
+<p><strong>Why banks care:</strong> new technologies create new channels and products (IoT payments, tokenised assets), cut costs (RPA, AI), change risk (quantum threat to encryption, crypto fraud), and attract <strong>fintech</strong> competitors. Regulators test them through <strong>regulatory sandboxes</strong> (Chapter 29, §10).</p>
+<hr>
+</section>
+<section class="sec" data-id="28-2-internet-of-things-iot" data-rank="3"><h2 id="28-2-internet-of-things-iot" data-label="28.2 Internet of Things (IoT)">28.2 Internet of Things (IoT) <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="28-2-1-definition" data-rank="3"><h3 id="28-2-1-definition" data-label="28.2.1 Definition">28.2.1 Definition <span class="badge must">★★★ Must-know</span></h3><p>The <strong>Internet of Things (IoT)</strong> is a network of <strong>physical objects (&quot;things&quot;) with sensors, software and connectivity</strong> that <strong>collect and exchange data</strong> over the internet and can act on it, often without human involvement — smart meters, wearables, connected cars, industrial machines, smart ATMs. The term was coined by <strong>Kevin Ashton</strong> in <strong>1999</strong>. <strong>IIoT (Industrial IoT)</strong> applies it to factories, energy and logistics.</p>
+<p><strong>Characteristics:</strong> connectivity, sensing, unique identity (IP address, RFID tag), data generation at scale, automation and remote control, heterogeneity (many device types and protocols), resource constraints (low power, small memory), and huge numbers of devices.</p>
+</section>
+<section class="sec" data-id="28-2-2-iot-architecture" data-rank="3"><h3 id="28-2-2-iot-architecture" data-label="28.2.2 IoT architecture">28.2.2 IoT architecture <span class="badge must">★★★ Must-know</span></h3><p><strong>Three-layer model</strong> (the most commonly asked):</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Function</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Perception (sensing) layer</strong></td>
+<td>Physical devices that <strong>sense</strong> the environment and <strong>act</strong> on it</td>
+<td>Sensors (temperature, motion, GPS), actuators, RFID tags, cameras</td>
+</tr>
+<tr>
+<td><strong>Network (transport) layer</strong></td>
+<td><strong>Transmits</strong> data from devices to processing systems</td>
+<td>Wi-Fi, Bluetooth LE, Zigbee, LoRaWAN, NB-IoT, 4G/5G, gateways</td>
+</tr>
+<tr>
+<td><strong>Application layer</strong></td>
+<td>Delivers <strong>services</strong> to users</td>
+<td>Smart home app, smart-city dashboard, fleet tracking</td>
+</tr>
+</tbody></table></div>
+<p>The <strong>five-layer model</strong> adds a <strong>processing (middleware)</strong> layer — storage, analysis and decisions in the cloud or at the edge — between network and application, and a <strong>business</strong> layer on top (business models, management, privacy policy).</p>
+<figure class="dg"><div class="dg-box"><svg
+ viewBox="0.00 0.00 320.76 173.60" xmlns="http://www.w3.org/2000/svg" width="385" role="img" aria-label="Three-layer IoT architecture (the five-layer model adds processing and business layers)" style="width:100%;max-width:385px"><g id="d9d581f72-graph0" transform="scale(1 1) rotate(0) translate(10.8 162.8)"><g id="d9d581f72-node1"><path fill="#060606" stroke="#010101" stroke-width="1.1" d="M267.18,-36C267.18,-36 31.98,-36 31.98,-36 25.98,-36 19.98,-30 19.98,-24 19.98,-24 19.98,-12 19.98,-12 19.98,-6 25.98,0 31.98,0 31.98,0 267.18,0 267.18,0 273.18,0 279.18,-6 279.18,-12 279.18,-12 279.18,-24 279.18,-24 279.18,-30 273.18,-36 267.18,-36"/><text text-anchor="middle" x="149.58" y="-13.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Perception layer — sensors, actuators, RFID</text></g><g id="d9d581f72-node2"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M287.16,-94C287.16,-94 12,-94 12,-94 6,-94 0,-88 0,-82 0,-82 0,-70 0,-70 0,-64 6,-58 12,-58 12,-58 287.16,-58 287.16,-58 293.16,-58 299.16,-64 299.16,-70 299.16,-70 299.16,-82 299.16,-82 299.16,-88 293.16,-94 287.16,-94"/><text text-anchor="middle" x="149.58" y="-71.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Network layer — gateways, Wi&#45;Fi, Zigbee, LoRaWAN, 5G</text></g><g id="d9d581f72-edge1"><path fill="none" stroke="#010101" stroke-width="1.1" d="M149.58,-36.41C149.58,-40.45 149.58,-44.84 149.58,-49.16"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="147.13,-49.13 149.58,-56.13 152.03,-49.13 147.13,-49.13"/></g><g id="d9d581f72-node3"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M267.18,-152C267.18,-152 31.98,-152 31.98,-152 25.98,-152 19.98,-146 19.98,-140 19.98,-140 19.98,-128 19.98,-128 19.98,-122 25.98,-116 31.98,-116 31.98,-116 267.18,-116 267.18,-116 273.18,-116 279.18,-122 279.18,-128 279.18,-128 279.18,-140 279.18,-140 279.18,-146 273.18,-152 267.18,-152"/><text text-anchor="middle" x="149.58" y="-129.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Application layer — apps, dashboards, services</text></g><g id="d9d581f72-edge2"><path fill="none" stroke="#010101" stroke-width="1.1" d="M149.58,-94.41C149.58,-98.45 149.58,-102.84 149.58,-107.16"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="147.13,-107.13 149.58,-114.13 152.03,-107.13 147.13,-107.13"/></g></g></svg>
+</div><div class="dg-hint">Tap the diagram to enlarge</div><figcaption>Three-layer IoT architecture (the five-layer model adds processing and business layers)</figcaption></figure>
+</section>
+<section class="sec" data-id="28-2-3-iot-communication-technologies-and-protocols" data-rank="2"><h3 id="28-2-3-iot-communication-technologies-and-protocols" data-label="28.2.3 IoT communication technologies and protocols">28.2.3 IoT communication technologies and protocols <span class="badge imp">★★ Important</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Technology / protocol</th>
+<th>Key facts</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>RFID</strong></td>
+<td>Radio tags read without contact or line of sight; <strong>passive</strong> tags have no battery (powered by the reader); used in toll collection, inventory, access cards</td>
+</tr>
+<tr>
+<td><strong>NFC</strong></td>
+<td>Short range (<strong>≈ 4 cm</strong>), 13.56 MHz; contactless cards, phone payments</td>
+</tr>
+<tr>
+<td><strong>Bluetooth Low Energy (BLE)</strong></td>
+<td>Short-range, very low power; wearables, beacons</td>
+</tr>
+<tr>
+<td><strong>Zigbee</strong></td>
+<td>Based on <strong>IEEE 802.15.4</strong>; low power, low data rate, <strong>mesh</strong> network; smart homes, sensors</td>
+</tr>
+<tr>
+<td><strong>LoRaWAN</strong></td>
+<td><strong>Long range</strong> (kilometres), <strong>low power</strong>, low data rate, unlicensed spectrum — an <strong>LPWAN</strong></td>
+</tr>
+<tr>
+<td><strong>NB-IoT / LTE-M</strong></td>
+<td>Cellular LPWAN in licensed spectrum; smart meters</td>
+</tr>
+<tr>
+<td><strong>6LoWPAN</strong></td>
+<td>IPv6 over low-power wireless networks (802.15.4)</td>
+</tr>
+<tr>
+<td><strong>MQTT</strong></td>
+<td>Lightweight <strong>publish–subscribe</strong> messaging through a <strong>broker</strong>; runs over <strong>TCP</strong> (port <strong>1883</strong>, <strong>8883</strong> with TLS); ideal for unreliable, low-bandwidth links</td>
+</tr>
+<tr>
+<td><strong>CoAP</strong></td>
+<td>Constrained Application Protocol — <strong>REST-like</strong> (GET/POST) over <strong>UDP</strong>, for tiny devices</td>
+</tr>
+<tr>
+<td><strong>HTTP/REST</strong></td>
+<td>Used by more capable devices and gateways</td>
+</tr>
+</tbody></table></div>
+<p><strong>IoT and computing models:</strong> devices produce data → <strong>edge/fog</strong> computing processes time-critical data locally → the <strong>cloud</strong> stores and analyses the rest (§18.11). <strong>Digital twins</strong> (§28.8) use IoT data to mirror physical assets.</p>
+</section>
+<section class="sec" data-id="28-2-4-applications" data-rank="2"><h3 id="28-2-4-applications" data-label="28.2.4 Applications">28.2.4 Applications <span class="badge imp">★★ Important</span></h3><p>Smart homes and buildings · <strong>smart cities</strong> (traffic, street lighting, waste) · <strong>healthcare</strong> (remote patient monitoring, wearables) · <strong>agriculture</strong> (soil-moisture sensors, smart irrigation) · <strong>industry</strong> (predictive maintenance) · <strong>logistics</strong> (fleet and cold-chain tracking) · <strong>energy</strong> (smart meters, smart grid — prepaid smart meters are spreading in Bangladesh) · <strong>retail</strong> (inventory, cashier-less stores).</p>
+<p><strong>In banking and finance:</strong> remote <strong>ATM monitoring</strong> (cash levels, faults, tampering alarms, temperature), smart branches (queue sensors, energy control), <strong>usage-based insurance</strong> (telematics), <strong>collateral monitoring</strong> (GPS trackers on financed vehicles and stock in warehouses), <strong>IoT payments</strong> (wearables, connected cars paying for fuel or tolls), and data-centre environmental sensors (§21.5).</p>
+</section>
+<section class="sec" data-id="28-2-5-iot-security-and-challenges" data-rank="3"><h3 id="28-2-5-iot-security-and-challenges" data-label="28.2.5 IoT security and challenges">28.2.5 IoT security and challenges <span class="badge must">★★★ Must-know</span></h3><ul>
+<li><strong>Weak security:</strong> default or hard-coded passwords, no encryption, no updates, insecure interfaces. The <strong>Mirai</strong> botnet (<strong>2016</strong>) infected hundreds of thousands of cameras and routers using default passwords and launched record DDoS attacks.</li>
+<li><strong>Huge attack surface</strong> — billions of devices; each is a possible entry point to the network.</li>
+<li><strong>Privacy</strong> — constant collection of location, health and behaviour data.</li>
+<li><strong>Interoperability</strong> — many vendors and protocols; few common standards.</li>
+<li><strong>Resource limits</strong> — little power or memory for strong cryptography.</li>
+<li><strong>Scalability and data volume</strong> — managing and analysing data from millions of devices (Chapter 20).</li>
+<li><strong>Controls:</strong> change default credentials, <strong>network segmentation</strong> (IoT on its own VLAN), firmware updates, device authentication and certificates, encryption (TLS/DTLS), disabling unused services, an inventory of every device, and monitoring (§17.7.4).</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="28-3-blockchain-and-distributed-ledgers" data-rank="3"><h2 id="28-3-blockchain-and-distributed-ledgers" data-label="28.3 Blockchain and Distributed Ledgers">28.3 Blockchain and Distributed Ledgers <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="28-3-1-definition" data-rank="3"><h3 id="28-3-1-definition" data-label="28.3.1 Definition">28.3.1 Definition <span class="badge must">★★★ Must-know</span></h3><p>A <strong>blockchain</strong> is a <strong>distributed, decentralised, append-only ledger</strong> in which transactions are grouped into <strong>blocks</strong>, each block linked to the previous one by its <strong>cryptographic hash</strong>, forming a chain. Copies of the ledger are kept by many <strong>nodes</strong>, which agree on new blocks through a <strong>consensus mechanism</strong>, so no single party controls the record and past entries <strong>cannot be altered without detection</strong>.</p>
+<p>A <strong>distributed ledger technology (DLT)</strong> is the broader category — a ledger shared and synchronised across multiple sites; a blockchain is one type of DLT (chained blocks). The idea of a chain of time-stamped documents was described by <strong>Stuart Haber and W. Scott Stornetta (1991)</strong>; <strong>Bitcoin</strong> (<strong>Satoshi Nakamoto</strong>, white paper <strong>31 October 2008</strong>, first block — the <strong>genesis block</strong> — mined <strong>3 January 2009</strong>) was the first widely used blockchain.</p>
+</section>
+<section class="sec" data-id="28-3-2-how-a-blockchain-works" data-rank="3"><h3 id="28-3-2-how-a-blockchain-works" data-label="28.3.2 How a blockchain works">28.3.2 How a blockchain works <span class="badge must">★★★ Must-know</span></h3><p><strong>Structure of a block:</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Block header</strong></td>
+<td><strong>Hash of the previous block</strong> · <strong>Merkle root</strong> (one hash summarising all transactions in the block) · <strong>timestamp</strong> · <strong>nonce</strong> (the number miners change in proof of work) · difficulty target · version</td>
+</tr>
+<tr>
+<td><strong>Block body</strong></td>
+<td>The list of <strong>transactions</strong></td>
+</tr>
+</tbody></table></div>
+<figure class="dg"><div class="dg-box"><svg
+ viewBox="0.00 0.00 150.51 358.95" xmlns="http://www.w3.org/2000/svg" width="181" role="img" aria-label="Each block stores the hash of the previous block, so changing any old block breaks every link after it" style="width:100%;max-width:181px"><g id="dac9f2973-graph0" transform="scale(1 1) rotate(0) translate(10.8 348.15)"><g id="dac9f2973-node1"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M26.62,-237.4C26.62,-237.4 102.28,-237.4 102.28,-237.4 108.28,-237.4 114.28,-243.4 114.28,-249.4 114.28,-249.4 114.28,-324.85 114.28,-324.85 114.28,-330.85 108.28,-336.85 102.28,-336.85 102.28,-336.85 26.62,-336.85 26.62,-336.85 20.63,-336.85 14.62,-330.85 14.62,-324.85 14.62,-324.85 14.62,-249.4 14.62,-249.4 14.62,-243.4 20.62,-237.4 26.62,-237.4"/><text text-anchor="middle" x="64.45" y="-323.03" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">Block 1 (genesis)</text><polyline fill="none" stroke="#030303" stroke-width="1.1" points="14.62,-316.96 114.28,-316.96"/><text text-anchor="middle" x="64.45" y="-303.14" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">prev hash: 0000…</text><polyline fill="none" stroke="#030303" stroke-width="1.1" points="14.62,-297.07 114.28,-297.07"/><text text-anchor="middle" x="64.45" y="-283.25" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">Merkle root</text><polyline fill="none" stroke="#030303" stroke-width="1.1" points="14.62,-277.18 114.28,-277.18"/><text text-anchor="middle" x="64.45" y="-263.36" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">nonce</text><polyline fill="none" stroke="#030303" stroke-width="1.1" points="14.62,-257.29 114.28,-257.29"/><text text-anchor="middle" x="64.45" y="-243.47" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">transactions</text></g><g id="dac9f2973-node2"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M12,-118.95C12,-118.95 116.91,-118.95 116.91,-118.95 122.91,-118.95 128.91,-124.95 128.91,-130.95 128.91,-130.95 128.91,-206.4 128.91,-206.4 128.91,-212.4 122.91,-218.4 116.91,-218.4 116.91,-218.4 12,-218.4 12,-218.4 6,-218.4 0,-212.4 0,-206.4 0,-206.4 0,-130.95 0,-130.95 0,-124.95 6,-118.95 12,-118.95"/><text text-anchor="middle" x="64.45" y="-204.58" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">Block 2</text><polyline fill="none" stroke="#030303" stroke-width="1.1" points="0,-198.51 128.91,-198.51"/><text text-anchor="middle" x="64.45" y="-184.69" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">prev hash: hash(Block 1)</text><polyline fill="none" stroke="#030303" stroke-width="1.1" points="0,-178.62 128.91,-178.62"/><text text-anchor="middle" x="64.45" y="-164.8" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">Merkle root</text><polyline fill="none" stroke="#030303" stroke-width="1.1" points="0,-158.73 128.91,-158.73"/><text text-anchor="middle" x="64.45" y="-144.91" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">nonce</text><polyline fill="none" stroke="#030303" stroke-width="1.1" points="0,-138.84 128.91,-138.84"/><text text-anchor="middle" x="64.45" y="-125.02" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">transactions</text></g><g id="dac9f2973-edge1"><path fill="none" stroke="#010101" stroke-width="1.1" d="M64.45,-237.08C64.45,-233.84 64.45,-230.57 64.45,-227.29"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="66.91,-227.33 64.46,-220.33 62.01,-227.33 66.91,-227.33"/></g><g id="dac9f2973-node3"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M12,-0.5C12,-0.5 116.91,-0.5 116.91,-0.5 122.91,-0.5 128.91,-6.5 128.91,-12.5 128.91,-12.5 128.91,-87.95 128.91,-87.95 128.91,-93.95 122.91,-99.95 116.91,-99.95 116.91,-99.95 12,-99.95 12,-99.95 6,-99.95 0,-93.95 0,-87.95 0,-87.95 0,-12.5 0,-12.5 0,-6.5 6,-0.5 12,-0.5"/><text text-anchor="middle" x="64.45" y="-86.13" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">Block 3</text><polyline fill="none" stroke="#030303" stroke-width="1.1" points="0,-80.06 128.91,-80.06"/><text text-anchor="middle" x="64.45" y="-66.24" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">prev hash: hash(Block 2)</text><polyline fill="none" stroke="#030303" stroke-width="1.1" points="0,-60.17 128.91,-60.17"/><text text-anchor="middle" x="64.45" y="-46.35" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">Merkle root</text><polyline fill="none" stroke="#030303" stroke-width="1.1" points="0,-40.28 128.91,-40.28"/><text text-anchor="middle" x="64.45" y="-26.46" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">nonce</text><polyline fill="none" stroke="#030303" stroke-width="1.1" points="0,-20.39 128.91,-20.39"/><text text-anchor="middle" x="64.45" y="-6.57" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#010101">transactions</text></g><g id="dac9f2973-edge2"><path fill="none" stroke="#010101" stroke-width="1.1" d="M64.45,-118.63C64.45,-115.39 64.45,-112.12 64.45,-108.84"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="66.91,-108.88 64.46,-101.88 62.01,-108.88 66.91,-108.88"/></g></g></svg>
+</div><div class="dg-hint">Tap the diagram to enlarge</div><figcaption>Each block stores the hash of the previous block, so changing any old block breaks every link after it</figcaption></figure>
+<p><strong>The steps of a transaction:</strong></p>
+<ol>
+<li>A user <strong>signs</strong> a transaction with their <strong>private key</strong> (a digital signature — §17.6) and broadcasts it to the network.</li>
+<li>Nodes <strong>verify</strong> the signature and that the sender has enough funds (no <strong>double spending</strong>).</li>
+<li>Valid transactions are collected into a <strong>candidate block</strong>.</li>
+<li>Nodes run the <strong>consensus</strong> mechanism (e.g. proof of work) to decide who adds the next block.</li>
+<li>The new block is broadcast; other nodes check it and add it to their copy of the chain.</li>
+<li>The transaction is now <strong>confirmed</strong>; each later block adds more confirmations, making reversal practically impossible.</li>
+</ol>
+<p><strong>Why it is tamper-evident — the hash.</strong> A cryptographic hash such as <strong>SHA-256</strong> (used by Bitcoin) turns any input into a fixed 256-bit (64 hex-digit) value; a tiny change in the input changes the output completely (the <strong>avalanche effect</strong>):</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>SHA-256 (first 16 hex digits)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Pay Tk 500 to Rahim</code></td>
+<td><code>8481d793899efdf3…</code></td>
+</tr>
+<tr>
+<td><code>Pay Tk 900 to Rahim</code></td>
+<td><code>fc116650b273a4ba…</code></td>
+</tr>
+</tbody></table></div>
+<p>If someone changes a transaction in Block 2, Block 2&#39;s hash changes, so Block 3&#39;s &quot;previous hash&quot; no longer matches — and every following block would have to be re-created (and, under proof of work, re-mined) faster than the honest network. That is what makes the ledger <strong>immutable</strong> in practice.</p>
+<p><strong>Merkle tree.</strong> Transaction hashes are paired and hashed repeatedly up to a single <strong>Merkle root</strong> in the header. For 8 transactions there are 8 + 4 + 2 + 1 = <strong>15</strong> hashes in the tree, and proving that one transaction is included needs only <strong>log₂ 8 = 3</strong> sibling hashes — so light clients can verify without downloading the whole block.</p>
+</section>
+<section class="sec" data-id="28-3-3-key-properties" data-rank="3"><h3 id="28-3-3-key-properties" data-label="28.3.3 Key properties">28.3.3 Key properties <span class="badge must">★★★ Must-know</span></h3><p><strong>Decentralisation</strong> (no central authority) · <strong>distributed</strong> copies (no single point of failure) · <strong>immutability</strong> (append-only, tamper-evident) · <strong>transparency</strong> (in public chains anyone can see transactions) · <strong>pseudonymity</strong> (addresses, not names) · <strong>consensus</strong> · <strong>cryptographic security</strong> (hashes and digital signatures) · <strong>traceability</strong> (full audit trail) · <strong>disintermediation</strong> (fewer middlemen).</p>
+<p><strong>Limitations:</strong> low <strong>throughput</strong> and slow confirmation on public chains (Bitcoin ≈ 7 transactions per second, a block about every <strong>10 minutes</strong>, versus thousands per second for card networks); high <strong>energy</strong> use for proof of work; <strong>scalability</strong>; irreversible mistakes (lost private key = lost funds); &quot;<strong>garbage in, permanent garbage</strong>&quot; — blockchain guarantees the record was not changed, <strong>not that it was true</strong>; regulatory uncertainty; privacy conflicts with data-protection rights (data cannot be erased); smart-contract bugs.</p>
+</section>
+<section class="sec" data-id="28-3-4-consensus-mechanisms" data-rank="3"><h3 id="28-3-4-consensus-mechanisms" data-label="28.3.4 Consensus mechanisms">28.3.4 Consensus mechanisms <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Mechanism</th>
+<th>How the next block is chosen</th>
+<th>Used by</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Proof of Work (PoW)</strong></td>
+<td><strong>Miners</strong> repeatedly change the <strong>nonce</strong> until the block&#39;s hash is below a <strong>target</strong> (e.g. starts with enough zeros); the first to succeed adds the block and earns the <strong>block reward</strong></td>
+<td><strong>Bitcoin</strong></td>
+<td>Very secure but <strong>energy-hungry</strong>; vulnerable to a <strong>51 % attack</strong> if one party controls most hashing power</td>
+</tr>
+<tr>
+<td><strong>Proof of Stake (PoS)</strong></td>
+<td><strong>Validators</strong> lock up (&quot;stake&quot;) coins; one is chosen (partly at random, weighted by stake) to propose a block; dishonest validators lose stake (<strong>slashing</strong>)</td>
+<td><strong>Ethereum</strong> (since <strong>The Merge, 15 September 2022</strong>), Cardano</td>
+<td>≈ 99.9 % less energy than PoW</td>
+</tr>
+<tr>
+<td><strong>Delegated PoS (DPoS)</strong></td>
+<td>Coin holders <strong>vote</strong> for a small set of delegates who produce blocks</td>
+<td>EOS, Tron</td>
+<td>Fast, but more centralised</td>
+</tr>
+<tr>
+<td><strong>Proof of Authority (PoA)</strong></td>
+<td>Approved, identified validators</td>
+<td>Private/consortium chains</td>
+<td>Efficient; trust in known validators</td>
+</tr>
+<tr>
+<td><strong>PBFT</strong> (Byzantine fault tolerant) / <strong>Raft</strong> (crash fault tolerant only)</td>
+<td>Known nodes exchange votes; PBFT tolerates up to <strong>f</strong> malicious (Byzantine) nodes out of <strong>3f + 1</strong>; Raft tolerates only crashed nodes</td>
+<td><strong>Hyperledger Fabric</strong> (Raft ordering service), consortium chains</td>
+<td>Fast finality; suits permissioned networks</td>
+</tr>
+</tbody></table></div>
+<p><strong>Proof-of-work in miniature.</strong> Searching for a nonce that makes SHA-256(<code>Block 7|prev=00ab|Tk 500 Rahim-&gt;Karim|nonce=n</code>) start with k zero hex digits:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Zeros required (k)</th>
+<th>First nonce found</th>
+<th>Expected tries (16ᵏ)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>11</td>
+<td>16</td>
+</tr>
+<tr>
+<td>2</td>
+<td>297</td>
+<td>256</td>
+</tr>
+<tr>
+<td>3</td>
+<td>9,432</td>
+<td>4,096</td>
+</tr>
+<tr>
+<td>4</td>
+<td>64,367</td>
+<td><strong>65,536</strong></td>
+</tr>
+</tbody></table></div>
+<p>Each extra zero makes the puzzle <strong>16 times harder</strong> on average, while <strong>checking</strong> a solution needs only <strong>one</strong> hash — hard to solve, easy to verify. Bitcoin adjusts the difficulty every <strong>2,016 blocks</strong> (about two weeks) to keep blocks about 10 minutes apart.</p>
+</section>
+<section class="sec" data-id="28-3-5-types-of-blockchain" data-rank="3"><h3 id="28-3-5-types-of-blockchain" data-label="28.3.5 Types of blockchain">28.3.5 Types of blockchain <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Who can join and validate</th>
+<th>Examples</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Public (permissionless)</strong></td>
+<td><strong>Anyone</strong> can read, transact and validate</td>
+<td>Bitcoin, Ethereum</td>
+<td>Cryptocurrencies, DeFi, NFTs</td>
+</tr>
+<tr>
+<td><strong>Private (permissioned)</strong></td>
+<td><strong>One organisation</strong> controls membership and validation</td>
+<td>Hyperledger Fabric inside one company</td>
+<td>Internal records, audit trails</td>
+</tr>
+<tr>
+<td><strong>Consortium (federated)</strong></td>
+<td>A <strong>group of organisations</strong> jointly controls validation</td>
+<td>Hyperledger networks of banks; <strong>R3 Corda</strong> (a DLT without chained blocks); trade-finance networks</td>
+<td><strong>Inter-bank</strong> settlement, trade finance, KYC sharing</td>
+</tr>
+<tr>
+<td><strong>Hybrid</strong></td>
+<td>Mix — private data with some public verification</td>
+<td>—</td>
+<td>Supply chains</td>
+</tr>
+</tbody></table></div>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Public blockchain</th>
+<th>Private / permissioned blockchain</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Open to anyone; participants pseudonymous</td>
+<td>Only invited, <strong>identified</strong> participants</td>
+</tr>
+<tr>
+<td>Fully decentralised</td>
+<td>Partly centralised (an operator or consortium)</td>
+</tr>
+<tr>
+<td>Slower (PoW/PoS among thousands of nodes)</td>
+<td><strong>Faster</strong>, higher throughput (BFT/Raft among few nodes)</td>
+</tr>
+<tr>
+<td>Transparent to everyone</td>
+<td>Data visible only to authorised parties</td>
+</tr>
+<tr>
+<td>Needs a native token to reward validators</td>
+<td>No cryptocurrency needed</td>
+</tr>
+<tr>
+<td>Cryptocurrencies</td>
+<td>Banking, trade finance, supply chain, government records</td>
+</tr>
+</tbody></table></div>
+</section>
+<section class="sec" data-id="28-3-6-attacks-and-risks" data-rank="2"><h3 id="28-3-6-attacks-and-risks" data-label="28.3.6 Attacks and risks">28.3.6 Attacks and risks <span class="badge imp">★★ Important</span></h3><p><strong>51 % attack</strong> (controlling most hashing power or stake to rewrite recent blocks and <strong>double-spend</strong>) · <strong>double spending</strong> (spending the same coins twice) · <strong>Sybil attack</strong> (fake identities flooding a network) · <strong>private-key theft</strong> (phishing, malware, exchange hacks) · <strong>smart-contract bugs</strong> (the <strong>DAO hack, 2016</strong>, drained about 3.6 million ether through a re-entrancy flaw, leading to the Ethereum/Ethereum Classic split) · <strong>rug pulls</strong> and Ponzi schemes · crypto-jacking (secretly mining on victims&#39; computers).</p>
+<hr>
+</section>
+<section class="sec" data-id="28-4-cryptocurrencies-stablecoins-and-tokenisation" data-rank="3"><h2 id="28-4-cryptocurrencies-stablecoins-and-tokenisation" data-label="28.4 Cryptocurrencies, Stablecoins and Tokenisation">28.4 Cryptocurrencies, Stablecoins and Tokenisation <span class="badge must">★★★ Must-know</span></h2></section>
+<section class="sec" data-id="28-4-1-cryptocurrency" data-rank="3"><h3 id="28-4-1-cryptocurrency" data-label="28.4.1 Cryptocurrency">28.4.1 Cryptocurrency <span class="badge must">★★★ Must-know</span></h3><p>A <strong>cryptocurrency</strong> is a digital asset that uses cryptography and a blockchain to record ownership and transfers <strong>without a central issuer</strong>. Ownership is controlled by <strong>private keys</strong> held in a <strong>wallet</strong> (<strong>hot wallet</strong> — online, convenient, riskier; <strong>cold wallet</strong> — offline hardware or paper, safer).</p>
+<p><strong>Bitcoin facts:</strong> created by <strong>Satoshi Nakamoto</strong> (pseudonym); white paper &quot;<em>Bitcoin: A Peer-to-Peer Electronic Cash System</em>&quot; (2008); maximum supply <strong>21 million</strong> BTC; smallest unit <strong>1 satoshi = 10⁻⁸ BTC</strong>; block time ≈ 10 minutes; the block reward <strong>halves every 210,000 blocks</strong> (about every four years): 50 → 25 (2012) → 12.5 (2016) → 6.25 (2020) → <strong>3.125 BTC (April 2024)</strong>. Other well-known cryptocurrencies: <strong>Ether</strong> (Ethereum), XRP (Ripple), Solana, Litecoin.</p>
+</section>
+<section class="sec" data-id="28-4-2-stablecoins" data-rank="2"><h3 id="28-4-2-stablecoins" data-label="28.4.2 Stablecoins">28.4.2 Stablecoins <span class="badge imp">★★ Important</span></h3><p>A <strong>stablecoin</strong> is a cryptocurrency designed to keep a <strong>stable value</strong>, usually <strong>pegged to a fiat currency</strong> such as the US dollar:</p>
+<ul>
+<li><strong>Fiat-backed</strong> — reserves of cash and treasury bills held by the issuer (<strong>USDT/Tether</strong>, <strong>USDC</strong>).</li>
+<li><strong>Crypto-backed</strong> — over-collateralised with other crypto (DAI).</li>
+<li><strong>Algorithmic</strong> — supply adjusted by code; <strong>TerraUSD (UST)</strong> collapsed in <strong>May 2022</strong>, showing the risk.</li>
+</ul>
+<p>Stablecoins are used for crypto trading and cross-border transfers; regulators worry about reserves, runs and money laundering. The US passed the <strong>GENIUS Act</strong> (July 2025) to regulate payment stablecoins; the EU regulates crypto-assets under <strong>MiCA</strong>.</p>
+</section>
+<section class="sec" data-id="28-4-3-tokenisation-nfts-and-defi" data-rank="2"><h3 id="28-4-3-tokenisation-nfts-and-defi" data-label="28.4.3 Tokenisation, NFTs and DeFi">28.4.3 Tokenisation, NFTs and DeFi <span class="badge imp">★★ Important</span></h3><ul>
+<li><strong>Tokenisation</strong> — representing a real asset (bonds, property, deposits, gold) as a <strong>digital token</strong> on a ledger; enables fractional ownership, 24×7 transfer and faster settlement. (In card payments, &quot;tokenisation&quot; means something different — replacing the card number with a token, Chapter 29, §3.)</li>
+<li><strong>NFT (non-fungible token)</strong> — a unique token (Ethereum standard <strong>ERC-721</strong>) proving ownership of a specific digital item; fungible tokens use <strong>ERC-20</strong>.</li>
+<li><strong>DeFi (decentralised finance)</strong> — lending, trading and other financial services run by smart contracts without banks (Uniswap, Aave); high risk and little consumer protection.</li>
+<li><strong>Web3</strong> — the idea of a decentralised internet built on blockchains (§15.1.5).</li>
+</ul>
+</section>
+<section class="sec" data-id="28-4-4-cryptocurrency-in-bangladesh" data-rank="3"><h3 id="28-4-4-cryptocurrency-in-bangladesh" data-label="28.4.4 Cryptocurrency in Bangladesh">28.4.4 Cryptocurrency in Bangladesh <span class="badge must">★★★ Must-know</span></h3><p><strong>Cryptocurrency is not legal tender in Bangladesh.</strong> <strong>Bangladesh Bank</strong> has repeatedly warned the public and banks in a series of notices and circulars (from <strong>2014</strong> onwards, including <strong>2017</strong>, <strong>2021</strong> and <strong>2022</strong> — the 2022 notices warned exporters against receiving proceeds in crypto) not to buy, sell or trade virtual currencies such as Bitcoin, because such transactions are <strong>not authorised</strong> by any law, may break the <strong>Foreign Exchange Regulation Act, 1947</strong>, the <strong>Money Laundering Prevention Act</strong> and the <strong>Anti-Terrorism Act</strong>, and carry financial risk with no legal protection. Bangladesh Bank distinguishes this from studying <strong>blockchain technology</strong> and a possible <strong>CBDC</strong> (Chapter 29, §11), which it supports exploring.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Cryptocurrency</th>
+<th>Stablecoin</th>
+<th>CBDC</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Issued by <strong>no one</strong> (decentralised protocol)</td>
+<td>Issued by a <strong>private company</strong></td>
+<td>Issued by the <strong>central bank</strong></td>
+</tr>
+<tr>
+<td>Price <strong>volatile</strong></td>
+<td>Pegged to a fiat currency (if reserves hold)</td>
+<td>Equal to cash — <strong>1 digital taka = 1 taka</strong></td>
+</tr>
+<tr>
+<td>Not legal tender (in most countries)</td>
+<td>Not legal tender</td>
+<td><strong>Legal tender</strong>, a liability of the central bank</td>
+</tr>
+<tr>
+<td>Pseudonymous</td>
+<td>Usually KYC at entry/exit</td>
+<td>KYC; privacy set by policy</td>
+</tr>
+<tr>
+<td>Bitcoin, Ether</td>
+<td>USDT, USDC</td>
+<td>e-CNY (China), e₹ (India pilot), Sand Dollar (Bahamas)</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="28-5-smart-contracts-and-platforms" data-rank="3"><h2 id="28-5-smart-contracts-and-platforms" data-label="28.5 Smart Contracts and Platforms">28.5 Smart Contracts and Platforms <span class="badge must">★★★ Must-know</span></h2><p>A <strong>smart contract</strong> is a <strong>program stored on a blockchain that runs automatically when its conditions are met</strong> (&quot;if X happens, then do Y&quot;), with results recorded on the ledger. The idea came from <strong>Nick Szabo</strong> (1994); <strong>Ethereum</strong> made it practical.</p>
+<p><strong>Example — trade finance:</strong> a letter-of-credit contract releases payment to the exporter <strong>automatically</strong> when the shipping company&#39;s digital bill of lading and the inspection certificate are recorded on the chain.</p>
+<p><strong>Benefits:</strong> automation, speed, fewer intermediaries, transparency, lower cost. <strong>Limits:</strong> code bugs are hard to fix once deployed (&quot;code is law&quot;), legal status unclear, and they need trusted outside data — supplied by <strong>oracles</strong> (the &quot;oracle problem&quot;: the contract is only as reliable as its data feed).</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Key facts</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Ethereum</strong></td>
+<td>Proposed by <strong>Vitalik Buterin</strong> (2013), launched <strong>30 July 2015</strong>; smart contracts written in <strong>Solidity</strong>, run on the <strong>Ethereum Virtual Machine (EVM)</strong>; fees paid as <strong>gas</strong>; moved to PoS in 2022</td>
+</tr>
+<tr>
+<td><strong>Hyperledger Fabric</strong></td>
+<td><strong>Linux Foundation</strong>, <strong>permissioned</strong> enterprise blockchain; smart contracts called <strong>chaincode</strong> (Go, Java, JavaScript); <strong>channels</strong> for private sub-ledgers; pluggable consensus (Raft ordering); no cryptocurrency</td>
+</tr>
+<tr>
+<td><strong>R3 Corda</strong></td>
+<td>Built <strong>for financial institutions</strong>; shares data only with the parties to a deal (not broadcast to all); used for trade finance and settlement</td>
+</tr>
+<tr>
+<td><strong>Ripple (XRP Ledger)</strong></td>
+<td>Fast cross-border payments between financial institutions</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="28-6-quantum-computing" data-rank="3"><h2 id="28-6-quantum-computing" data-label="28.6 Quantum Computing">28.6 Quantum Computing <span class="badge must">★★★ Must-know</span></h2><p>A <strong>quantum computer</strong> uses <strong>qubits</strong> instead of bits. Because of <strong>superposition</strong>, a qubit can be in a combination of 0 and 1 at once; <strong>entanglement</strong> links qubits so their states are correlated; <strong>interference</strong> amplifies right answers and cancels wrong ones. For certain problems (factoring, simulating molecules, some optimisation) a quantum computer could be <strong>exponentially faster</strong> than a classical one. Today&#39;s machines are noisy and small — the &quot;<strong>NISQ</strong>&quot; (noisy intermediate-scale quantum) era; error correction is the main challenge.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Classical bit</th>
+<th>Qubit</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Either 0 or 1</td>
+<td>Superposition of 0 and 1</td>
+</tr>
+<tr>
+<td>n bits hold one of 2ⁿ states at a time</td>
+<td>n qubits can represent a superposition of 2ⁿ states</td>
+</tr>
+<tr>
+<td>Independent bits</td>
+<td>Can be <strong>entangled</strong></td>
+</tr>
+<tr>
+<td>Stable</td>
+<td>Fragile — <strong>decoherence</strong> (needs extreme cooling and isolation)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Why it matters to banks — the quantum threat</strong> (also §17.6.4):</p>
+<ul>
+<li><strong>Shor&#39;s algorithm</strong> would break <strong>RSA, Diffie–Hellman and elliptic-curve</strong> cryptography — the basis of TLS, digital signatures, PKI and card systems.</li>
+<li><strong>Grover&#39;s algorithm</strong> speeds up brute-force search, <strong>halving</strong> the effective strength of symmetric keys: AES-128 → about 64-bit security, <strong>AES-256 → about 128-bit</strong> (still safe).</li>
+<li><strong>&quot;Harvest now, decrypt later&quot;</strong> — attackers can record encrypted traffic today and decrypt it once quantum computers are ready, so long-lived secrets are already at risk.</li>
+<li><strong>Post-quantum cryptography (PQC):</strong> NIST published its first PQC standards in <strong>August 2024</strong> — <strong>FIPS 203 (ML-KEM</strong>, from CRYSTALS-Kyber, key establishment), <strong>FIPS 204 (ML-DSA</strong>, from Dilithium, signatures) and <strong>FIPS 205 (SLH-DSA</strong>, from SPHINCS+, signatures). Banks should build an <strong>inventory of cryptography</strong> and plan migration (<strong>crypto-agility</strong>).</li>
+<li><strong>Quantum key distribution (QKD)</strong> uses quantum physics to detect eavesdropping when sharing keys — a different, hardware-based approach.</li>
+</ul>
+<p><strong>Potential benefits:</strong> portfolio optimisation, risk simulation (Monte Carlo), fraud detection, drug discovery, logistics.</p>
+<hr>
+</section>
+<section class="sec" data-id="28-7-5g-and-next-generation-networks" data-rank="2"><h2 id="28-7-5g-and-next-generation-networks" data-label="28.7 5G and Next-Generation Networks">28.7 5G and Next-Generation Networks <span class="badge imp">★★ Important</span></h2><p><strong>5G</strong> (ITU&#39;s <strong>IMT-2020</strong>, first commercial launches in <strong>2019</strong>) uses <strong>5G NR</strong>, <strong>massive MIMO</strong>, <strong>millimetre-wave</strong> bands and <strong>network slicing</strong>. Its three service categories:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Meaning</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>eMBB</strong> — enhanced Mobile Broadband</td>
+<td>Very high data rates (peak up to <strong>20 Gbps</strong>)</td>
+<td>4K/8K video, AR/VR</td>
+</tr>
+<tr>
+<td><strong>URLLC</strong> — Ultra-Reliable Low-Latency Communications</td>
+<td>Latency as low as <strong>≈ 1 ms</strong>, very high reliability</td>
+<td>Remote surgery, autonomous vehicles, industrial control</td>
+</tr>
+<tr>
+<td><strong>mMTC</strong> — massive Machine-Type Communications</td>
+<td>Up to <strong>1 million devices per km²</strong></td>
+<td>Massive IoT</td>
+</tr>
+</tbody></table></div>
+<p><strong>Network slicing</strong> creates several <strong>virtual networks</strong> with different guarantees on the same physical infrastructure (e.g. a low-latency slice for payments). Bangladesh&#39;s <strong>Teletalk</strong> began <strong>5G trials in December 2021</strong>. <strong>6G</strong> (ITU <strong>IMT-2030</strong>) is expected around <strong>2030</strong>, with AI-native networks and terahertz bands. Cellular generations 1G–5G are compared in §7.18.2 of the networking chapter.</p>
+<hr>
+</section>
+<section class="sec" data-id="28-8-extended-reality-digital-twins-and-the-metaverse" data-rank="2"><h2 id="28-8-extended-reality-digital-twins-and-the-metaverse" data-label="28.8 Extended Reality, Digital Twins and the Metaverse">28.8 Extended Reality, Digital Twins and the Metaverse <span class="badge imp">★★ Important</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Technology</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>VR — Virtual Reality</strong></td>
+<td>A <strong>fully computer-generated</strong> environment that replaces the real world, through a headset</td>
+<td>Training simulations, virtual bank branch tours</td>
+</tr>
+<tr>
+<td><strong>AR — Augmented Reality</strong></td>
+<td><strong>Digital objects overlaid on the real world</strong> (phone camera, smart glasses)</td>
+<td>Pointing a phone at an ATM to see directions; IKEA Place; Pokémon Go</td>
+</tr>
+<tr>
+<td><strong>MR — Mixed Reality</strong></td>
+<td>Digital objects that <strong>interact</strong> with the real world in real time</td>
+<td>Microsoft HoloLens, Apple Vision Pro</td>
+</tr>
+<tr>
+<td><strong>XR — Extended Reality</strong></td>
+<td>Umbrella term for VR, AR and MR</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Metaverse</strong></td>
+<td>Persistent, shared <strong>3D virtual worlds</strong> where people interact as avatars, work, trade and socialise</td>
+<td>Virtual branches, events</td>
+</tr>
+<tr>
+<td><strong>Digital twin</strong></td>
+<td>A <strong>live virtual replica</strong> of a physical object, process or system, <strong>fed by real-time IoT data</strong>, used to monitor, simulate and predict</td>
+<td>Digital twin of a data centre&#39;s cooling, a factory line, a city; a bank&#39;s &quot;digital twin&quot; of its network to test changes</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="28-9-robotic-process-automation-rpa" data-rank="3"><h2 id="28-9-robotic-process-automation-rpa" data-label="28.9 Robotic Process Automation (RPA)">28.9 Robotic Process Automation (RPA) <span class="badge must">★★★ Must-know</span></h2><p><strong>RPA</strong> uses software &quot;<strong>bots</strong>&quot; that <strong>mimic a human user</strong> clicking and typing in applications&#39; user interfaces to perform <strong>repetitive, rule-based, high-volume tasks</strong> — without changing the underlying systems. Leading tools: <strong>UiPath</strong>, <strong>Automation Anywhere</strong>, <strong>Blue Prism</strong> (now part of SS&amp;C), Microsoft <strong>Power Automate</strong>.</p>
+<p><strong>Banking uses:</strong> account opening data entry and e-KYC checks, <strong>reconciliation</strong> (nostro accounts, ATM cash, card settlements), loan processing steps, <strong>regulatory report</strong> preparation, sanctions-screening support, customer-request handling, report generation and e-mailing.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>RPA</th>
+<th>Artificial intelligence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Follows <strong>fixed rules</strong>; does exactly what it is told</td>
+<td><strong>Learns</strong> from data; handles judgement and variation</td>
+</tr>
+<tr>
+<td>Works on <strong>structured</strong> inputs</td>
+<td>Can handle <strong>unstructured</strong> inputs (text, images, speech)</td>
+</tr>
+<tr>
+<td>&quot;Doing&quot;</td>
+<td>&quot;Thinking&quot;</td>
+</tr>
+<tr>
+<td>Breaks when screens or rules change</td>
+<td>Adapts (within limits)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Intelligent automation / hyperautomation</strong> combines RPA with AI (OCR, NLP, machine learning) — e.g. reading scanned trade documents with AI, then keying data with RPA. <strong>Benefits:</strong> speed, accuracy, 24×7 work, quick payback, staff freed for higher-value work. <strong>Risks:</strong> bots break when applications change; bot credentials must be secured and logged like any privileged account; poor processes automated are still poor (&quot;automating a mess&quot;).</p>
+<hr>
+</section>
+<section class="sec" data-id="28-10-biometrics-and-other-technologies" data-rank="2"><h2 id="28-10-biometrics-and-other-technologies" data-label="28.10 Biometrics and Other Technologies">28.10 Biometrics and Other Technologies <span class="badge imp">★★ Important</span></h2><p><strong>Biometrics</strong> identify people by <strong>physical</strong> traits (fingerprint, face, iris, palm vein, voice) or <strong>behavioural</strong> traits (typing rhythm, signature dynamics, gait). In Bangladesh, <strong>biometric SIM registration</strong> (2015–16) and the <strong>NID</strong> database underpin <strong>e-KYC</strong>; agent banking and MFS use fingerprints and selfies.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>FAR — False Acceptance Rate</strong></td>
+<td>Impostors wrongly accepted (a <strong>security</strong> failure)</td>
+</tr>
+<tr>
+<td><strong>FRR — False Rejection Rate</strong></td>
+<td>Genuine users wrongly rejected (a <strong>convenience</strong> failure)</td>
+</tr>
+<tr>
+<td><strong>CER / EER — Crossover (Equal) Error Rate</strong></td>
+<td>The point where FAR = FRR; <strong>lower CER = more accurate system</strong></td>
+</tr>
+</tbody></table></div>
+<p><strong>Liveness detection</strong> stops spoofing with photos, masks or <strong>deepfakes</strong>. Biometric data cannot be changed if stolen, so it must be stored as protected <strong>templates</strong>, not raw images.</p>
+<p><strong>Other emerging technologies:</strong></p>
+<ul>
+<li><strong>3D printing (additive manufacturing)</strong> — builds objects layer by layer from a digital model.</li>
+<li><strong>Drones (UAVs)</strong> — delivery, surveying, agriculture.</li>
+<li><strong>Autonomous vehicles</strong> — self-driving cars using AI, sensors (LiDAR) and V2X communication.</li>
+<li><strong>Nanotechnology</strong> and <strong>advanced materials</strong>.</li>
+<li><strong>Green technology</strong> — renewable energy, energy-efficient computing (§21.11).</li>
+<li><strong>Brain–computer interfaces</strong>, <strong>satellite internet</strong> (low-earth-orbit constellations such as Starlink, which began service in Bangladesh in 2025).</li>
+<li><strong>Generative AI and large language models</strong> — Chapter 25 (§7).</li>
+</ul>
+<hr>
+</section>
+<section class="sec" data-id="28-11-emerging-technologies-in-banking" data-rank="3"><h2 id="28-11-emerging-technologies-in-banking" data-label="28.11 Emerging Technologies in Banking">28.11 Emerging Technologies in Banking <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Technology</th>
+<th>Banking applications</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Blockchain / DLT</strong></td>
+<td><strong>Trade finance</strong> (digital letters of credit, bills of lading — fewer paper documents and forgeries), <strong>cross-border payments</strong> and remittances, <strong>inter-bank settlement</strong>, shared <strong>KYC</strong> registries, <strong>tokenised</strong> bonds and deposits, tamper-evident audit trails, <strong>CBDC</strong> platforms</td>
+</tr>
+<tr>
+<td><strong>IoT</strong></td>
+<td>ATM monitoring, smart branches, collateral tracking, usage-based insurance, wearable payments</td>
+</tr>
+<tr>
+<td><strong>AI / ML</strong> (Ch 25)</td>
+<td>Fraud detection, credit scoring, chatbots, AML alerts, document reading</td>
+</tr>
+<tr>
+<td><strong>RPA</strong></td>
+<td>Back-office automation: reconciliation, data entry, reporting</td>
+</tr>
+<tr>
+<td><strong>Big data</strong> (Ch 20)</td>
+<td>Customer analytics, risk models, regulatory reporting</td>
+</tr>
+<tr>
+<td><strong>Cloud</strong> (Ch 18)</td>
+<td>Scalable digital channels, analytics, DR</td>
+</tr>
+<tr>
+<td><strong>Biometrics</strong></td>
+<td>e-KYC, agent banking, ATM and app login</td>
+</tr>
+<tr>
+<td><strong>Quantum computing</strong></td>
+<td>Threat to today&#39;s encryption (PQC migration); future optimisation and risk models</td>
+</tr>
+<tr>
+<td><strong>5G</strong></td>
+<td>Faster mobile banking, IoT payments, video KYC</td>
+</tr>
+<tr>
+<td><strong>AR/VR</strong></td>
+<td>Virtual branches, staff training, data visualisation</td>
+</tr>
+<tr>
+<td><strong>APIs / open banking</strong> (Chapter 29, §9)</td>
+<td>Fintech partnerships, embedded finance</td>
+</tr>
+</tbody></table></div>
+<p><strong>Blockchain vs a traditional central database — when is blockchain worth it?</strong> Use a blockchain when <strong>several parties who do not fully trust each other</strong> must <strong>share and update</strong> the same records, and no single trusted party is acceptable (e.g. trade finance among banks, shippers and customs). If one trusted organisation controls the data, a <strong>conventional database is simpler, faster and cheaper</strong>.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Traditional database</th>
+<th>Blockchain</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Controlled by <strong>one administrator</strong></td>
+<td>Shared by <strong>many parties</strong>; consensus</td>
+</tr>
+<tr>
+<td>Create, read, <strong>update, delete</strong></td>
+<td><strong>Append-only</strong>; history cannot be changed</td>
+</tr>
+<tr>
+<td>Fast, high throughput</td>
+<td>Slower (especially public chains)</td>
+</tr>
+<tr>
+<td>Trust the operator</td>
+<td>Trust the protocol and cryptography</td>
+</tr>
+<tr>
+<td>Easy to correct errors</td>
+<td>Corrections need new, compensating transactions</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="28-12-key-differences-quick-revision-table" data-rank="3"><h2 id="28-12-key-differences-quick-revision-table" data-label="28.12 Key Differences — Quick Revision Table">28.12 Key Differences — Quick Revision Table <span class="badge must">★★★ Must-know</span></h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Pair</th>
+<th>First</th>
+<th>Second</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Blockchain vs DLT</td>
+<td>A DLT whose records are chained blocks</td>
+<td>Any shared, synchronised ledger</td>
+</tr>
+<tr>
+<td>Public vs private blockchain</td>
+<td>Anyone joins; slow; pseudonymous</td>
+<td>Invited, identified members; fast</td>
+</tr>
+<tr>
+<td>Private vs consortium blockchain</td>
+<td>One organisation controls</td>
+<td>Group of organisations controls</td>
+</tr>
+<tr>
+<td>PoW vs PoS</td>
+<td>Miners solve hash puzzles; energy-hungry</td>
+<td>Validators stake coins; energy-efficient</td>
+</tr>
+<tr>
+<td>Mining vs validating</td>
+<td>Competing to solve PoW</td>
+<td>Being selected to propose/attest blocks in PoS</td>
+</tr>
+<tr>
+<td>Hot vs cold wallet</td>
+<td>Online; convenient; riskier</td>
+<td>Offline; safer</td>
+</tr>
+<tr>
+<td>Cryptocurrency vs CBDC</td>
+<td>No issuer; volatile; not legal tender</td>
+<td>Central bank liability; legal tender</td>
+</tr>
+<tr>
+<td>Stablecoin vs CBDC</td>
+<td>Private issuer, fiat-pegged</td>
+<td>Central bank issuer</td>
+</tr>
+<tr>
+<td>Fungible vs non-fungible token</td>
+<td>Interchangeable units (ERC-20)</td>
+<td>Unique item (ERC-721)</td>
+</tr>
+<tr>
+<td>Smart contract vs legal contract</td>
+<td>Self-executing code on a chain</td>
+<td>Agreement enforced by courts</td>
+</tr>
+<tr>
+<td>Ethereum vs Hyperledger Fabric</td>
+<td>Public, PoS, Ether, Solidity</td>
+<td>Permissioned, no coin, chaincode, channels</td>
+</tr>
+<tr>
+<td>Blockchain vs database</td>
+<td>Shared, append-only, consensus</td>
+<td>One owner, CRUD, fast</td>
+</tr>
+<tr>
+<td>RFID vs NFC</td>
+<td>Longer range, tags, one-way reading</td>
+<td>≈ 4 cm, two-way, payments</td>
+</tr>
+<tr>
+<td>Zigbee vs LoRaWAN</td>
+<td>Short-range low-power mesh</td>
+<td>Long-range (km) low-power LPWAN</td>
+</tr>
+<tr>
+<td>MQTT vs CoAP</td>
+<td>Publish–subscribe over TCP via a broker</td>
+<td>REST-like request–response over UDP</td>
+</tr>
+<tr>
+<td>Edge vs cloud (IoT)</td>
+<td>Near devices; low latency</td>
+<td>Central; heavy analysis and storage</td>
+</tr>
+<tr>
+<td>Bit vs qubit</td>
+<td>0 or 1</td>
+<td>Superposition; entanglement</td>
+</tr>
+<tr>
+<td>Shor vs Grover</td>
+<td>Breaks RSA/ECC (public-key)</td>
+<td>Halves symmetric key strength</td>
+</tr>
+<tr>
+<td>PQC vs QKD</td>
+<td>New mathematical algorithms in software</td>
+<td>Quantum physics to distribute keys</td>
+</tr>
+<tr>
+<td>eMBB vs URLLC</td>
+<td>Speed (up to 20 Gbps)</td>
+<td>Latency (≈ 1 ms) and reliability</td>
+</tr>
+<tr>
+<td>URLLC vs mMTC</td>
+<td>≈ 1 ms latency, reliability</td>
+<td>Massive numbers of devices</td>
+</tr>
+<tr>
+<td>AR vs VR</td>
+<td>Overlays the real world</td>
+<td>Replaces the real world</td>
+</tr>
+<tr>
+<td>VR vs MR</td>
+<td>Fully virtual</td>
+<td>Virtual objects interact with the real world</td>
+</tr>
+<tr>
+<td>Digital twin vs simulation</td>
+<td>Live model fed by real-time data</td>
+<td>Static model of a scenario</td>
+</tr>
+<tr>
+<td>RPA vs AI</td>
+<td>Rule-based, mimics clicks</td>
+<td>Learns, handles unstructured data</td>
+</tr>
+<tr>
+<td>FAR vs FRR</td>
+<td>Impostor accepted</td>
+<td>Genuine user rejected</td>
+</tr>
+</tbody></table></div>
+<hr>
+</section>
+<section class="sec" data-id="28-13-one-line-facts-rapid-revision-mcq-booster" data-rank="3"><h2 id="28-13-one-line-facts-rapid-revision-mcq-booster" data-label="28.13 One-Line Facts (rapid revision / MCQ booster)">28.13 One-Line Facts (rapid revision / MCQ booster) <span class="badge must">★★★ Must-know</span></h2><ol>
+<li>The term <strong>Internet of Things</strong> was coined by <strong>Kevin Ashton</strong> (1999).</li>
+<li>IoT three-layer model: <strong>perception → network → application</strong>.</li>
+<li><strong>MQTT</strong> is a lightweight <strong>publish–subscribe</strong> protocol using a <strong>broker</strong>; port <strong>1883</strong> (8883 with TLS).</li>
+<li><strong>CoAP</strong> is a REST-like protocol over <strong>UDP</strong> for constrained devices.</li>
+<li><strong>Zigbee</strong> uses <strong>IEEE 802.15.4</strong> and forms <strong>mesh</strong> networks.</li>
+<li><strong>LoRaWAN</strong> and <strong>NB-IoT</strong> are <strong>LPWAN</strong> technologies (long range, low power).</li>
+<li><strong>NFC</strong> works at about <strong>4 cm</strong> at <strong>13.56 MHz</strong>.</li>
+<li>Passive <strong>RFID</strong> tags have no battery.</li>
+<li>The <strong>Mirai</strong> botnet (2016) exploited IoT devices&#39; <strong>default passwords</strong>.</li>
+<li><strong>Satoshi Nakamoto</strong> published the Bitcoin white paper on <strong>31 October 2008</strong>; the genesis block was mined on <strong>3 January 2009</strong>.</li>
+<li>A block header holds the <strong>previous block&#39;s hash</strong>, the <strong>Merkle root</strong>, a <strong>timestamp</strong> and a <strong>nonce</strong>.</li>
+<li>Bitcoin uses <strong>SHA-256</strong> and <strong>proof of work</strong>.</li>
+<li>Changing an old block breaks the <strong>hash links</strong> of all later blocks — <strong>immutability</strong>.</li>
+<li>The <strong>Merkle root</strong> summarises all transactions in a block.</li>
+<li><strong>Ethereum</strong> moved from PoW to <strong>PoS</strong> in <strong>The Merge (15 September 2022)</strong>.</li>
+<li>A <strong>51 % attack</strong> lets an attacker rewrite recent blocks and <strong>double-spend</strong>.</li>
+<li>Bitcoin&#39;s supply is capped at <strong>21 million</strong>; <strong>1 satoshi = 10⁻⁸ BTC</strong>.</li>
+<li>Bitcoin&#39;s block reward halves every <strong>210,000 blocks</strong>; since April 2024 it is <strong>3.125 BTC</strong>.</li>
+<li>Bitcoin&#39;s block time is about <strong>10 minutes</strong>; difficulty adjusts every <strong>2,016 blocks</strong>.</li>
+<li><strong>Public</strong> blockchains are permissionless; <strong>private/consortium</strong> ones are permissioned.</li>
+<li><strong>Hyperledger Fabric</strong> (Linux Foundation) is permissioned; its smart contracts are <strong>chaincode</strong>.</li>
+<li><strong>R3 Corda</strong> was designed for <strong>financial institutions</strong>.</li>
+<li><strong>Smart contracts</strong> were proposed by <strong>Nick Szabo</strong> (1994).</li>
+<li><strong>Ethereum</strong> (Vitalik Buterin) launched on <strong>30 July 2015</strong>; contracts are written in <strong>Solidity</strong> and run on the <strong>EVM</strong>.</li>
+<li><strong>Gas</strong> is the fee for running Ethereum transactions.</li>
+<li><strong>Oracles</strong> feed outside data to smart contracts.</li>
+<li><strong>ERC-20</strong> = fungible tokens; <strong>ERC-721</strong> = NFTs.</li>
+<li><strong>USDT</strong> and <strong>USDC</strong> are fiat-backed <strong>stablecoins</strong>; <strong>TerraUSD</strong> (algorithmic) collapsed in 2022.</li>
+<li>Cryptocurrency is <strong>not legal tender</strong> in Bangladesh; Bangladesh Bank has warned against crypto trading.</li>
+<li><strong>CBDC</strong> is issued by a <strong>central bank</strong> and is legal tender.</li>
+<li>A <strong>qubit</strong> uses <strong>superposition</strong> and <strong>entanglement</strong>.</li>
+<li><strong>Shor&#39;s algorithm</strong> threatens <strong>RSA and ECC</strong>; <strong>Grover&#39;s</strong> halves symmetric key strength.</li>
+<li>NIST&#39;s first <strong>post-quantum</strong> standards (2024): <strong>FIPS 203 ML-KEM</strong>, <strong>FIPS 204 ML-DSA</strong>, <strong>FIPS 205 SLH-DSA</strong>.</li>
+<li><strong>Harvest now, decrypt later</strong> is today&#39;s quantum risk.</li>
+<li>5G = <strong>IMT-2020</strong>; categories <strong>eMBB, URLLC, mMTC</strong>.</li>
+<li>5G targets latency of about <strong>1 ms</strong> and up to <strong>1 million devices/km²</strong>.</li>
+<li><strong>Network slicing</strong> creates virtual networks on shared 5G infrastructure.</li>
+<li>Teletalk began <strong>5G trials in Bangladesh in December 2021</strong>.</li>
+<li><strong>AR</strong> overlays digital content on the real world; <strong>VR</strong> replaces it.</li>
+<li>A <strong>digital twin</strong> is a live virtual replica fed by real-time data.</li>
+<li><strong>RPA</strong> bots mimic human actions on user interfaces; tools: <strong>UiPath</strong>, Automation Anywhere, Blue Prism.</li>
+<li><strong>FAR</strong> = impostors accepted; <strong>FRR</strong> = genuine users rejected; lower <strong>CER</strong> = better biometric system.</li>
+<li>The <strong>Gartner Hype Cycle</strong> has five phases, from technology trigger to plateau of productivity.</li>
+<li>Use blockchain only when <strong>several mutually distrusting parties</strong> must share records.</li>
+</ol>
+<hr>
+</section>
+<section class="sec" data-id="28-14-practice-written-questions-with-model-answers" data-rank="3"><h2 id="28-14-practice-written-questions-with-model-answers" data-label="28.14 Practice Written Questions with Model Answers">28.14 Practice Written Questions with Model Answers <span class="badge must">★★★ Must-know</span></h2><blockquote>
+<p>Attempt each on paper first. Answers are outlines — expand them with the section shown.</p>
+</blockquote>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q1. What is the Internet of Things? Describe its layered architecture with a diagram. (6 marks)</strong>
+<em>Answer:</em> §28.2.1–§28.2.2 — three layers; mention the five-layer model.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q2. Write short notes on RFID, Zigbee, LoRaWAN and MQTT. (4 marks)</strong>
+<em>Answer:</em> §28.2.3.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q3. Explain the security challenges of IoT and the controls a bank should apply to its IoT devices. (6 marks)</strong>
+<em>Answer:</em> §28.2.5 — Mirai, default passwords, attack surface, privacy; segmentation, updates, authentication, inventory, monitoring.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q4. How can IoT be used in banking? (4 marks)</strong>
+<em>Answer:</em> §28.2.4 — ATM monitoring, smart branches, collateral tracking, usage-based insurance, IoT payments.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q5. What is blockchain? Explain how it works, with the structure of a block and a diagram. Why is it called immutable? (8 marks)</strong>
+<em>Answer:</em> §28.3.1–§28.3.2 — block header and body, steps of a transaction, hash links, avalanche example.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q6. Explain the key features and limitations of blockchain technology. (6 marks)</strong>
+<em>Answer:</em> §28.3.3.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q7. Compare proof of work and proof of stake. What is a 51 % attack? (6 marks)</strong>
+<em>Answer:</em> §28.3.4 table and the nonce example; §28.3.6.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q8. Differentiate between public, private and consortium blockchains. Which suits inter-bank trade finance and why? (6 marks)</strong>
+<em>Answer:</em> §28.3.5 — consortium/permissioned: identified members, privacy, speed, no coin needed.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q9. What is a smart contract? Give a banking example and its limitations. (5 marks)</strong>
+<em>Answer:</em> §28.5 — automatic L/C payment; bugs, legal status, oracle problem.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q10. Compare Ethereum, Hyperledger Fabric and R3 Corda. (5 marks)</strong>
+<em>Answer:</em> §28.5 table.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q11. Differentiate between cryptocurrency, stablecoin and CBDC. What is Bangladesh Bank&#39;s position on cryptocurrency? (8 marks)</strong>
+<em>Answer:</em> §28.4.2 and §28.4.4 table and notices; CBDC in Chapter 29, §11.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q12. Explain tokenisation, NFTs and DeFi. (4 marks)</strong>
+<em>Answer:</em> §28.4.3.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q13. When should an organisation use a blockchain instead of a conventional database? (5 marks)</strong>
+<em>Answer:</em> §28.11 — multiple distrusting parties sharing records; comparison table.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q14. How can blockchain technology benefit the banking sector? (8 marks)</strong>
+<em>Answer:</em> §28.11 table — trade finance, cross-border payments, settlement, KYC, tokenisation, audit, CBDC; plus limits.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q15. What is quantum computing? How does it threaten current cryptography, and how should banks prepare? (8 marks)</strong>
+<em>Answer:</em> §28.6 — qubits, superposition, entanglement; Shor, Grover, harvest now decrypt later; NIST PQC (FIPS 203–205), crypto inventory, crypto-agility.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q16. Explain the three service categories of 5G and network slicing. (5 marks)</strong>
+<em>Answer:</em> §28.7.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q17. Differentiate between AR, VR and MR. What is a digital twin? (5 marks)</strong>
+<em>Answer:</em> §28.8.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q18. What is RPA? How is it used in banks? How does it differ from AI? (6 marks)</strong>
+<em>Answer:</em> §28.9.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q19. Explain FAR, FRR and CER in biometric systems. (3 marks)</strong>
+<em>Answer:</em> §28.10.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q20. Explain the Gartner Hype Cycle. (3 marks)</strong>
+<em>Answer:</em> §28.1.</p>
+<hr>
+</section>
+<details class="guide guide-plan"><summary><span class="g-t">Study Plan for This Chapter</span><span class="g-h">click to show</span></summary><section class="sec" data-id="28-15-study-plan-for-this-chapter-1-day" data-rank="0"><h2 id="28-15-study-plan-for-this-chapter-1-day" data-label="28.15 Study Plan for This Chapter (≈ 1 day)">28.15 Study Plan for This Chapter (≈ 1 day)</h2><div class="tbl"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Read &amp; note</th>
+<th>Practise</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Morning</td>
+<td>§28.1–§28.5: hype cycle, IoT, blockchain, consensus, blockchain types, cryptocurrency, stablecoins, Bangladesh&#39;s position, smart contracts</td>
+<td>Draw the IoT layers and the block chain from memory; PoW vs PoS and public vs private tables; Q1–Q14</td>
+</tr>
+<tr>
+<td>Evening</td>
+<td>§28.6–§28.11: quantum, 5G, XR and digital twins, RPA, biometrics, banking uses</td>
+<td>Quantum threat answer; RPA vs AI; Q15–Q20; read §28.12 and §28.13 aloud</td>
+</tr>
+</tbody></table></div>
+<p><strong>Self-check before moving on:</strong> can you, without notes, (1) draw the IoT architecture and name four IoT protocols, (2) explain how blocks are linked and why tampering is detected, (3) compare PoW and PoS, (4) compare public, private and consortium chains, (5) define a smart contract with a banking example, (6) contrast cryptocurrency, stablecoin and CBDC and state Bangladesh Bank&#39;s position, (7) explain Shor, Grover and PQC, and (8) explain RPA vs AI? If yes, this chapter is exam-ready.</p>
+</section>
+<section class="sec" data-id="common-mistakes" data-rank="2"><h3 id="common-mistakes" data-label="Common mistakes">Common mistakes <span class="badge imp">★★ Important</span></h3><ul>
+<li><strong>&quot;Blockchain and Bitcoin are the same.&quot;</strong> — Bitcoin is <strong>one application</strong> of blockchain.</li>
+<li><strong>&quot;Blockchain data is always true.&quot;</strong> — It is <strong>tamper-evident</strong>, not truth-checking: false data entered stays false forever.</li>
+<li><strong>&quot;Blockchain data is encrypted.&quot;</strong> — Public chains are <strong>transparent</strong>; security comes from <strong>hashes and signatures</strong>, not secrecy.</li>
+<li><strong>&quot;A CBDC is a cryptocurrency.&quot;</strong> — A CBDC is <strong>central-bank money</strong>, legal tender; it may not use a blockchain at all.</li>
+<li><strong>&quot;Stablecoins are risk-free.&quot;</strong> — They depend on reserves and the issuer; TerraUSD collapsed.</li>
+<li><strong>&quot;Quantum computers will break AES-256.&quot;</strong> — Grover only <strong>halves</strong> symmetric strength; RSA and ECC are the ones at risk.</li>
+<li><strong>&quot;RPA is AI.&quot;</strong> — RPA follows <strong>fixed rules</strong>; AI learns.</li>
+<li><strong>&quot;IoT means devices connected to the internet only.&quot;</strong> — IoT includes sensing, local networks, gateways, edge processing and applications.</li>
+</ul>
+<hr>
+</section>
+</details>
+<section class="sec" data-id="sources-and-further-reading" data-rank="0"><h2 id="sources-and-further-reading" data-label="Sources and Further Reading">Sources and Further Reading</h2><ul>
+<li>S. Nakamoto, <em>Bitcoin: A Peer-to-Peer Electronic Cash System</em> (2008): <a href="https://bitcoin.org/bitcoin.pdf">https://bitcoin.org/bitcoin.pdf</a></li>
+<li>Ethereum documentation — Proof of stake, The Merge: <a href="https://ethereum.org/en/developers/docs/">https://ethereum.org/en/developers/docs/</a></li>
+<li>Hyperledger Fabric documentation: <a href="https://hyperledger-fabric.readthedocs.io/">https://hyperledger-fabric.readthedocs.io/</a></li>
+<li>NIST — Post-Quantum Cryptography standards FIPS 203, 204, 205 (August 2024): <a href="https://csrc.nist.gov/projects/post-quantum-cryptography">https://csrc.nist.gov/projects/post-quantum-cryptography</a></li>
+<li>ITU — IMT-2020 (5G) requirements, Report ITU-R M.2410: <a href="https://www.itu.int/">https://www.itu.int/</a></li>
+<li>MQTT specification (OASIS): <a href="https://mqtt.org/">https://mqtt.org/</a></li>
+<li>Bangladesh Bank — public notices on virtual currencies (2014, 2017, 2022), reported by the national press.</li>
+</ul>
+<hr>
+<p><em>End of Chapter 28. The other chapters are listed on the home page.</em></p>
+</section>
+<section class="sec" data-id="mcq-practice" data-rank="0"><h2 id="mcq-practice" data-label="MCQ practice">MCQ practice</h2>
+<p>30 multiple-choice questions on this chapter, grouped by topic. Tap an option to check it straight away; there is no timer and no negative marking here. For exam conditions, <a href="../mock-tests.html#c28">build a timed test on this chapter</a> (−0.25 per wrong answer).</p>
+<div class="mcq-bar" id="mcq-bar"><span id="mcq-score">0 answered</span><button class="btn" id="mcq-reset" type="button">Clear my answers</button></div><h3 id="mcq-internet-of-things" data-label="Internet of Things">Internet of Things</h3><div class="mcq" data-a="3" data-n="1" data-s="Internet of Things"><p class="mcq-q"><b>1.</b> The term 'Internet of Things' was coined in 1999 by:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Tim Berners-Lee</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Mark Weiser</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Vint Cerf</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Kevin Ashton</span></button></div><p class="mcq-e" hidden data-e="Ashton worked on RFID at Procter &amp; Gamble and MIT."><b>Answer D.</b> Ashton worked on RFID at Procter &amp; Gamble and MIT.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="2" data-s="Internet of Things"><p class="mcq-q"><b>2.</b> In the three-layer IoT architecture, sensors and actuators belong to the:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Application layer</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Network layer</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Perception layer</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Business layer</span></button></div><p class="mcq-e" hidden data-e="The network layer transmits; the application layer delivers services."><b>Answer C.</b> The network layer transmits; the application layer delivers services.<br><a class="secref" href="#28-2-2-iot-architecture">📖 Read: 28.2.2 IoT architecture</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="3" data-s="Internet of Things"><p class="mcq-q"><b>3.</b> Which IoT protocol is REST-like and runs over UDP for constrained devices?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>MQTT</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>AMQP</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>FTP</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>CoAP</span></button></div><p class="mcq-e" hidden data-e="MQTT is publish–subscribe over TCP."><b>Answer D.</b> MQTT is publish–subscribe over TCP.<br><a class="secref" href="#28-2-3-iot-communication-technologies-and-protocols">📖 Read: 28.2.3 IoT communication technologies and protocols</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="4" data-s="Internet of Things"><p class="mcq-q"><b>4.</b> Zigbee networks are based on which standard?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>IEEE 802.3</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>IEEE 802.11</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>IEEE 802.15.4</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>IEEE 802.16</span></button></div><p class="mcq-e" hidden data-e="802.11 is Wi-Fi, 802.3 Ethernet, 802.16 WiMAX."><b>Answer C.</b> 802.11 is Wi-Fi, 802.3 Ethernet, 802.16 WiMAX.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="5" data-s="Internet of Things"><p class="mcq-q"><b>5.</b> The 2016 Mirai botnet spread mainly by:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Exploiting SQL injection in banks</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Logging in to IoT devices with default passwords</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Phishing bank staff</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Infecting USB drives</span></button></div><p class="mcq-e" hidden data-e="It then launched record DDoS attacks."><b>Answer B.</b> It then launched record DDoS attacks.<br><a class="secref" href="#28-2-5-iot-security-and-challenges">📖 Read: 28.2.5 IoT security and challenges</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="6" data-s="Internet of Things"><p class="mcq-q"><b>6.</b> Putting a bank's IoT devices on a separate VLAN mainly helps to:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Stop a compromised device from reaching core systems</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Increase Wi-Fi speed</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Avoid firmware updates</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Reduce device cost</span></button></div><p class="mcq-e" hidden data-e="Network segmentation limits the spread of an attack."><b>Answer A.</b> Network segmentation limits the spread of an attack.<br><a class="secref" href="#28-2-5-iot-security-and-challenges">📖 Read: 28.2.5 IoT security and challenges</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-blockchain" data-label="Blockchain">Blockchain</h3><div class="mcq" data-a="0" data-n="7" data-s="Blockchain"><p class="mcq-q"><b>7.</b> A block header contains all of these EXCEPT:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>The full list of transactions</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>The nonce</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>The previous block's hash</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>The Merkle root</span></button></div><p class="mcq-e" hidden data-e="Transactions are in the block body; the Merkle root summarises them."><b>Answer A.</b> Transactions are in the block body; the Merkle root summarises them.<br><a class="secref" href="#28-3-2-how-a-blockchain-works">📖 Read: 28.3.2 How a blockchain works</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="8" data-s="Blockchain"><p class="mcq-q"><b>8.</b> Changing a transaction in an old block is detected because:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Old blocks are deleted</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Its hash changes and no longer matches the next block's 'previous hash'</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>A central administrator checks every block</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>The block is encrypted</span></button></div><p class="mcq-e" hidden data-e="Every later block would have to be rebuilt."><b>Answer B.</b> Every later block would have to be rebuilt.<br><a class="secref" href="#28-3-2-how-a-blockchain-works">📖 Read: 28.3.2 How a blockchain works</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="9" data-s="Blockchain"><p class="mcq-q"><b>9.</b> A Merkle tree over 8 transactions needs how many sibling hashes to prove one transaction is included?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>4</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>15</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>3</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>8</span></button></div><p class="mcq-e" hidden data-e="log2(8) = 3."><b>Answer C.</b> log2(8) = 3.<br><a class="secref" href="#28-3-2-how-a-blockchain-works">📖 Read: 28.3.2 How a blockchain works</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="10" data-s="Blockchain"><p class="mcq-q"><b>10.</b> On average, how many tries are needed to find a SHA-256 hash starting with 4 zero hex digits?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>16</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>65,536</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>4,096</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>1,048,576</span></button></div><p class="mcq-e" hidden data-e="16^4; each extra zero is 16 times harder."><b>Answer B.</b> 16^4; each extra zero is 16 times harder.<br><a class="secref" href="#28-3-4-consensus-mechanisms">📖 Read: 28.3.4 Consensus mechanisms</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="11" data-s="Blockchain"><p class="mcq-q"><b>11.</b> Ethereum switched from proof of work to proof of stake in:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>2015</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>2020</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>2022 (The Merge)</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>2017</span></button></div><p class="mcq-e" hidden data-e="15 September 2022."><b>Answer C.</b> 15 September 2022.<br><a class="secref" href="#28-3-4-consensus-mechanisms">📖 Read: 28.3.4 Consensus mechanisms</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="12" data-s="Blockchain"><p class="mcq-q"><b>12.</b> A blockchain jointly run by a group of banks, with identified members only, is a:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Permissionless blockchain</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Consortium blockchain</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Public blockchain</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Sidechain</span></button></div><p class="mcq-e" hidden data-e="Consortium chains are permissioned."><b>Answer B.</b> Consortium chains are permissioned.<br><a class="secref" href="#28-3-5-types-of-blockchain">📖 Read: 28.3.5 Types of blockchain</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="13" data-s="Blockchain"><p class="mcq-q"><b>13.</b> Controlling most of a network's hashing power to rewrite recent blocks is a:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>51 % attack</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Phishing attack</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Sybil attack</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Replay attack</span></button></div><p class="mcq-e" hidden data-e="It enables double spending."><b>Answer A.</b> It enables double spending.<br><a class="secref" href="#28-3-6-attacks-and-risks">📖 Read: 28.3.6 Attacks and risks</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="14" data-s="Blockchain"><p class="mcq-q"><b>14.</b> Blockchain is the better choice over a normal database mainly when:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Several parties who don't fully trust each other must share and update records</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>One company controls all the data</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Data must be edited and deleted often</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Maximum speed is the only goal</span></button></div><p class="mcq-e" hidden data-e="Otherwise a conventional database is simpler and faster."><b>Answer A.</b> Otherwise a conventional database is simpler and faster.<br><a class="secref" href="#28-11-emerging-technologies-in-banking">📖 Read: 28.11 Emerging Technologies in Banking</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-crypto-smart-contracts" data-label="Crypto &amp; smart contracts">Crypto &amp; smart contracts</h3><div class="mcq" data-a="3" data-n="15" data-s="Crypto &amp; smart contracts"><p class="mcq-q"><b>15.</b> Bitcoin's maximum supply is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Unlimited</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>1 billion BTC</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>100 million BTC</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>21 million BTC</span></button></div><p class="mcq-e" hidden data-e="Rewards halve every 210,000 blocks until the cap is reached."><b>Answer D.</b> Rewards halve every 210,000 blocks until the cap is reached.<br><a class="secref" href="#28-4-1-cryptocurrency">📖 Read: 28.4.1 Cryptocurrency</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="16" data-s="Crypto &amp; smart contracts"><p class="mcq-q"><b>16.</b> Since the April 2024 halving, the Bitcoin block reward is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>3.125 BTC</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>1.5625 BTC</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>6.25 BTC</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>12.5 BTC</span></button></div><p class="mcq-e" hidden data-e="50 → 25 → 12.5 → 6.25 → 3.125."><b>Answer A.</b> 50 → 25 → 12.5 → 6.25 → 3.125.<br><a class="secref" href="#28-4-1-cryptocurrency">📖 Read: 28.4.1 Cryptocurrency</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="17" data-s="Crypto &amp; smart contracts"><p class="mcq-q"><b>17.</b> A wallet kept offline on a hardware device is a:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Hot wallet</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Cold wallet</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Custodial exchange account</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Paper cheque</span></button></div><p class="mcq-e" hidden data-e="Hot wallets are online and riskier."><b>Answer B.</b> Hot wallets are online and riskier.<br><a class="secref" href="#28-4-1-cryptocurrency">📖 Read: 28.4.1 Cryptocurrency</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="18" data-s="Crypto &amp; smart contracts"><p class="mcq-q"><b>18.</b> USDT and USDC are examples of:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>CBDCs</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>NFTs</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Fiat-backed stablecoins</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Algorithmic stablecoins</span></button></div><p class="mcq-e" hidden data-e="They are issued by private companies and backed by reserves."><b>Answer C.</b> They are issued by private companies and backed by reserves.<br><a class="secref" href="#28-4-2-stablecoins">📖 Read: 28.4.2 Stablecoins</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="19" data-s="Crypto &amp; smart contracts"><p class="mcq-q"><b>19.</b> Smart contracts on Ethereum are mostly written in:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>COBOL</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Chaincode</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>SQL</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Solidity</span></button></div><p class="mcq-e" hidden data-e="Hyperledger Fabric calls its smart contracts chaincode."><b>Answer D.</b> Hyperledger Fabric calls its smart contracts chaincode.<br><a class="secref" href="#28-5-smart-contracts-and-platforms">📖 Read: 28.5 Smart Contracts and Platforms</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="20" data-s="Crypto &amp; smart contracts"><p class="mcq-q"><b>20.</b> A service that feeds outside data (such as a price or a shipment status) to a smart contract is an:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Wallet</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Miner</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Oracle</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Validator</span></button></div><p class="mcq-e" hidden data-e="The 'oracle problem': the contract is only as reliable as its data source."><b>Answer C.</b> The 'oracle problem': the contract is only as reliable as its data source.<br><a class="secref" href="#28-5-smart-contracts-and-platforms">📖 Read: 28.5 Smart Contracts and Platforms</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-quantum-computing" data-label="Quantum computing">Quantum computing</h3><div class="mcq" data-a="3" data-n="21" data-s="Quantum computing"><p class="mcq-q"><b>21.</b> Which algorithm would let a large quantum computer break RSA?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Grover's algorithm</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Dijkstra's algorithm</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>AES</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Shor's algorithm</span></button></div><p class="mcq-e" hidden data-e="Grover's only halves symmetric key strength."><b>Answer D.</b> Grover's only halves symmetric key strength.<br><a class="secref" href="#28-6-quantum-computing">📖 Read: 28.6 Quantum Computing</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="22" data-s="Quantum computing"><p class="mcq-q"><b>22.</b> NIST's FIPS 203 (2024) standardises:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>ML-KEM, a post-quantum key-establishment scheme</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>SHA-1</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>RSA-4096</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>AES-256</span></button></div><p class="mcq-e" hidden data-e="FIPS 204 = ML-DSA; FIPS 205 = SLH-DSA (signatures)."><b>Answer A.</b> FIPS 204 = ML-DSA; FIPS 205 = SLH-DSA (signatures).<br><a class="secref" href="#28-6-quantum-computing">📖 Read: 28.6 Quantum Computing</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="23" data-s="Quantum computing"><p class="mcq-q"><b>23.</b> Recording encrypted traffic today to decrypt it later with a quantum computer is called:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Harvest now, decrypt later</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Downgrade attack</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Man in the middle</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Replay attack</span></button></div><p class="mcq-e" hidden data-e="Long-lived secrets are already at risk."><b>Answer A.</b> Long-lived secrets are already at risk.<br><a class="secref" href="#28-6-quantum-computing">📖 Read: 28.6 Quantum Computing</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-5g-xr-digital-twins" data-label="5G, XR &amp; digital twins">5G, XR &amp; digital twins</h3><div class="mcq" data-a="2" data-n="24" data-s="5G, XR &amp; digital twins"><p class="mcq-q"><b>24.</b> Which 5G service category targets about 1 ms latency with very high reliability?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>mMTC</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>eMBB</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>URLLC</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>LPWAN</span></button></div><p class="mcq-e" hidden data-e="eMBB = broadband speed; mMTC = massive IoT."><b>Answer C.</b> eMBB = broadband speed; mMTC = massive IoT.<br><a class="secref" href="#28-7-5g-and-next-generation-networks">📖 Read: 28.7 5G and Next-Generation Networks</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="25" data-s="5G, XR &amp; digital twins"><p class="mcq-q"><b>25.</b> Creating several virtual networks with different guarantees on one 5G infrastructure is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>NAT</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Network slicing</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Beamforming</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Spread spectrum</span></button></div><p class="mcq-e" hidden data-e="E.g. a low-latency slice for payments."><b>Answer B.</b> E.g. a low-latency slice for payments.<br><a class="secref" href="#28-7-5g-and-next-generation-networks">📖 Read: 28.7 5G and Next-Generation Networks</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="26" data-s="5G, XR &amp; digital twins"><p class="mcq-q"><b>26.</b> A live virtual replica of a physical asset, fed by real-time sensor data, is a:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Hologram</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Avatar</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Virtual machine</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Digital twin</span></button></div><p class="mcq-e" hidden data-e="Used to monitor, simulate and predict."><b>Answer D.</b> Used to monitor, simulate and predict.<br><a class="secref" href="#28-8-extended-reality-digital-twins-and-the-metaverse">📖 Read: 28.8 Extended Reality, Digital Twins and the Metaverse</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="27" data-s="5G, XR &amp; digital twins"><p class="mcq-q"><b>27.</b> Technology that overlays digital information on a live view of the real world is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Edge computing</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Virtual reality</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Quantum computing</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Augmented reality</span></button></div><p class="mcq-e" hidden data-e="VR replaces the real world."><b>Answer D.</b> VR replaces the real world.<br><a class="secref" href="#28-8-extended-reality-digital-twins-and-the-metaverse">📖 Read: 28.8 Extended Reality, Digital Twins and the Metaverse</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-rpa-biometrics-banking-uses" data-label="RPA, biometrics &amp; banking uses">RPA, biometrics &amp; banking uses</h3><div class="mcq" data-a="0" data-n="28" data-s="RPA, biometrics &amp; banking uses"><p class="mcq-q"><b>28.</b> Software bots that mimic human clicks and typing to do repetitive, rule-based tasks are:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>RPA</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>IoT</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Blockchain</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Machine learning</span></button></div><p class="mcq-e" hidden data-e="UiPath, Automation Anywhere and Blue Prism are RPA tools."><b>Answer A.</b> UiPath, Automation Anywhere and Blue Prism are RPA tools.<br><a class="secref" href="#28-9-robotic-process-automation-rpa">📖 Read: 28.9 Robotic Process Automation (RPA)</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="29" data-s="RPA, biometrics &amp; banking uses"><p class="mcq-q"><b>29.</b> In a biometric system, the rate at which impostors are wrongly accepted is the:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>MTBF</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>CER</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>FRR</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>FAR</span></button></div><p class="mcq-e" hidden data-e="FRR = genuine users rejected; CER = where FAR equals FRR."><b>Answer D.</b> FRR = genuine users rejected; CER = where FAR equals FRR.<br><a class="secref" href="#28-10-biometrics-and-other-technologies">📖 Read: 28.10 Biometrics and Other Technologies</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="30" data-s="RPA, biometrics &amp; banking uses"><p class="mcq-q"><b>30.</b> Which banking process is the best fit for blockchain?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>An internal staff phone list</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Trade finance documents shared among banks, shippers and customs</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>A single branch's petty-cash book</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>A teller's daily cash count</span></button></div><p class="mcq-e" hidden data-e="Many parties who must share trusted, tamper-evident records."><b>Answer B.</b> Many parties who must share trusted, tamper-evident records.<br><a class="secref" href="#28-11-emerging-technologies-in-banking">📖 Read: 28.11 Emerging Technologies in Banking</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div></section>
+
+    <nav class="pager" aria-label="Other chapters"><a class="prev" href="big-data.html"><small>← Chapter 20</small>Big Data &amp; Data Science</a><a class="next" href="cyber-security.html"><small>Chapter 17 →</small>Cyber Security</a></nav>
+    <p class="suggest">Missed an important topic in this chapter? <a id="suggest-link" href="#" target="_blank" rel="noopener">Suggest a topic</a> — it opens a short form on GitHub.</p>
+  </main>
+</div>
+<button class="totop" id="totop" aria-label="Back to top" hidden>↑</button>
+
+<script>
+// Shared mistake-notebook store. Inlined into chapter pages, the mock-test app, the quiz and the notebook.
+// Everything lives in this browser's localStorage under one key; nothing is sent anywhere.
+var QS = (function () {
+  var KEY = "bbad-mistakes";
+  var REPO = "https://github.com/rh-97/bb-ad-prep/issues/new";
+  // Stable id from the question text and its correct option (same function is used at build time).
+  function id(q) {
+    var s = q.q + "|" + q.o[q.a], h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  }
+  // Link to the chapter section that explains a question (r = [href from the site root, section label]).
+  function ref(q, rel) {
+    var r = q && q.r; if (!r) return "";
+    var e = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    return '<a class="secref" href="' + e((rel || "") + r[0]) + '">📖 Read: ' + e(r[1]) + '</a>';
+  }
+  function all() { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function save(m) { try { localStorage.setItem(KEY, JSON.stringify(m)); return true; } catch (e) { return false; } }
+  // Delete markers ("tombstones"): when something is removed on purpose, remember what and when,
+  // so merging a backup or syncing another device does not bring it back. Kind: mis (mistake), star (saved), att (test).
+  var DKEY = "bbad-deleted";
+  function deleted() { try { return JSON.parse(localStorage.getItem(DKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function forget(kind, k) { var d = deleted(); d[kind + ":" + k] = Date.now(); try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} }
+  function forgetMany(kind, ks) { var d = deleted(), now = Date.now(); ks.forEach(function (k) { d[kind + ":" + k] = now; }); try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} }
+  function unforget(kind, k) { var d = deleted(); if (d[kind + ":" + k]) { delete d[kind + ":" + k]; try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} } }
+  // A wrong answer adds (or re-opens) the question; two correct answers in a row clear it.
+  function wrong(q, subject, src) {
+    var m = all(), k = id(q);
+    var e = m[k] || { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", n: 0, ok: 0, first: Date.now() };
+    if (q.r) e.r = q.r;
+    e.n = (e.n || 0) + 1; e.ok = 0; e.t = Date.now(); m[k] = e; save(m);
+  }
+  function right(q) {
+    var m = all(), k = id(q);
+    if (m[k]) { m[k].ok = (m[k].ok || 0) + 1; m[k].t = Date.now(); save(m); }
+  }
+  function open() { var m = all(), c = 0; for (var k in m) if ((m[k].ok || 0) < 2) c++; return c; }
+  function report(q, where) {
+    var L = "ABCD";
+    var title = "Mistake report: " + q.q.slice(0, 70);
+    var body = "Page: " + where + "\n\nQuestion: " + q.q + "\n" +
+      q.o.map(function (o, i) { return L[i] + ") " + o; }).join("\n") +
+      "\n\nAnswer given on the site: " + L[q.a] + ") " + q.o[q.a] +
+      "\n\nWhat is wrong (please add a source if you have one):\n";
+    return REPO + "?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body) + "&labels=content-error";
+  }
+  // Suggest a topic the book or question bank has missed: opens a pre-filled GitHub issue.
+  function suggest(where) {
+    var body = "Section or chapter: " + (where || "") + "\n\nTopic that seems to be missing:\n\n" +
+      "Why it matters for the BB AD exam (asked in a past paper? which exam and year?):\n\n" +
+      "Source or link (optional):\n";
+    return REPO + "?title=" + encodeURIComponent("Topic suggestion: ") + "&body=" + encodeURIComponent(body) + "&labels=topic-suggestion";
+  }
+  // ★ Saved questions: kept separately from mistakes, until the user removes them.
+  var SKEY = "bbad-saved";
+  function saved() { try { return JSON.parse(localStorage.getItem(SKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function isStar(q) { return !!saved()[id(q)]; }
+  function toggleStar(q, subject, src) {
+    var m = saved(), k = id(q);
+    if (m[k]) { delete m[k]; forget("star", k); } else { m[k] = { q: q.q, o: q.o, a: q.a, e: q.e || "", s: q.s || "", subject: subject || "", src: src || "", t: Date.now() }; if (q.r) m[k].r = q.r; unforget("star", k); }
+    try { localStorage.setItem(SKEY, JSON.stringify(m)); } catch (e) {}
+    return !!m[k];
+  }
+  // ---------- Trash: removed items wait here for 7 days, then they are deleted for good ----------
+  // Kept on this device only (not synced). Each entry: { id, kind: mis|star|att|old, key, item, label, sub, at }.
+  var TKEY = "bbad-trash", TDAYS = 7, DAY = 864e5;
+  function trash() {
+    var a; try { a = JSON.parse(localStorage.getItem(TKEY) || "[]") || []; } catch (e) { a = []; }
+    var cut = Date.now() - TDAYS * DAY, kept = a.filter(function (x) { return x && x.at > cut; });
+    if (kept.length !== a.length) saveTrash(kept);
+    return kept;
+  }
+  function saveTrash(a) {
+    try { localStorage.setItem(TKEY, JSON.stringify(a)); } catch (e) { return false; }
+    try { if (typeof window !== "undefined" && window.dispatchEvent && typeof CustomEvent === "function") window.dispatchEvent(new CustomEvent("bbad-trash-changed")); } catch (e) {}
+    return true;
+  }
+  function short(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+  // Move items to the trash. entries: [{ key, item }]. Returns the trash ids (for Undo).
+  function toTrash(kind, entries) {
+    var a = trash(), now = Date.now(), ids = [];
+    entries.forEach(function (e, i) {
+      var it = e.item || {}, label, sub;
+      if (kind === "mis") { label = short(it.q, 140); sub = "Mistake" + (it.subject ? " · " + it.subject : ""); }
+      else if (kind === "star") { label = short(it.q, 140); sub = "Saved question" + (it.subject ? " · " + it.subject : ""); }
+      else if (kind === "att") { label = (it.title || "Test") + " — " + (it.score != null ? (+it.score).toFixed(2) + " / " + ((it.qs || []).length || "?") : ""); sub = "Mock test · taken " + new Date(it.at || now).toLocaleDateString(undefined, { day: "numeric", month: "short" }); }
+      else { label = "Scores from the earlier fixed papers"; sub = "Old scores"; }
+      a = a.filter(function (x) { return !(x.kind === kind && x.key === e.key); });
+      var id = kind + ":" + e.key + ":" + now + ":" + i; ids.push(id);
+      a.push({ id: id, kind: kind, key: e.key, item: it, label: label, sub: sub, at: now });
+    });
+    if (!saveTrash(a)) {  // storage full: drop the oldest tests in the trash and try again
+      a.sort(function (x, y) { return x.at - y.at; });
+      while (a.length && !saveTrash(a)) { var j = a.findIndex(function (x) { return x.kind === "att"; }); a.splice(j < 0 ? 0 : j, 1); }
+    }
+    if (kind !== "old") forgetMany(kind, entries.map(function (e) { return e.key; }));
+    return ids;
+  }
+  // Put items back where they came from. A restored item is stamped "now", so it beats the deletion on synced devices.
+  function restoreTrash(ids) {
+    var a = trash(), want = {}, n = 0, now = Date.now();
+    ids.forEach(function (id) { want[id] = 1; });
+    var mis = all(), sv = saved(), atts; try { atts = JSON.parse(localStorage.getItem("bbad-attempts") || "[]") || []; } catch (e) { atts = []; }
+    var d = deleted(), left = [];
+    a.forEach(function (x) {
+      if (!want[x.id]) { left.push(x); return; }
+      n++;
+      if (x.kind === "mis") { x.item.t = now; mis[x.key] = x.item; }
+      else if (x.kind === "star") { x.item.t = now; sv[x.key] = x.item; }
+      else if (x.kind === "att") { x.item.ra = now; atts = atts.filter(function (t) { return t.id !== x.key; }); atts.push(x.item); }
+      else if (x.kind === "old") { try { localStorage.setItem("bbad-history", JSON.stringify(x.item)); } catch (e) {} }
+      delete d[x.kind + ":" + x.key];
+    });
+    atts.sort(function (p, q) { return q.at - p.at; });
+    save(mis); try { localStorage.setItem(SKEY, JSON.stringify(sv)); localStorage.setItem("bbad-attempts", JSON.stringify(atts.slice(0, 50))); localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {}
+    saveTrash(left);
+    return n;
+  }
+  function purgeTrash(ids) { var want = {}; ids.forEach(function (id) { want[id] = 1; }); saveTrash(trash().filter(function (x) { return !want[x.id]; })); }
+  // Convenience removers used by the notebook.
+  function removeMistakes(keys) { var m = all(), es = []; keys.forEach(function (k) { if (m[k]) { es.push({ key: k, item: m[k] }); delete m[k]; } }); save(m); return toTrash("mis", es); }
+  function removeSaved(keys) { var s = saved(), es = []; keys.forEach(function (k) { if (s[k]) { es.push({ key: k, item: s[k] }); delete s[k]; } }); try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch (e) {} return toTrash("star", es); }
+  // A small message at the bottom of the screen with Undo and a link to the trash.
+  function toast(msg, ids, onUndo) {
+    if (typeof document === "undefined") return;
+    var old = document.getElementById("bbad-toast"); if (old) old.remove();
+    var inCh = /\/chapters\//.test(location.pathname), el = document.createElement("div"); el.id = "bbad-toast";
+    el.setAttribute("role", "status");
+    el.style.cssText = "position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;max-width:calc(100% - 32px);display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--sheet);font:500 14px var(--f-body,system-ui);box-shadow:0 6px 24px rgba(0,0,0,.25)";
+    el.innerHTML = '<span></span><button type="button" style="font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline">Undo</button><a style="color:inherit;opacity:.8" href="' + (inCh ? "../" : "") + 'trash.html">Open trash</a>';
+    el.firstChild.textContent = msg;
+    el.querySelector("button").onclick = function () { restoreTrash(ids); el.remove(); if (onUndo) onUndo(); };
+    document.body.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.remove(); }, 7000);
+  }
+  // Backup: every key this site uses starts with "bbad-".
+  function backup() {
+    var data = {};
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf("bbad-") === 0) data[k] = localStorage.getItem(k); }
+    return { app: "bb-ad-prep", version: 1, saved: new Date().toISOString(), data: data };
+  }
+  // Restore merges: mistakes/saved by newest entry, tests by id, seen counts by max; other settings only fill gaps.
+  // Delete markers from either side win over entries that are not newer than the deletion.
+  // Returns the number of keys whose stored value actually changed.
+  function restore(obj) {
+    if (!obj || obj.app !== "bb-ad-prep" || !obj.data) throw new Error("not a backup");
+    var n = 0, parse = function (s, d) { try { return JSON.parse(s); } catch (e) { return d; } };
+    var inD = parse(obj.data[DKEY], {}) || {}, del = deleted();
+    for (var dk in inD) if (!del[dk] || inD[dk] > del[dk]) del[dk] = inD[dk];
+    var gone = function (kind, k, t) { var w = del[kind + ":" + k]; return w != null && (t || 0) <= w; };
+    var keys = {}; Object.keys(obj.data).forEach(function (k) { keys[k] = 1; }); [KEY, SKEY, "bbad-attempts"].forEach(function (k) { keys[k] = 1; });
+    Object.keys(keys).forEach(function (k) {
+      if (k.indexOf("bbad-") !== 0 || k === DKEY || k === TKEY) return;
+      var before = localStorage.getItem(k), inc = parse(obj.data[k], null), cur = parse(before, null), out;
+      if (k === KEY || k === SKEY) {
+        var kind = k === KEY ? "mis" : "star"; out = {};
+        [cur || {}, inc || {}].forEach(function (src) { for (var x in src) if (!gone(kind, x, src[x].t) && (!out[x] || (src[x].t || 0) > (out[x].t || 0))) out[x] = src[x]; });
+      } else if (k === "bbad-attempts") {
+        var seen = {}; out = [];
+        (cur || []).concat(inc || []).forEach(function (a) { if (a && !seen[a.id] && !gone("att", a.id, a.ra || 0)) { seen[a.id] = 1; out.push(a); } });
+        out.sort(function (a, b) { return b.at - a.at; }); out = out.slice(0, 50);
+      } else if (k === "bbad-seen") { out = cur || {}; inc = inc || {}; for (var y in inc) out[y] = Math.max(out[y] || 0, inc[y]); }
+      else {  // any other setting (some are plain strings, e.g. the theme): copy only if this device has none
+        if (before == null && obj.data[k] != null) { try { localStorage.setItem(k, obj.data[k]); n++; } catch (e) {} }
+        return;
+      }
+      if (out == null) return;
+      var str = JSON.stringify(out);
+      if (str !== before) { try { localStorage.setItem(k, str); n++; } catch (e) {} }
+    });
+    var dstr = JSON.stringify(del);
+    if (dstr !== (localStorage.getItem(DKEY) || "{}")) { try { localStorage.setItem(DKEY, dstr); } catch (e) {} }
+    return n;
+  }
+  return { KEY: KEY, id: id, ref: ref, all: all, save: save, wrong: wrong, right: right, open: open, report: report, suggest: suggest, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore, forget: forget, forgetMany: forgetMany, deleted: deleted,
+    trash: trash, toTrash: toTrash, restoreTrash: restoreTrash, purgeTrash: purgeTrash, removeMistakes: removeMistakes, removeSaved: removeSaved, toast: toast, TRASH_DAYS: TDAYS };
+})();
+
+</script>
+<script>
+(function () {
+  const KEY = "bbad-ch-28";
+  const SUBJECT = "ICT";
+  const SRC = "Emerging Technologies: IoT, Blockchain & More · practice";
+  { const sg = document.getElementById("suggest-link"); if (sg && window.QS) sg.href = QS.suggest(SRC.replace(" · practice", "")); else if (sg) sg.closest(".suggest").hidden = true; }
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const secs = [...document.querySelectorAll(".sec")];
+  const links = new Map([...document.querySelectorAll(".toc a")].map(a => [a.getAttribute("href").slice(1), a]));
+  const note = document.getElementById("filter-note");
+
+  // Keep sticky offsets equal to the real header height (it wraps to two rows on phones)
+  const header = document.querySelector(".bar");
+  function setBarH() { document.documentElement.style.setProperty("--bar-h", header.offsetHeight + "px"); }
+  setBarH(); window.addEventListener("resize", setBarH);
+
+  // Open folded guides when something inside them is targeted (contents link, #hash, resume)
+  function openTo(el) { for (let d = el && el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true; }
+  // A link to a section hidden by the priority filter (e.g. from a question's "Read" link) shows all sections first.
+  function openHash() { const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) { const s = t.closest("section.sec"); if (s && s.hidden) applyFilter(1); openTo(t); t.scrollIntoView(); } }
+  window.addEventListener("hashchange", openHash);
+  document.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const t = document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1))); if (t) openTo(t); });
+  if (location.hash) setTimeout(openHash, 0);
+
+  // Priority filter
+  function applyFilter(f) {
+    let shown = 0;
+    secs.forEach(s => { const r = +s.dataset.rank; const hide = r > 0 && r < f; s.hidden = hide; if (!hide) shown++;
+      const a = links.get(s.dataset.id); if (a) a.closest("li").classList.toggle("hide", hide); });
+    document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.f === f)));
+    note.hidden = f === 1;
+    note.textContent = f === 3 ? "Showing only ★★★ Must-know sections. Badges on individual questions inside a section are not filtered." :
+      "Showing ★★★ and ★★ sections; ★ Optional sections are hidden.";
+    const st = store.get(KEY) || {}; st.f = f; store.set(KEY, st);
+  }
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => applyFilter(+b.dataset.f)));
+
+  // Contents drawer (phones)
+  const toc = document.getElementById("toc"), scrim = document.getElementById("scrim"), tb = document.getElementById("tocbtn");
+  const layout = document.querySelector(".layout");
+  const narrow = window.matchMedia("(max-width: 980px)");
+  function drawer(open) { toc.classList.toggle("open", open); scrim.classList.toggle("open", open); document.body.classList.toggle("drawer-open", open); tb.setAttribute("aria-expanded", String(open)); }
+  function rail(show) { layout.classList.toggle("toc-off", !show); tb.setAttribute("aria-expanded", String(show)); store.set("bbad-toc-rail", show); }
+  tb.addEventListener("click", () => { if (narrow.matches) drawer(!toc.classList.contains("open")); else rail(layout.classList.contains("toc-off")); });
+  narrow.addEventListener("change", () => { drawer(false); tb.setAttribute("aria-expanded", String(!narrow.matches && !layout.classList.contains("toc-off"))); });
+  { const show = store.get("bbad-toc-rail"); if (show === false) layout.classList.add("toc-off"); tb.setAttribute("aria-expanded", String(!narrow.matches && show !== false)); }
+
+  // Collapsible sub-topics in the contents
+  function setGroup(btn, open) { btn.setAttribute("aria-expanded", String(open)); document.getElementById(btn.getAttribute("aria-controls")).hidden = !open; btn.setAttribute("aria-label", open ? "Hide sub-topics" : "Show sub-topics"); }
+  const twists = [...toc.querySelectorAll(".tw")];
+  twists.forEach(b => b.addEventListener("click", () => setGroup(b, b.getAttribute("aria-expanded") !== "true")));
+  document.getElementById("exp-all").addEventListener("click", () => twists.forEach(b => setGroup(b, true)));
+  document.getElementById("col-all").addEventListener("click", () => twists.forEach(b => setGroup(b, false)));
+  function revealInToc(a) { const sub = a.closest(".sub"); if (sub && sub.hidden) { const b = toc.querySelector(`.tw[aria-controls="${sub.id}"]`); if (b) setGroup(b, true); } }
+
+  const totop = document.getElementById("totop");
+  totop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+  scrim.addEventListener("click", () => drawer(false));
+  toc.addEventListener("click", e => { if (e.target.closest("a")) drawer(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") drawer(false); });
+
+  // Scroll spy, progress bar, remembered position
+  const heads = secs.map(s => s.querySelector("h2,h3,h4")).filter(Boolean);
+  const bar = document.getElementById("progress");
+  let current = null, saveT = null;
+  function onScroll() {
+    const y = window.scrollY, h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (h > 0 ? Math.min(100, y / h * 100) : 0) + "%";
+    totop.hidden = y < 800;
+    let cur = null;
+    for (const el of heads) { if (el.offsetParent === null || el.closest("details:not([open])")) continue; if (el.getBoundingClientRect().top < 120) cur = el; else break; }
+    if (cur !== current) {
+      if (current && links.get(current.id)) links.get(current.id).classList.remove("on");
+      current = cur;
+      if (cur && links.get(cur.id)) { const a = links.get(cur.id); a.classList.add("on"); revealInToc(a); if (!narrow.matches && !layout.classList.contains("toc-off")) { const tr = toc.getBoundingClientRect(), ar = a.getBoundingClientRect(); if (ar.top < tr.top || ar.bottom > tr.bottom) toc.scrollTop += ar.top - tr.top - tr.height / 3; } }
+      clearTimeout(saveT);
+      saveT = setTimeout(() => { if (current) { const st = store.get(KEY) || {}; st.at = current.id; st.t = Date.now(); st.label = current.dataset.label || current.textContent; store.set(KEY, st); } }, 800);
+    }
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  const st = store.get(KEY) || {};
+  applyFilter(st.f || 1);
+  if (st.at && document.getElementById(st.at)) {
+    const r = document.getElementById("resume");
+    document.getElementById("resume-text").textContent = "You were last reading: " + st.label;
+    r.classList.add("show");
+    document.getElementById("resume-go").addEventListener("click", () => { const el = document.getElementById(st.at); openTo(el); const s = el.closest(".sec"); if (s && s.hidden) applyFilter(1); el.scrollIntoView(); r.classList.remove("show"); });
+  }
+
+  // MCQ practice: instant checking, answers remembered per chapter
+  const PKEY = KEY + "-mcq";
+  const mcqs = [...document.querySelectorAll(".mcq")];
+  if (mcqs.length) {
+    const saved = store.get(PKEY) || {};
+    const scoreEl = document.getElementById("mcq-score");
+    function showScore() { const done = Object.keys(saved).length; const right = mcqs.filter(m => saved[m.dataset.n] === +m.dataset.a).length;
+      scoreEl.textContent = done ? `${right} correct out of ${done} answered (of ${mcqs.length})` : `${mcqs.length} questions · none answered yet`; }
+    function mark(m, pick) {
+      const a = +m.dataset.a;
+      m.querySelectorAll(".mcq-o").forEach(b => { const i = +b.dataset.i; b.disabled = true; b.classList.toggle("right", i === a); b.classList.toggle("wrong", i === pick && pick !== a); });
+      m.querySelector(".mcq-e").hidden = false;
+    }
+    function clear(m) { m.querySelectorAll(".mcq-o").forEach(b => { b.disabled = false; b.classList.remove("right", "wrong"); }); m.querySelector(".mcq-e").hidden = true; }
+    mcqs.forEach(m => {
+      if (saved[m.dataset.n] !== undefined) mark(m, saved[m.dataset.n]);
+      const qobj = () => ({ q: m.querySelector(".mcq-q").textContent.replace(/^\d+\.\s*/, ""), o: [...m.querySelectorAll(".mcq-o > span:last-child")].map(x => x.textContent), a: +m.dataset.a, e: m.querySelector(".mcq-e").dataset.e || "", s: m.dataset.s || "" });
+      const rep = m.querySelector(".mcq-report"); if (rep && window.QS) rep.href = QS.report(qobj(), SRC);
+      m.querySelectorAll(".mcq-o").forEach(b => b.addEventListener("click", () => { const pick = +b.dataset.i; saved[m.dataset.n] = pick; store.set(PKEY, saved); mark(m, pick); showScore();
+        if (window.QS) { const q = qobj(); if (pick === q.a) QS.right(q); else QS.wrong(q, SUBJECT, SRC); } }));
+    });
+    document.getElementById("mcq-reset").addEventListener("click", () => { for (const k in saved) delete saved[k]; store.set(PKEY, saved); mcqs.forEach(clear); showScore(); });
+    showScore();
+  }
+  onScroll();
+})();
+</script>
+
+<script>(function () {
+  function mark() { document.querySelectorAll("figure.dg:not(.dg-ov)").forEach(function (f) {
+    var s = f.querySelector("svg"); f.classList.toggle("can-zoom", s.getBoundingClientRect().width < +s.getAttribute("width") * 0.8); }); }
+  mark(); addEventListener("resize", mark); addEventListener("load", mark);
+  function close(ov) { ov.remove(); document.documentElement.style.overflow = ""; }
+  document.addEventListener("click", function (e) {
+    var x = e.target.closest(".dg-x"); if (x) { close(x.closest(".dg-ov")); return; }
+    var f = e.target.closest("figure.dg.can-zoom"); if (!f || f.classList.contains("dg-ov")) return;
+    var ov = document.createElement("figure"); ov.className = "dg dg-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+    ov.innerHTML = '<button class="dg-x" type="button">Close</button><div class="dg-box"></div>';
+    var s = f.querySelector("svg").cloneNode(true); s.style.width = s.getAttribute("width") + "px"; ov.querySelector(".dg-box").appendChild(s);
+    var c = f.querySelector("figcaption"); if (c) ov.appendChild(c.cloneNode(true));
+    document.body.appendChild(ov); document.documentElement.style.overflow = "hidden"; ov.querySelector(".dg-x").focus();
+  });
+  document.addEventListener("keydown", function (e) { var ov = document.querySelector(".dg-ov"); if (ov && e.key === "Escape") close(ov); });
+})();</script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("../sw.js").catch(() => {}));</script>
+<script src="../sync.js" defer></script>
+</body>
+</html>
