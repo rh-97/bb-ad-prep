@@ -591,7 +591,10 @@ var QS = (function () {
   var POOL = DATA.pool, CHAPTERS = DATA.chapters, PAPERS = DATA.papers || [];
   function paperFromHash() { var h = (location.hash || "").slice(1); if (h.indexOf("pp-") !== 0) return null; return PAPERS.filter(function (p) { return p.key === h.slice(3); })[0] || null; }
   var SUBJECTS = ["ICT", "English", "Maths", "Analytical", "GK", "Bangla"];
-  var WEIGHT = { ICT: 35, English: 20, Maths: 15, Analytical: 10, GK: 15, Bangla: 5 };
+  // Official preliminary split (BB notice 95/2026): ICT 70, GK 10, IQ & Maths 20. English and Bangla are no longer
+  // in the exam; they stay available as extra sections with their own share when ticked.
+  var EXAM = ["ICT", "Maths", "Analytical", "GK"];
+  var WEIGHT = { ICT: 70, English: 10, Maths: 10, Analytical: 10, GK: 10, Bangla: 5 };
   var SECS_PER_Q = 36, L = "ABCD", MAX_ATTEMPTS = 50;
   var K_ATT = "bbad-attempts", K_SEEN = "bbad-seen", K_PREF = "bbad-builder-prefs", K_LIVE = "bbad-inprogress";
   var SITE = !!window.BBAD_SITE;
@@ -690,15 +693,16 @@ var QS = (function () {
     var pr = get(K_PREF, {}), old = ["c01", "c03", "c05", "c06", "c07", "c09", "c11", "c17", "c29", "cAI"];
     var all = CHAPTERS.map(function (c) { return c[0]; }).filter(function (k) { return k !== "c25" && k !== "c23"; });   // the list before Chapters 25 and 23 were added
     if (pr.chapters && (old.every(function (k) { return pr.chapters.indexOf(k) >= 0; }) || all.every(function (k) { return pr.chapters.indexOf(k) >= 0; }))) pr.chapters = CHAPTERS.map(function (c) { return c[0]; });
+    if (pr.subjects && SUBJECTS.every(function (s) { return pr.subjects.indexOf(s) >= 0; })) pr.subjects = EXAM.slice();   // the old all-sections default
     return pr;
   }
-  function defaults() { return { subjects: SUBJECTS.slice(), chapters: CHAPTERS.map(function (c) { return c[0]; }), n: 100, timed: true, instant: false, neg: true, conf: false, unseen: true }; }
+  function defaults() { return { subjects: EXAM.slice(), chapters: CHAPTERS.map(function (c) { return c[0]; }), n: 100, timed: true, instant: false, neg: true, conf: false, unseen: true }; }
   var PRESETS = {
-    full: { label: "Full mock", sub: "100 questions · 60 min · exam split", cfg: { subjects: SUBJECTS.slice(), n: 100, timed: true } },
-    half: { label: "Half mock", sub: "50 questions · 30 min · exam split", cfg: { subjects: SUBJECTS.slice(), n: 50, timed: true } },
-    ict: { label: "ICT only", sub: "35 questions · 21 min · all chapters", cfg: { subjects: ["ICT"], n: 35, timed: true } },
+    full: { label: "Full mock", sub: "100 questions · 60 min · ICT 70 · GK 10 · IQ & Maths 20", cfg: { subjects: EXAM.slice(), n: 100, timed: true } },
+    half: { label: "Half mock", sub: "50 questions · 30 min · same split", cfg: { subjects: EXAM.slice(), n: 50, timed: true } },
+    ict: { label: "ICT only", sub: "70 questions · 42 min · all chapters", cfg: { subjects: ["ICT"], n: 70, timed: true } },
     lang: { label: "English + Bangla", sub: "25 questions · 15 min", cfg: { subjects: ["English", "Bangla"], n: 25, timed: true } },
-    maths: { label: "Maths + Analytical", sub: "25 questions · 15 min", cfg: { subjects: ["Maths", "Analytical"], n: 25, timed: true } },
+    maths: { label: "IQ & Maths", sub: "20 questions · 12 min", cfg: { subjects: ["Maths", "Analytical"], n: 20, timed: true } },
     gk: { label: "GK", sub: "20 questions · 12 min", cfg: { subjects: ["GK"], n: 20, timed: true } },
     july: { label: "July 2024 uprising", sub: "30 GK questions · untimed", cfg: { subjects: ["GK"], n: 30, timed: false, instant: true, src: "General Knowledge · July 2024 uprising" } }
   };
