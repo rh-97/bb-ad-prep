@@ -303,7 +303,7 @@ td .katex, th .katex { font-size: 1.12em; }
     <div class="hero">
       <div class="eyebrow">Bangladesh Bank AD (ICT) · Study book</div>
       <h1>Cyber Security</h1>
-      <div class="stats"><span><b>58</b> sections</span><span><b>39</b> ★★★ Must-know</span><span><b>16</b> ★★ Important</span><span><b>0</b> ★ Optional</span><span>about <b>95</b> min to read</span></div>
+      <div class="stats"><span><b>58</b> sections</span><span><b>39</b> ★★★ Must-know</span><span><b>16</b> ★★ Important</span><span><b>0</b> ★ Optional</span><span>about <b>100</b> min to read</span></div>
       <div class="resume" id="resume"><span id="resume-text"></span><button class="btn" id="resume-go">Continue</button></div>
       <p class="filter-note" id="filter-note" hidden></p>
     </div>
@@ -430,6 +430,7 @@ td .katex, th .katex { font-size: 1.12em; }
 </details>
 <section class="sec" data-id="17-1-cyber-security-fundamentals" data-rank="3"><h2 id="17-1-cyber-security-fundamentals" data-label="17.1 Cyber Security Fundamentals">17.1 Cyber Security Fundamentals <span class="badge must">★★★ Must-know</span></h2></section>
 <section class="sec" data-id="17-1-1-definitions" data-rank="3"><h3 id="17-1-1-definitions" data-label="17.1.1 Definitions">17.1.1 Definitions <span class="badge must">★★★ Must-know</span></h3><ul>
+<li><strong>Computer security</strong> — protecting <strong>one computer system</strong> — its hardware, software and data — from theft, damage and unauthorised use (antivirus, passwords, updates, backup). Cyber security is the wider idea.</li>
 <li><strong>Cyber security</strong> — protecting <strong>systems, networks, programs and data in cyberspace</strong> from digital attacks, damage and unauthorised access.</li>
 <li><strong>Information security (InfoSec)</strong> — protecting <strong>information in any form</strong> (digital, paper, spoken) — its confidentiality, integrity and availability.</li>
 <li><strong>Network security</strong> — protecting the network infrastructure and data in transit.</li>
@@ -1686,7 +1687,8 @@ td .katex, th .katex { font-size: 1.12em; }
 <section class="sec" data-id="17-3-3-other-web-and-application-weaknesses" data-rank="2"><h3 id="17-3-3-other-web-and-application-weaknesses" data-label="17.3.3 Other Web and Application Weaknesses">17.3.3 Other Web and Application Weaknesses <span class="badge imp">★★ Important</span></h3><ul>
 <li><strong>Broken authentication / session management</strong> — predictable session IDs, sessions that never expire, session fixation. Use long random IDs, regenerate the ID at login, idle and absolute time-outs, and cookie flags <strong>Secure</strong> (HTTPS only), <strong>HttpOnly</strong>, <strong>SameSite</strong>.</li>
 <li><strong>Insecure Direct Object Reference (IDOR)</strong> — <code>…/statement?acc=1001</code> changed to <code>1002</code> shows another customer&#39;s statement. Always check authorisation on the server for every object.</li>
-<li><strong>Command injection, path/directory traversal (<code>../../etc/passwd</code>), file-upload flaws, XML External Entity (XXE), insecure deserialization, open redirects, clickjacking</strong> (hidden frames — prevent with <code>X-Frame-Options</code>/CSP <code>frame-ancestors</code>).</li>
+<li><strong>Remote code execution (RCE)</strong> — the attacker can run <strong>their own code</strong> on the target from a distance, usually leading to <strong>full system takeover</strong>; the most critical class of flaw. Causes: command injection, unsafe file upload (a <strong>web shell</strong> such as <code>image.php.jpg</code>), insecure deserialization, unpatched software (Log4Shell, 2021). Defence: fast patching, input validation, least privilege, sandboxing; store uploads outside the web root with script execution disabled.</li>
+<li><strong>Command injection</strong> (<code>; ls</code>, <code>&amp;&amp; whoami</code> appended to input that reaches the OS shell), path/directory traversal (<code>../../etc/passwd</code>), file-upload flaws, XML External Entity (XXE), insecure deserialization, open redirects, clickjacking** (hidden frames — prevent with <code>X-Frame-Options</code>/CSP <code>frame-ancestors</code>).</li>
 <li><strong>LDAP injection</strong> — input such as <code>*)(uid=*</code> changes a directory (LDAP/Active Directory) query, for example to log in without a valid password. Defence: escape or validate input and use safe query APIs, the same idea as for SQL injection.</li>
 <li><strong>Server-Side Request Forgery (SSRF)</strong> — the attacker makes the <strong>server</strong> fetch a URL of the attacker&#39;s choosing, for example an internal admin page or the cloud metadata address <code>169.254.169.254</code>. Defence: an <strong>allowlist</strong> of permitted destinations and blocking internal/private addresses.</li>
 <li><strong>HTTP request smuggling</strong> — a front-end proxy or load balancer and the back-end server disagree about where one request ends (<code>Content-Length</code> vs <code>Transfer-Encoding</code>), so a hidden second request slips past the front-end&#39;s checks. Defence: make both parse requests the same way, reject ambiguous requests, and use HTTP/2 end to end.</li>
@@ -2770,7 +2772,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </thead>
 <tbody><tr>
 <td><strong>Firewall</strong></td>
-<td>Filters traffic between networks by rules. Types: <strong>packet-filtering</strong> (stateless — IP, port, protocol), <strong>stateful inspection</strong> (tracks connections), <strong>application/proxy</strong> (layer 7), <strong>next-generation (NGFW)</strong> (application awareness + IPS + user identity + TLS inspection). Default rule: <strong>deny all, permit by exception</strong></td>
+<td>Filters traffic between networks by rules. Types: <strong>packet-filtering</strong> (stateless — IP, port, protocol), <strong>stateful inspection</strong> (tracks connections), <strong>application/proxy</strong> (layer 7), <strong>next-generation (NGFW)</strong> (<strong>deep packet inspection (DPI)</strong> — looking inside the payload, not just the header — plus application awareness, IPS, user identity and TLS inspection). Default rule: <strong>deny all, permit by exception</strong></td>
 </tr>
 <tr>
 <td><strong>WAF</strong> (Web Application Firewall)</td>
@@ -2790,7 +2792,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </tr>
 <tr>
 <td><strong>Proxy / secure web gateway</strong></td>
-<td>Intermediary for web traffic: URL filtering, malware scanning, caching</td>
+<td>Intermediary for web traffic: hides client IPs, URL filtering, malware scanning, caching</td>
 </tr>
 <tr>
 <td><strong>NAC</strong> (Network Access Control, 802.1X)</td>
@@ -2843,6 +2845,68 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </tr>
 </tbody></table></div>
 <p><strong>Alert outcomes:</strong> <strong>true positive</strong> (real attack, alerted), <strong>false positive</strong> (harmless activity flagged — causes alert fatigue), <strong>true negative</strong>, <strong>false negative</strong> (real attack missed — the most dangerous).</p>
+<p><strong>Forward vs reverse proxy:</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Forward proxy</th>
+<th>Reverse proxy</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Sits in front of <strong>clients</strong> (users inside the organisation)</td>
+<td>Sits in front of <strong>servers</strong></td>
+</tr>
+<tr>
+<td>Hides the users&#39; IP addresses from websites</td>
+<td>Hides the real servers from the Internet</td>
+</tr>
+<tr>
+<td>Web filtering, caching, monitoring of staff browsing</td>
+<td><strong>Load balancing</strong>, TLS termination, caching, WAF protection (e.g. Nginx in front of internet banking)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Wi-Fi security, weakest to strongest:</strong> <strong>WEP</strong> (RC4, broken) &lt; <strong>WPA</strong> (TKIP, weak) &lt; <strong>WPA2</strong> (AES-CCMP; common) &lt; <strong>WPA3</strong> (SAE handshake, the newest and strongest). Use WPA2/WPA3-<strong>Enterprise</strong> (802.1X, a separate login for each user) in a bank.</p>
+<p><strong>VPN protocols</strong> (VPN types and IPsec in Chapter 07, §7.18.3):</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Notes</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>PPTP</strong></td>
+<td>Microsoft, 1990s; TCP 1723 + GRE; MS-CHAPv2/MPPE</td>
+<td><strong>Broken — do not use</strong></td>
+</tr>
+<tr>
+<td><strong>L2TP/IPsec</strong></td>
+<td>L2TP (UDP 1701) has <strong>no encryption of its own</strong>, so it is paired with <strong>IPsec</strong></td>
+<td>Acceptable, but often blocked by NAT/firewalls</td>
+</tr>
+<tr>
+<td><strong>SSTP</strong></td>
+<td>Microsoft; PPP over <strong>SSL/TLS on TCP 443</strong>, so it passes most firewalls</td>
+<td>Windows-centred</td>
+</tr>
+<tr>
+<td><strong>IKEv2/IPsec</strong></td>
+<td>Fast; reconnects quickly when a phone changes network (MOBIKE)</td>
+<td>Strong; good for <strong>mobiles</strong></td>
+</tr>
+<tr>
+<td><strong>OpenVPN</strong></td>
+<td>Open source; uses <strong>SSL/TLS</strong>; UDP or TCP (default port 1194)</td>
+<td>Strong; very widely used</td>
+</tr>
+<tr>
+<td><strong>WireGuard</strong></td>
+<td>New (in the Linux kernel since 2020); very small code base; ChaCha20, Curve25519; UDP</td>
+<td>Strong; fast and simple</td>
+</tr>
+</tbody></table></div>
 <p>(Device details and firewall configuration are in Chapter 07, §7.18.5.)</p>
 </section>
 <section class="sec" data-id="17-7-2-endpoint-data-and-e-mail-security" data-rank="2"><h3 id="17-7-2-endpoint-data-and-e-mail-security" data-label="17.7.2 Endpoint, Data and E-mail Security">17.7.2 Endpoint, Data and E-mail Security <span class="badge imp">★★ Important</span></h3><div class="tbl"><table>
