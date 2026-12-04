@@ -106,7 +106,7 @@ h1 { font-size: clamp(26px, 5vw, 34px); }
 .seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
 .label { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .meta { font-size: 13px; color: var(--muted); display: flex; gap: 4px 10px; flex-wrap: wrap; }
-.q { font-size: 17px; margin: 6px 0 12px; white-space: pre-line; } /* keeps line breaks in code questions */
+.q { font-size: 17px; margin: 6px 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; } /* keeps line breaks in code questions */
 .opts { display: grid; gap: 8px; }
 .opt { display: flex; gap: 10px; align-items: baseline; text-align: left; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; cursor: pointer; }
 .opt:hover:not(:disabled) { border-color: var(--accent); }

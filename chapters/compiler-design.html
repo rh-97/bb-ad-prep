@@ -171,7 +171,8 @@ p > .badge:first-child, li > .badge:first-child { margin-left: 0; margin-right: 
 .badge.imp { color: var(--imp); background: var(--imp-soft); }
 .badge.opt { color: var(--opt); background: var(--opt-soft); }
 .mcq { border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; margin: 12px 0; background: var(--sheet); }
-.mcq-q { margin: 0 0 10px; }
+.mcq-q { margin: 0 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mcq-code { display: block; font: 13.5px/1.5 var(--f-mono); background: var(--code-bg); border-radius: 6px; padding: 8px 10px; overflow-x: auto; overflow-wrap: normal; }
 .mcq-opts { display: grid; gap: 6px; }
 .mcq-o { display: flex; gap: 10px; align-items: baseline; text-align: left; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; cursor: pointer; }
 .mcq-o:hover { border-color: var(--accent); }
