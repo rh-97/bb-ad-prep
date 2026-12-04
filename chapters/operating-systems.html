@@ -304,7 +304,7 @@ td .katex, th .katex { font-size: 1.12em; }
     <div class="hero">
       <div class="eyebrow">Bangladesh Bank AD (ICT) · Study book</div>
       <h1>Operating System</h1>
-      <div class="stats"><span><b>114</b> sections</span><span><b>49</b> ★★★ Must-know</span><span><b>49</b> ★★ Important</span><span><b>12</b> ★ Optional</span><span>about <b>135</b> min to read</span></div>
+      <div class="stats"><span><b>114</b> sections</span><span><b>49</b> ★★★ Must-know</span><span><b>49</b> ★★ Important</span><span><b>12</b> ★ Optional</span><span>about <b>140</b> min to read</span></div>
       <div class="resume" id="resume"><span id="resume-text"></span><button class="btn" id="resume-go">Continue</button></div>
       <p class="filter-note" id="filter-note" hidden></p>
     </div>
@@ -2456,49 +2456,78 @@ All finish ⇒ <strong>no deadlock</strong>; sequence ⟨P0, P2, P3, P1, P4⟩.<
 <td>Fix: <strong>compaction</strong> (shuffle memory to combine holes — needs run-time relocation), or <strong>paging</strong> (non-contiguous allocation)</td>
 </tr>
 </tbody></table></div>
-<p><strong>50-percent rule:</strong> with first fit, for <em>N</em> allocated blocks about 0.5<em>N</em> blocks are lost to external fragmentation (one-third of memory may be unusable).
-<strong>Worked Example — fixed partitions</strong> <span class="badge imp">★★ Important</span>
-Memory of 1,024 KB in 4 fixed partitions of 256 KB. Processes arrive in order: P1 = 100 KB, P2 = 250 KB, P3 = 300 KB, P4 = 50 KB.</p>
+<p><strong>50-percent rule</strong> <span class="badge imp">★★ Important</span> — a statistical result (Knuth) for <strong>first fit</strong>: if <em>N</em> blocks are allocated, about <strong>0.5 <em>N</em></strong> more blocks&#39; worth of memory is lost in small holes (external fragmentation).</p>
+<p>Why that means <strong>one-third</strong> of memory is wasted:</p>
+<figure class="mathblock"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord text"><span class="mord">wasted share</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.1297em;vertical-align:-0.7693em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.5</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0.5</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1.5</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0.5</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">3</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></figure>
+<p><em>Example:</em> 60 blocks in use → about 30 blocks&#39; worth of holes → 30 of the 90 blocks&#39; worth of memory (one-third) cannot be used.</p>
+<p><strong>Worked Example — fixed partitions</strong> <span class="badge imp">★★ Important</span></p>
+<p>Memory of 1,024 KB is divided into <strong>4 fixed partitions of 256 KB</strong> each. Processes arrive in order: P1 = 100 KB, P2 = 250 KB, P3 = 300 KB, P4 = 50 KB. Each process takes the next free partition that is big enough.</p>
 <div class="tbl"><table>
 <thead>
 <tr>
-<th>Partition</th>
-<th>Process</th>
-<th>Wasted inside the partition</th>
+<th>Partition (256 KB)</th>
+<th>Process placed</th>
+<th>Wasted inside the partition (internal fragmentation)</th>
 </tr>
 </thead>
 <tbody><tr>
+<td>Partition 1</td>
 <td>P1 (100 KB)</td>
-<td>156 KB</td>
-<td></td>
+<td>256 − 100 = <strong>156 KB</strong></td>
 </tr>
 <tr>
+<td>Partition 2</td>
 <td>P2 (250 KB)</td>
-<td>6 KB</td>
-<td></td>
+<td>256 − 250 = <strong>6 KB</strong></td>
 </tr>
 <tr>
-<td>P3 cannot fit (300 KB &gt; 256 KB), so the partition stays empty</td>
-<td>— (256 KB free)</td>
-<td></td>
-</tr>
-<tr>
+<td>Partition 3</td>
 <td>P4 (50 KB)</td>
-<td>206 KB</td>
-<td></td>
+<td>256 − 50 = <strong>206 KB</strong></td>
+</tr>
+<tr>
+<td>Partition 4</td>
+<td><em>empty</em></td>
+<td>— (256 KB free, not internal fragmentation)</td>
 </tr>
 </tbody></table></div>
 <ul>
-<li>Internal fragmentation = 156 + 6 + 206 = <strong>368 KB</strong>.</li>
-<li>Total unused memory = 368 + 256 = <strong>624 KB</strong>. Some guide books call all 624 KB &quot;internal fragmentation&quot;; strictly, the empty partition is free memory. Write both figures and say which is which.</li>
-<li>Memory utilisation = 400 / 1,024 = <strong>39.06%</strong>.</li>
-<li>Lesson: under fixed partitioning, a process larger than every partition can never run.</li>
+<li><strong>P3 (300 KB) can never run:</strong> it is larger than every partition (300 &gt; 256), so it waits for ever. P4 arrives next and takes partition 3.</li>
+<li><strong>Internal fragmentation</strong> = 156 + 6 + 206 = <strong>368 KB</strong>.</li>
+<li><strong>Total unused memory</strong> = 368 + 256 (the empty partition) = <strong>624 KB</strong>. Some guide books call all 624 KB &quot;internal fragmentation&quot;; strictly, the empty partition is free memory. In a written answer give both figures and say which is which.</li>
+<li><strong>Memory utilisation</strong> = memory actually used ÷ total = (100 + 250 + 50) ÷ 1,024 = 400 ÷ 1,024 = <strong>39.06%</strong>.</li>
+<li><strong>Lesson:</strong> fixed partitions waste space inside each partition, and a process bigger than the largest partition can never run.</li>
 </ul>
-<p><strong>Worked Example — variable partitions, first fit</strong> <span class="badge opt">★ Optional</span>
-Memory of 600 KB. P1 = 200 KB, P2 = 300 KB, P3 = 100 KB, P4 = 150 KB arrive in order.</p>
+<p><strong>Worked Example — variable partitions (first fit)</strong> <span class="badge opt">★ Optional</span></p>
+<p>Memory of 600 KB, with no fixed partitions: each process gets exactly the space it needs. P1 = 200 KB, P2 = 300 KB, P3 = 100 KB, P4 = 150 KB arrive in order.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Memory map (KB)</th>
+<th>Comment</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. P1, P2, P3 load</td>
+<td>P1 0–200 · P2 200–500 · P3 500–600</td>
+<td>Memory is full; <strong>P4 waits</strong>. No holes, so no fragmentation yet. Utilisation = 600 ÷ 600 = <strong>100%</strong></td>
+</tr>
+<tr>
+<td>2. P1 finishes</td>
+<td><em>hole 0–200</em> · P2 200–500 · P3 500–600</td>
+<td>A 200 KB hole appears</td>
+</tr>
+<tr>
+<td>3. P4 loads (first fit)</td>
+<td>P4 0–150 · <em>hole 150–200</em> · P2 · P3</td>
+<td>The first hole big enough is 0–200; P4 uses 150 KB of it and leaves a <strong>50 KB hole</strong></td>
+</tr>
+</tbody></table></div>
 <ul>
-<li>P1 at 0–200, P2 at 200–500, P3 at 500–600 → memory full, so <strong>P4 waits</strong>. Utilisation = 600 / 600 = <strong>100%</strong>; there are no holes, so no external fragmentation yet.</li>
-<li>If P1 then finishes, a 200 KB hole opens at 0–200. P4 (150 KB) goes there and leaves a <strong>50 KB hole</strong>, which becomes external fragmentation if no process of 50 KB or less arrives.</li>
+<li>The 50 KB hole is <strong>external fragmentation</strong>: free memory that no waiting process can use (unless one of 50 KB or less arrives).</li>
+<li>There is <strong>no internal fragmentation</strong> here, because each process got exactly what it asked for.</li>
+<li>If several such small holes appear, <strong>compaction</strong> can slide the processes together to make one large hole.</li>
 </ul>
 </section>
 <section class="sec" data-id="9-4-3-virtual-memory" data-rank="3"><h3 id="9-4-3-virtual-memory" data-label="9.4.3 Virtual Memory">9.4.3 Virtual Memory <span class="badge must">★★★ Must-know</span></h3><p><strong>Virtual memory</strong> is a technique that separates logical memory from physical memory, allowing a process to execute <strong>even if it is not completely in main memory</strong>. The program sees a large, contiguous address space; only the parts currently needed are kept in RAM; the rest stays on disk (swap space / page file).</p>
@@ -2579,11 +2608,22 @@ Memory of 600 KB. P1 = 200 KB, P2 = 300 KB, P3 = 100 KB, P4 = 150 KB arrive in o
 <p><strong>Effective Access Time (EAT) with page faults:</strong></p>
 <figure class="mathblock"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">EAT</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8623em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">memory access time</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">page-fault service time</span></span></span></span></span></span></figure>
 <p>where <em>p</em> = page-fault rate (<span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8304em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>).</p>
-<p><em>Worked example:</em> memory access = 200 ns, page-fault service time = 8 ms = 8,000,000 ns.</p>
-<ul>
-<li>If p = 1/1000: EAT = 0.999 × 200 + 0.001 × 8,000,000 = 199.8 + 8,000 = <strong>8,199.8 ns ≈ 8.2 µs</strong> — the computer is slowed down by a factor of about <strong>40</strong>!</li>
-<li>For less than 10% degradation (EAT &lt; 220 ns): 220 &gt; 200 + 7,999,800 p ⇒ <strong>p &lt; 0.0000025</strong>, i.e. fewer than 1 fault per 400,000 accesses.</li>
-</ul>
+<p><em>Worked example:</em> memory access time = <strong>200 ns</strong>; page-fault service time = <strong>8 ms = 8,000,000 ns</strong> (note the units: 1 ms = 1,000,000 ns).</p>
+<p><strong>(a) Page-fault rate p = 1/1000 (one fault in every 1,000 accesses)</strong></p>
+<figure class="mathblock"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:8.7em;vertical-align:-4.1em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:4.6em;"><span style="top:-6.6em;"><span class="pstrut" style="height:6.6em;"></span><span class="mord"><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:4.6em;"><span style="top:-6.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"></span></span><span style="top:-5.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">EAT</span></span></span></span><span style="top:-3.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"></span></span><span style="top:-2.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"></span></span><span style="top:-0.76em;"><span class="pstrut" style="height:3em;"></span><span class="mord"></span></span><span style="top:0.74em;"><span class="pstrut" style="height:3em;"></span><span class="mord"></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:4.1em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:3.1em;"><span style="top:-5.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.001</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">200</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.001</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">8</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">000</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">000</span></span></span><span style="top:-2.26em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">199.8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">8</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">000</span></span></span><span style="top:0.74em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">8</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">199.8</span><span class="mord text"><span class="mord"> ns</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">8.2</span><span class="mspace"> </span><span class="mord mathnormal">μ</span><span class="mord text"><span class="mord">s</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:4.1em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:4.1em;"><span></span></span></span></span></span></span></span></span></span></span></span></figure>
+<p>Without page faults one access takes 200 ns. Now an access takes 8,199.8 ns on average:</p>
+<figure class="mathblock"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord text"><span class="mord">slowdown</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">200</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">8</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">199.8</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">41</span></span></span></span></span></figure>
+<p>So even <strong>one fault in a thousand</strong> accesses makes memory about <strong>40 times slower</strong>. Almost all of the 8,199.8 ns comes from the rare faults (8,000 ns), not from the normal accesses (199.8 ns).</p>
+<p><strong>(b) What fault rate keeps the slowdown below 10%?</strong></p>
+<p>10% slower than 200 ns means EAT must stay below 200 + 20 = <strong>220 ns</strong>.</p>
+<ol>
+<li>Expand the formula: EAT = 200 − 200p + 8,000,000p = <strong>200 + 7,999,800p</strong>.</li>
+<li>Require EAT &lt; 220: 200 + 7,999,800p &lt; 220.</li>
+<li>Subtract 200: 7,999,800p &lt; 20.</li>
+<li>Divide: p &lt; 20 ÷ 7,999,800 ≈ <strong>0.0000025</strong> (2.5 × 10⁻⁶).</li>
+<li>As a ratio: 1 ÷ 0.0000025 = 400,000, so there may be <strong>fewer than 1 page fault in every 400,000 memory accesses</strong>.</li>
+</ol>
+<p><em>Quick shortcut:</em> the fault time (8,000,000 ns) is so much larger than the memory time that EAT ≈ 200 + 8,000,000p. The extra cost allowed is 20 ns, so p &lt; 20 ÷ 8,000,000 = 1 in 400,000.</p>
 <p>Moral: page-fault rate must be kept extremely low.</p>
 <p><strong>Dirty (modify) bit</strong> — set when a page is written; only dirty victims need to be written back to disk, halving the I/O for clean pages.</p>
 </section>
