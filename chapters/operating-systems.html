@@ -5205,6 +5205,49 @@ Textbooks usually list three ways: special-instruction I/O, memory-mapped I/O an
 <td>Developers, labs</td>
 </tr>
 </tbody></table></div>
+<figure class="dg"><div class="dg-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 232" data-font="11" width="552" role="img" aria-label="Type 1 and Type 2 hypervisors" style="width:100%;max-width:552px">
+
+<text x="115" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#010101">Type 1 — bare metal</text>
+<text x="345" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#010101">Type 2 — hosted</text>
+
+
+<rect x="10" y="64" width="66" height="62" rx="6" fill="none" stroke="#030303" stroke-width="1.2" stroke-dasharray="4 3"/>
+<rect x="15" y="69" width="56" height="24" rx="4" fill="#060606" stroke="#010101" stroke-width="1"/><text x="43" y="85" text-anchor="middle" font-size="11" fill="#010101">App</text>
+<rect x="15" y="97" width="56" height="24" rx="4" fill="#0b0b0b" stroke="#0a0a0a" stroke-width="1"/><text x="43" y="113" text-anchor="middle" font-size="11" fill="#010101">Guest OS</text>
+<rect x="82" y="64" width="66" height="62" rx="6" fill="none" stroke="#030303" stroke-width="1.2" stroke-dasharray="4 3"/>
+<rect x="87" y="69" width="56" height="24" rx="4" fill="#060606" stroke="#010101" stroke-width="1"/><text x="115" y="85" text-anchor="middle" font-size="11" fill="#010101">App</text>
+<rect x="87" y="97" width="56" height="24" rx="4" fill="#0b0b0b" stroke="#0a0a0a" stroke-width="1"/><text x="115" y="113" text-anchor="middle" font-size="11" fill="#010101">Guest OS</text>
+<rect x="154" y="64" width="66" height="62" rx="6" fill="none" stroke="#030303" stroke-width="1.2" stroke-dasharray="4 3"/>
+<rect x="159" y="69" width="56" height="24" rx="4" fill="#060606" stroke="#010101" stroke-width="1"/><text x="187" y="85" text-anchor="middle" font-size="11" fill="#010101">App</text>
+<rect x="159" y="97" width="56" height="24" rx="4" fill="#0b0b0b" stroke="#0a0a0a" stroke-width="1"/><text x="187" y="113" text-anchor="middle" font-size="11" fill="#010101">Guest OS</text>
+<text x="115" y="56" text-anchor="middle" font-size="11" fill="#020202">VM 1 · VM 2 · VM 3</text>
+<rect x="10" y="132" width="210" height="24" rx="5" fill="#050505" stroke="#030303" stroke-width="1.6"/>
+<text x="115" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="#010101">Hypervisor (ESXi, Hyper-V, KVM, Xen)</text>
+<rect x="10" y="162" width="210" height="24" rx="5" fill="#040404" stroke="#010101" stroke-width="1"/>
+<text x="115" y="178" text-anchor="middle" font-size="11" font-weight="700" fill="#010101">Physical hardware</text>
+
+
+<rect x="240" y="34" width="66" height="62" rx="6" fill="none" stroke="#030303" stroke-width="1.2" stroke-dasharray="4 3"/>
+<rect x="245" y="39" width="56" height="24" rx="4" fill="#060606" stroke="#010101" stroke-width="1"/><text x="273" y="55" text-anchor="middle" font-size="11" fill="#010101">App</text>
+<rect x="245" y="67" width="56" height="24" rx="4" fill="#0b0b0b" stroke="#0a0a0a" stroke-width="1"/><text x="273" y="83" text-anchor="middle" font-size="11" fill="#010101">Guest OS</text>
+<rect x="312" y="34" width="66" height="62" rx="6" fill="none" stroke="#030303" stroke-width="1.2" stroke-dasharray="4 3"/>
+<rect x="317" y="39" width="56" height="24" rx="4" fill="#060606" stroke="#010101" stroke-width="1"/><text x="345" y="55" text-anchor="middle" font-size="11" fill="#010101">App</text>
+<rect x="317" y="67" width="56" height="24" rx="4" fill="#0b0b0b" stroke="#0a0a0a" stroke-width="1"/><text x="345" y="83" text-anchor="middle" font-size="11" fill="#010101">Guest OS</text>
+<rect x="384" y="72" width="66" height="54" rx="5" fill="#060606" stroke="#010101" stroke-width="1"/>
+<text x="417" y="96" text-anchor="middle" font-size="11" fill="#010101">Other</text><text x="417" y="110" text-anchor="middle" font-size="11" fill="#010101">apps</text>
+<rect x="240" y="102" width="138" height="24" rx="5" fill="#050505" stroke="#030303" stroke-width="1.6"/>
+<text x="309" y="118" text-anchor="middle" font-size="11" font-weight="700" fill="#010101">Hypervisor (VirtualBox)</text>
+<rect x="240" y="132" width="210" height="24" rx="5" fill="#060606" stroke="#010101" stroke-width="1.2"/>
+<text x="345" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="#010101">Host OS (Windows / macOS / Linux)</text>
+<rect x="240" y="162" width="210" height="24" rx="5" fill="#040404" stroke="#010101" stroke-width="1"/>
+<text x="345" y="178" text-anchor="middle" font-size="11" font-weight="700" fill="#010101">Physical hardware</text>
+
+<text x="115" y="206" text-anchor="middle" font-size="11" fill="#020202">Hypervisor sits directly on the hardware:</text>
+<text x="115" y="221" text-anchor="middle" font-size="11" fill="#020202">fast, secure — data centres and clouds</text>
+<text x="345" y="206" text-anchor="middle" font-size="11" fill="#020202">Hypervisor is an app on a host OS:</text>
+<text x="345" y="221" text-anchor="middle" font-size="11" fill="#020202">more overhead — desktops, labs, testing</text>
+</svg>
+</div><div class="dg-hint">Tap the diagram to enlarge</div><figcaption>Type 1 and Type 2 hypervisors</figcaption></figure>
 <ul>
 <li><strong>Full virtualization</strong> (unmodified guest, binary translation / hardware assist — Intel VT-x, AMD-V) vs <strong>para-virtualization</strong> (guest OS modified to call the hypervisor — Xen).</li>
 <li><strong>VM vs Container:</strong></li>
@@ -5233,6 +5276,53 @@ Textbooks usually list three ways: special-instruction I/O, memory-mapped I/O an
 <td>Same kernel family as host</td>
 </tr>
 </tbody></table></div>
+<figure class="dg"><div class="dg-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 262" data-font="11" width="552" role="img" aria-label="A VM carries its own guest OS; containers share the host's kernel (more in Chapter 18 §18.6)" style="width:100%;max-width:552px">
+
+<text x="115" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#010101">Virtual machines</text>
+<text x="345" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#010101">Containers</text>
+
+
+<rect x="10" y="60" width="66" height="96" rx="6" fill="none" stroke="#030303" stroke-width="1.2" stroke-dasharray="4 3"/>
+<rect x="15" y="65" width="56" height="24" rx="4" fill="#060606" stroke="#010101" stroke-width="1"/><text x="43" y="81" text-anchor="middle" font-size="11" fill="#010101">App A</text>
+<rect x="15" y="93" width="56" height="24" rx="4" fill="#040404" stroke="#010101" stroke-width="1"/><text x="43" y="109" text-anchor="middle" font-size="11" fill="#010101">Bins/Libs</text>
+<rect x="15" y="121" width="56" height="30" rx="4" fill="#0b0b0b" stroke="#0a0a0a" stroke-width="1.2"/><text x="43" y="140" text-anchor="middle" font-size="11" font-weight="700" fill="#010101">Guest OS</text>
+<rect x="82" y="60" width="66" height="96" rx="6" fill="none" stroke="#030303" stroke-width="1.2" stroke-dasharray="4 3"/>
+<rect x="87" y="65" width="56" height="24" rx="4" fill="#060606" stroke="#010101" stroke-width="1"/><text x="115" y="81" text-anchor="middle" font-size="11" fill="#010101">App B</text>
+<rect x="87" y="93" width="56" height="24" rx="4" fill="#040404" stroke="#010101" stroke-width="1"/><text x="115" y="109" text-anchor="middle" font-size="11" fill="#010101">Bins/Libs</text>
+<rect x="87" y="121" width="56" height="30" rx="4" fill="#0b0b0b" stroke="#0a0a0a" stroke-width="1.2"/><text x="115" y="140" text-anchor="middle" font-size="11" font-weight="700" fill="#010101">Guest OS</text>
+<rect x="154" y="60" width="66" height="96" rx="6" fill="none" stroke="#030303" stroke-width="1.2" stroke-dasharray="4 3"/>
+<rect x="159" y="65" width="56" height="24" rx="4" fill="#060606" stroke="#010101" stroke-width="1"/><text x="187" y="81" text-anchor="middle" font-size="11" fill="#010101">App C</text>
+<rect x="159" y="93" width="56" height="24" rx="4" fill="#040404" stroke="#010101" stroke-width="1"/><text x="187" y="109" text-anchor="middle" font-size="11" fill="#010101">Bins/Libs</text>
+<rect x="159" y="121" width="56" height="30" rx="4" fill="#0b0b0b" stroke="#0a0a0a" stroke-width="1.2"/><text x="187" y="140" text-anchor="middle" font-size="11" font-weight="700" fill="#010101">Guest OS</text>
+<rect x="10" y="162" width="210" height="24" rx="5" fill="#050505" stroke="#030303" stroke-width="1.6"/>
+<text x="115" y="178" text-anchor="middle" font-size="11" font-weight="700" fill="#010101">Hypervisor (ESXi, Hyper-V, KVM)</text>
+<rect x="10" y="192" width="210" height="24" rx="5" fill="#040404" stroke="#010101" stroke-width="1"/>
+<text x="115" y="208" text-anchor="middle" font-size="11" font-weight="700" fill="#010101">Physical hardware</text>
+
+
+<rect x="240" y="64" width="66" height="62" rx="6" fill="none" stroke="#030303" stroke-width="1.2" stroke-dasharray="4 3"/>
+<rect x="245" y="69" width="56" height="24" rx="4" fill="#060606" stroke="#010101" stroke-width="1"/><text x="273" y="85" text-anchor="middle" font-size="11" fill="#010101">App A</text>
+<rect x="245" y="97" width="56" height="24" rx="4" fill="#040404" stroke="#010101" stroke-width="1"/><text x="273" y="113" text-anchor="middle" font-size="11" fill="#010101">Bins/Libs</text>
+<rect x="312" y="64" width="66" height="62" rx="6" fill="none" stroke="#030303" stroke-width="1.2" stroke-dasharray="4 3"/>
+<rect x="317" y="69" width="56" height="24" rx="4" fill="#060606" stroke="#010101" stroke-width="1"/><text x="345" y="85" text-anchor="middle" font-size="11" fill="#010101">App B</text>
+<rect x="317" y="97" width="56" height="24" rx="4" fill="#040404" stroke="#010101" stroke-width="1"/><text x="345" y="113" text-anchor="middle" font-size="11" fill="#010101">Bins/Libs</text>
+<rect x="384" y="64" width="66" height="62" rx="6" fill="none" stroke="#030303" stroke-width="1.2" stroke-dasharray="4 3"/>
+<rect x="389" y="69" width="56" height="24" rx="4" fill="#060606" stroke="#010101" stroke-width="1"/><text x="417" y="85" text-anchor="middle" font-size="11" fill="#010101">App C</text>
+<rect x="389" y="97" width="56" height="24" rx="4" fill="#040404" stroke="#010101" stroke-width="1"/><text x="417" y="113" text-anchor="middle" font-size="11" fill="#010101">Bins/Libs</text>
+<text x="345" y="54" text-anchor="middle" font-size="11" fill="#020202">container · container · container</text>
+<rect x="240" y="132" width="210" height="24" rx="5" fill="#050505" stroke="#030303" stroke-width="1.6"/>
+<text x="345" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="#010101">Container engine (Docker, containerd)</text>
+<rect x="240" y="162" width="210" height="24" rx="5" fill="#0b0b0b" stroke="#0a0a0a" stroke-width="1.6"/>
+<text x="345" y="178" text-anchor="middle" font-size="11" font-weight="700" fill="#010101">Host OS — one shared kernel</text>
+<rect x="240" y="192" width="210" height="24" rx="5" fill="#040404" stroke="#010101" stroke-width="1"/>
+<text x="345" y="208" text-anchor="middle" font-size="11" font-weight="700" fill="#010101">Physical hardware</text>
+
+<text x="115" y="236" text-anchor="middle" font-size="11" fill="#020202">Each VM carries a full guest OS:</text>
+<text x="115" y="251" text-anchor="middle" font-size="11" fill="#020202">GBs, boots in minutes, strong isolation</text>
+<text x="345" y="236" text-anchor="middle" font-size="11" fill="#020202">All share one host kernel:</text>
+<text x="345" y="251" text-anchor="middle" font-size="11" fill="#020202">MBs, start in seconds, lighter isolation</text>
+</svg>
+</div><div class="dg-hint">Tap the diagram to enlarge</div><figcaption>A VM carries its own guest OS; containers share the host&#39;s kernel (more in Chapter 18 §18.6)</figcaption></figure>
 <ul>
 <li>Linux kernel features behind containers: <strong>namespaces</strong> (isolation of PIDs, network, mounts, users) and <strong>cgroups</strong> (limits CPU/memory/I/O).</li>
 <li>Benefits for a bank: server consolidation, faster provisioning, snapshots before patching, <strong>live migration</strong> (vMotion) for zero-downtime maintenance, easy DR replication.</li>
