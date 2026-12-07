@@ -233,6 +233,10 @@ p > .badge:first-child, li > .badge:first-child { margin-left: 0; margin-right: 
 .filter-note { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
 .homelink { font: 600 13px var(--f-body); color: var(--accent); text-decoration: none; padding: 6px 4px; white-space: nowrap; }
 .homelink:hover { text-decoration: underline; }
+.donebar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 48px; padding: 14px 16px; border: 1px solid var(--rule); border-radius: 10px; background: var(--soft); }
+.donebar span { font-size: 13.5px; color: var(--muted); }
+#ch-done[aria-pressed="true"] { background: var(--accent); color: var(--sheet); border-color: var(--accent); }
+.done-chip { display: inline-block; margin: 10px 0 0; font: 600 13px var(--f-body); color: var(--accent); background: var(--accent-soft); border-radius: 8px; padding: 4px 10px; }
 .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); }
 .pager a { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 8px; text-decoration: none; color: var(--ink); min-width: 0; }
 .pager a:hover { border-color: var(--accent); }
@@ -330,6 +334,7 @@ body.drawer-open { overflow: hidden; }
       <div class="stats"><span><b>36</b> sections</span><span><b>10</b> ★★★ Must-know</span><span><b>5</b> ★★ Important</span><span><b>0</b> ★ Optional</span><span>about <b>30</b> min to read</span></div>
       <div class="resume" id="resume"><span id="resume-text"></span><button class="btn" id="resume-go">Continue</button></div>
       <p class="filter-note" id="filter-note" hidden></p>
+      <p class="done-chip" id="done-chip" hidden>✓ You marked this chapter as completed</p>
     </div>
     <details class="guide guide-top"><summary><span class="g-t">About this chapter and how to use it</span><span class="g-h">click to show</span></summary><section class="sec" data-id="intro" data-rank="0"><blockquote>
 <p><strong>Bangladesh Bank AD (ICT) Written Preparation — Study Book</strong></p>
@@ -1255,6 +1260,7 @@ body.drawer-open { overflow: hidden; }
 <p><em>End of the Writing and Translation chapter. The other chapters are listed on the home page.</em></p>
 </section>
 
+    <div class="donebar"><button class="btn" id="ch-done" type="button" aria-pressed="false">Mark this chapter as completed</button><span id="ch-done-note"></span></div>
     <nav class="pager" aria-label="Other chapters"><a class="prev" href="statistics.html"><small>← Statistics</small>Fundamentals of Statistics</a></nav>
     <p class="suggest">Missed an important topic in this chapter? <a id="suggest-link" href="#" target="_blank" rel="noopener">Suggest a topic</a> — it opens a short form on GitHub.</p>
   </main>
@@ -1437,6 +1443,11 @@ var QS = (function () {
     if (dstr !== (localStorage.getItem(DKEY) || "{}")) { try { localStorage.setItem(DKEY, dstr); } catch (e) {} }
     return n;
   }
+  // Chapters the reader has marked as completed: { "09": timestamp, ... } (synced with the other bbad- keys).
+  var DONEKEY = "bbad-done";
+  function doneMap() { try { return JSON.parse(localStorage.getItem(DONEKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function isDone(n) { return !!doneMap()[n]; }
+  function setDone(n, on) { var m = doneMap(); if (on) m[n] = Date.now(); else delete m[n]; try { localStorage.setItem(DONEKEY, JSON.stringify(m)); } catch (e) {} }
   // "Show chapters" filter (home page and mock builder). BB notice 95/2026 names the ICT topics; "exam" hides the
   // chapters neither the notice nor real BB AD (ICT) papers cover; "notice" also hides the ones only past papers ask.
   var SYLKEY = "bbad-syl";
@@ -1447,12 +1458,21 @@ var QS = (function () {
   function sylHidden(rows) { var m = sylMode(); return m === "all" ? [] : SYL[m].concat(rows ? SYL_ROWS : []); }
   return { KEY: KEY, id: id, ref: ref, all: all, save: save, wrong: wrong, right: right, open: open, report: report, suggest: suggest, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore, forget: forget, forgetMany: forgetMany, deleted: deleted,
     trash: trash, toTrash: toTrash, restoreTrash: restoreTrash, purgeTrash: purgeTrash, removeMistakes: removeMistakes, removeSaved: removeSaved, toast: toast, TRASH_DAYS: TDAYS,
-    sylMode: sylMode, setSylMode: setSylMode, sylHidden: sylHidden };
+    sylMode: sylMode, setSylMode: setSylMode, sylHidden: sylHidden, doneMap: doneMap, isDone: isDone, setDone: setDone };
 })();
 
 </script>
 <script>
 (function () {
+  // Completed toggle (bottom of the page) and the badge under the title.
+  (function () {
+    var b = document.getElementById("ch-done"), chip = document.getElementById("done-chip"), note = document.getElementById("ch-done-note");
+    if (!b || typeof QS === "undefined" || !QS.isDone) return;
+    function show() { var on = QS.isDone("WR"); b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "✓ Completed — click to undo" : "Mark this chapter as completed"; chip.hidden = !on;
+      note.textContent = on ? "It shows as completed on the home page." : "Finished studying it? Mark it to track your progress on the home page."; }
+    b.onclick = function () { QS.setDone("WR", !QS.isDone("WR")); show(); };
+    addEventListener("bbad-sync-updated", show); show();
+  })();
   const KEY = "bbad-ch-WR";
   const SUBJECT = "WR";
   const SRC = "Focus Writing & Bangla→English Translation · practice";

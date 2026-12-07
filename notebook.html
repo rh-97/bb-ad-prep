@@ -334,6 +334,11 @@ var QS = (function () {
     if (dstr !== (localStorage.getItem(DKEY) || "{}")) { try { localStorage.setItem(DKEY, dstr); } catch (e) {} }
     return n;
   }
+  // Chapters the reader has marked as completed: { "09": timestamp, ... } (synced with the other bbad- keys).
+  var DONEKEY = "bbad-done";
+  function doneMap() { try { return JSON.parse(localStorage.getItem(DONEKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function isDone(n) { return !!doneMap()[n]; }
+  function setDone(n, on) { var m = doneMap(); if (on) m[n] = Date.now(); else delete m[n]; try { localStorage.setItem(DONEKEY, JSON.stringify(m)); } catch (e) {} }
   // "Show chapters" filter (home page and mock builder). BB notice 95/2026 names the ICT topics; "exam" hides the
   // chapters neither the notice nor real BB AD (ICT) papers cover; "notice" also hides the ones only past papers ask.
   var SYLKEY = "bbad-syl";
@@ -344,7 +349,7 @@ var QS = (function () {
   function sylHidden(rows) { var m = sylMode(); return m === "all" ? [] : SYL[m].concat(rows ? SYL_ROWS : []); }
   return { KEY: KEY, id: id, ref: ref, all: all, save: save, wrong: wrong, right: right, open: open, report: report, suggest: suggest, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore, forget: forget, forgetMany: forgetMany, deleted: deleted,
     trash: trash, toTrash: toTrash, restoreTrash: restoreTrash, purgeTrash: purgeTrash, removeMistakes: removeMistakes, removeSaved: removeSaved, toast: toast, TRASH_DAYS: TDAYS,
-    sylMode: sylMode, setSylMode: setSylMode, sylHidden: sylHidden };
+    sylMode: sylMode, setSylMode: setSylMode, sylHidden: sylHidden, doneMap: doneMap, isDone: isDone, setDone: setDone };
 })();
 
 </script>

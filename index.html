@@ -199,7 +199,12 @@ section.shelf { padding-block: 32px 8px; }
 .ch h3 { font-size: 21px; }
 .ch .meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .ch .meta .must { color: var(--must); font-weight: 600; }
-.ch .last { font-size: 13px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 8px; min-height: 1.5em; }
+.ch .last { font-size: 13px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 8px; min-height: 1.5em; padding-right: 104px; }
+.chw { position: relative; display: grid; }
+.ch-done { position: absolute; right: 14px; bottom: 12px; font: 500 12.5px var(--f-body); color: var(--muted); background: var(--sheet); border: 1px solid var(--rule); border-radius: 99px; padding: 3px 10px; cursor: pointer; }
+.ch-done:hover { border-color: var(--accent); color: var(--ink); }
+.ch-done[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--sheet); }
+.chw.is-done .ch { border-color: var(--accent); background: var(--accent-soft); }
 
 .suggest-box { margin-top: 18px; display: flex; gap: 12px 20px; flex-wrap: wrap; align-items: center; justify-content: space-between; background: var(--sheet); border: 1px dashed var(--rule); border-radius: 12px; padding: 14px 16px; }
 .suggest-box p { margin: 4px 0 0; color: var(--muted); font-size: 14px; max-width: 70ch; }
@@ -271,7 +276,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
     <div>
       <div class="eyebrow">Bangladesh Bank · Assistant Director (ICT)</div>
       <h1>Study book and mock tests</h1>
-      <p>23 ICT chapters, plus English, Bangla, GK, Analytical, Maths, Statistics and Writing chapters with priority badges, worked examples and practice questions, and a mock-test builder that draws fresh timed or untimed tests from 3,705 questions.</p>
+      <p>23 ICT chapters, plus English, Bangla, GK, Analytical, Maths, Statistics and Writing chapters with priority badges, worked examples and practice questions, and a mock-test builder that draws fresh timed or untimed tests from 3,749 questions.</p>
       <div class="install" id="install" hidden></div>
       <div class="actions">
         <a class="btn primary" href="#tests">Mock tests</a>
@@ -325,141 +330,141 @@ footer p { margin: 4px 0; max-width: 80ch; }
 
   <div class="sylbar" id="sylbar"><span class="syl-l">Chapters shown</span><div class="seg" role="radiogroup" aria-label="Chapters shown">
     <button type="button" role="radio" data-syl="all">All chapters</button><button type="button" role="radio" data-syl="exam">Exam-relevant</button><button type="button" role="radio" data-syl="notice">Notice syllabus</button></div>
-    <p class="syl-note" id="syl-note"></p></div>
+    <p class="syl-note" id="syl-note"></p><p class="syl-note" id="done-note"></p></div>
 
   <section class="shelf" id="general">
     <div class="shelf-head"><h2>English, Bangla, GK, Analytical &amp; Maths</h2><p>The non-ICT sections of the MCQ, each with practice questions and sources</p></div>
-    <div class="chapters"><a class="ch" href="chapters/english-grammar.html" data-ch="EN">
+    <div class="chapters"><div class="chw"><a class="ch" href="chapters/english-grammar.html" data-ch="EN">
   <span class="num">English</span><h3>English Grammar &amp; Vocabulary</h3>
   <span class="meta"><span>29 sections</span><span class="must">13 ★★★</span><span>7 ★★</span><span>~35 min</span></span>
-  <span class="last">Not started</span></a>
-<a class="ch" href="chapters/bangla.html" data-ch="BN">
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="EN" aria-pressed="false">Mark done</button></div>
+<div class="chw"><a class="ch" href="chapters/bangla.html" data-ch="BN">
   <span class="num">বাংলা</span><h3>বাংলা ব্যাকরণ ও সাহিত্য</h3>
   <span class="meta"><span>26 sections</span><span class="must">11 ★★★</span><span>6 ★★</span><span>~20 min</span></span>
-  <span class="last">Not started</span></a>
-<a class="ch" href="chapters/general-knowledge.html" data-ch="GK">
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="BN" aria-pressed="false">Mark done</button></div>
+<div class="chw"><a class="ch" href="chapters/general-knowledge.html" data-ch="GK">
   <span class="num">GK</span><h3>General Knowledge &amp; Current Affairs</h3>
   <span class="meta"><span>32 sections</span><span class="must">9 ★★★</span><span>2 ★★</span><span>~30 min</span></span>
-  <span class="last">Not started</span></a>
-<a class="ch" href="chapters/analytical-ability.html" data-ch="AN">
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="GK" aria-pressed="false">Mark done</button></div>
+<div class="chw"><a class="ch" href="chapters/analytical-ability.html" data-ch="AN">
   <span class="num">Analytical</span><h3>Analytical Ability</h3>
   <span class="meta"><span>15 sections</span><span class="must">5 ★★★</span><span>6 ★★</span><span>~10 min</span></span>
-  <span class="last">Not started</span></a>
-<a class="ch" href="chapters/mathematics.html" data-ch="MA">
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="AN" aria-pressed="false">Mark done</button></div>
+<div class="chw"><a class="ch" href="chapters/mathematics.html" data-ch="MA">
   <span class="num">Maths</span><h3>Mathematics</h3>
   <span class="meta"><span>22 sections</span><span class="must">9 ★★★</span><span>6 ★★</span><span>~20 min</span></span>
-  <span class="last">Not started</span></a>
-<a class="ch" href="chapters/statistics.html" data-ch="ST">
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="MA" aria-pressed="false">Mark done</button></div>
+<div class="chw"><a class="ch" href="chapters/statistics.html" data-ch="ST">
   <span class="num">Statistics</span><h3>Fundamentals of Statistics</h3>
   <span class="meta"><span>52 sections</span><span class="must">33 ★★★</span><span>14 ★★</span><span>~40 min</span></span>
-  <span class="last">Not started</span></a>
-<a class="ch" href="chapters/writing-translation.html" data-ch="WR">
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="ST" aria-pressed="false">Mark done</button></div>
+<div class="chw"><a class="ch" href="chapters/writing-translation.html" data-ch="WR">
   <span class="num">Writing</span><h3>Focus Writing &amp; Bangla→English Translation</h3>
   <span class="meta"><span>36 sections</span><span class="must">10 ★★★</span><span>5 ★★</span><span>~30 min</span></span>
-  <span class="last">Not started</span></a></div>
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="WR" aria-pressed="false">Mark done</button></div></div>
   </section>
 
   <section class="shelf" id="chapters">
     <div class="shelf-head"><h2>ICT chapters</h2><p>Every topic has a priority badge: ★★★ Must-know, ★★ Important, ★ Optional</p></div>
     <div class="part-wrap"><h3 class="sub-h part">Foundations <span>how a computer works, from circuits and bits to gates and microprocessors</span></h3>
-<div class="chapters"><a class="ch" href="chapters/computer-fundamentals.html" data-ch="01">
+<div class="chapters"><div class="chw"><a class="ch" href="chapters/computer-fundamentals.html" data-ch="01">
   <span class="num">Chapter 01</span><h3>Computer Fundamentals</h3>
   <span class="meta"><span>21 sections</span><span class="must">12 ★★★</span><span>5 ★★</span><span>~20 min</span></span>
-  <span class="last">Not started</span></a>
-<a class="ch" href="chapters/basic-electronics.html" data-ch="27">
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="01" aria-pressed="false">Mark done</button></div>
+<div class="chw"><a class="ch" href="chapters/basic-electronics.html" data-ch="27">
   <span class="num">Chapter 27</span><h3>Basic Electronics &amp; Circuit Analysis</h3>
   <span class="meta"><span>25 sections</span><span class="must">11 ★★★</span><span>5 ★★</span><span>~20 min</span></span>
-  <span class="last">Not started</span></a>
-<a class="ch" href="chapters/digital-logic.html" data-ch="11">
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="27" aria-pressed="false">Mark done</button></div>
+<div class="chw"><a class="ch" href="chapters/digital-logic.html" data-ch="11">
   <span class="num">Chapter 11</span><h3>Digital Logic Design</h3>
   <span class="meta"><span>11 sections</span><span class="must">5 ★★★</span><span>2 ★★</span><span>~10 min</span></span>
-  <span class="last">Not started</span></a>
-<a class="ch" href="chapters/computer-architecture.html" data-ch="02">
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="11" aria-pressed="false">Mark done</button></div>
+<div class="chw"><a class="ch" href="chapters/computer-architecture.html" data-ch="02">
   <span class="num">Chapter 02</span><h3>Computer Organization &amp; Architecture</h3>
   <span class="meta"><span>64 sections</span><span class="must">35 ★★★</span><span>23 ★★</span><span>~70 min</span></span>
-  <span class="last">Not started</span></a>
-<a class="ch" href="chapters/microprocessor.html" data-ch="12">
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="02" aria-pressed="false">Mark done</button></div>
+<div class="chw"><a class="ch" href="chapters/microprocessor.html" data-ch="12">
   <span class="num">Chapter 12</span><h3>Microprocessor &amp; Assembly Language</h3>
   <span class="meta"><span>38 sections</span><span class="must">15 ★★★</span><span>8 ★★</span><span>~30 min</span></span>
-  <span class="last">Not started</span></a></div></div>
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="12" aria-pressed="false">Mark done</button></div></div></div>
 <div class="part-wrap"><h3 class="sub-h part">Programming <span>C, then objects, data structures and how software is engineered</span></h3>
-<div class="chapters"><a class="ch" href="chapters/c-programming.html" data-ch="03">
+<div class="chapters"><div class="chw"><a class="ch" href="chapters/c-programming.html" data-ch="03">
   <span class="num">Chapter 03</span><h3>Programming in C</h3>
   <span class="meta"><span>77 sections</span><span class="must">60 ★★★</span><span>13 ★★</span><span>~115 min</span></span>
-  <span class="last">Not started</span></a>
-<a class="ch" href="chapters/oop.html" data-ch="04">
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="03" aria-pressed="false">Mark done</button></div>
+<div class="chw"><a class="ch" href="chapters/oop.html" data-ch="04">
   <span class="num">Chapter 04</span><h3>Object-Oriented Programming (C++/Java)</h3>
   <span class="meta"><span>94 sections</span><span class="must">61 ★★★</span><span>27 ★★</span><span>~85 min</span></span>
-  <span class="last">Not started</span></a>
-<a class="ch" href="chapters/data-structures-algorithms.html" data-ch="05">
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="04" aria-pressed="false">Mark done</button></div>
+<div class="chw"><a class="ch" href="chapters/data-structures-algorithms.html" data-ch="05">
   <span class="num">Chapter 05</span><h3>Data Structures &amp; Algorithms</h3>
   <span class="meta"><span>57 sections</span><span class="must">43 ★★★</span><span>9 ★★</span><span>~80 min</span></span>
-  <span class="last">Not started</span></a>
-<a class="ch" href="chapters/software-engineering.html" data-ch="13">
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="05" aria-pressed="false">Mark done</button></div>
+<div class="chw"><a class="ch" href="chapters/software-engineering.html" data-ch="13">
   <span class="num">Chapter 13</span><h3>Software Engineering</h3>
   <span class="meta"><span>22 sections</span><span class="must">9 ★★★</span><span>4 ★★</span><span>~20 min</span></span>
-  <span class="last">Not started</span></a></div></div>
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="13" aria-pressed="false">Mark done</button></div></div></div>
 <div class="part-wrap"><h3 class="sub-h part">Systems <span>operating systems, Linux, networks and databases</span></h3>
-<div class="chapters"><a class="ch" href="chapters/operating-systems.html" data-ch="09">
+<div class="chapters"><div class="chw"><a class="ch" href="chapters/operating-systems.html" data-ch="09">
   <span class="num">Chapter 09</span><h3>Operating Systems</h3>
   <span class="meta"><span>114 sections</span><span class="must">49 ★★★</span><span>49 ★★</span><span>~140 min</span></span>
-  <span class="last">Not started</span></a>
-<a class="ch" href="chapters/linux.html" data-ch="10">
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="09" aria-pressed="false">Mark done</button></div>
+<div class="chw"><a class="ch" href="chapters/linux.html" data-ch="10">
   <span class="num">Chapter 10</span><h3>Basic Linux</h3>
   <span class="meta"><span>70 sections</span><span class="must">53 ★★★</span><span>13 ★★</span><span>~70 min</span></span>
-  <span class="last">Not started</span></a>
-<a class="ch" href="chapters/networking.html" data-ch="07">
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="10" aria-pressed="false">Mark done</button></div>
+<div class="chw"><a class="ch" href="chapters/networking.html" data-ch="07">
   <span class="num">Chapter 07</span><h3>Data Communication &amp; Networking</h3>
   <span class="meta"><span>96 sections</span><span class="must">50 ★★★</span><span>37 ★★</span><span>~110 min</span></span>
-  <span class="last">Not started</span></a>
-<a class="ch" href="chapters/dbms.html" data-ch="06">
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="07" aria-pressed="false">Mark done</button></div>
+<div class="chw"><a class="ch" href="chapters/dbms.html" data-ch="06">
   <span class="num">Chapter 06</span><h3>Database Management Systems</h3>
   <span class="meta"><span>99 sections</span><span class="must">57 ★★★</span><span>36 ★★</span><span>~120 min</span></span>
-  <span class="last">Not started</span></a></div></div>
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="06" aria-pressed="false">Mark done</button></div></div></div>
 <div class="part-wrap"><h3 class="sub-h part">Theory of computing <span>read Automata Theory before Compiler Design</span></h3>
-<div class="chapters"><a class="ch" href="chapters/automata-theory.html" data-ch="22">
+<div class="chapters"><div class="chw"><a class="ch" href="chapters/automata-theory.html" data-ch="22">
   <span class="num">Chapter 22</span><h3>Automata Theory</h3>
   <span class="meta"><span>54 sections</span><span class="must">37 ★★★</span><span>14 ★★</span><span>~50 min</span></span>
-  <span class="last">Not started</span></a>
-<a class="ch" href="chapters/compiler-design.html" data-ch="23">
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="22" aria-pressed="false">Mark done</button></div>
+<div class="chw"><a class="ch" href="chapters/compiler-design.html" data-ch="23">
   <span class="num">Chapter 23</span><h3>Compiler Design</h3>
   <span class="meta"><span>55 sections</span><span class="must">31 ★★★</span><span>19 ★★</span><span>~50 min</span></span>
-  <span class="last">Not started</span></a></div></div>
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="23" aria-pressed="false">Mark done</button></div></div></div>
 <div class="part-wrap"><h3 class="sub-h part">Web, cloud &amp; data centre <span>client–server and web programming, cloud and virtualization, data centres</span></h3>
-<div class="chapters"><a class="ch" href="chapters/web-technology.html" data-ch="15">
+<div class="chapters"><div class="chw"><a class="ch" href="chapters/web-technology.html" data-ch="15">
   <span class="num">Chapter 15</span><h3>Web Technology &amp; Client–Server</h3>
   <span class="meta"><span>76 sections</span><span class="must">46 ★★★</span><span>24 ★★</span><span>~65 min</span></span>
-  <span class="last">Not started</span></a>
-<a class="ch" href="chapters/cloud-computing.html" data-ch="18">
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="15" aria-pressed="false">Mark done</button></div>
+<div class="chw"><a class="ch" href="chapters/cloud-computing.html" data-ch="18">
   <span class="num">Chapter 18</span><h3>Cloud Computing &amp; Virtualization</h3>
   <span class="meta"><span>48 sections</span><span class="must">30 ★★★</span><span>13 ★★</span><span>~40 min</span></span>
-  <span class="last">Not started</span></a>
-<a class="ch" href="chapters/data-center.html" data-ch="21">
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="18" aria-pressed="false">Mark done</button></div>
+<div class="chw"><a class="ch" href="chapters/data-center.html" data-ch="21">
   <span class="num">Chapter 21</span><h3>Data Centre</h3>
   <span class="meta"><span>44 sections</span><span class="must">28 ★★★</span><span>12 ★★</span><span>~45 min</span></span>
-  <span class="last">Not started</span></a></div></div>
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="21" aria-pressed="false">Mark done</button></div></div></div>
 <div class="part-wrap"><h3 class="sub-h part">Data &amp; emerging technologies <span>big data and data science; IoT, blockchain, quantum and other new technologies</span></h3>
-<div class="chapters"><a class="ch" href="chapters/big-data.html" data-ch="20">
+<div class="chapters"><div class="chw"><a class="ch" href="chapters/big-data.html" data-ch="20">
   <span class="num">Chapter 20</span><h3>Big Data &amp; Data Science</h3>
   <span class="meta"><span>38 sections</span><span class="must">22 ★★★</span><span>12 ★★</span><span>~35 min</span></span>
-  <span class="last">Not started</span></a>
-<a class="ch" href="chapters/emerging-technologies.html" data-ch="28">
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="20" aria-pressed="false">Mark done</button></div>
+<div class="chw"><a class="ch" href="chapters/emerging-technologies.html" data-ch="28">
   <span class="num">Chapter 28</span><h3>Emerging Technologies: IoT, Blockchain &amp; More</h3>
   <span class="meta"><span>34 sections</span><span class="must">20 ★★★</span><span>10 ★★</span><span>~30 min</span></span>
-  <span class="last">Not started</span></a></div></div>
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="28" aria-pressed="false">Mark done</button></div></div></div>
 <div class="part-wrap"><h3 class="sub-h part">Security &amp; applied ICT <span>security, AI and ICT in banking</span></h3>
-<div class="chapters"><a class="ch" href="chapters/cyber-security.html" data-ch="17">
+<div class="chapters"><div class="chw"><a class="ch" href="chapters/cyber-security.html" data-ch="17">
   <span class="num">Chapter 17</span><h3>Cyber Security</h3>
   <span class="meta"><span>59 sections</span><span class="must">40 ★★★</span><span>16 ★★</span><span>~105 min</span></span>
-  <span class="last">Not started</span></a>
-<a class="ch" href="chapters/artificial-intelligence.html" data-ch="25">
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="17" aria-pressed="false">Mark done</button></div>
+<div class="chw"><a class="ch" href="chapters/artificial-intelligence.html" data-ch="25">
   <span class="num">Chapter 25</span><h3>Artificial Intelligence</h3>
   <span class="meta"><span>18 sections</span><span class="must">7 ★★★</span><span>4 ★★</span><span>~20 min</span></span>
-  <span class="last">Not started</span></a>
-<a class="ch" href="chapters/ict-in-banking.html" data-ch="29">
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="25" aria-pressed="false">Mark done</button></div>
+<div class="chw"><a class="ch" href="chapters/ict-in-banking.html" data-ch="29">
   <span class="num">Chapter 29</span><h3>ICT in Banking</h3>
   <span class="meta"><span>31 sections</span><span class="must">22 ★★★</span><span>6 ★★</span><span>~25 min</span></span>
-  <span class="last">Not started</span></a></div></div>
+  <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="29" aria-pressed="false">Mark done</button></div></div></div>
   </section>
 
   <section class="shelf" id="syllabus">
@@ -661,6 +666,11 @@ var QS = (function () {
     if (dstr !== (localStorage.getItem(DKEY) || "{}")) { try { localStorage.setItem(DKEY, dstr); } catch (e) {} }
     return n;
   }
+  // Chapters the reader has marked as completed: { "09": timestamp, ... } (synced with the other bbad- keys).
+  var DONEKEY = "bbad-done";
+  function doneMap() { try { return JSON.parse(localStorage.getItem(DONEKEY) || "{}") || {}; } catch (e) { return {}; } }
+  function isDone(n) { return !!doneMap()[n]; }
+  function setDone(n, on) { var m = doneMap(); if (on) m[n] = Date.now(); else delete m[n]; try { localStorage.setItem(DONEKEY, JSON.stringify(m)); } catch (e) {} }
   // "Show chapters" filter (home page and mock builder). BB notice 95/2026 names the ICT topics; "exam" hides the
   // chapters neither the notice nor real BB AD (ICT) papers cover; "notice" also hides the ones only past papers ask.
   var SYLKEY = "bbad-syl";
@@ -671,7 +681,7 @@ var QS = (function () {
   function sylHidden(rows) { var m = sylMode(); return m === "all" ? [] : SYL[m].concat(rows ? SYL_ROWS : []); }
   return { KEY: KEY, id: id, ref: ref, all: all, save: save, wrong: wrong, right: right, open: open, report: report, suggest: suggest, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore, forget: forget, forgetMany: forgetMany, deleted: deleted,
     trash: trash, toTrash: toTrash, restoreTrash: restoreTrash, purgeTrash: purgeTrash, removeMistakes: removeMistakes, removeSaved: removeSaved, toast: toast, TRASH_DAYS: TDAYS,
-    sylMode: sylMode, setSylMode: setSylMode, sylHidden: sylHidden };
+    sylMode: sylMode, setSylMode: setSylMode, sylHidden: sylHidden, doneMap: doneMap, isDone: isDone, setDone: setDone };
 })();
 
 </script>
@@ -1064,11 +1074,25 @@ var QS = (function () {
     const m = QS.sylMode(), hide = QS.sylHidden(true);
     document.querySelectorAll("#sylbar [data-syl]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.syl === m)));
     document.getElementById("syl-note").textContent = SYL_NOTE[m];
-    document.querySelectorAll(".chapters [data-ch]").forEach(a => a.classList.toggle("syl-off", hide.includes(a.dataset.ch)));
-    document.querySelectorAll(".part-wrap").forEach(w => w.classList.toggle("syl-off", !w.querySelector("[data-ch]:not(.syl-off)")));
+    document.querySelectorAll(".chapters [data-ch]").forEach(a => (a.closest(".chw") || a).classList.toggle("syl-off", hide.includes(a.dataset.ch)));
+    document.querySelectorAll(".part-wrap").forEach(w => w.classList.toggle("syl-off", !w.querySelector(".chw:not(.syl-off)")));
+    showDone();
     document.querySelectorAll(".syl [data-n]").forEach(li => li.classList.toggle("syl-off", hide.includes(li.dataset.n)));
     const gh = document.querySelector("#general h2"); if (gh) gh.textContent = hide.includes("EN") ? "GK, Analytical, Maths, Statistics & Writing" : "English, Bangla, GK, Analytical & Maths";
   }
+  // "Mark done" on each chapter card (QS.setDone; synced with the other bbad- keys).
+  function showDone() {
+    const done = QS.doneMap(); let ict = 0, ictN = 0, gen = 0, genN = 0;
+    document.querySelectorAll(".chw").forEach(w => {
+      const b = w.querySelector(".ch-done"), on = !!done[b.dataset.done];
+      w.classList.toggle("is-done", on); b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "✓ Completed" : "Mark done";
+      if (w.classList.contains("syl-off")) return;
+      if (w.closest("#general")) { genN++; if (on) gen++; } else { ictN++; if (on) ict++; }
+    });
+    document.getElementById("done-note").textContent = "Completed: " + ict + " of " + ictN + " ICT chapters · " + gen + " of " + genN + " general chapters. Use “Mark done” on a card, or the button at the end of each chapter.";
+  }
+  document.querySelectorAll(".ch-done").forEach(b => b.onclick = () => { QS.setDone(b.dataset.done, !QS.isDone(b.dataset.done)); showDone(); });
+  addEventListener("bbad-sync-updated", showDone);
   document.querySelectorAll("#sylbar [data-syl]").forEach(b => b.onclick = () => { QS.setSylMode(b.dataset.syl); applySyl(); });
   applySyl();
 })();
