@@ -338,7 +338,7 @@ td .katex, th .katex { font-size: 1.12em; }
     <div class="hero">
       <div class="eyebrow">Bangladesh Bank AD (ICT) · Study book</div>
       <h1>Data Communication &amp; Computer Networking</h1>
-      <div class="stats"><span><b>96</b> sections</span><span><b>50</b> ★★★ Must-know</span><span><b>37</b> ★★ Important</span><span><b>6</b> ★ Optional</span><span>about <b>110</b> min to read</span></div>
+      <div class="stats"><span><b>96</b> sections</span><span><b>50</b> ★★★ Must-know</span><span><b>37</b> ★★ Important</span><span><b>6</b> ★ Optional</span><span>about <b>115</b> min to read</span></div>
       <div class="resume" id="resume"><span id="resume-text"></span><button class="btn" id="resume-go">Continue</button></div>
       <p class="filter-note" id="filter-note" hidden></p>
       <p class="done-chip" id="done-chip" hidden>✓ You marked this chapter as completed</p>
@@ -2622,19 +2622,91 @@ Transmitted frame: <strong>11010110111110</strong>. Receiver&#39;s division give
 <p><strong>What CRC detects:</strong> all single-bit errors; all double-bit errors (with a suitable generator); <strong>all odd numbers of errors</strong> if the generator has the factor (x + 1); <strong>all burst errors of length ≤ r</strong>; and most longer bursts. Ethernet and Wi-Fi use <strong>CRC-32</strong> in the frame&#39;s FCS field.</p>
 <p><strong>Polynomial notation:</strong> 10011 = <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">4</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> (each 1 is a power of x, counted from the right starting at <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span></span></span></span></span></span></span></span>).</p>
 </section>
-<section class="sec" data-id="7-15-5-hamming-code-error-correction" data-rank="3"><h3 id="7-15-5-hamming-code-error-correction" data-label="7.15.5 Hamming Code — Error Correction">7.15.5 Hamming Code — Error Correction <span class="badge must">★★★ Must-know</span></h3><p><strong>Number of redundant bits r</strong> for m data bits: smallest r with <strong>2ʳ ≥ m + r + 1</strong> — m = 4 → r = 3 (the (7,4) code); m = 7 → <strong>4</strong>; m = 16 → <strong>5</strong>; m = 32 → <strong>6</strong> (verified).</p>
-<p><strong>Positions:</strong> parity bits sit at positions that are <strong>powers of 2</strong> (1, 2, 4, 8, …); data bits fill the rest. Parity bit p at position 2ᵏ checks every position whose binary number has bit k set:</p>
+<section class="sec" data-id="7-15-5-hamming-code-error-correction" data-rank="3"><h3 id="7-15-5-hamming-code-error-correction" data-label="7.15.5 Hamming Code — Error Correction">7.15.5 Hamming Code — Error Correction <span class="badge must">★★★ Must-know</span></h3><p><strong>The idea in one sentence:</strong> add a few parity bits, each one guarding a different group of positions. If one bit flips, the guards that complain, <strong>added together, give the position of the bad bit</strong>. The receiver then simply flips that bit back.</p>
+<p><strong>Why that works.</strong> Number the positions 1, 2, 3, … and write each number in binary. Guard 1 watches every position whose binary number has a 1 in the &quot;1s&quot; place, guard 2 the &quot;2s&quot; place, guard 4 the &quot;4s&quot; place. So position 5 = 101₂ is watched by guards <strong>4 and 1</strong>, and if bit 5 flips, exactly those two complain: 4 + 1 = <strong>5</strong>. No two positions have the same binary number, so no two positions have the same set of guards.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Position</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>In binary (4 2 1)</td>
+<td>001</td>
+<td>010</td>
+<td>011</td>
+<td>100</td>
+<td>101</td>
+<td>110</td>
+<td>111</td>
+</tr>
+<tr>
+<td>Holds</td>
+<td><strong>p1</strong></td>
+<td><strong>p2</strong></td>
+<td>d1</td>
+<td><strong>p4</strong></td>
+<td>d2</td>
+<td>d3</td>
+<td>d4</td>
+</tr>
+<tr>
+<td>Watched by p1</td>
+<td>✓</td>
+<td></td>
+<td>✓</td>
+<td></td>
+<td>✓</td>
+<td></td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Watched by p2</td>
+<td></td>
+<td>✓</td>
+<td>✓</td>
+<td></td>
+<td></td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Watched by p4</td>
+<td></td>
+<td></td>
+<td></td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+</tbody></table></div>
+<p>Read <strong>down a column</strong> to see who watches a position; read <strong>along a row</strong> to get a guard&#39;s group:</p>
 <ul>
-<li>p1 checks positions <strong>1, 3, 5, 7</strong> (…);</li>
-<li>p2 checks <strong>2, 3, 6, 7</strong>;</li>
-<li>p4 checks <strong>4, 5, 6, 7</strong>.</li>
+<li>p1 checks positions <strong>1, 3, 5, 7</strong> (take 1, skip 1 — continues 9, 11, …);</li>
+<li>p2 checks <strong>2, 3, 6, 7</strong> (take 2, skip 2 — continues 10, 11, …);</li>
+<li>p4 checks <strong>4, 5, 6, 7</strong> (take 4, skip 4 — continues 12–15).</li>
 </ul>
-<p><strong>Worked example (even parity)</strong> — data <strong>1011</strong> (d1 d2 d3 d4) → positions 3, 5, 6, 7 = 1, 0, 1, 1:</p>
+<p><strong>Step 1 — How many parity bits?</strong> The guards&#39; answers form an r-bit number, which must be able to name every one of the m + r positions <strong>plus</strong> &quot;no error&quot;. So pick the smallest r with <strong>2ʳ ≥ m + r + 1</strong>:</p>
 <ul>
-<li>p1 = d1 ⊕ d2 ⊕ d4 = 1 ⊕ 0 ⊕ 1 = <strong>0</strong></li>
-<li>p2 = d1 ⊕ d3 ⊕ d4 = 1 ⊕ 1 ⊕ 1 = <strong>1</strong></li>
-<li>p4 = d2 ⊕ d3 ⊕ d4 = 0 ⊕ 1 ⊕ 1 = <strong>0</strong></li>
+<li>m = 4 → r = 3 (2³ = 8 ≥ 8): the <strong>(7,4)</strong> code;</li>
+<li>m = 7 → <strong>4</strong>; m = 16 → <strong>5</strong>; m = 32 → <strong>6</strong> (verified).</li>
 </ul>
+<p><strong>Step 2 — Where do they go?</strong> Parity bits sit at the <strong>powers of 2</strong> (1, 2, 4, 8, …), because those are the positions with a single 1 in binary, so each is watched only by its own guard. Data bits fill the other positions in order.</p>
+<p><strong>Step 3 — Encode (even parity).</strong> Choose each parity bit so that its whole group holds an <strong>even</strong> number of 1s. Data <strong>1011</strong> goes into positions 3, 5, 6, 7:</p>
+<ul>
+<li>p1&#39;s group: positions 3, 5, 7 = 1, 0, 1 → two 1s, already even → p1 = <strong>0</strong></li>
+<li>p2&#39;s group: positions 3, 6, 7 = 1, 1, 1 → three 1s, odd → p2 = <strong>1</strong> makes it even</li>
+<li>p4&#39;s group: positions 5, 6, 7 = 0, 1, 1 → two 1s, already even → p4 = <strong>0</strong></li>
+</ul>
+<p>(The same thing as XOR: p1 = d1 ⊕ d2 ⊕ d4, p2 = d1 ⊕ d3 ⊕ d4, p4 = d2 ⊕ d3 ⊕ d4.)</p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -2670,13 +2742,107 @@ Transmitted frame: <strong>11010110111110</strong>. Receiver&#39;s division give
 </tr>
 </tbody></table></div>
 <p>Codeword = <strong>0110011</strong>.</p>
-<p><strong>Correcting an error:</strong> suppose position 5 flips and <strong>0110111</strong> arrives. Recompute each check over the received bits:</p>
+<p><strong>Step 4 — Decode: recount every group.</strong> Suppose bit 5 flips and <strong>0110111</strong> arrives. The receiver counts the 1s in each group, parity bit included. Even → that check passes; odd → it fails:</p>
 <ul>
-<li>c1 (1, 3, 5, 7) = 0 ⊕ 1 ⊕ 1 ⊕ 1 = <strong>1</strong></li>
-<li>c2 (2, 3, 6, 7) = 1 ⊕ 1 ⊕ 1 ⊕ 1 = <strong>0</strong></li>
-<li>c4 (4, 5, 6, 7) = 0 ⊕ 1 ⊕ 1 ⊕ 1 = <strong>1</strong></li>
+<li>check 1 (positions 1, 3, 5, 7) = 0, 1, <strong>1</strong>, 1 → three 1s, odd → <strong>fails</strong></li>
+<li>check 2 (positions 2, 3, 6, 7) = 1, 1, 1, 1 → four 1s, even → passes</li>
+<li>check 4 (positions 4, 5, 6, 7) = 0, <strong>1</strong>, 1, 1 → three 1s, odd → <strong>fails</strong></li>
 </ul>
-<p>Syndrome c4 c2 c1 = <strong>101₂ = 5</strong> → bit 5 is wrong; flip it back to get 0110011 (verified). Syndrome 000 means no error. Single-error-correcting Hamming code has <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3175em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mop mtight"><span class="mtight">m</span><span class="mtight">i</span><span class="mtight">n</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span> (corrects 1 or detects 2); adding an overall parity bit (<strong>SECDED</strong>) also detects double errors — used in ECC RAM.</p>
+<p>Failed checks 1 and 4 → <strong>1 + 4 = 5</strong> → bit 5 is wrong. Flip it back → 0110011, and the data (positions 3, 5, 6, 7) is 1011 again (verified). Books write the same result as the <strong>syndrome</strong> c4 c2 c1 = <strong>101₂ = 5</strong>.</p>
+<ul>
+<li><strong>All checks pass</strong> → syndrome 0 → no error.</li>
+<li><strong>A parity bit itself flips</strong> (say position 2: 0010011 arrives) → only check 2 fails → syndrome 2 → it points at the parity bit, which is fixed the same way.</li>
+</ul>
+<figure class="lab" id="hml">
+<div class="lab-h"><span class="lab-tag">Try it</span> Hamming code lab <small>Type the data bits. Then click any bit of the received codeword to flip it, and watch which checks fail and how they point at the bad bit.</small></div>
+<style>
+#hml .row { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 10px; }
+#hml .cell { display: grid; justify-items: center; gap: 1px; min-width: 42px; padding: 4px 2px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); color: var(--ink); font: 12px var(--f-mono); }
+#hml button.cell { cursor: pointer; }
+#hml .cell b { font-size: 19px; line-height: 1.2; }
+#hml .cell small { font-size: 10.5px; color: var(--muted); }
+#hml .cell.p { background: var(--accent-soft); }
+#hml .cell.x { background: var(--must-soft); border-color: var(--must); }
+#hml .cell.x b { color: var(--must); }
+#hml .cell.t { outline: 3px solid var(--imp); outline-offset: 1px; }
+#hml .lbl { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+#hml .ok { color: var(--accent); font-weight: 600; }
+#hml .bad { color: var(--must); font-weight: 600; }
+</style>
+<div class="lab-in">
+  <label>Data bits (1 to 11 bits)<input id="hml-d" value="1011" style="width:10em" aria-label="Data bits"></label>
+  <button id="hml-r">Clear the errors</button>
+</div>
+<p class="err" id="hml-err" hidden></p>
+<div id="hml-out"></div>
+<script>(function () {
+function $(id) { return document.getElementById(id); }
+var flips = {};
+function pow2(x) { return (x & (x - 1)) === 0; }
+function draw() {
+  var d = $("hml-d").value.replace(/\s+/g, ""), err = $("hml-err"), out = $("hml-out");
+  if (!/^[01]{1,11}$/.test(d)) { err.textContent = "Enter 1 to 11 bits, using only 0 and 1."; err.hidden = false; out.innerHTML = ""; return; }
+  err.hidden = true;
+  var m = d.length, r = 0; while ((1 << r) < m + r + 1) r++;
+  var n = m + r, sent = [null], lab = [null], di = 0, enc = [];
+  for (var p = 1; p <= n; p++) { if (pow2(p)) { sent.push(0); lab.push("p" + p); } else { sent.push(+d[di]); di++; lab.push("d" + di); } }
+  var groups = [];
+  for (var k = 0; k < r; k++) {
+    var pp = 1 << k, mem = [];
+    for (var q = 1; q <= n; q++) if (q & pp) mem.push(q);
+    groups.push({ p: pp, mem: mem });
+    var others = mem.filter(function (x) { return x !== pp; }), ones = others.filter(function (x) { return sent[x]; }).length;
+    sent[pp] = ones % 2;
+    enc.push("p" + pp + " watches " + mem.join(", ") + ". Data bits there (" + others.join(", ") + ") = " + others.map(function (x) { return sent[x]; }).join(", ") +
+      " → " + ones + " one" + (ones === 1 ? "" : "s") + " → p" + pp + " = " + sent[pp] + (sent[pp] ? "  (to make the count even)" : "  (count already even)"));
+  }
+  var recv = sent.map(function (b, i) { return i && flips[i] ? 1 - b : b; });
+  var fl = Object.keys(flips).filter(function (k) { return flips[k] && +k <= n; }).map(Number);
+  var syn = 0, rows = "";
+  groups.forEach(function (g) {
+    var bits = g.mem.map(function (x) { return recv[x]; }), ones = bits.filter(Boolean).length, bad = ones % 2;
+    if (bad) syn += g.p;
+    rows += "<tr><td>Check " + g.p + "</td><td>" + g.mem.join(", ") + "</td><td>" + bits.join(" ") + "</td><td>" + ones + "</td><td class='" + (bad ? "f" : "h") + "'>" + (bad ? "odd ✗ → adds " + g.p : "even ✓") + "</td></tr>";
+  });
+  var cell = function (i, b, cls, btn) {
+    var bin = ("0000" + i.toString(2)).slice(-r);
+    return (btn ? '<button type="button" class="cell ' + cls + '" data-i="' + i + '" aria-label="Flip bit ' + i + '">' : '<span class="cell ' + cls + '">') +
+      "<small>" + i + "</small><b>" + b + "</b><small>" + lab[i] + "</small><small>" + bin + "</small>" + (btn ? "</button>" : "</span>");
+  };
+  var sRow = "", rRow = "";
+  for (var i = 1; i <= n; i++) {
+    sRow += cell(i, sent[i], pow2(i) ? "p" : "", false);
+    rRow += cell(i, recv[i], (pow2(i) ? "p " : "") + (flips[i] ? "x " : "") + (syn === i && fl.length ? "t" : ""), true);
+  }
+  var fails = groups.filter(function (g) { return syn & g.p; }).map(function (g) { return g.p; });
+  var msg;
+  if (!fl.length) msg = '<span class="ok">Every check is even → syndrome 0 → no error.</span> Click any bit above to flip it.';
+  else if (syn === 0) msg = '<span class="bad">' + fl.length + " bits flipped, yet every check is even → the error goes unnoticed.</span> Hamming code cannot see this.";
+  else if (fl.length === 1) {
+    var fixed = sent.slice(1).join(""), data = sent.filter(function (b, j) { return j && !pow2(j); }).join("");
+    msg = '<span class="bad">Checks ' + fails.join(" and ") + " fail</span> → " + fails.join(" + ") + " = <b>" + syn + "</b> → bit " + syn + " is wrong (" + lab[syn] + "). " +
+      '<span class="ok">Flip it back → ' + fixed + ", data = " + data + ".</span>" + (pow2(syn) ? " (The flipped bit was a parity bit, so only its own check failed.)" : "");
+  } else if (syn > n) msg = '<span class="bad">' + fl.length + " bits flipped. Syndrome " + syn + " points past the end of the codeword</span> → an error is detected, but it cannot be located.";
+  else msg = '<span class="bad">' + fl.length + " bits flipped (" + fl.join(", ") + "). The syndrome is " + syn + ", so the receiver would \"correct\" bit " + syn + (flips[syn] ? "" : ", which was never flipped,") +
+    "</span> and make things worse. Hamming code corrects only 1 error; it can detect 2 but not fix them.";
+  out.innerHTML =
+    '<div class="kpis"><span class="kpi">Data bits m<b>' + m + '</b></span><span class="kpi">Parity bits r<b>' + r + '</b></span><span class="kpi">Codeword n = m + r<b>' + n + '</b></span><span class="kpi">Check 2<sup>r</sup> ≥ m + r + 1<b>' + (1 << r) + " ≥ " + (n + 1) + "</b></span></div>" +
+    '<p class="lbl">1 · Sent codeword (blue = parity bits at positions 1, 2, 4, 8; under each bit: its position in binary)</p><div class="row">' + sRow + "</div>" +
+    '<div class="steps">How the sender chose each parity bit (even parity: every group must hold an even number of 1s)\n' + enc.join("\n") + "\nCodeword = " + sent.slice(1).join("") + "</div>" +
+    '<p class="lbl">2 · Received codeword: <b>click a bit to flip it</b> (red = flipped, gold ring = the bit the receiver blames)</p><div class="row">' + rRow + "</div>" +
+    '<p class="lbl">3 · The receiver recounts each group, parity bit included</p><div class="scroll"><table class="lt"><tr><th>Check</th><th>Positions</th><th>Bits received</th><th>1s</th><th>Result</th></tr>' + rows + "</table></div>" +
+    '<div class="kpis"><span class="kpi">Syndrome (sum of failed checks)<b>' + syn + (r ? " = " + ("0000" + syn.toString(2)).slice(-r) + "₂" : "") + "</b></span></div>" +
+    '<p class="why">' + msg + "</p>";
+  Array.prototype.forEach.call(out.querySelectorAll("button.cell"), function (b) { b.onclick = function () { var i = +b.getAttribute("data-i"); flips[i] = !flips[i]; draw(); }; });
+}
+$("hml-d").oninput = function () { flips = {}; draw(); };
+$("hml-r").onclick = function () { flips = {}; draw(); };
+draw();
+})();</script>
+</figure>
+
+<p><strong>Limits.</strong> The single-error-correcting Hamming code has <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3175em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mop mtight"><span class="mtight">m</span><span class="mtight">i</span><span class="mtight">n</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span>: it <strong>corrects 1</strong> error <strong>or detects 2</strong>, but cannot fix 2. Example: if bits 1 and 2 of 0110011 both flip, 1010011 arrives; checks 1 and 2 fail → syndrome 3, so the receiver &quot;corrects&quot; bit 3, which was fine, and makes it worse (verified). Adding one overall parity bit (<strong>SECDED</strong>: single-error correction, double-error detection) lets the receiver tell 1 error from 2 — this is what <strong>ECC RAM</strong> uses.</p>
+<p><strong>Exam tip.</strong> This book numbers positions from the <strong>left</strong> (position 1 is the leftmost bit). Some books number from the right; the method is the same, so follow the layout the question uses.</p>
 <hr>
 </section>
 <section class="sec" data-id="7-16-protocols" data-rank="3"><h2 id="7-16-protocols" data-label="7.16 Protocols">7.16 Protocols <span class="badge must">★★★ Must-know</span></h2></section>
