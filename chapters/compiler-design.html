@@ -2268,8 +2268,17 @@ var QS = (function () {
     if (dstr !== (localStorage.getItem(DKEY) || "{}")) { try { localStorage.setItem(DKEY, dstr); } catch (e) {} }
     return n;
   }
+  // "Show chapters" filter (home page and mock builder). BB notice 95/2026 names the ICT topics; "exam" hides the
+  // chapters neither the notice nor real BB AD (ICT) papers cover; "notice" also hides the ones only past papers ask.
+  var SYLKEY = "bbad-syl";
+  var SYL = { exam: ["22", "23", "10", "EN", "BN"], notice: ["22", "23", "10", "EN", "BN", "01", "27", "02", "12"] };
+  var SYL_ROWS = ["08", "14", "24", "30"];   // unwritten book-plan rows outside the notice, hidden in both filtered views
+  function sylMode() { try { var m = localStorage.getItem(SYLKEY); return SYL[m] ? m : "all"; } catch (e) { return "all"; } }
+  function setSylMode(m) { try { if (SYL[m]) localStorage.setItem(SYLKEY, m); else localStorage.removeItem(SYLKEY); } catch (e) {} }
+  function sylHidden(rows) { var m = sylMode(); return m === "all" ? [] : SYL[m].concat(rows ? SYL_ROWS : []); }
   return { KEY: KEY, id: id, ref: ref, all: all, save: save, wrong: wrong, right: right, open: open, report: report, suggest: suggest, saved: saved, isStar: isStar, toggleStar: toggleStar, backup: backup, restore: restore, forget: forget, forgetMany: forgetMany, deleted: deleted,
-    trash: trash, toTrash: toTrash, restoreTrash: restoreTrash, purgeTrash: purgeTrash, removeMistakes: removeMistakes, removeSaved: removeSaved, toast: toast, TRASH_DAYS: TDAYS };
+    trash: trash, toTrash: toTrash, restoreTrash: restoreTrash, purgeTrash: purgeTrash, removeMistakes: removeMistakes, removeSaved: removeSaved, toast: toast, TRASH_DAYS: TDAYS,
+    sylMode: sylMode, setSylMode: setSylMode, sylHidden: sylHidden };
 })();
 
 </script>
