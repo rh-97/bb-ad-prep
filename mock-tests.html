@@ -863,17 +863,20 @@ var QS = (function () {
     window.scrollTo(0, 0);
   }
   // The unfinished test is kept in this browser so a reload, back gesture or closed tab loses nothing.
-  function saveLive() { if (st && !st.done && !st.review) set(K_LIVE, { cfg: st.cfg, qs: st.qs, title: st.title, ans: st.ans, conf: st.conf, secT: st.secT, limit: st.limit, el: elapsed(), sinceLast: (Date.now() - st.last) / 1000 }); }
+  function saveLive() { if (st && !st.done && !st.review) set(K_LIVE, { cfg: st.cfg, qs: st.qs, title: st.title, ans: st.ans, conf: st.conf, secT: st.secT, limit: st.limit, el: elapsed(), sinceLast: ((st.paused ? st.pausedAt : Date.now()) - st.last) / 1000, paused: !!st.paused }); }
   function resume(L) {
     if (!L || !L.qs) { del(K_LIVE); setup(); return; }
     var now = Date.now();
-    st = { cfg: L.cfg, qs: L.qs, title: L.title, ans: L.ans || {}, conf: L.conf || {}, secT: L.secT || {}, started: now - L.el * 1000, last: now - (L.sinceLast || 0) * 1000, limit: L.limit, done: false, filter: "all", confirm: false, mapOpen: false };
+    st = { cfg: L.cfg, qs: L.qs, title: L.title, ans: L.ans || {}, conf: L.conf || {}, secT: L.secT || {}, started: now - L.el * 1000, last: now - (L.sinceLast || 0) * 1000, limit: L.limit, done: false, filter: "all", confirm: false, mapOpen: false, paused: !!L.paused, pausedAt: L.paused ? now : 0 };
     if (location.hash) history.replaceState(null, "", location.pathname + location.search);
     run();
   }
   window.addEventListener("beforeunload", function (e) { if (st && !st.done && !st.review) { saveLive(); e.preventDefault(); e.returnValue = ""; } });
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") saveLive(); });
-  function elapsed() { return (Date.now() - st.started) / 1000; }
+  function elapsed() { return ((st.paused ? st.pausedAt : Date.now()) - st.started) / 1000; }
+  // Pause: the clock stops and the questions are hidden until the test is resumed.
+  function pauseTest() { if (!st || st.done || st.paused) return; st.paused = true; st.pausedAt = Date.now(); st.confirm = false; saveLive(); render(); window.scrollTo(0, 0); }
+  function resumeTest() { if (!st || !st.paused) return; var gap = Date.now() - st.pausedAt; st.started += gap; st.last += gap; st.paused = false; st.pausedAt = 0; saveLive(); render(); window.scrollTo(0, 0); }
   function answered() { return Object.keys(st.ans).length; }
   function updateClock() {
     var t = document.getElementById("timer"), pc = document.getElementById("pace"), ac = document.getElementById("answered");
@@ -881,6 +884,7 @@ var QS = (function () {
     if (!st.cfg.timed || !t) return;
     var left = st.limit - elapsed(); t.textContent = fmt(left); t.classList.toggle("low", left <= 300);
     var diff = answered() * SECS_PER_Q - elapsed();
+    if (st.paused) { pc.textContent = "paused"; pc.className = "pace"; return; }
     pc.textContent = answered() ? (Math.abs(diff) < 30 ? "on pace" : fmt(Math.abs(diff)) + (diff > 0 ? " ahead of pace" : " behind pace")) : "36 s per question";
     pc.className = "pace" + (answered() && Math.abs(diff) >= 30 ? (diff > 0 ? " ahead" : " behind") : "");
   }
@@ -899,9 +903,15 @@ var QS = (function () {
     if (s.done) html += resultHtml();
     else html += '<div class="examtop"><div><b>' + esc(s.title) + '</b><div class="pace" id="answered"></div></div><div class="grow"></div>' +
       (s.cfg.timed ? '<div style="text-align:right"><div class="timer" id="timer"></div><div class="pace" id="pace"></div></div>' : '') +
-      '<button class="btn" id="mapbtn" aria-expanded="' + s.mapOpen + '">Question map</button><button class="btn primary" id="submit">Submit</button>' +
-      (s.mapOpen ? '<div style="flex-basis:100%"><div class="map">' + s.qs.map(function (q, i) { return '<button data-go="' + i + '" class="' + (s.ans[i] !== undefined ? "done" : "") + '">' + (i + 1) + '</button>'; }).join("") + '</div></div>' : '') +
+      '<button class="btn" id="pausebtn">' + (s.paused ? "Resume" : "Pause") + '</button>' + (s.paused ? '' : '<button class="btn" id="mapbtn" aria-expanded="' + s.mapOpen + '">Question map</button>') + '<button class="btn primary" id="submit">Submit</button>' +
+      (s.mapOpen && !s.paused ? '<div style="flex-basis:100%"><div class="map">' + s.qs.map(function (q, i) { return '<button data-go="' + i + '" class="' + (s.ans[i] !== undefined ? "done" : "") + '">' + (i + 1) + '</button>'; }).join("") + '</div></div>' : '') +
       (s.confirm ? '<div class="confirm" style="flex-basis:100%"><span>' + (s.qs.length - answered()) + ' question(s) unanswered. Submit anyway?</span><button class="btn primary" id="yes">Submit now</button><button class="btn" id="no">Keep going</button></div>' : '') + '</div>';
+    if (!s.done && s.paused) {
+      html += '<div class="card stack paused" style="margin-top:18px;text-align:center;padding:28px 18px"><b style="font-size:20px">Test paused</b>' +
+        '<p style="margin:0;color:var(--muted)">The clock is stopped' + (s.cfg.timed ? ' with <b>' + fmt(Math.max(0, s.limit - elapsed())) + '</b> left' : '') + '. ' + answered() + ' of ' + s.qs.length + ' answered. The questions are hidden until you resume.</p>' +
+        '<div class="row" style="justify-content:center"><button class="btn primary" id="resumebtn">Resume test</button></div></div>';
+      app.innerHTML = html; bindExam(); updateClock(); return;
+    }
     var shown = s.qs.map(function (q, i) { return { q: q, i: i }; });
     if (s.done && s.filter !== "all") shown = shown.filter(function (x) { var a = s.ans[x.i]; return s.filter === "wrong" ? (a !== undefined && a !== x.q.a) : s.filter === "skipped" ? a === undefined : s.filter === "saved" ? QS.isStar(x.q) : true; });
     var last = null;
@@ -924,6 +934,8 @@ var QS = (function () {
     app.querySelectorAll("[data-conf]").forEach(function (b) { b.onclick = function () { var i = +b.dataset.conf; s.conf[i] = s.conf[i] === b.dataset.c ? undefined : b.dataset.c; saveLive(); var y = window.scrollY; render(); window.scrollTo(0, y); }; });
     app.querySelectorAll("[data-star]").forEach(function (b) { b.onclick = function () { var q = s.qs[+b.dataset.star]; QS.toggleStar(q, q.subject, q.src); var y = window.scrollY; render(); window.scrollTo(0, y); }; });
     app.querySelectorAll("[data-go]").forEach(function (b) { b.onclick = function () { var el = document.getElementById("q" + b.dataset.go); if (el) el.scrollIntoView({ block: "start" }); }; });
+    var pb = document.getElementById("pausebtn"); if (pb) pb.onclick = function () { if (s.paused) resumeTest(); else pauseTest(); };
+    var rb = document.getElementById("resumebtn"); if (rb) rb.onclick = resumeTest;
     var mb = document.getElementById("mapbtn"); if (mb) mb.onclick = function () { s.mapOpen = !s.mapOpen; var y = window.scrollY; render(); window.scrollTo(0, y); };
     var sub = function () { if (answered() < s.qs.length && !s.confirm) { s.confirm = true; var y = window.scrollY; render(); window.scrollTo(0, y); window.scrollTo(0, 0); } else submit(); };
     var b1 = document.getElementById("submit"), b2 = document.getElementById("submit2"); if (b1) b1.onclick = sub; if (b2) b2.onclick = sub;
@@ -942,7 +954,7 @@ var QS = (function () {
   }
   function submit() {
     var s = st; if (!s || s.done) return;
-    clearInterval(tick); s.done = true; s.confirm = false; s.used = elapsed(); del(K_LIVE);
+    clearInterval(tick); if (s.paused) { s.started += Date.now() - s.pausedAt; s.paused = false; } s.done = true; s.confirm = false; s.used = elapsed(); del(K_LIVE);
     var t = tally(s), seen = get(K_SEEN, {});
     s.qs.forEach(function (q, i) { seen[q.id] = (seen[q.id] || 0) + 1; var a = s.ans[i]; if (s.cfg.instant || a === undefined) return; if (a === q.a) QS.right(q); else QS.wrong(q, q.subject, q.src); });
     set(K_SEEN, seen);
