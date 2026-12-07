@@ -1777,10 +1777,15 @@ var S = [
  [0, "net", ["ip", "tcp", "data"], "Packet", "3. Network layer — IP header added → packet", "IP adds the end-to-end addresses. They stay the same all the way to the server.", ["Source IP: 192.168.1.10", "Destination IP: 203.0.113.5", "TTL: 64   Protocol: 6 (TCP)"]],
  [0, "dl", ["eth", "ip", "tcp", "data", "fcs"], "Frame", "4. Data link layer — Ethernet header and trailer → frame", "Ethernet adds MAC addresses for this one link only. The server is on another network, so the destination MAC is the router (the default gateway), found with ARP. The FCS trailer lets the receiver detect errors.", ["Destination MAC: router  AA:AA:AA:00:00:01", "Source MAC: PC  11:11:11:00:00:0A", "Type: 0x0800 (IPv4)   FCS: CRC-32"]],
  [0, "ph", ["bits"], "Bits", "5. Physical layer — the frame becomes bits", "The network card sends the frame as electrical, light or radio signals.", ["01000101 00000000 00000101 11011100 …"]],
+ [1, "ph", ["bits"], "Bits", "Switch physical layer — signal in", "Port 1 of the switch receives the signal and turns it back into bits. The preamble at the front of the frame marks where the frame starts. Nothing is read or changed here.", ["Port 1: signal → bits → frame passed up to the data link layer"]],
  [1, "dl", ["eth", "ip", "tcp", "data", "fcs"], "Frame", "6. Switch — forwards by MAC address", "The switch reads only the destination MAC, looks it up in its MAC table and sends the frame out of the router's port. It does not change the frame and never reads the IP header.", ["MAC table:  AA:AA:AA:00:00:01 → port 3", "            11:11:11:00:00:0A → port 1 (learned from the source)"]],
+ [1, "ph", ["bits"], "Bits", "Switch physical layer — signal out", "The same frame, unchanged, leaves port 3 as a signal towards the router.", ["Port 3: frame → bits → signal"]],
+ [2, "ph", ["bits"], "Bits", "Router physical layer — signal in", "The router's interface 1 turns the signal into bits and passes the frame up to its data link layer.", ["Interface 1: signal → bits → frame passed up"]],
  [2, "dl", ["eth", "ip", "tcp", "data", "fcs"], "Frame", "7. Router — checks and removes the frame", "The frame is addressed to the router, so it checks the FCS and strips the Ethernet header and trailer.", ["Destination MAC = my MAC ✓   FCS ✓   → remove the frame"]],
  [2, "net", ["ip", "tcp", "data"], "Packet", "8. Router — reads the IP address and routes", "It reads the destination IP, looks up its routing table and lowers the TTL by 1. The IP addresses do not change.", ["203.0.113.5 → next hop 198.51.100.1 (interface 2)", "TTL: 64 → 63   (header checksum recalculated)"]],
- [2, "dl", ["eth2", "ip", "tcp", "data", "fcs"], "Frame", "9. Router — builds a new frame for the next link", "New MAC addresses for the next link: the router's own MAC as source and the next hop's MAC (found with ARP) as destination. MACs change on every link; IPs stay the same.", ["Destination MAC: next hop  CC:CC:CC:00:00:07", "Source MAC: router (interface 2)  BB:BB:BB:00:00:02", "… further routers repeat steps 7–9 …"]],
+ [2, "dl", ["eth2", "ip", "tcp", "data", "fcs"], "Frame", "9. Router — builds a new frame for the next link", "New MAC addresses for the next link: the router's own MAC as source and the next hop's MAC (found with ARP) as destination. MACs change on every link; IPs stay the same.", ["Destination MAC: next hop  CC:CC:CC:00:00:07", "Source MAC: router (interface 2)  BB:BB:BB:00:00:02", "(The router's physical layer sends it next)"]],
+ [2, "ph", ["bits"], "Bits", "Router physical layer — signal out", "The new frame leaves interface 2 as a signal towards the next hop. Further routers on the path repeat the same steps.", ["Interface 2: frame → bits → signal"]],
+ [3, "ph", ["bits"], "Bits", "Server physical layer — signal in", "The server's network card receives the signal, turns it back into bits and passes the frame up.", ["Network card: signal → bits → frame passed up"]],
  [3, "dl", ["eth2", "ip", "tcp", "data", "fcs"], "Frame", "10. Server data link layer — frame removed", "The server's network card checks the destination MAC and the FCS, then removes the Ethernet header and trailer.", ["MAC matches ✓   FCS ✓   → pass the packet up"]],
  [3, "net", ["ip", "tcp", "data"], "Packet", "11. Server network layer — IP header removed", "The destination IP is the server's own address, so it accepts the packet and removes the IP header.", ["203.0.113.5 = me ✓   Protocol 6 → give it to TCP"]],
  [3, "tr", ["tcp", "data"], "Segment", "12. Server transport layer — TCP header removed", "TCP uses port 443 to hand the data to the web-server program, puts segments in order using the sequence number, and sends back an acknowledgement.", ["Port 443 → web server   Seq 1001 in order ✓   send ACK"]],
@@ -1815,10 +1820,10 @@ function draw() {
   }
   var note = "";
   if (s[0] === 0 && s[1] !== "app" && s[1] !== "ph" || s[2][0] === "eth2" && s[0] === 2) note = "A new header is added on the outside";
-  if (s[0] === 3 && s[1] !== "app" || s[0] === 2 && s[2][0] === "eth") note = "The outer header is checked and removed";
+  if (s[0] === 3 && s[1] !== "app" && s[1] !== "ph" || s[0] === 2 && s[2][0] === "eth") note = "The outer header is checked and removed";
   g += '<text class="note" x="' + W / 2 + '" y="' + (py + ph + 18) + '" text-anchor="middle" dominant-baseline="central" font-size="' + fs + '">Unit here: ' + s[3] + (note ? " · " + note : "") + "</text>";
   svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.innerHTML = g;
-  document.getElementById("osw-t").textContent = s[4];
+  document.getElementById("osw-t").textContent = (i + 1) + ". " + s[4].replace(/^\d+\.\s*/, "");
   document.getElementById("osw-x").textContent = s[5];
   document.getElementById("osw-f").innerHTML = s[6].map(function (t) { return "<div>" + esc(t) + "</div>"; }).join("");
   document.getElementById("osw-n").textContent = "Step " + (i + 1) + " of " + S.length;
