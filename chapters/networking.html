@@ -3379,33 +3379,64 @@ The client renews at 50% of the lease (T1). A <strong>DHCP relay agent</strong> 
 <section class="sec" data-id="7-17-advanced-networking-routing-and-switching" data-rank="3"><h2 id="7-17-advanced-networking-routing-and-switching" data-label="7.17 Advanced Networking — Routing and Switching">7.17 Advanced Networking — Routing and Switching <span class="badge must">★★★ Must-know</span></h2></section>
 <section class="sec" data-id="7-17-1-routing-basics" data-rank="3"><h3 id="7-17-1-routing-basics" data-label="7.17.1 Routing Basics">7.17.1 Routing Basics <span class="badge must">★★★ Must-know</span></h3><p><strong>Routing</strong> = choosing the path a packet takes to its destination network. A router decides using its <strong>routing table</strong> (destination network/prefix, next hop or exit interface, metric, source of the route).</p>
 <p><strong>Longest-prefix match:</strong> when several routes match, the router uses the <strong>most specific</strong> (longest prefix).</p>
+<p>Example routing table:</p>
 <div class="tbl"><table>
 <thead>
 <tr>
-<th>Routing table</th>
-<th>Packet to</th>
-<th>Chosen route</th>
+<th>Destination (prefix)</th>
+<th>Next hop</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>10.0.0.0/8 → R1; 10.1.0.0/16 → R2; 10.1.1.0/24 → R3; 0.0.0.0/0 → ISP</td>
+<td>10.0.0.0/8</td>
+<td>R1</td>
+</tr>
+<tr>
+<td>10.1.0.0/16</td>
+<td>R2</td>
+</tr>
+<tr>
+<td>10.1.1.0/24</td>
+<td>R3</td>
+</tr>
+<tr>
+<td>0.0.0.0/0 (default)</td>
+<td>ISP</td>
+</tr>
+</tbody></table></div>
+<p>Each packet below is looked up in that <strong>same</strong> table:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Packet to</th>
+<th>Routes that match</th>
+<th>Chosen route</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
 <td>10.1.1.5</td>
-<td><strong>R3</strong> (/24)</td>
+<td>/8, /16, /24, default</td>
+<td><strong>R3</strong></td>
+<td>/24 is the longest match</td>
 </tr>
 <tr>
-<td></td>
 <td>10.1.2.5</td>
-<td><strong>R2</strong> (/16)</td>
+<td>/8, /16, default</td>
+<td><strong>R2</strong></td>
+<td>/16 is the longest match (10.1.1.0/24 does not cover 10.1.2.x)</td>
 </tr>
 <tr>
-<td></td>
 <td>10.2.0.1</td>
-<td><strong>R1</strong> (/8)</td>
+<td>/8, default</td>
+<td><strong>R1</strong></td>
+<td>Only 10.0.0.0/8 covers 10.2.x.x</td>
 </tr>
 <tr>
-<td></td>
 <td>8.8.8.8</td>
-<td><strong>ISP</strong> (default route)</td>
+<td>default only</td>
+<td><strong>ISP</strong></td>
+<td>No specific route, so the default route is used</td>
 </tr>
 </tbody></table></div>
 <div class="tbl"><table>
