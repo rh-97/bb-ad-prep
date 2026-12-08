@@ -1304,7 +1304,7 @@ var QS = (function () {
   // chapters neither the notice nor real BB AD (ICT) papers cover; "notice" also hides the ones only past papers ask.
   var SYLKEY = "bbad-syl";
   var SYL = { exam: ["22", "23", "10", "EN", "BN"], notice: ["22", "23", "10", "EN", "BN", "01", "27", "02", "12"] };
-  var SYL_ROWS = ["08", "14", "24", "30"];   // unwritten book-plan rows outside the notice, hidden in both filtered views
+  var SYL_ROWS = ["08", "14", "24", "26", "30"];   // unwritten book-plan rows outside the notice, hidden in both filtered views
   function sylMode() { try { var m = localStorage.getItem(SYLKEY); return SYL[m] ? m : "all"; } catch (e) { return "all"; } }
   function setSylMode(m) { try { if (SYL[m]) localStorage.setItem(SYLKEY, m); else localStorage.removeItem(SYLKEY); } catch (e) {} }
   function sylHidden(rows) { var m = sylMode(); return m === "all" ? [] : SYL[m].concat(rows ? SYL_ROWS : []); }
