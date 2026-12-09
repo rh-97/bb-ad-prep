@@ -1653,6 +1653,155 @@ $("kml-ex").value = "0"; $("kml-ex").onchange();
 <li><strong>Gated (clocked) SR latch:</strong> add an <strong>enable</strong> input; S and R matter only while enable = 1.</li>
 <li><strong>Gated D latch:</strong> feed D to S and D′ to R. S and R can then never both be 1, so the <strong>invalid state disappears</strong>.</li>
 </ul>
+<p>In the lab below, pulse R and watch the steps: the 1 on R forces the top gate&#39;s output Q to 0. That 0 travels to the bottom gate, whose output Q′ becomes 1. When R returns to idle, the two gates keep holding each other in place. Switch to NAND to see the same thing with active-low inputs, and try the forbidden input to see the race.</p>
+<figure class="lab" id="ltl">
+<div class="lab-h"><span class="lab-tag">Try it</span> SR latch lab <small>Pulse or toggle the inputs and watch the change travel around the loop one gate at a time. Blue wire = 1, grey wire = 0.</small></div>
+<style>
+#ltl svg { width: 100%; max-width: 560px; height: auto; display: block; }
+#ltl .w { fill: none; stroke-width: 2.4; stroke-linejoin: round; }
+#ltl .w1 { stroke: var(--accent); }
+#ltl .w0 { stroke: var(--muted); opacity: .55; }
+#ltl .g { stroke: var(--ink); stroke-width: 1.6; fill: var(--sheet); }
+#ltl .g.hot { fill: var(--imp-soft); stroke: var(--imp); stroke-width: 2.4; }
+#ltl .bub { stroke: var(--ink); stroke-width: 1.6; fill: var(--sheet); }
+#ltl text { font-family: var(--f-body); fill: var(--ink); }
+#ltl text.v1 { fill: var(--accent); font-weight: 700; }
+#ltl text.v0 { fill: var(--muted); }
+#ltl text.mut { fill: var(--muted); font-size: 11px; }
+#ltl .pins { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+#ltl .pins button b { font-family: var(--f-mono); }
+#ltl table.lt tr.cur td { background: var(--imp-soft); font-weight: 600; }
+#ltl .wave { overflow-x: auto; }
+</style>
+<div class="lab-in">
+  <label>Latch built from<select id="ltl-t" aria-label="Gate type"><option value="nor">NOR gates (active-high S, R)</option><option value="nand">NAND gates (active-low S′, R′)</option></select></label>
+  <label>Speed<select id="ltl-sp" aria-label="Animation speed"><option value="900">Slow</option><option value="500" selected>Normal</option><option value="150">Fast</option></select></label>
+</div>
+<div class="pins" id="ltl-pins"></div>
+<div id="ltl-svg"></div>
+<p class="why" id="ltl-why"></p>
+<div class="wrap" style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-start">
+  <div class="scroll" style="flex:0 1 auto"><table class="lt" id="ltl-tab"></table></div>
+  <div class="wave" style="flex:1 1 260px;min-width:0"><p class="note" style="margin:0 0 2px">History (newest on the right)</p><div id="ltl-wave"></div></div>
+</div>
+<script>(function () {
+function $(id) { return document.getElementById(id); }
+var T = "nor", top = 0, bot = 0, q = 0, qb = 1, hot = null, busy = null, hist = [], pending = null;
+function idle() { return T === "nor" ? 0 : 1; }
+function act() { return 1 - idle(); }
+function names() { return T === "nor" ? { top: "R", bot: "S", topW: "Reset", botW: "Set" } : { top: "S′", bot: "R′", topW: "Set (active-low)", botW: "Reset (active-low)" }; }
+function gate(a, b) { return T === "nor" ? +!(a || b) : +!(a && b); }
+function sNamePin() { return names().bot === "S" ? bot : top; }   // value on the S (or S′) pin
+function rNamePin() { return names().top === "R" ? top : bot; }
+function rec() { hist.push({ s: T === "nor" ? bot : top, r: T === "nor" ? top : bot, q: q, qb: qb }); if (hist.length > 36) hist.shift(); }
+function body(tx, ty) {
+  var d = T === "nor" ? "M37 20 Q 52 40 37 60 Q 74 60 92 40 Q 74 20 37 20 Z" : "M40 20 H72 A20 20 0 0 1 72 60 H40 Z";
+  return '<g transform="translate(' + tx + " " + ty + ')"><path class="g' + ((tx + ty) && hot === (ty < 100 ? "top" : "bot") ? " hot" : "") + '" d="' + d + '"/><circle class="bub" cx="96" cy="40" r="4"/><text x="' + (T === "nor" ? 62 : 58) + '" y="44" text-anchor="middle" class="mut">' + T.toUpperCase() + "</text></g>";
+}
+function w(v) { return "w w" + v; }
+function draw() {
+  var N = names();
+  var s = '<svg viewBox="0 0 470 215" role="img" aria-label="SR latch with live wire values">';
+  s += '<polyline class="' + w(top) + '" points="44,40 203,40"/>';
+  s += '<polyline class="' + w(bot) + '" points="44,180 203,180"/>';
+  s += '<polyline class="' + w(q) + '" points="260,50 410,50"/><polyline class="' + w(q) + '" points="330,50 330,80 180,130 180,160 203,160"/><circle cx="330" cy="50" r="3.5" fill="var(--ink)"/>';
+  s += '<polyline class="' + w(qb) + '" points="260,170 410,170"/><polyline class="' + w(qb) + '" points="305,170 305,140 165,90 165,60 203,60"/><circle cx="305" cy="170" r="3.5" fill="var(--ink)"/>';
+  s += body(160, 10) + body(160, 130);
+  s += '<text x="30" y="45" text-anchor="middle" font-size="15" font-weight="700">' + N.top + '</text><text x="52" y="33" class="mut">' + N.topW + "</text>";
+  s += '<text x="30" y="185" text-anchor="middle" font-size="15" font-weight="700">' + N.bot + '</text><text x="52" y="200" class="mut">' + N.botW + "</text>";
+  s += '<text x="120" y="35" font-size="13" class="v' + top + '">' + top + '</text><text x="120" y="175" font-size="13" class="v' + bot + '">' + bot + "</text>";
+  s += '<text x="190" y="57" font-size="12" class="v' + qb + '">' + qb + '</text><text x="190" y="155" font-size="12" class="v' + q + '">' + q + "</text>";
+  s += '<text x="420" y="56" font-size="16" font-weight="700">Q = <tspan class="v' + q + '">' + q + '</tspan></text><text x="420" y="176" font-size="16" font-weight="700">Q′ = <tspan class="v' + qb + '">' + qb + "</tspan></text>";
+  s += "</svg>";
+  $("ltl-svg").innerHTML = s;
+  // pins
+  var p = '<button type="button" id="ltl-ps" class="go">Pulse ' + (T === "nor" ? "S (set)" : "S′ (set)") + '</button><button type="button" id="ltl-pr" class="go">Pulse ' + (T === "nor" ? "R (reset)" : "R′ (reset)") + "</button>";
+  p += '<button type="button" id="ltl-ts">' + (T === "nor" ? "S" : "S′") + " pin = <b>" + sNamePin() + '</b> (toggle)</button><button type="button" id="ltl-tr">' + (T === "nor" ? "R" : "R′") + " pin = <b>" + rNamePin() + "</b> (toggle)</button><button type=\"button\" id=\"ltl-bad\">Forbidden: both active, then release together</button>";
+  $("ltl-pins").innerHTML = p;
+  $("ltl-bad").onclick = forbid;
+  $("ltl-ps").onclick = function () { pulse("s"); };
+  $("ltl-pr").onclick = function () { pulse("r"); };
+  $("ltl-ts").onclick = function () { setPin("s", 1 - sNamePin()); };
+  $("ltl-tr").onclick = function () { setPin("r", 1 - rNamePin()); };
+  // table
+  var i = idle(), a = act(), sp = sNamePin(), rp = rNamePin();
+  var rows = [[i, i, "Hold (no change)"], [a, i, "Set → Q = 1"], [i, a, "Reset → Q = 0"], [a, a, "Invalid: Q = Q′ = " + gate(T === "nor" ? 1 : 0, 0)]];
+  var t = "<tr><th>" + (T === "nor" ? "S" : "S′") + "</th><th>" + (T === "nor" ? "R" : "R′") + "</th><th>Action</th></tr>";
+  rows.forEach(function (r) { t += "<tr" + (r[0] === sp && r[1] === rp ? ' class="cur"' : "") + "><td>" + r[0] + "</td><td>" + r[1] + "</td><td style='text-align:left'>" + r[2] + "</td></tr>"; });
+  $("ltl-tab").innerHTML = t;
+  wave();
+}
+function wave() {
+  var rows = [[T === "nor" ? "S" : "S′", "s"], [T === "nor" ? "R" : "R′", "r"], ["Q", "q"], ["Q′", "qb"]], W = 12, H = 26, x0 = 30, n = hist.length;
+  var vw = x0 + Math.max(n, 16) * W + 4;
+  var s = '<svg viewBox="0 0 ' + vw + " " + (rows.length * H + 4) + '" style="width:100%;height:auto;max-width:' + Math.round(vw * 1.3) + 'px">';
+  rows.forEach(function (r, k) {
+    var y1 = k * H + 6, y0 = y1 + 14, d = "";
+    hist.forEach(function (h, i) { var y = h[r[1]] ? y1 : y0, x = x0 + i * W; d += (i ? " L" + x + " " + y : "M" + x + " " + y) + " L" + (x + W) + " " + y; });
+    s += '<text x="0" y="' + (y0 - 2) + '" font-size="11.5" font-weight="700">' + r[0] + "</text>";
+    s += '<path d="' + d + '" fill="none" stroke="' + (k > 1 ? "var(--accent)" : "var(--ink)") + '" stroke-width="1.6"/>';
+  });
+  s += "</svg>";
+  $("ltl-wave").innerHTML = n ? s : "";
+}
+function settle(why, then) {
+  clearTimeout(busy);
+  var steps = 0, msgs = [];
+  function step() {
+    var nq = gate(top, qb), nqb = gate(bot, q), N = names(), chg = [];
+    if (nq !== q) chg.push("top gate: inputs " + N.top + " = " + top + ", Q′ = " + qb + " → " + T.toUpperCase() + " gives <b>Q = " + nq + "</b>");
+    if (nqb !== qb) chg.push("bottom gate: inputs " + N.bot + " = " + bot + ", Q = " + q + " → " + T.toUpperCase() + " gives <b>Q′ = " + nqb + "</b>");
+    if (!chg.length) {
+      hot = null;
+      var tail = q === qb ? '<span style="color:var(--must)">Q and Q′ are equal, so they are not complements: this is the forbidden state.</span>' :
+        "Stable: each gate's output keeps the other gate's output where it is. <b>The loop remembers Q = " + q + ".</b>";
+      $("ltl-why").innerHTML = (why ? why + " " : "") + tail; draw();
+      if (then) busy = setTimeout(then, +$("ltl-sp").value + 300);
+      return;
+    }
+    steps++;
+    if (steps > 6) {   // race: both outputs keep flipping together
+      hot = null;
+      var r = Math.random() < .5 ? 0 : 1; q = r; qb = 1 - r; rec();
+      $("ltl-why").innerHTML = '<span style="color:var(--must)">Race! Both gates keep flipping together (Q and Q′ switch 0 ↔ 1 at the same moment, over and over). A real latch settles by chance, depending on which gate is a little faster. Here it fell to Q = ' + q + ".</span> This is why the invalid input must be avoided.";
+      draw(); return;
+    }
+    hot = nq !== q && nqb !== qb ? null : nq !== q ? "top" : "bot";
+    q = nq; qb = nqb; rec();
+    $("ltl-why").innerHTML = "Gate delay " + steps + ": " + chg.join("; ") + ".";
+    draw();
+    busy = setTimeout(step, +$("ltl-sp").value);
+  }
+  $("ltl-why").innerHTML = why || ""; draw();
+  busy = setTimeout(step, +$("ltl-sp").value);
+}
+function apply(which, v) { if (which === "s") { if (T === "nor") bot = v; else top = v; } else { if (T === "nor") top = v; else bot = v; } }
+function setPin(which, v) {
+  apply(which, v); rec();
+  var N = names(), pin = which === "s" ? (T === "nor" ? "S" : "S′") : (T === "nor" ? "R" : "R′");
+  var on = v === act();
+  settle(pin + " pin → " + v + (on ? " (active: " + (which === "s" ? "set" : "reset") + " requested)." : " (idle)."));
+}
+function pulse(which) {
+  apply(which, act()); rec();
+  var pin = which === "s" ? (T === "nor" ? "S" : "S′") : (T === "nor" ? "R" : "R′");
+  settle("Pulse: " + pin + " goes to " + act() + " for a moment.", function () {
+    apply(which, idle()); rec();
+    settle(pin + " returns to " + idle() + " (idle) — and Q stays " + q + ".");
+  });
+}
+function forbid() {
+  apply("s", act()); apply("r", act()); rec();
+  settle("Both inputs active at once.", function () {
+    apply("s", idle()); apply("r", idle()); rec();
+    settle("Both inputs return to idle at the same instant…");
+  });
+}
+$("ltl-t").onchange = function () { clearTimeout(busy); T = this.value; top = bot = idle(); q = 0; qb = 1; hot = null; hist = []; rec(); $("ltl-why").innerHTML = T === "nor" ? "NOR latch: inputs idle at 0. A 1 on any NOR input forces that gate's output to 0." : "NAND latch: inputs idle at 1 (active-low). A 0 on any NAND input forces that gate's output to 1."; draw(); };
+$("ltl-t").onchange();
+})();</script>
+</figure>
+
 </section>
 <section class="sec" data-id="5-4-flip-flops" data-rank="3"><h3 id="5-4-flip-flops" data-label="5.4 Flip-flops">5.4 Flip-flops <span class="badge must">★★★ Must-know</span></h3><p>A <strong>flip-flop</strong> is an edge-triggered 1-bit memory with outputs Q and Q′. There are four types, differing only in how the inputs decide the next state Q⁺.</p>
 <figure class="dg"><div class="dg-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 182" data-font="12" width="720" role="img" aria-label="The four flip-flop types and their characteristic equations (Q⁺ = next state). The triangle ▷ marks an edge-triggered clock input." style="width:100%;max-width:720px">
@@ -1830,6 +1979,139 @@ $("kml-ex").value = "0"; $("kml-ex").onchange();
 </tr>
 </tbody></table></div>
 <p>Shortcuts: for a D flip-flop, D = Q⁺. For a T flip-flop, T = 1 exactly when the bit must change.</p>
+<p>In the lab below, set the inputs and press <strong>Clock pulse</strong>: Q changes only at the rising edge. Then choose <strong>D latch</strong>, set CLK = 1 and toggle D: the latch output follows D immediately. That difference is the whole point of edge triggering.</p>
+<figure class="lab" id="ffl">
+<div class="lab-h"><span class="lab-tag">Try it</span> Flip-flop timing lab <small>Set the inputs, then send clock pulses (or press Run). The timing diagram records everything. Try changing an input while CLK = 1, in flip-flop and in latch mode.</small></div>
+<style>
+#ffl .row2 { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; align-items: center; }
+#ffl .row2 button b { font-family: var(--f-mono); }
+#ffl .big { display: inline-grid; place-items: center; min-width: 74px; padding: 6px 10px; border-radius: 10px; border: 2px solid var(--rule); background: var(--paper); font: 600 13px var(--f-body); color: var(--muted); }
+#ffl .big b { font: 700 26px var(--f-mono); color: var(--ink); }
+#ffl .big.one b { color: var(--accent); }
+#ffl .big.flash { border-color: var(--imp); background: var(--imp-soft); }
+#ffl table.lt tr.cur td { background: var(--imp-soft); font-weight: 600; }
+#ffl .wave { overflow-x: auto; margin-top: 6px; }
+</style>
+<div class="lab-in">
+  <label>Type<select id="ffl-t" aria-label="Flip-flop type">
+    <option value="d">D flip-flop (rising edge)</option><option value="jk">JK flip-flop (rising edge)</option><option value="t">T flip-flop (rising edge)</option><option value="sr">SR flip-flop (rising edge)</option><option value="dl">D latch (level: open while CLK = 1)</option>
+  </select></label>
+</div>
+<div class="row2" id="ffl-in"></div>
+<div class="row2">
+  <button type="button" class="go" id="ffl-p">Clock pulse ⎍</button>
+  <button type="button" id="ffl-c">CLK = <b>0</b> (toggle)</button>
+  <button type="button" id="ffl-run">▶ Run clock</button>
+  <button type="button" id="ffl-clr">Reset</button>
+  <span class="big" id="ffl-q">Q<b>0</b></span>
+</div>
+<p class="why" id="ffl-why"></p>
+<div class="wave" id="ffl-w"></div>
+<div class="scroll" style="display:inline-block;max-width:100%"><table class="lt" id="ffl-tab"></table></div>
+<script>(function () {
+function $(id) { return document.getElementById(id); }
+var DEF = {
+  d: { ins: ["D"], edge: true }, jk: { ins: ["J", "K"], edge: true }, t: { ins: ["T"], edge: true },
+  sr: { ins: ["S", "R"], edge: true }, dl: { ins: ["D"], edge: false }
+};
+var type = "d", inp = {}, clk = 0, q = 0, hist = [], lastRow = null, timer = null, pt = null;
+function nxt(v) {
+  var a = v[DEF[type].ins[0]], b = v[DEF[type].ins[1]];
+  if (type === "d" || type === "dl") return [a, a ? "D = 1 → Q = 1" : "D = 0 → Q = 0", String(a)];
+  if (type === "t") return [a ? (q === "X" ? "X" : 1 - q) : q, a ? "T = 1 → toggle" : "T = 0 → hold", String(a)];
+  if (type === "jk") {
+    if (a && b) return [q === "X" ? "X" : 1 - q, "J = K = 1 → toggle", "11"];
+    if (a) return [1, "J = 1, K = 0 → set", "10"];
+    if (b) return [0, "J = 0, K = 1 → reset", "01"];
+    return [q, "J = K = 0 → hold", "00"];
+  }
+  if (a && b) return ["X", "S = R = 1 → invalid! Q is now unpredictable", "11"];
+  if (a) return [1, "S = 1, R = 0 → set", "10"];
+  if (b) return [0, "S = 0, R = 1 → reset", "01"];
+  return [q, "S = R = 0 → hold", "00"];
+}
+function rec(mark) { var h = { clk: clk, q: q, m: mark || "" }; DEF[type].ins.forEach(function (k) { h[k] = inp[k]; }); hist.push(h); if (hist.length > 40) hist.shift(); }
+function say(s) { $("ffl-why").innerHTML = s; }
+function flash() { var e = $("ffl-q"); e.classList.add("flash"); setTimeout(function () { e.classList.remove("flash"); }, 450); }
+function setClk(v, quiet) {
+  if (v === clk) return;
+  clk = v;
+  var r = nxt(inp), old = q;
+  if (DEF[type].edge) {
+    if (clk === 1) {
+      q = r[0]; lastRow = r[2]; rec("↑");
+      say("<b>Rising edge ↑</b>: the flip-flop samples its inputs at this instant. " + r[1] + ". Q: " + show(old) + " → <b>" + show(q) + "</b>.");
+      flash();
+    } else { rec(); if (!quiet) say("Falling edge ↓: a rising-edge flip-flop ignores it. Q stays " + show(q) + "."); }
+  } else {
+    if (clk === 1) { q = inp.D; lastRow = String(q); rec("open"); say("CLK = 1: the latch is <b>open (transparent)</b>. Q copies D straight away: Q = " + q + ". Try changing D now."); if (old !== q) flash(); }
+    else { rec(); say("CLK = 0: the latch <b>closes</b> and holds the last value of D. Q = " + q + ". Changing D now does nothing."); }
+  }
+  draw();
+}
+function show(v) { return v === "X" ? "?" : v; }
+function toggleIn(k) {
+  inp[k] = 1 - inp[k];
+  var old = q;
+  if (!DEF[type].edge && clk === 1) { q = inp.D; lastRow = String(q); rec(); say("D changed while the latch is open → <b>Q follows immediately</b> (Q = " + q + "). This transparency is what an edge-triggered flip-flop avoids."); if (old !== q) flash(); }
+  else { rec(); say(k + " is now " + inp[k] + ". " + (DEF[type].edge ? (clk ? "CLK is already 1, but the edge has passed: Q waits for the <b>next rising edge</b>." : "Nothing happens yet: Q changes only at the next rising edge.") : "The latch is closed (CLK = 0), so Q holds.")); }
+  draw();
+}
+function draw() {
+  var ins = DEF[type].ins;
+  $("ffl-in").innerHTML = ins.map(function (k) { return '<button type="button" data-k="' + k + '">' + k + " = <b>" + inp[k] + "</b> (toggle)</button>"; }).join("");
+  Array.prototype.forEach.call($("ffl-in").querySelectorAll("button"), function (b) { b.onclick = function () { toggleIn(b.getAttribute("data-k")); }; });
+  $("ffl-c").innerHTML = "CLK = <b>" + clk + "</b> (toggle)";
+  var qe = $("ffl-q"); qe.className = "big" + (q === 1 ? " one" : "") + (qe.classList.contains("flash") ? " flash" : ""); qe.innerHTML = "Q<b>" + show(q) + "</b>";
+  // characteristic table
+  var rows;
+  if (type === "jk") rows = [["00", "Q (hold)"], ["01", "0 (reset)"], ["10", "1 (set)"], ["11", "Q′ (toggle)"]];
+  else if (type === "sr") rows = [["00", "Q (hold)"], ["01", "0 (reset)"], ["10", "1 (set)"], ["11", "invalid"]];
+  else if (type === "t") rows = [["0", "Q (hold)"], ["1", "Q′ (toggle)"]];
+  else rows = [["0", "0"], ["1", "1"]];
+  var t = "<tr>" + ins.map(function (k) { return "<th>" + k + "</th>"; }).join("") + "<th>Q" + (DEF[type].edge ? "⁺ after ↑" : " while open") + "</th></tr>";
+  rows.forEach(function (r) { t += "<tr" + (r[0] === lastRow ? ' class="cur"' : "") + ">" + r[0].split("").map(function (c) { return "<td>" + c + "</td>"; }).join("") + "<td>" + r[1] + "</td></tr>"; });
+  $("ffl-tab").innerHTML = t;
+  // waveform
+  var names = ["CLK"].concat(ins, ["Q"]), W = 14, H = 28, x0 = 34, n = hist.length;
+  var vw = x0 + Math.max(n, 16) * W + 4;
+  var s = '<svg viewBox="0 0 ' + vw + " " + (names.length * H + 8) + '" style="width:100%;max-width:' + Math.round(vw * 1.25) + 'px;height:auto">';
+  names.forEach(function (nm, k) {
+    var y1 = k * H + 8, y0 = y1 + 15, key = nm === "CLK" ? "clk" : nm === "Q" ? "q" : nm, d = "";
+    hist.forEach(function (h, i) {
+      var v = h[key], x = x0 + i * W;
+      if (v === "X") { s += '<rect x="' + x + '" y="' + y1 + '" width="' + W + '" height="15" fill="var(--must-soft)"/>'; v = .5; }
+      var y = y0 - v * 15;
+      d += (i ? " L" + x + " " + y : "M" + x + " " + y) + " L" + (x + W) + " " + y;
+    });
+    s += '<text x="0" y="' + (y0 - 3) + '" font-size="11.5" font-weight="700" fill="var(--ink)">' + nm + "</text>";
+    s += '<path d="' + d + '" fill="none" stroke="' + (nm === "Q" ? "var(--accent)" : "var(--ink)") + '" stroke-width="1.7"/>';
+  });
+  hist.forEach(function (h, i) {
+    if (h.m) s += '<line x1="' + (x0 + i * W) + '" y1="4" x2="' + (x0 + i * W) + '" y2="' + (names.length * H + 4) + '" stroke="var(--imp)" stroke-width="1" stroke-dasharray="2 3"/>';
+  });
+  s += "</svg>";
+  $("ffl-w").innerHTML = n ? s : "";
+}
+function stopRun() { if (timer) { clearInterval(timer); timer = null; $("ffl-run").textContent = "▶ Run clock"; } }
+function reset() {
+  stopRun(); clearTimeout(pt); inp = {}; DEF[type].ins.forEach(function (k) { inp[k] = 0; });
+  clk = 0; q = 0; lastRow = null; hist = []; rec();
+  say(DEF[type].edge ? "Edge-triggered: Q can change <b>only at the rising edge</b> of CLK (marked by dotted lines in the diagram). Set the inputs, then press Clock pulse." : "Level-triggered D latch: while CLK = 1 the latch is open and Q follows D. Toggle CLK to 1, then toggle D a few times.");
+  draw();
+}
+$("ffl-t").onchange = function () { type = this.value; reset(); };
+$("ffl-c").onclick = function () { stopRun(); setClk(1 - clk); };
+$("ffl-p").onclick = function () { stopRun(); clearTimeout(pt); if (clk) setClk(0); setClk(1); pt = setTimeout(function () { setClk(0, true); }, 550); };
+$("ffl-run").onclick = function () {
+  if (timer) { stopRun(); return; }
+  this.textContent = "❚❚ Stop clock"; timer = setInterval(function () { setClk(1 - clk, true); }, 650);
+};
+$("ffl-clr").onclick = reset;
+reset();
+})();</script>
+</figure>
+
 </section>
 <section class="sec" data-id="5-5-registers-and-shift-registers" data-rank="3"><h3 id="5-5-registers-and-shift-registers" data-label="5.5 Registers and shift registers">5.5 Registers and shift registers <span class="badge must">★★★ Must-know</span></h3><p>A <strong>register</strong> is a group of flip-flops (usually D type) sharing one clock. It stores a multi-bit word: an <strong>n-bit register needs n flip-flops</strong>. CPU registers, the program counter and the instruction register are all built this way.</p>
 <p>A <strong>shift register</strong> connects each flip-flop&#39;s Q to the next one&#39;s D, so every clock pulse moves the data <strong>one position</strong>.</p>
@@ -2073,6 +2355,159 @@ $("kml-ex").value = "0"; $("kml-ex").onchange();
 <td>2ⁿ</td>
 </tr>
 </tbody></table></div>
+<p>The lab below runs each circuit from this section (counters and the shift register). In the ripple counter, step from 3 to 4 or from 7 to 0 and watch the brief wrong values. Then compare the synchronous counter, where every bit changes at once.</p>
+<figure class="lab" id="cnl">
+<div class="lab-h"><span class="lab-tag">Try it</span> Counter and shift-register lab <small>Pick a circuit and send clock pulses. The ripple counter runs in slow motion, so you can watch the change pass from one flip-flop to the next.</small></div>
+<style>
+#cnl .ffs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0 4px; }
+#cnl .ff { display: grid; justify-items: center; gap: 2px; min-width: 58px; padding: 6px 4px; border: 2px solid var(--rule); border-radius: 10px; background: var(--paper); font: 12px var(--f-body); color: var(--muted); transition: background .2s, border-color .2s; }
+#cnl .ff b { font: 700 24px var(--f-mono); color: var(--muted); }
+#cnl .ff.one { background: var(--accent-soft); border-color: var(--accent); }
+#cnl .ff.one b { color: var(--accent); }
+#cnl .ff.hot { outline: 3px solid var(--imp); outline-offset: 1px; }
+#cnl .arr { color: var(--muted); font-size: 16px; }
+#cnl .val { font: 600 15px var(--f-mono); margin-left: 8px; }
+#cnl .val.tr { color: var(--must); }
+#cnl .chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+#cnl .chip { font: 12px var(--f-mono); padding: 2px 6px; border-radius: 6px; background: var(--soft); color: var(--ink); }
+#cnl .chip.last { background: var(--imp-soft); font-weight: 700; }
+#cnl .wave { overflow-x: auto; }
+</style>
+<div class="lab-in">
+  <label>Circuit<select id="cnl-m" aria-label="Circuit">
+    <option value="rip">3-bit ripple (asynchronous) up-counter</option>
+    <option value="syn">3-bit synchronous up-counter</option>
+    <option value="dec">Decade (mod-10) ripple counter</option>
+    <option value="ring">4-bit ring counter</option>
+    <option value="joh">4-bit Johnson (twisted-ring) counter</option>
+    <option value="sh">4-bit shift register (serial in, parallel out)</option>
+  </select></label>
+</div>
+<p class="note" id="cnl-intro" style="margin-top:0"></p>
+<div class="row2" style="display:flex;flex-wrap:wrap;gap:8px">
+  <button type="button" class="go" id="cnl-p">Clock pulse</button>
+  <button type="button" id="cnl-run">▶ Run</button>
+  <button type="button" id="cnl-rst">Reset</button>
+  <button type="button" id="cnl-si" hidden>Serial in = <b>1</b> (toggle)</button>
+</div>
+<div class="ffs" id="cnl-ffs"></div>
+<p class="why" id="cnl-why"></p>
+<p class="note" style="margin:4px 0 0">States so far:</p>
+<div class="chips" id="cnl-seq"></div>
+<div class="wave" id="cnl-w"></div>
+<script>(function () {
+function $(id) { return document.getElementById(id); }
+var M = {
+  rip: { n: 3, init: "000", num: true, neg: true, intro: "Three negative-edge T flip-flops with T = 1. Only FF0 receives the clock. Each later flip-flop is clocked by the previous output falling 1 → 0, so changes ripple from right to left." },
+  syn: { n: 3, init: "000", num: true, neg: false, intro: "All three flip-flops share one clock and change together. Q0 always toggles; Q1 toggles when Q0 = 1; Q2 toggles when Q1·Q0 = 1 (an AND gate)." },
+  dec: { n: 4, init: "0000", num: true, neg: true, intro: "A 4-bit ripple counter that counts 0–9. A NAND gate watches Q3 and Q1: the moment the count reaches 1010 (10), it clears every flip-flop, so the counter restarts at 0." },
+  ring: { n: 4, init: "1000", num: false, neg: false, intro: "The output of the last flip-flop feeds the first. A single 1 circulates: n flip-flops give n states." },
+  joh: { n: 4, init: "0000", num: false, neg: false, intro: "Like a ring counter, but the last flip-flop's Q′ (inverted output) feeds the first. It fills with 1s, then empties: n flip-flops give 2n states." },
+  sh: { n: 4, init: "0000", num: false, neg: false, intro: "On each clock edge every bit moves one place right, and the Serial in bit enters on the left. After 4 pulses the 4 bits can be read at once (serial → parallel)." }
+};
+var mode = "rip", st = [], hot = -1, busy = false, timer = null, seq = [], hist = [], si = 1, trans = [], tmo = [];
+function val(a) { return parseInt(a.join(""), 2); }
+function labels() { var n = M[mode].n, L = []; for (var i = n - 1; i >= 0; i--) L.push("Q" + i); return L; }
+function render(tr) {
+  var L = labels(), h = "";
+  st.forEach(function (b, i) {
+    h += '<div class="ff' + (b ? " one" : "") + (i === hot ? " hot" : "") + '">' + L[i] + "<b>" + b + "</b>" + (M[mode].num ? "FF" + (st.length - 1 - i) : "FF" + (st.length - 1 - i)) + "</div>";
+    if (i < st.length - 1) h += '<span class="arr">' + (M[mode].num ? "" : "→") + "</span>";
+  });
+  if (M[mode].num) h += '<span class="val' + (tr ? " tr" : "") + '">= ' + val(st) + (tr ? " (passing through)" : "") + "</span>";
+  $("cnl-ffs").innerHTML = h;
+  $("cnl-seq").innerHTML = seq.map(function (s, i) { return '<span class="chip' + (i === seq.length - 1 ? " last" : "") + '">' + s + "</span>"; }).join("");
+  $("cnl-si").innerHTML = "Serial in = <b>" + si + "</b> (toggle)";
+  wave();
+}
+function label(a) { return a.join("") + (M[mode].num ? " (" + val(a) + ")" : ""); }
+function wave() {
+  var n = M[mode].n, W = 26, H = 26, x0 = 34, rows = ["CLK"].concat(labels()), N = hist.length, off = M[mode].neg ? W / 2 : 0;
+  var vw = x0 + Math.max(N, 10) * W + 6;
+  var s = '<svg viewBox="0 0 ' + vw + " " + (rows.length * H + 8) + '" style="width:100%;max-width:' + Math.round(vw * 1.25) + 'px;height:auto">';
+  rows.forEach(function (nm, k) {
+    var y1 = k * H + 8, y0 = y1 + 13, d = "";
+    if (k === 0) {
+      for (var i = 1; i < N; i++) { var x = x0 + (i - 1) * W + W / 2; d += (d ? " L" : "M") + x + " " + y0 + " L" + x + " " + y1 + " L" + (x + W / 2) + " " + y1 + " L" + (x + W / 2) + " " + y0 + " L" + (x + W) + " " + y0; }
+      if (N > 1) d = "M" + x0 + " " + y0 + " L" + (x0 + W / 2) + " " + y0 + d.slice(d.indexOf(" L"));
+    } else {
+      hist.forEach(function (a, i) {
+        var y = a[k - 1] ? y1 : y0, xa = i ? x0 + (i - 1) * W + W / 2 + off : x0, xb = x0 + i * W + W / 2 + off;
+        if (i === N - 1) xb = x0 + (N - 1) * W + W;
+        d += (i ? " L" + xa + " " + y : "M" + xa + " " + y) + " L" + xb + " " + y;
+      });
+    }
+    s += '<text x="0" y="' + (y0 - 2) + '" font-size="11.5" font-weight="700" fill="var(--ink)">' + nm + "</text>";
+    if (d) s += '<path d="' + d + '" fill="none" stroke="' + (k ? "var(--accent)" : "var(--ink)") + '" stroke-width="1.7"/>';
+  });
+  s += "</svg>";
+  $("cnl-w").innerHTML = N > 1 ? s : "";
+}
+function done(msg) {
+  hot = -1; busy = false; seq.push(label(st)); if (seq.length > 24) seq.shift();
+  hist.push(st.slice()); if (hist.length > 18) hist.shift();
+  $("cnl-why").innerHTML = msg; render(false);
+}
+function later(f, ms) { tmo.push(setTimeout(f, ms)); }
+function pulse() {
+  if (busy) return;
+  var old = st.slice(), n = st.length;
+  if (mode === "rip" || mode === "dec") {
+    busy = true; trans = [];
+    var i = n - 1, D = 650;
+    (function stage() {
+      var was = st[i]; st[i] = 1 - st[i]; hot = i;
+      var fell = was === 1, k = n - 1 - i;
+      $("cnl-why").innerHTML = (k === 0 ? "Clock falls → FF0 toggles: Q0 " : "Q" + (k - 1) + " fell 1 → 0 → FF" + k + " toggles: Q" + k + " ") + was + " → " + st[i] + "." + (fell && i > 0 ? " Q" + k + " fell, so the change ripples on…" : fell ? " Q" + k + " fell, but it is the last flip-flop, so the count wraps round." : " Q" + k + " rose (did not fall), so the ripple stops here.");
+      if (fell && i > 0) { trans.push(val(st)); render(true); i--; later(stage, D); return; }
+      render(false);
+      later(function () {
+        var v = val(st), msg = "Count " + val(old) + " → <b>" + v + "</b>." + (trans.length ? ' On the way the outputs briefly read <b style="color:var(--must)">' + trans.join(", ") + "</b>: the ripple glitch. The total delay grows with the number of flip-flops." : " Only one flip-flop changed, so there was no glitch.");
+        if (mode === "dec" && v === 10) {
+          $("cnl-why").innerHTML = 'Count reached <b style="color:var(--must)">1010 (10)</b> → Q3 = Q1 = 1 → the NAND output goes 0 → all flip-flops are cleared…'; render(true);
+          later(function () { st = [0, 0, 0, 0]; done("Count 9 → <b>0</b>: the decade counter skips 10–15 (it shows 1010 for only a moment before the clear). Mod-10 = 10 states, needing 4 flip-flops."); }, D + 300);
+        } else done(msg);
+      }, 250);
+    })();
+    return;
+  }
+  var msg;
+  if (mode === "syn") {
+    var v = (val(st) + 1) % 8, nb = ("00" + v.toString(2)).slice(-3).split("").map(Number), why = [];
+    why.push("Q0 toggles (always)");
+    why.push(old[2] ? "Q1 toggles (Q0 = 1)" : "Q1 holds (Q0 = 0)");
+    why.push(old[2] && old[1] ? "Q2 toggles (Q1·Q0 = 1)" : "Q2 holds (Q1·Q0 = 0)");
+    st = nb; msg = "One clock edge, all flip-flops together: " + why.join("; ") + ". Count " + val(old) + " → <b>" + v + "</b>, with no in-between values.";
+  } else if (mode === "ring") {
+    st = [old[n - 1]].concat(old.slice(0, n - 1)); msg = "Every bit moves right; the last bit (" + old[n - 1] + ") wraps round to the first. " + old.join("") + " → <b>" + st.join("") + "</b>.";
+  } else if (mode === "joh") {
+    st = [1 - old[n - 1]].concat(old.slice(0, n - 1)); msg = "Every bit moves right; the first flip-flop gets the <b>inverse</b> of the last bit (" + old[n - 1] + " → " + (1 - old[n - 1]) + "). " + old.join("") + " → <b>" + st.join("") + "</b>.";
+  } else {
+    st = [si].concat(old.slice(0, n - 1)); msg = "Serial in (" + si + ") enters Q3; every other bit moves one place right; the old Q0 (" + old[n - 1] + ") leaves at Serial out. " + old.join("") + " → <b>" + st.join("") + "</b>.";
+  }
+  hot = -1; done(msg);
+}
+function stop() { if (timer) { clearInterval(timer); timer = null; $("cnl-run").textContent = "▶ Run"; } }
+function reset() {
+  stop(); tmo.forEach(clearTimeout); tmo = []; busy = false; hot = -1;
+  st = M[mode].init.split("").map(Number); seq = [label(st)]; hist = [st.slice()];
+  $("cnl-intro").textContent = M[mode].intro; $("cnl-si").hidden = mode !== "sh";
+  $("cnl-why").innerHTML = "Press <b>Clock pulse</b>" + (mode === "sh" ? " (set Serial in first)" : "") + ".";
+  render(false);
+}
+$("cnl-m").onchange = function () { mode = this.value; reset(); };
+$("cnl-p").onclick = function () { stop(); pulse(); };
+$("cnl-rst").onclick = reset;
+$("cnl-si").onclick = function () { si = 1 - si; render(false); };
+$("cnl-run").onclick = function () {
+  if (timer) { stop(); return; }
+  this.textContent = "❚❚ Stop"; pulse();
+  timer = setInterval(function () { pulse(); }, mode === "rip" || mode === "dec" ? 3200 : 1100);
+};
+reset();
+})();</script>
+</figure>
+
 </section>
 <section class="sec" data-id="5-7-state-machines-moore-and-mealy" data-rank="2"><h3 id="5-7-state-machines-moore-and-mealy" data-label="5.7 State machines (Moore and Mealy)">5.7 State machines (Moore and Mealy) <span class="badge imp">★★ Important</span></h3><p>Any sequential circuit can be described as a <strong>finite-state machine (FSM)</strong>: a set of states, transitions between them on each clock, and outputs.</p>
 <div class="tbl"><table>
@@ -2152,7 +2587,7 @@ $("kml-ex").value = "0"; $("kml-ex").onchange();
 </section>
 <section class="sec" data-id="mcq-practice" data-rank="0"><h2 id="mcq-practice" data-label="MCQ practice">MCQ practice</h2>
 <p>30 multiple-choice questions on this chapter, grouped by topic. Tap an option to check it straight away; there is no timer and no negative marking here. For exam conditions, <a href="../mock-tests.html#c11">build a timed test on this chapter</a> (−0.25 per wrong answer).</p>
-<div class="mcq-bar" id="mcq-bar"><span id="mcq-score">0 answered</span><button class="btn" id="mcq-reset" type="button">Clear my answers</button></div><h3 id="mcq-logic-gates" data-label="Logic gates">Logic gates</h3><div class="mcq" data-a="3" data-n="1" data-s="Logic gates"><p class="mcq-q"><b>1.</b> Which gates are universal gates?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>AND and OR</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>NOT and AND</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>XOR and XNOR</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>NAND and NOR</span></button></div><p class="mcq-e" hidden data-e="Any circuit can be built from NAND alone or NOR alone."><b>Answer D.</b> Any circuit can be built from NAND alone or NOR alone.<br><a class="secref" href="#1-logic-gates">📖 Read: 1. Logic Gates</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="2" data-s="Logic gates"><p class="mcq-q"><b>2.</b> The output of an XOR gate is 1 when:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Both inputs are 0</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>The inputs are different</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Both inputs are 1</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Any input is 1</span></button></div><p class="mcq-e" hidden data-e="XOR = exclusive OR."><b>Answer B.</b> XOR = exclusive OR.<br><a class="secref" href="#1-logic-gates">📖 Read: 1. Logic Gates</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="3" data-s="Logic gates"><p class="mcq-q"><b>3.</b> A NOR gate gives output 1 only when:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>All inputs are 0</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>At least one input is 1</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>All inputs are 1</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Inputs differ</span></button></div><p class="mcq-e" hidden data-e="NOR = NOT(OR)."><b>Answer A.</b> NOR = NOT(OR).<br><a class="secref" href="#1-logic-gates">📖 Read: 1. Logic Gates</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="4" data-s="Logic gates"><p class="mcq-q"><b>4.</b> How many rows does the truth table of a 4-input gate have?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>8</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>4</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>16</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>32</span></button></div><p class="mcq-e" hidden data-e="2⁴."><b>Answer C.</b> 2⁴.<br><a class="secref" href="#1-logic-gates">📖 Read: 1. Logic Gates</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="5" data-s="Logic gates"><p class="mcq-q"><b>5.</b> Which gate is called the equivalence (coincidence) gate?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>OR</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>XOR</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>XNOR</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>NAND</span></button></div><p class="mcq-e" hidden data-e="XNOR outputs 1 when inputs are equal."><b>Answer C.</b> XNOR outputs 1 when inputs are equal.<br><a class="secref" href="#1-logic-gates">📖 Read: 1. Logic Gates</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="6" data-s="Logic gates"><p class="mcq-q"><b>6.</b> A NAND gate with both inputs tied together acts as a:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>OR gate</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>AND gate</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>NOT gate</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Buffer</span></button></div><p class="mcq-e" hidden data-e="(A·A)' = A'."><b>Answer C.</b> (A·A)' = A'.<br><a class="secref" href="#1-logic-gates">📖 Read: 1. Logic Gates</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-boolean-algebra-k-maps" data-label="Boolean algebra &amp; K-maps">Boolean algebra &amp; K-maps</h3><div class="mcq" data-a="1" data-n="7" data-s="Boolean algebra &amp; K-maps"><p class="mcq-q"><b>7.</b> By De Morgan's theorem, (A + B)' equals:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>AB</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>A'B'</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>A' + B'</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>A + B</span></button></div><p class="mcq-e" hidden data-e="(A + B)' = A'·B'."><b>Answer B.</b> (A + B)' = A'·B'.<br><a class="secref" href="#2-boolean-algebra">📖 Read: 2. Boolean Algebra</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="8" data-s="Boolean algebra &amp; K-maps"><p class="mcq-q"><b>8.</b> A + AB simplifies to:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>B</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>AB</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>A</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>A + B</span></button></div><p class="mcq-e" hidden data-e="Absorption law."><b>Answer C.</b> Absorption law.<br><a class="secref" href="#2-boolean-algebra">📖 Read: 2. Boolean Algebra</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="9" data-s="Boolean algebra &amp; K-maps"><p class="mcq-q"><b>9.</b> A + A'B simplifies to:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>AB</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>A + B</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>A</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>B</span></button></div><p class="mcq-e" hidden data-e="Redundancy law."><b>Answer B.</b> Redundancy law.<br><a class="secref" href="#2-boolean-algebra">📖 Read: 2. Boolean Algebra</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="10" data-s="Boolean algebra &amp; K-maps"><p class="mcq-q"><b>10.</b> AB + AB' simplifies to:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>1</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>AB</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>B</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>A</span></button></div><p class="mcq-e" hidden data-e="A(B + B') = A."><b>Answer D.</b> A(B + B') = A.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="11" data-s="Boolean algebra &amp; K-maps"><p class="mcq-q"><b>11.</b> In a K-map, a group of 4 adjacent 1s eliminates how many variables?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>2</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>4</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>3</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>1</span></button></div><p class="mcq-e" hidden data-e="2ᵏ cells eliminate k variables."><b>Answer A.</b> 2ᵏ cells eliminate k variables.<br><a class="secref" href="#3-3-neighbours-and-wrap-around">📖 Read: 3.3 Neighbours and wrap-around</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="12" data-s="Boolean algebra &amp; K-maps"><p class="mcq-q"><b>12.</b> F(A, B, C) = Σm(1, 3, 5, 7) simplifies to:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>B</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>C</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>A</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>A + C</span></button></div><p class="mcq-e" hidden data-e="All the minterms have C = 1."><b>Answer B.</b> All the minterms have C = 1.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-combinational-circuits" data-label="Combinational circuits">Combinational circuits</h3><div class="mcq" data-a="1" data-n="13" data-s="Combinational circuits"><p class="mcq-q"><b>13.</b> The sum output of a half adder is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>(AB)'</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>A ⊕ B</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>A + B</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>AB</span></button></div><p class="mcq-e" hidden data-e="Carry = AB."><b>Answer B.</b> Carry = AB.<br><a class="secref" href="#4-combinational-circuits">📖 Read: 4. Combinational Circuits</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="14" data-s="Combinational circuits"><p class="mcq-q"><b>14.</b> A full adder can be built from:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Three XOR gates only</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Two AND gates only</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>One half adder</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Two half adders and an OR gate</span></button></div><p class="mcq-e" hidden data-e="2 half adders + 1 OR."><b>Answer D.</b> 2 half adders + 1 OR.<br><a class="secref" href="#4-combinational-circuits">📖 Read: 4. Combinational Circuits</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="15" data-s="Combinational circuits"><p class="mcq-q"><b>15.</b> An 8-to-1 multiplexer needs how many select lines?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>3</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>2</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>4</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>8</span></button></div><p class="mcq-e" hidden data-e="2³ = 8."><b>Answer A.</b> 2³ = 8.<br><a class="secref" href="#4-combinational-circuits">📖 Read: 4. Combinational Circuits</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="16" data-s="Combinational circuits"><p class="mcq-q"><b>16.</b> A 3-to-8 decoder has how many outputs?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>3</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>6</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>8</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>16</span></button></div><p class="mcq-e" hidden data-e="2³."><b>Answer C.</b> 2³.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="17" data-s="Combinational circuits"><p class="mcq-q"><b>17.</b> A circuit whose output depends only on the present inputs is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Combinational</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>A flip-flop</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>A counter</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Sequential</span></button></div><p class="mcq-e" hidden data-e="No memory."><b>Answer A.</b> No memory.<br><a class="secref" href="#5-1-what-makes-a-circuit-sequential">📖 Read: 5.1 What makes a circuit &quot;sequential&quot;</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="18" data-s="Combinational circuits"><p class="mcq-q"><b>18.</b> A demultiplexer:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Selects one of many inputs</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Stores one bit</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Adds two bits</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Sends one input to one of many outputs</span></button></div><p class="mcq-e" hidden data-e="Data distributor."><b>Answer D.</b> Data distributor.<br><a class="secref" href="#4-combinational-circuits">📖 Read: 4. Combinational Circuits</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-sequential-circuits" data-label="Sequential circuits">Sequential circuits</h3><div class="mcq" data-a="1" data-n="19" data-s="Sequential circuits"><p class="mcq-q"><b>19.</b> Which flip-flop has an invalid state when both inputs are 1?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>T</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>SR</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>D</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>JK</span></button></div><p class="mcq-e" hidden data-e="S = R = 1 is forbidden."><b>Answer B.</b> S = R = 1 is forbidden.<br><a class="secref" href="#5-3-the-basic-memory-cell-sr-latch">📖 Read: 5.3 The basic memory cell: SR latch</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="20" data-s="Sequential circuits"><p class="mcq-q"><b>20.</b> When J = K = 1, a JK flip-flop:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Sets</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Holds</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Toggles</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Resets</span></button></div><p class="mcq-e" hidden data-e="It toggles on each clock edge."><b>Answer C.</b> It toggles on each clock edge.<br><a class="secref" href="#5-4-flip-flops">📖 Read: 5.4 Flip-flops</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="21" data-s="Sequential circuits"><p class="mcq-q"><b>21.</b> A flip-flop stores:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>4 bits</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>1 bit</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>1 byte</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>1 word</span></button></div><p class="mcq-e" hidden data-e="One bit."><b>Answer B.</b> One bit.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="22" data-s="Sequential circuits"><p class="mcq-q"><b>22.</b> How many flip-flops are needed for a mod-10 counter?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>5</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>10</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>3</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>4</span></button></div><p class="mcq-e" hidden data-e="⌈log₂ 10⌉."><b>Answer D.</b> ⌈log₂ 10⌉.<br><a class="secref" href="#5-6-counters">📖 Read: 5.6 Counters</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="23" data-s="Sequential circuits"><p class="mcq-q"><b>23.</b> A Johnson counter with 4 flip-flops has how many states?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>8</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>2</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>4</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>16</span></button></div><p class="mcq-e" hidden data-e="2n."><b>Answer A.</b> 2n.<br><a class="secref" href="#5-6-counters">📖 Read: 5.6 Counters</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="24" data-s="Sequential circuits"><p class="mcq-q"><b>24.</b> In which counter does every flip-flop receive the same clock?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Asynchronous counter</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Ring of latches</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Synchronous counter</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Ripple counter</span></button></div><p class="mcq-e" hidden data-e="Synchronous counters are faster."><b>Answer C.</b> Synchronous counters are faster.<br><a class="secref" href="#5-6-counters">📖 Read: 5.6 Counters</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-codes" data-label="Codes">Codes</h3><div class="mcq" data-a="1" data-n="25" data-s="Codes"><p class="mcq-q"><b>25.</b> The Gray code of binary 1011 is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>1001</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>1110</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>1101</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>0111</span></button></div><p class="mcq-e" hidden data-e="B ⊕ (B &gt;&gt; 1)."><b>Answer B.</b> B ⊕ (B &gt;&gt; 1).<br><a class="secref" href="#6-codes-and-error-detection">📖 Read: 6. Codes and Error Detection</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="26" data-s="Codes"><p class="mcq-q"><b>26.</b> In BCD, decimal 59 is written as:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>1001 0101</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>0011 1011</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>0101 1010</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>0101 1001</span></button></div><p class="mcq-e" hidden data-e="Each digit in 4 bits."><b>Answer D.</b> Each digit in 4 bits.<br><a class="secref" href="#6-codes-and-error-detection">📖 Read: 6. Codes and Error Detection</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="27" data-s="Codes"><p class="mcq-q"><b>27.</b> The excess-3 code of decimal 5 is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>1000</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>1001</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>0111</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>0101</span></button></div><p class="mcq-e" hidden data-e="5 + 3 = 8."><b>Answer A.</b> 5 + 3 = 8.<br><a class="secref" href="#6-codes-and-error-detection">📖 Read: 6. Codes and Error Detection</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="28" data-s="Codes"><p class="mcq-q"><b>28.</b> Which BCD code group is invalid?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>0000</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>0111</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>1001</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>1010</span></button></div><p class="mcq-e" hidden data-e="1010–1111 are not used in BCD."><b>Answer D.</b> 1010–1111 are not used in BCD.<br><a class="secref" href="#6-codes-and-error-detection">📖 Read: 6. Codes and Error Detection</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="29" data-s="Codes"><p class="mcq-q"><b>29.</b> In Gray code, consecutive numbers differ in:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>One bit</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>All bits</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>The sign bit</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Two bits</span></button></div><p class="mcq-e" hidden data-e="Single-bit change."><b>Answer A.</b> Single-bit change.<br><a class="secref" href="#6-codes-and-error-detection">📖 Read: 6. Codes and Error Detection</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="30" data-s="Codes"><p class="mcq-q"><b>30.</b> An even-parity bit makes the total number of 1s:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Zero</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Equal to 8</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Even</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Odd</span></button></div><p class="mcq-e" hidden data-e="It detects single-bit errors."><b>Answer C.</b> It detects single-bit errors.<br><a class="secref" href="#6-codes-and-error-detection">📖 Read: 6. Codes and Error Detection</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div></section>
+<div class="mcq-bar" id="mcq-bar"><span id="mcq-score">0 answered</span><button class="btn" id="mcq-reset" type="button">Clear my answers</button></div><h3 id="mcq-logic-gates" data-label="Logic gates">Logic gates</h3><div class="mcq" data-a="3" data-n="1" data-s="Logic gates"><p class="mcq-q"><b>1.</b> Which gates are universal gates?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>AND and OR</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>NOT and AND</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>XOR and XNOR</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>NAND and NOR</span></button></div><p class="mcq-e" hidden data-e="Any circuit can be built from NAND alone or NOR alone."><b>Answer D.</b> Any circuit can be built from NAND alone or NOR alone.<br><a class="secref" href="#1-logic-gates">📖 Read: 1. Logic Gates</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="2" data-s="Logic gates"><p class="mcq-q"><b>2.</b> The output of an XOR gate is 1 when:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Both inputs are 0</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>The inputs are different</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Both inputs are 1</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Any input is 1</span></button></div><p class="mcq-e" hidden data-e="XOR = exclusive OR."><b>Answer B.</b> XOR = exclusive OR.<br><a class="secref" href="#1-logic-gates">📖 Read: 1. Logic Gates</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="3" data-s="Logic gates"><p class="mcq-q"><b>3.</b> A NOR gate gives output 1 only when:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>All inputs are 0</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>At least one input is 1</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>All inputs are 1</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Inputs differ</span></button></div><p class="mcq-e" hidden data-e="NOR = NOT(OR)."><b>Answer A.</b> NOR = NOT(OR).<br><a class="secref" href="#1-logic-gates">📖 Read: 1. Logic Gates</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="4" data-s="Logic gates"><p class="mcq-q"><b>4.</b> How many rows does the truth table of a 4-input gate have?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>8</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>4</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>16</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>32</span></button></div><p class="mcq-e" hidden data-e="2⁴."><b>Answer C.</b> 2⁴.<br><a class="secref" href="#1-logic-gates">📖 Read: 1. Logic Gates</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="5" data-s="Logic gates"><p class="mcq-q"><b>5.</b> Which gate is called the equivalence (coincidence) gate?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>OR</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>XOR</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>XNOR</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>NAND</span></button></div><p class="mcq-e" hidden data-e="XNOR outputs 1 when inputs are equal."><b>Answer C.</b> XNOR outputs 1 when inputs are equal.<br><a class="secref" href="#1-logic-gates">📖 Read: 1. Logic Gates</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="6" data-s="Logic gates"><p class="mcq-q"><b>6.</b> A NAND gate with both inputs tied together acts as a:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>OR gate</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>AND gate</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>NOT gate</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Buffer</span></button></div><p class="mcq-e" hidden data-e="(A·A)' = A'."><b>Answer C.</b> (A·A)' = A'.<br><a class="secref" href="#1-logic-gates">📖 Read: 1. Logic Gates</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-boolean-algebra-k-maps" data-label="Boolean algebra &amp; K-maps">Boolean algebra &amp; K-maps</h3><div class="mcq" data-a="1" data-n="7" data-s="Boolean algebra &amp; K-maps"><p class="mcq-q"><b>7.</b> By De Morgan's theorem, (A + B)' equals:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>AB</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>A'B'</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>A' + B'</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>A + B</span></button></div><p class="mcq-e" hidden data-e="(A + B)' = A'·B'."><b>Answer B.</b> (A + B)' = A'·B'.<br><a class="secref" href="#2-boolean-algebra">📖 Read: 2. Boolean Algebra</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="8" data-s="Boolean algebra &amp; K-maps"><p class="mcq-q"><b>8.</b> A + AB simplifies to:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>B</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>AB</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>A</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>A + B</span></button></div><p class="mcq-e" hidden data-e="Absorption law."><b>Answer C.</b> Absorption law.<br><a class="secref" href="#2-boolean-algebra">📖 Read: 2. Boolean Algebra</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="9" data-s="Boolean algebra &amp; K-maps"><p class="mcq-q"><b>9.</b> A + A'B simplifies to:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>AB</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>A + B</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>A</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>B</span></button></div><p class="mcq-e" hidden data-e="Redundancy law."><b>Answer B.</b> Redundancy law.<br><a class="secref" href="#2-boolean-algebra">📖 Read: 2. Boolean Algebra</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="10" data-s="Boolean algebra &amp; K-maps"><p class="mcq-q"><b>10.</b> AB + AB' simplifies to:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>1</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>AB</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>B</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>A</span></button></div><p class="mcq-e" hidden data-e="A(B + B') = A."><b>Answer D.</b> A(B + B') = A.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="11" data-s="Boolean algebra &amp; K-maps"><p class="mcq-q"><b>11.</b> In a K-map, a group of 4 adjacent 1s eliminates how many variables?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>2</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>4</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>3</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>1</span></button></div><p class="mcq-e" hidden data-e="2ᵏ cells eliminate k variables."><b>Answer A.</b> 2ᵏ cells eliminate k variables.<br><a class="secref" href="#3-3-neighbours-and-wrap-around">📖 Read: 3.3 Neighbours and wrap-around</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="12" data-s="Boolean algebra &amp; K-maps"><p class="mcq-q"><b>12.</b> F(A, B, C) = Σm(1, 3, 5, 7) simplifies to:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>B</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>C</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>A</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>A + C</span></button></div><p class="mcq-e" hidden data-e="All the minterms have C = 1."><b>Answer B.</b> All the minterms have C = 1.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-combinational-circuits" data-label="Combinational circuits">Combinational circuits</h3><div class="mcq" data-a="1" data-n="13" data-s="Combinational circuits"><p class="mcq-q"><b>13.</b> The sum output of a half adder is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>(AB)'</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>A ⊕ B</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>A + B</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>AB</span></button></div><p class="mcq-e" hidden data-e="Carry = AB."><b>Answer B.</b> Carry = AB.<br><a class="secref" href="#4-combinational-circuits">📖 Read: 4. Combinational Circuits</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="14" data-s="Combinational circuits"><p class="mcq-q"><b>14.</b> A full adder can be built from:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Three XOR gates only</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Two AND gates only</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>One half adder</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Two half adders and an OR gate</span></button></div><p class="mcq-e" hidden data-e="2 half adders + 1 OR."><b>Answer D.</b> 2 half adders + 1 OR.<br><a class="secref" href="#4-combinational-circuits">📖 Read: 4. Combinational Circuits</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="15" data-s="Combinational circuits"><p class="mcq-q"><b>15.</b> An 8-to-1 multiplexer needs how many select lines?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>3</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>2</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>4</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>8</span></button></div><p class="mcq-e" hidden data-e="2³ = 8."><b>Answer A.</b> 2³ = 8.<br><a class="secref" href="#4-combinational-circuits">📖 Read: 4. Combinational Circuits</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="16" data-s="Combinational circuits"><p class="mcq-q"><b>16.</b> A 3-to-8 decoder has how many outputs?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>3</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>6</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>8</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>16</span></button></div><p class="mcq-e" hidden data-e="2³."><b>Answer C.</b> 2³.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="17" data-s="Combinational circuits"><p class="mcq-q"><b>17.</b> A circuit whose output depends only on the present inputs is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Combinational</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>A flip-flop</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>A counter</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Sequential</span></button></div><p class="mcq-e" hidden data-e="No memory."><b>Answer A.</b> No memory.<br><a class="secref" href="#5-1-what-makes-a-circuit-sequential">📖 Read: 5.1 What makes a circuit &quot;sequential&quot;</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="18" data-s="Combinational circuits"><p class="mcq-q"><b>18.</b> A demultiplexer:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Selects one of many inputs</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Stores one bit</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Adds two bits</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Sends one input to one of many outputs</span></button></div><p class="mcq-e" hidden data-e="Data distributor."><b>Answer D.</b> Data distributor.<br><a class="secref" href="#4-combinational-circuits">📖 Read: 4. Combinational Circuits</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-sequential-circuits" data-label="Sequential circuits">Sequential circuits</h3><div class="mcq" data-a="1" data-n="19" data-s="Sequential circuits"><p class="mcq-q"><b>19.</b> Which flip-flop has an invalid state when both inputs are 1?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>T</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>SR</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>D</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>JK</span></button></div><p class="mcq-e" hidden data-e="S = R = 1 is forbidden."><b>Answer B.</b> S = R = 1 is forbidden.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="20" data-s="Sequential circuits"><p class="mcq-q"><b>20.</b> When J = K = 1, a JK flip-flop:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Sets</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Holds</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Toggles</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Resets</span></button></div><p class="mcq-e" hidden data-e="It toggles on each clock edge."><b>Answer C.</b> It toggles on each clock edge.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="1" data-n="21" data-s="Sequential circuits"><p class="mcq-q"><b>21.</b> A flip-flop stores:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>4 bits</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>1 bit</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>1 byte</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>1 word</span></button></div><p class="mcq-e" hidden data-e="One bit."><b>Answer B.</b> One bit.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="22" data-s="Sequential circuits"><p class="mcq-q"><b>22.</b> How many flip-flops are needed for a mod-10 counter?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>5</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>10</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>3</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>4</span></button></div><p class="mcq-e" hidden data-e="⌈log₂ 10⌉."><b>Answer D.</b> ⌈log₂ 10⌉.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="23" data-s="Sequential circuits"><p class="mcq-q"><b>23.</b> A Johnson counter with 4 flip-flops has how many states?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>8</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>2</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>4</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>16</span></button></div><p class="mcq-e" hidden data-e="2n."><b>Answer A.</b> 2n.<br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="24" data-s="Sequential circuits"><p class="mcq-q"><b>24.</b> In which counter does every flip-flop receive the same clock?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Asynchronous counter</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Ring of latches</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Synchronous counter</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Ripple counter</span></button></div><p class="mcq-e" hidden data-e="Synchronous counters are faster."><b>Answer C.</b> Synchronous counters are faster.<br><a class="secref" href="#5-6-counters">📖 Read: 5.6 Counters</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><h3 id="mcq-codes" data-label="Codes">Codes</h3><div class="mcq" data-a="1" data-n="25" data-s="Codes"><p class="mcq-q"><b>25.</b> The Gray code of binary 1011 is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>1001</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>1110</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>1101</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>0111</span></button></div><p class="mcq-e" hidden data-e="B ⊕ (B &gt;&gt; 1)."><b>Answer B.</b> B ⊕ (B &gt;&gt; 1).<br><a class="secref" href="#6-codes-and-error-detection">📖 Read: 6. Codes and Error Detection</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="26" data-s="Codes"><p class="mcq-q"><b>26.</b> In BCD, decimal 59 is written as:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>1001 0101</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>0011 1011</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>0101 1010</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>0101 1001</span></button></div><p class="mcq-e" hidden data-e="Each digit in 4 bits."><b>Answer D.</b> Each digit in 4 bits.<br><a class="secref" href="#6-codes-and-error-detection">📖 Read: 6. Codes and Error Detection</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="27" data-s="Codes"><p class="mcq-q"><b>27.</b> The excess-3 code of decimal 5 is:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>1000</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>1001</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>0111</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>0101</span></button></div><p class="mcq-e" hidden data-e="5 + 3 = 8."><b>Answer A.</b> 5 + 3 = 8.<br><a class="secref" href="#6-codes-and-error-detection">📖 Read: 6. Codes and Error Detection</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="3" data-n="28" data-s="Codes"><p class="mcq-q"><b>28.</b> Which BCD code group is invalid?</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>0000</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>0111</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>1001</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>1010</span></button></div><p class="mcq-e" hidden data-e="1010–1111 are not used in BCD."><b>Answer D.</b> 1010–1111 are not used in BCD.<br><a class="secref" href="#6-codes-and-error-detection">📖 Read: 6. Codes and Error Detection</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="0" data-n="29" data-s="Codes"><p class="mcq-q"><b>29.</b> In Gray code, consecutive numbers differ in:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>One bit</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>All bits</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>The sign bit</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Two bits</span></button></div><p class="mcq-e" hidden data-e="Single-bit change."><b>Answer A.</b> Single-bit change.<br><a class="secref" href="#6-codes-and-error-detection">📖 Read: 6. Codes and Error Detection</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div><div class="mcq" data-a="2" data-n="30" data-s="Codes"><p class="mcq-q"><b>30.</b> An even-parity bit makes the total number of 1s:</p><div class="mcq-opts"><button type="button" class="mcq-o" data-i="0"><span class="mcq-l">A</span><span>Zero</span></button><button type="button" class="mcq-o" data-i="1"><span class="mcq-l">B</span><span>Equal to 8</span></button><button type="button" class="mcq-o" data-i="2"><span class="mcq-l">C</span><span>Even</span></button><button type="button" class="mcq-o" data-i="3"><span class="mcq-l">D</span><span>Odd</span></button></div><p class="mcq-e" hidden data-e="It detects single-bit errors."><b>Answer C.</b> It detects single-bit errors.<br><a class="secref" href="#6-codes-and-error-detection">📖 Read: 6. Codes and Error Detection</a><br><a class="mcq-report" target="_blank" rel="noopener">Report a problem with this question</a></p></div></section>
 
     <div class="donebar"><button class="btn" id="ch-done" type="button" aria-pressed="false">Mark this chapter as completed</button><span id="ch-done-note"></span></div>
     <nav class="pager" aria-label="Other chapters"><a class="prev" href="basic-electronics.html"><small>← Chapter 27</small>Basic Electronics &amp; Circuit Analysis</a><a class="next" href="computer-architecture.html"><small>Chapter 02 →</small>Computer Organization &amp; Architecture</a></nav>
