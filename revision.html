@@ -238,6 +238,10 @@ td .katex, th .katex { font-size: 1.12em; }
 <li>SR invalid when S = R = 1; JK toggles when J = K = 1; D copies input; T toggles.</li>
 <li>Mod-N counter needs <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌈</span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mclose">⌉</span></span></span></span> flip-flops; Johnson counter 2n states.</li>
 <li>Gray code: one-bit change; binary 1011 → Gray 1110.</li>
+<li>Latch = level-triggered, flip-flop = edge-triggered; race-around (level-triggered JK, J = K = 1) is fixed by master–slave or edge triggering.</li>
+<li>Ripple counter: only the first flip-flop gets the clock (slow, delays add); synchronous: common clock. Each counter stage divides the frequency by 2.</li>
+<li>Shift left = × 2, shift right = ÷ 2; SIPO = serial → parallel, PISO = parallel → serial.</li>
+<li>Moore output depends on state only; Mealy on state + input.</li>
 </ol>
 <hr>
 </div></details>
