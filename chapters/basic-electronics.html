@@ -338,7 +338,7 @@ td .katex, th .katex { font-size: 1.12em; }
     <div class="hero">
       <div class="eyebrow">Bangladesh Bank AD (ICT) · Study book</div>
       <h1>Basic Electronics &amp; Circuit Analysis</h1>
-      <div class="stats"><span><b>25</b> sections</span><span><b>11</b> ★★★ Must-know</span><span><b>5</b> ★★ Important</span><span><b>1</b> ★ Optional</span><span>about <b>20</b> min to read</span></div>
+      <div class="stats"><span><b>25</b> sections</span><span><b>11</b> ★★★ Must-know</span><span><b>5</b> ★★ Important</span><span><b>1</b> ★ Optional</span><span>about <b>25</b> min to read</span></div>
       <div class="resume" id="resume"><span id="resume-text"></span><button class="btn" id="resume-go">Continue</button></div>
       <p class="filter-note" id="filter-note" hidden></p>
       <p class="done-chip" id="done-chip" hidden>✓ You marked this chapter as completed</p>
@@ -859,12 +859,148 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <li>It conducts <strong>forward</strong> like an ordinary diode <strong>and in reverse</strong> once the <strong>Zener voltage V_Z</strong> is reached — so exam papers call it a <strong>bidirectional</strong> conducting device (an ordinary diode is unidirectional).</li>
 <li>In breakdown its voltage stays almost <strong>constant</strong> over a wide range of current → used as a <strong>voltage regulator</strong>, connected <strong>in reverse bias, in parallel with the load</strong>, with a series resistor R_S.</li>
 </ul>
-<p><em>Zener regulator example:</em> V_in = 15 V, V_Z = 10 V, R_S = 250 Ω, R_L = 1 kΩ.
-I_S = (15 − 10) / 250 = <strong>20 mA</strong>; I_L = 10 / 1,000 = <strong>10 mA</strong>; I_Z = I_S − I_L = <strong>10 mA</strong>. If the load draws more current, I_Z falls and the output stays at 10 V.</p>
+<p><strong>Zener regulator: worked example</strong></p>
+<p><em>Given:</em> supply V_in = 15 V, Zener voltage V_Z = 10 V, series resistor R_S = 250 Ω, load R_L = 1 kΩ. Find the currents.</p>
+<figure class="dg"><div class="dg-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 230" data-font="12" width="708" role="img" aria-label="Zener voltage regulator. The Zener sits in reverse, in parallel with the load, and RS takes up the extra voltage." style="width:100%;max-width:708px">
+<polyline points="60,108 60,50 140,50" stroke="#010101" stroke-width="1.8" fill="none"/>
+<polyline points="140,50 150,41 160,59 170,41 180,59 190,41 200,59 210,41 220,50" stroke="#010101" stroke-width="1.8" fill="none"/>
+<text x="180" y="30" font-size="12" fill="#010101" text-anchor="middle" font-weight="700">R_S = 250 Ω</text>
+<polyline points="220,50 430,50 430,95" stroke="#010101" stroke-width="1.8" fill="none"/>
+<polyline points="430,95 421,105 439,115 421,125 439,135 421,145 439,155 430,165" stroke="#010101" stroke-width="1.8" fill="none"/>
+<polyline points="430,165 430,210 60,210 60,152" stroke="#010101" stroke-width="1.8" fill="none"/>
+<circle cx="60" cy="130" r="22" stroke="#010101" stroke-width="1.8" fill="none"/>
+<text x="60" y="124" font-size="14" fill="#010101" text-anchor="middle" font-weight="700">+</text>
+<text x="60" y="144" font-size="14" fill="#010101" text-anchor="middle" font-weight="700">−</text>
+<text x="30" y="124" font-size="12" fill="#010101" text-anchor="end" font-weight="700">V_in</text>
+<text x="30" y="140" font-size="12" fill="#010101" text-anchor="end">15 V</text>
+<polyline points="300,50 300,125" stroke="#010101" stroke-width="1.8" fill="none"/>
+<polyline points="300,150 300,210" stroke="#010101" stroke-width="1.8" fill="none"/>
+<polygon points="285,150 315,150 300,125" fill="#050505" stroke="#010101" stroke-width="1.8"/>
+<polyline points="281,121 285,125 315,125 319,129" stroke="#010101" stroke-width="1.8" fill="none"/>
+<text x="276" y="132" font-size="12" fill="#010101" text-anchor="end" font-weight="700">Zener</text>
+<text x="276" y="148" font-size="12" fill="#010101" text-anchor="end">V_Z = 10 V</text>
+<text x="276" y="164" font-size="10.5" fill="#020202" text-anchor="end">(reverse biased)</text>
+<circle cx="300" cy="50" r="3.5" fill="#010101"/><circle cx="300" cy="210" r="3.5" fill="#010101"/>
+<circle cx="430" cy="50" r="3.5" fill="#010101"/><circle cx="430" cy="210" r="3.5" fill="#010101"/>
+<polygon points="244,45 254,50 244,55" fill="#030303"/>
+<text x="249" y="72" font-size="11.5" fill="#030303" text-anchor="middle" font-weight="700">I_S = 20 mA</text>
+<polygon points="295,82 305,82 300,92" fill="#030303"/>
+<text x="308" y="90" font-size="11.5" fill="#030303" text-anchor="start" font-weight="700">I_Z = 10 mA</text>
+<polygon points="425,70 435,70 430,80" fill="#030303"/>
+<text x="440" y="78" font-size="11.5" fill="#030303" text-anchor="start" font-weight="700">I_L = 10 mA</text>
+<text x="450" y="128" font-size="12" fill="#010101" text-anchor="start" font-weight="700">R_L = 1 kΩ</text>
+<text x="450" y="146" font-size="10.5" fill="#020202" text-anchor="start">(the load)</text>
+<line x1="520" y1="50" x2="520" y2="210" stroke="#0a0a0a" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="528" y="126" font-size="12" fill="#0a0a0a" text-anchor="start" font-weight="700">V_out</text>
+<text x="528" y="142" font-size="12" fill="#0a0a0a" text-anchor="start" font-weight="700">= 10 V</text>
+<polyline points="430,50 520,50" stroke="#010101" stroke-width="1.8" fill="none"/>
+<polyline points="430,210 520,210" stroke="#010101" stroke-width="1.8" fill="none"/>
+</svg>
+</div><div class="dg-hint">Tap the diagram to enlarge</div><figcaption>Zener voltage regulator. The Zener sits in reverse, in parallel with the load, and R_S takes up the extra voltage.</figcaption></figure>
+<p><strong>The idea in one line:</strong> the Zener holds the voltage across itself at 10 V. The load is connected in parallel with it, so the load also gets exactly 10 V. The rest of the supply voltage (15 − 10 = 5 V) is dropped across R_S.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What and why</th>
+<th>Working</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Output voltage:</strong> the Zener (in breakdown) fixes it, and the load is in parallel</td>
+<td>V_out = V_Z</td>
+<td><strong>10 V</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Voltage across R_S:</strong> what is left of the supply</td>
+<td>15 − 10</td>
+<td>5 V</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Series current I_S:</strong> all the supply current flows through R_S (Ohm&#39;s law)</td>
+<td>5 V ÷ 250 Ω</td>
+<td><strong>20 mA</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Load current I_L:</strong> Ohm&#39;s law on the load</td>
+<td>10 V ÷ 1,000 Ω</td>
+<td><strong>10 mA</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Zener current I_Z:</strong> at the top junction, I_S splits between the Zener and the load (Kirchhoff&#39;s current law)</td>
+<td>20 − 10</td>
+<td><strong>10 mA</strong></td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Power in the Zener</strong> (for choosing its rating)</td>
+<td>10 V × 0.010 A</td>
+<td>0.1 W</td>
+</tr>
+</tbody></table></div>
+<p><strong>Why the output stays at 10 V: the Zener absorbs the changes</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>What changes</th>
+<th>I_S</th>
+<th>I_L</th>
+<th>I_Z</th>
+<th>V_out</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Nothing (the example)</td>
+<td>20 mA</td>
+<td>10 mA</td>
+<td>10 mA</td>
+<td>10 V</td>
+</tr>
+<tr>
+<td>Supply rises to 17 V</td>
+<td>(17 − 10) ÷ 250 = 28 mA</td>
+<td>10 mA</td>
+<td><strong>18 mA</strong> (takes the extra)</td>
+<td><strong>10 V</strong></td>
+</tr>
+<tr>
+<td>Lighter load, R_L = 2 kΩ</td>
+<td>20 mA</td>
+<td>5 mA</td>
+<td><strong>15 mA</strong></td>
+<td><strong>10 V</strong></td>
+</tr>
+<tr>
+<td>Heavier load, R_L = 500 Ω</td>
+<td>20 mA</td>
+<td>20 mA</td>
+<td><strong>0 mA</strong> (at the limit)</td>
+<td>10 V, just</td>
+</tr>
+<tr>
+<td>Even heavier, R_L = 400 Ω</td>
+<td>—</td>
+<td>—</td>
+<td>Zener stops conducting</td>
+<td>15 × 400 ÷ 650 ≈ <strong>9.23 V</strong>: regulation is lost</td>
+</tr>
+</tbody></table></div>
+<p><strong>In short:</strong></p>
+<ul>
+<li>The current through R_S stays fixed by the supply, and the Zener takes whatever the load doesn&#39;t use.</li>
+<li>Regulation works only while I_Z stays above zero (in practice, above a small minimum I_Z(min)).</li>
+<li>The load must not draw more than I_S, or the output falls below V_Z.</li>
+</ul>
 </section>
 <section class="sec" data-id="27-8-2-rectifiers" data-rank="3"><h3 id="27-8-2-rectifiers" data-label="27.8.2 Rectifiers">27.8.2 Rectifiers <span class="badge must">★★★ Must-know</span></h3><p>A <strong>rectifier converts AC to DC</strong> (the reverse device, <strong>DC to AC, is an inverter</strong>).</p>
 <figure class="dg"><div class="dg-box"><svg
- viewBox="0.00 0.00 144.51 362.60" xmlns="http://www.w3.org/2000/svg" width="173" role="img" aria-label="A DC power supply — each block's job" style="width:100%;max-width:173px"><g id="dc5cf2d0-graph0" transform="scale(1 1) rotate(0) translate(10.8 351.8)"><g id="dc5cf2d0-node1"><path fill="#060606" stroke="#010101" stroke-width="1.1" d="M82.78,-341C82.78,-341 40.12,-341 40.12,-341 34.12,-341 28.12,-335 28.12,-329 28.12,-329 28.12,-317 28.12,-317 28.12,-311 34.12,-305 40.12,-305 40.12,-305 82.78,-305 82.78,-305 88.78,-305 94.78,-311 94.78,-317 94.78,-317 94.78,-329 94.78,-329 94.78,-335 88.78,-341 82.78,-341"/><text text-anchor="middle" x="61.45" y="-324.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">220 V AC</text><text text-anchor="middle" x="61.45" y="-312.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">mains</text></g><g id="dc5cf2d0-node2"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M89.16,-280C89.16,-280 33.75,-280 33.75,-280 27.75,-280 21.75,-274 21.75,-268 21.75,-268 21.75,-256 21.75,-256 21.75,-250 27.75,-244 33.75,-244 33.75,-244 89.16,-244 89.16,-244 95.16,-244 101.16,-250 101.16,-256 101.16,-256 101.16,-268 101.16,-268 101.16,-274 95.16,-280 89.16,-280"/><text text-anchor="middle" x="61.45" y="-263.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Transformer</text><text text-anchor="middle" x="61.45" y="-251.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">(step down)</text></g><g id="dc5cf2d0-edge1"><path fill="none" stroke="#010101" stroke-width="1.1" d="M61.45,-304.62C61.45,-299.74 61.45,-294.33 61.45,-289.06"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="63.91,-289.13 61.46,-282.13 59.01,-289.13 63.91,-289.13"/></g><g id="dc5cf2d0-node3"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M110.91,-219C110.91,-219 12,-219 12,-219 6,-219 0,-213 0,-207 0,-207 0,-195 0,-195 0,-189 6,-183 12,-183 12,-183 110.91,-183 110.91,-183 116.91,-183 122.91,-189 122.91,-195 122.91,-195 122.91,-207 122.91,-207 122.91,-213 116.91,-219 110.91,-219"/><text text-anchor="middle" x="61.45" y="-203.68" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Rectifier</text><text text-anchor="middle" x="61.45" y="-191.68" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">(AC → pulsating DC)</text></g><g id="dc5cf2d0-edge2"><path fill="none" stroke="#010101" stroke-width="1.1" d="M61.45,-243.62C61.45,-238.74 61.45,-233.33 61.45,-228.06"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="63.91,-228.13 61.46,-221.13 59.01,-228.13 63.91,-228.13"/></g><g id="dc5cf2d0-node4"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M105.66,-158C105.66,-158 17.25,-158 17.25,-158 11.25,-158 5.25,-152 5.25,-146 5.25,-146 5.25,-134 5.25,-134 5.25,-128 11.25,-122 17.25,-122 17.25,-122 105.66,-122 105.66,-122 111.66,-122 117.66,-128 117.66,-134 117.66,-134 117.66,-146 117.66,-146 117.66,-152 111.66,-158 105.66,-158"/><text text-anchor="middle" x="61.45" y="-141.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Filter</text><text text-anchor="middle" x="61.45" y="-129.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">(capacitor: smooth)</text></g><g id="dc5cf2d0-edge3"><path fill="none" stroke="#010101" stroke-width="1.1" d="M61.45,-182.62C61.45,-177.74 61.45,-172.33 61.45,-167.06"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="63.91,-167.13 61.46,-160.13 59.01,-167.13 63.91,-167.13"/></g><g id="dc5cf2d0-node5"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M101.16,-97C101.16,-97 21.75,-97 21.75,-97 15.75,-97 9.75,-91 9.75,-85 9.75,-85 9.75,-73 9.75,-73 9.75,-67 15.75,-61 21.75,-61 21.75,-61 101.16,-61 101.16,-61 107.16,-61 113.16,-67 113.16,-73 113.16,-73 113.16,-85 113.16,-85 113.16,-91 107.16,-97 101.16,-97"/><text text-anchor="middle" x="61.45" y="-80.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Regulator</text><text text-anchor="middle" x="61.45" y="-68.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">(Zener / IC 7805)</text></g><g id="dc5cf2d0-edge4"><path fill="none" stroke="#010101" stroke-width="1.1" d="M61.45,-121.62C61.45,-116.74 61.45,-111.33 61.45,-106.06"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="63.91,-106.13 61.46,-99.13 59.01,-106.13 63.91,-106.13"/></g><g id="dc5cf2d0-node6"><path fill="#060606" stroke="#010101" stroke-width="1.1" d="M86.16,-36C86.16,-36 36.75,-36 36.75,-36 30.75,-36 24.75,-30 24.75,-24 24.75,-24 24.75,-12 24.75,-12 24.75,-6 30.75,0 36.75,0 36.75,0 86.16,0 86.16,0 92.16,0 98.16,-6 98.16,-12 98.16,-12 98.16,-24 98.16,-24 98.16,-30 92.16,-36 86.16,-36"/><text text-anchor="middle" x="61.45" y="-19.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Steady DC</text><text text-anchor="middle" x="61.45" y="-7.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">(e.g. 5 V)</text></g><g id="dc5cf2d0-edge5"><path fill="none" stroke="#010101" stroke-width="1.1" d="M61.45,-60.62C61.45,-55.74 61.45,-50.33 61.45,-45.06"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="63.91,-45.13 61.46,-38.13 59.01,-45.13 63.91,-45.13"/></g></g></svg>
+ viewBox="0.00 0.00 144.51 362.60" xmlns="http://www.w3.org/2000/svg" width="173" role="img" aria-label="A DC power supply — each block's job" style="width:100%;max-width:173px"><g id="dc5cf2d1-graph0" transform="scale(1 1) rotate(0) translate(10.8 351.8)"><g id="dc5cf2d1-node1"><path fill="#060606" stroke="#010101" stroke-width="1.1" d="M82.78,-341C82.78,-341 40.12,-341 40.12,-341 34.12,-341 28.12,-335 28.12,-329 28.12,-329 28.12,-317 28.12,-317 28.12,-311 34.12,-305 40.12,-305 40.12,-305 82.78,-305 82.78,-305 88.78,-305 94.78,-311 94.78,-317 94.78,-317 94.78,-329 94.78,-329 94.78,-335 88.78,-341 82.78,-341"/><text text-anchor="middle" x="61.45" y="-324.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">220 V AC</text><text text-anchor="middle" x="61.45" y="-312.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">mains</text></g><g id="dc5cf2d1-node2"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M89.16,-280C89.16,-280 33.75,-280 33.75,-280 27.75,-280 21.75,-274 21.75,-268 21.75,-268 21.75,-256 21.75,-256 21.75,-250 27.75,-244 33.75,-244 33.75,-244 89.16,-244 89.16,-244 95.16,-244 101.16,-250 101.16,-256 101.16,-256 101.16,-268 101.16,-268 101.16,-274 95.16,-280 89.16,-280"/><text text-anchor="middle" x="61.45" y="-263.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Transformer</text><text text-anchor="middle" x="61.45" y="-251.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">(step down)</text></g><g id="dc5cf2d1-edge1"><path fill="none" stroke="#010101" stroke-width="1.1" d="M61.45,-304.62C61.45,-299.74 61.45,-294.33 61.45,-289.06"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="63.91,-289.13 61.46,-282.13 59.01,-289.13 63.91,-289.13"/></g><g id="dc5cf2d1-node3"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M110.91,-219C110.91,-219 12,-219 12,-219 6,-219 0,-213 0,-207 0,-207 0,-195 0,-195 0,-189 6,-183 12,-183 12,-183 110.91,-183 110.91,-183 116.91,-183 122.91,-189 122.91,-195 122.91,-195 122.91,-207 122.91,-207 122.91,-213 116.91,-219 110.91,-219"/><text text-anchor="middle" x="61.45" y="-203.68" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Rectifier</text><text text-anchor="middle" x="61.45" y="-191.68" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">(AC → pulsating DC)</text></g><g id="dc5cf2d1-edge2"><path fill="none" stroke="#010101" stroke-width="1.1" d="M61.45,-243.62C61.45,-238.74 61.45,-233.33 61.45,-228.06"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="63.91,-228.13 61.46,-221.13 59.01,-228.13 63.91,-228.13"/></g><g id="dc5cf2d1-node4"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M105.66,-158C105.66,-158 17.25,-158 17.25,-158 11.25,-158 5.25,-152 5.25,-146 5.25,-146 5.25,-134 5.25,-134 5.25,-128 11.25,-122 17.25,-122 17.25,-122 105.66,-122 105.66,-122 111.66,-122 117.66,-128 117.66,-134 117.66,-134 117.66,-146 117.66,-146 117.66,-152 111.66,-158 105.66,-158"/><text text-anchor="middle" x="61.45" y="-141.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Filter</text><text text-anchor="middle" x="61.45" y="-129.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">(capacitor: smooth)</text></g><g id="dc5cf2d1-edge3"><path fill="none" stroke="#010101" stroke-width="1.1" d="M61.45,-182.62C61.45,-177.74 61.45,-172.33 61.45,-167.06"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="63.91,-167.13 61.46,-160.13 59.01,-167.13 63.91,-167.13"/></g><g id="dc5cf2d1-node5"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M101.16,-97C101.16,-97 21.75,-97 21.75,-97 15.75,-97 9.75,-91 9.75,-85 9.75,-85 9.75,-73 9.75,-73 9.75,-67 15.75,-61 21.75,-61 21.75,-61 101.16,-61 101.16,-61 107.16,-61 113.16,-67 113.16,-73 113.16,-73 113.16,-85 113.16,-85 113.16,-91 107.16,-97 101.16,-97"/><text text-anchor="middle" x="61.45" y="-80.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Regulator</text><text text-anchor="middle" x="61.45" y="-68.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">(Zener / IC 7805)</text></g><g id="dc5cf2d1-edge4"><path fill="none" stroke="#010101" stroke-width="1.1" d="M61.45,-121.62C61.45,-116.74 61.45,-111.33 61.45,-106.06"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="63.91,-106.13 61.46,-99.13 59.01,-106.13 63.91,-106.13"/></g><g id="dc5cf2d1-node6"><path fill="#060606" stroke="#010101" stroke-width="1.1" d="M86.16,-36C86.16,-36 36.75,-36 36.75,-36 30.75,-36 24.75,-30 24.75,-24 24.75,-24 24.75,-12 24.75,-12 24.75,-6 30.75,0 36.75,0 36.75,0 86.16,0 86.16,0 92.16,0 98.16,-6 98.16,-12 98.16,-12 98.16,-24 98.16,-24 98.16,-30 92.16,-36 86.16,-36"/><text text-anchor="middle" x="61.45" y="-19.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">Steady DC</text><text text-anchor="middle" x="61.45" y="-7.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">(e.g. 5 V)</text></g><g id="dc5cf2d1-edge5"><path fill="none" stroke="#010101" stroke-width="1.1" d="M61.45,-60.62C61.45,-55.74 61.45,-50.33 61.45,-45.06"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="63.91,-45.13 61.46,-38.13 59.01,-45.13 63.91,-45.13"/></g></g></svg>
 </div><div class="dg-hint">Tap the diagram to enlarge</div><figcaption>A DC power supply — each block&#39;s job</figcaption></figure>
 <div class="tbl"><table>
 <thead>
