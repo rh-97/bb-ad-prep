@@ -173,6 +173,14 @@ p > .badge:first-child, li > .badge:first-child { margin-left: 0; margin-right: 
 .mcq { border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; margin: 12px 0; background: var(--sheet); }
 .mcq-q { margin: 0 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
 /* Interactive labs (Book/widgets/*.html): enter your own numbers and see the working */
+.ans { margin: 4px 0 18px; border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet); }
+.ans > summary { cursor: pointer; list-style: none; padding: 6px 12px; font: 600 13px var(--f-body); color: var(--accent); }
+.ans > summary::-webkit-details-marker { display: none; }
+.ans > summary::before { content: "▸ "; } .ans[open] > summary::before { content: "▾ "; }
+.ans[open] > summary { border-bottom: 1px solid var(--rule); }
+.ans > :not(summary) { margin-left: 14px; margin-right: 14px; }
+.ans > :last-child { margin-bottom: 12px; }
+@media print { .ans { border: 0; } .ans > summary { display: none; } }
 .lab { margin: 1.1em 0 1.5em; border: 1px solid var(--rule); border-radius: 12px; background: var(--sheet); padding: 12px 14px; }
 .lab-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0 0 8px; font-weight: 600; }
 @media (max-width: 520px) { .lab-h small { flex-basis: 100%; } }
