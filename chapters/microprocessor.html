@@ -372,43 +372,43 @@ td .katex, th .katex { font-size: 1.12em; }
 <td><strong>Bus widths and memory</strong></td>
 <td>1–3</td>
 <td>&quot;The 8086 has a ___-bit data bus and can address ___.&quot;</td>
-<td>§12.2, §12.5</td>
+<td><a class="xref" href="#12-2-the-intel-8085">§12.2</a>, <a class="xref" href="#12-5-the-intel-8086">§12.5</a></td>
 </tr>
 <tr>
 <td><strong>Registers and flags</strong></td>
 <td>2–5</td>
 <td>&quot;List the flags of the 8085.&quot; &quot;Name the 8086 segment registers.&quot;</td>
-<td>§12.2.3, §12.5.2</td>
+<td><a class="xref" href="#12-2-3-registers-and-flags">§12.2.3</a>, <a class="xref" href="#12-5-2-architecture-biu-and-eu">§12.5.2</a></td>
 </tr>
 <tr>
 <td><strong>Physical address</strong></td>
 <td>2–4</td>
 <td>&quot;Find the physical address for CS = 1234H, IP = 5678H.&quot;</td>
-<td>§12.5.3</td>
+<td><a class="xref" href="#12-5-3-segmentation-and-the-physical-address">§12.5.3</a></td>
 </tr>
 <tr>
 <td><strong>Interrupts</strong></td>
 <td>2–5</td>
 <td>&quot;Which 8085 interrupt is non-maskable?&quot; &quot;Where is the vector for INT 21H?&quot;</td>
-<td>§12.4, §12.6.3</td>
+<td><a class="xref" href="#12-4-8085-interrupts">§12.4</a>, <a class="xref" href="#12-6-3-8086-interrupts">§12.6.3</a></td>
 </tr>
 <tr>
 <td><strong>Short programs and timing</strong></td>
 <td>4–8</td>
 <td>&quot;Write an 8085 program to add two numbers.&quot; &quot;Find the delay of this loop.&quot;</td>
-<td>§12.3, §12.9</td>
+<td><a class="xref" href="#12-3-8085-instructions-addressing-modes-and-timing">§12.3</a>, <a class="xref" href="#12-9-assembly-language-programming">§12.9</a></td>
 </tr>
 <tr>
 <td><strong>Differences</strong></td>
 <td>3–6</td>
 <td>Microprocessor vs microcontroller; 8085 vs 8086; 8086 vs 8088</td>
-<td>§12.11</td>
+<td><a class="xref" href="#12-11-key-differences-quick-revision-table">§12.11</a></td>
 </tr>
 <tr>
 <td><strong>MCQ one-liners</strong></td>
 <td>1</td>
 <td>&quot;Which unit of the 8086 holds the instruction queue?&quot;</td>
-<td>§12.12</td>
+<td><a class="xref" href="#12-12-one-line-facts-rapid-revision-mcq-booster">§12.12</a></td>
 </tr>
 </tbody></table></div>
 </section>
@@ -437,13 +437,13 @@ td .katex, th .katex { font-size: 1.12em; }
 </tr>
 </tbody></table></div>
 <p>A sub-heading without its own badge carries the badge of the section above it.</p>
-<p><strong>Priority order if time is short:</strong> 8086 facts and segmentation (§12.5) → 8085 registers, flags and buses (§12.2) → interrupts (§12.4, §12.6.3) → microprocessor vs microcontroller (§12.10, §12.11) → 8085 instructions and timing (§12.3) → the Intel family table (§12.1.3) → support chips (§12.8) → the rest.</p>
+<p><strong>Priority order if time is short:</strong> 8086 facts and segmentation (<a class="xref" href="#12-5-the-intel-8086">§12.5</a>) → 8085 registers, flags and buses (<a class="xref" href="#12-2-the-intel-8085">§12.2</a>) → interrupts (<a class="xref" href="#12-4-8085-interrupts">§12.4</a>, <a class="xref" href="#12-6-3-8086-interrupts">§12.6.3</a>) → microprocessor vs microcontroller (<a class="xref" href="#12-10-microcontrollers">§12.10</a>, <a class="xref" href="#12-11-key-differences-quick-revision-table">§12.11</a>) → 8085 instructions and timing (<a class="xref" href="#12-3-8085-instructions-addressing-modes-and-timing">§12.3</a>) → the Intel family table (<a class="xref" href="#12-1-3-the-intel-family">§12.1.3</a>) → support chips (<a class="xref" href="#12-8-memory-and-io-interfacing-support-chips">§12.8</a>) → the rest.</p>
 <hr>
 </section>
 </details>
 <section class="sec" data-id="12-1-microprocessor-basics" data-rank="3"><h2 id="12-1-microprocessor-basics" data-label="12.1 Microprocessor Basics">12.1 Microprocessor Basics <span class="badge must">★★★ Must-know</span></h2></section>
 <section class="sec" data-id="12-1-1-what-a-microprocessor-is" data-rank="3"><h3 id="12-1-1-what-a-microprocessor-is" data-label="12.1.1 What a microprocessor is">12.1.1 What a microprocessor is</h3><p>A <strong>microprocessor</strong> is a <strong>CPU on a single integrated-circuit chip</strong>: it contains the <strong>ALU</strong>, the <strong>control unit</strong> and the <strong>registers</strong>, but <strong>not</strong> the memory or the I/O ports. Add memory (ROM, RAM), I/O devices and buses, and you have a <strong>microcomputer</strong>.</p>
-<p>A microprocessor repeats the <strong>fetch → decode → execute</strong> cycle (Chapter 02 §2.2). It talks to memory and I/O over three buses:</p>
+<p>A microprocessor repeats the <strong>fetch → decode → execute</strong> cycle (Chapter 02 <a class="xref" href="computer-architecture.html#2-2-cpu-organisation-and-the-instruction-cycle">§2.2</a>). It talks to memory and I/O over three buses:</p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -865,7 +865,7 @@ ADD B         ; A ← A + B (flags set)
 STA 2052H     ; [2052H] ← A
 HLT
 </code></pre>
-<p>With 49H and 56H the result is <strong>9FH</strong> (flags as in §12.2.3).</p>
+<p>With 49H and 56H the result is <strong>9FH</strong> (flags as in <a class="xref" href="#12-2-3-registers-and-flags">§12.2.3</a>).</p>
 <p><strong>Find the larger of two numbers at 2050H and 2051H; store it at 2052H</strong></p>
 <pre><code>LXI H, 2050H  ; HL points to the first number
 MOV A, M      ; A ← first number
@@ -1298,7 +1298,7 @@ HLT
 <li>A memory chip of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8491em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span></span></span></span></span></span></span></span> locations needs <strong>k address lines</strong>: 2 KB (2,048 = <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">11</span></span></span></span></span></span></span></span></span></span></span></span>) → <strong>11 lines</strong>; 8 KB → 13; 64 KB → 16.</li>
 <li>The remaining high address lines go to a <strong>decoder</strong> (e.g. 74LS138) to produce the <strong>chip select (CS̅)</strong> signal, so that each chip answers only to its own address range.</li>
 <li><em>Example:</em> a 4 KB chip placed at 2000H occupies <strong>2000H–2FFFH</strong> (4 KB = 1000H). Four 2K × 8 chips make 8 KB.</li>
-<li><strong>Memory-mapped I/O</strong> — I/O devices get memory addresses and are used with memory instructions (MOV, LDA). <strong>I/O-mapped (isolated) I/O</strong> — a separate port address space with <strong>IN/OUT</strong> instructions (8085: 256 ports; 8086: 64K ports). Details in Chapter 02 §2.10.</li>
+<li><strong>Memory-mapped I/O</strong> — I/O devices get memory addresses and are used with memory instructions (MOV, LDA). <strong>I/O-mapped (isolated) I/O</strong> — a separate port address space with <strong>IN/OUT</strong> instructions (8085: 256 ports; 8086: 64K ports). Details in Chapter 02 <a class="xref" href="computer-architecture.html#2-10-inputoutput-organisation">§2.10</a>.</li>
 </ul>
 </section>
 <section class="sec" data-id="12-8-2-intel-support-chips" data-rank="2"><h3 id="12-8-2-intel-support-chips" data-label="12.8.2 Intel support chips">12.8.2 Intel support chips</h3><div class="tbl"><table>
@@ -1569,33 +1569,33 @@ END START
 <p>Attempt each on paper first. Answers are outlines — expand them with the section shown.</p>
 </blockquote>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q1. Differentiate between a microprocessor and a microcontroller. Give an example of each. (4 marks)</strong>
-<em>Answer:</em> §12.11 first row. Examples: Intel 8085/8086, Core i7 (microprocessor); Intel 8051, PIC, AVR (microcontroller).</p>
+<em>Answer:</em> <a class="xref" href="#12-11-key-differences-quick-revision-table">§12.11</a> first row. Examples: Intel 8085/8086, Core i7 (microprocessor); Intel 8051, PIC, AVR (microcontroller).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q2. Draw the programmer&#39;s model of the 8085 and explain its flag register. (6 marks)</strong>
-<em>Answer:</em> §12.2.3 — A, B–L as pairs, SP, PC; flag bits D7 S, D6 Z, D4 AC, D2 P, D0 CY, each with its meaning. Add the 49H + 56H example.</p>
+<em>Answer:</em> <a class="xref" href="#12-2-3-registers-and-flags">§12.2.3</a> — A, B–L as pairs, SP, PC; flag bits D7 S, D6 Z, D4 AC, D2 P, D0 CY, each with its meaning. Add the 49H + 56H example.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q3. Explain the internal architecture of the 8086. Why is it said to be pipelined? (8 marks)</strong>
-<em>Answer:</em> §12.5.2 — BIU (segment registers, IP, address adder, 6-byte queue) and EU (ALU, flags, general and pointer/index registers, decoder); the BIU prefetches while the EU executes.</p>
+<em>Answer:</em> <a class="xref" href="#12-5-2-architecture-biu-and-eu">§12.5.2</a> — BIU (segment registers, IP, address adder, 6-byte queue) and EU (ALU, flags, general and pointer/index registers, decoder); the BIU prefetches while the EU executes.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q4. What is segmentation? Calculate the physical address when CS = 1234H and IP = 5678H. (4 marks)</strong>
-<em>Answer:</em> §12.5.3 — 12340H + 5678H = <strong>179B8H</strong>; list the advantages of segmentation.</p>
+<em>Answer:</em> <a class="xref" href="#12-5-3-segmentation-and-the-physical-address">§12.5.3</a> — 12340H + 5678H = <strong>179B8H</strong>; list the advantages of segmentation.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q5. List the interrupts of the 8085 with their priority, vector address and type of triggering. (5 marks)</strong>
-<em>Answer:</em> §12.4 table.</p>
+<em>Answer:</em> <a class="xref" href="#12-4-8085-interrupts">§12.4</a> table.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q6. Write an 8085 program to add two 8-bit numbers stored at 2050H and 2051H and store the result at 2052H. (5 marks)</strong>
-<em>Answer:</em> §12.3.4.</p>
+<em>Answer:</em> <a class="xref" href="#12-3-4-two-short-8085-programs">§12.3.4</a>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q7. Calculate the delay produced by an 8085 loop that loads C with FFH and counts it down with DCR C / JNZ, at 3 MHz. (4 marks)</strong>
-<em>Answer:</em> §12.3.3 — 3,574 T-states ≈ 1.19 ms.</p>
+<em>Answer:</em> <a class="xref" href="#12-3-3-timing">§12.3.3</a> — 3,574 T-states ≈ 1.19 ms.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q8. Explain the addressing modes of the 8086 with an example of each. (6 marks)</strong>
-<em>Answer:</em> §12.6.1.</p>
+<em>Answer:</em> <a class="xref" href="#12-6-1-addressing-modes">§12.6.1</a>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q9. Differentiate between the 8086 and the 8088. (3 marks)</strong>
-<em>Answer:</em> §12.7 table — external data bus, queue length, BHE̅, IBM PC.</p>
+<em>Answer:</em> <a class="xref" href="#12-7-8086-vs-8088-modes-and-later-processors">§12.7</a> table — external data bus, queue length, BHE̅, IBM PC.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q10. What is the Interrupt Vector Table of the 8086? Where is the vector for INT 21H? (4 marks)</strong>
-<em>Answer:</em> §12.6.3 — 1 KB at 00000H–003FFH, 4 bytes (IP, CS) per type; 21H × 4 = <strong>84H</strong> → 00084H.</p>
+<em>Answer:</em> <a class="xref" href="#12-6-3-8086-interrupts">§12.6.3</a> — 1 KB at 00000H–003FFH, 4 bytes (IP, CS) per type; 21H × 4 = <strong>84H</strong> → 00084H.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q11. Compare memory-mapped I/O and I/O-mapped I/O. (3 marks)</strong>
-<em>Answer:</em> §12.8.1 and §12.11.</p>
+<em>Answer:</em> <a class="xref" href="#12-8-1-memory-interfacing">§12.8.1</a> and <a class="xref" href="#12-11-key-differences-quick-revision-table">§12.11</a>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q12. What is the 8255? Describe its modes. (4 marks)</strong>
-<em>Answer:</em> §12.8.2.</p>
+<em>Answer:</em> <a class="xref" href="#12-8-2-intel-support-chips">§12.8.2</a>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q13. Distinguish between a macro and a procedure. (3 marks)</strong>
-<em>Answer:</em> §12.9.1.</p>
+<em>Answer:</em> <a class="xref" href="#12-9-1-assembler-and-directives">§12.9.1</a>.</p>
 <p><span class="badge opt">★ Optional</span> <strong>Q14. Write an 8086 program to add five bytes stored in memory. (5 marks)</strong>
-<em>Answer:</em> §12.9.2 — the result is 42H.</p>
+<em>Answer:</em> <a class="xref" href="#12-9-2-an-8086-program-sum-of-five-bytes">§12.9.2</a> — the result is 42H.</p>
 <hr>
 </section>
 <details class="guide guide-plan"><summary><span class="g-t">Study Plan for This Chapter</span><span class="g-h">click to show</span></summary><section class="sec" data-id="12-14-study-plan-for-this-chapter-1-day" data-rank="0"><h2 id="12-14-study-plan-for-this-chapter-1-day" data-label="12.14 Study Plan for This Chapter (≈ 1 day)">12.14 Study Plan for This Chapter (≈ 1 day)</h2><div class="tbl"><table>
@@ -1608,13 +1608,13 @@ END START
 </thead>
 <tbody><tr>
 <td>Morning</td>
-<td>§12.1–§12.4: family table, 8085 pins, registers, flags, instructions, timing, interrupts</td>
+<td><a class="xref" href="#12-1-microprocessor-basics">§12.1</a>–<a class="xref" href="#12-4-8085-interrupts">§12.4</a>: family table, 8085 pins, registers, flags, instructions, timing, interrupts</td>
 <td>Flag example and delay loop from memory; Q1, Q2, Q5–Q7</td>
 </tr>
 <tr>
 <td>Evening</td>
-<td>§12.5–§12.10: 8086 architecture, segmentation, addressing modes, IVT, 8088, support chips, 8051</td>
-<td>Three physical-address sums; Q3, Q4, Q8–Q13; read §12.11 and §12.12 aloud</td>
+<td><a class="xref" href="#12-5-the-intel-8086">§12.5</a>–<a class="xref" href="#12-10-microcontrollers">§12.10</a>: 8086 architecture, segmentation, addressing modes, IVT, 8088, support chips, 8051</td>
+<td>Three physical-address sums; Q3, Q4, Q8–Q13; read <a class="xref" href="#12-11-key-differences-quick-revision-table">§12.11</a> and <a class="xref" href="#12-12-one-line-facts-rapid-revision-mcq-booster">§12.12</a> aloud</td>
 </tr>
 </tbody></table></div>
 <p><strong>Using the badges with this plan:</strong> finish every ★★★ item first; ★★ items the same day if time allows; leave ★ items (Q14) for the end.</p>

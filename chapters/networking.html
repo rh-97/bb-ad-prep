@@ -373,7 +373,7 @@ td .katex, th .katex { font-size: 1.12em; }
 <td><strong>Subnetting / IP numericals</strong></td>
 <td>5–10</td>
 <td>&quot;Given 172.16.45.200/20, find the network address, broadcast address and number of hosts&quot;, &quot;Design a VLSM plan&quot;</td>
-<td>§7.14</td>
+<td><a class="xref" href="#7-14-ip-addressing">§7.14</a></td>
 </tr>
 <tr>
 <td><strong>Define / explain</strong></td>
@@ -385,19 +385,19 @@ td .katex, th .katex { font-size: 1.12em; }
 <td><strong>Difference between X and Y</strong></td>
 <td>3–5</td>
 <td>&quot;OSI vs TCP/IP&quot;, &quot;TCP vs UDP&quot;, &quot;Hub vs Switch vs Router&quot;, &quot;Circuit vs Packet switching&quot;</td>
-<td>Difference tables in each section + §7.21</td>
+<td>Difference tables in each section + <a class="xref" href="#7-21-key-differences-quick-revision-table">§7.21</a></td>
 </tr>
 <tr>
 <td><strong>Other numericals</strong></td>
 <td>3–8</td>
 <td>Shannon/Nyquist capacity, CRC remainder, Hamming code, sliding-window efficiency, ALOHA throughput, Dijkstra</td>
-<td>§7.2, §7.15, §7.16, §7.17</td>
+<td><a class="xref" href="#7-2-signals-and-digital-transmission">§7.2</a>, <a class="xref" href="#7-15-error-detection-and-correction">§7.15</a>, <a class="xref" href="#7-16-protocols">§7.16</a>, <a class="xref" href="#7-17-advanced-networking-routing-and-switching">§7.17</a></td>
 </tr>
 <tr>
 <td><strong>Scenario / configuration</strong></td>
 <td>5–10</td>
 <td>&quot;Design the network of a bank branch&quot;, &quot;Write Cisco commands to configure an interface, a VLAN and a static route&quot;, &quot;Write an ACL&quot;</td>
-<td>§7.17–7.20</td>
+<td><a class="xref" href="#7-17-advanced-networking-routing-and-switching">§7.17</a>–7.20</td>
 </tr>
 </tbody></table></div>
 </section>
@@ -427,7 +427,7 @@ td .katex, th .katex { font-size: 1.12em; }
 </tbody></table></div>
 <p>A sub-heading without its own badge carries the badge of the section above it. A ★★★ topic can sit inside a ★★ section (and vice versa) — the badge on the topic itself is what counts.</p>
 <p><strong>Suggested passes:</strong> first pass — every ★★★ topic and ★★★ practice question; second pass — ★★ topics; final week — ★ topics only if time remains.</p>
-<p><strong>Priority order if time is short:</strong> IP addressing and subnetting (§7.14) → OSI and TCP/IP models (§7.12) → Protocols: TCP/UDP, ARP, DHCP, DNS, ports (§7.16) → Devices (§7.11) → Routing protocols (§7.17) → Error detection: CRC and Hamming (§7.15) → Switching and topology (§7.8–7.9) → Capacity numericals (§7.2) → Line coding and modulation (§7.3–7.5) → Multiplexing and media (§7.6–7.7) → Cisco commands (§7.19) → the rest.</p>
+<p><strong>Priority order if time is short:</strong> IP addressing and subnetting (<a class="xref" href="#7-14-ip-addressing">§7.14</a>) → OSI and TCP/IP models (<a class="xref" href="#7-12-network-models-osi-and-tcpip">§7.12</a>) → Protocols: TCP/UDP, ARP, DHCP, DNS, ports (<a class="xref" href="#7-16-protocols">§7.16</a>) → Devices (<a class="xref" href="#7-11-components-of-a-computer-network-devices">§7.11</a>) → Routing protocols (<a class="xref" href="#7-17-advanced-networking-routing-and-switching">§7.17</a>) → Error detection: CRC and Hamming (<a class="xref" href="#7-15-error-detection-and-correction">§7.15</a>) → Switching and topology (<a class="xref" href="#7-8-switching">§7.8</a>–7.9) → Capacity numericals (<a class="xref" href="#7-2-signals-and-digital-transmission">§7.2</a>) → Line coding and modulation (<a class="xref" href="#7-3-line-coding-block-coding-and-scrambling">§7.3</a>–7.5) → Multiplexing and media (<a class="xref" href="#7-6-bandwidth-utilization-multiplexing-and-spread-spectrum">§7.6</a>–7.7) → Cisco commands (<a class="xref" href="#7-19-basic-networking-commands-cisco">§7.19</a>) → the rest.</p>
 <p><strong>Answer-writing tips for networking papers</strong></p>
 <ol>
 <li>For subnetting, always show the <strong>binary of the interesting octet</strong>, the <strong>block size</strong> (256 − mask octet), the network and broadcast addresses, and the host range. Box the final answers.</li>
@@ -1369,7 +1369,7 @@ A 3,000-bit message crosses <strong>3 links</strong> (2 routers), each 1 Mbps; i
 <tr>
 <td><strong>SAN</strong> (Storage Area Network)</td>
 <td>Dedicated high-speed network for block storage</td>
-<td>Fibre Channel/iSCSI to disk arrays (Chapter 09, §9.6.4)</td>
+<td>Fibre Channel/iSCSI to disk arrays (Chapter 09, <a class="xref" href="operating-systems.html#9-6-4-storage-architectures-often-asked-alongside-raid">§9.6.4</a>)</td>
 </tr>
 <tr>
 <td><strong>WLAN</strong></td>
@@ -1379,7 +1379,7 @@ A 3,000-bit message crosses <strong>3 links</strong> (2 routers), each 1 Mbps; i
 <tr>
 <td><strong>VPN</strong></td>
 <td>A private network built over a public one using tunnelling and encryption</td>
-<td>Remote staff access, site-to-site branch links (§7.18)</td>
+<td>Remote staff access, site-to-site branch links (<a class="xref" href="#7-18-other-networking-topics">§7.18</a>)</td>
 </tr>
 </tbody></table></div>
 <p><strong>Internet</strong> — the global network of networks using TCP/IP. <strong>Intranet</strong> — a private network using Internet technology, for employees only. <strong>Extranet</strong> — part of an intranet opened to selected outsiders (vendors, partner banks).</p>
@@ -1479,7 +1479,7 @@ A 3,000-bit message crosses <strong>3 links</strong> (2 routers), each 1 Mbps; i
 <tr>
 <td><strong>Firewall</strong></td>
 <td>3–7</td>
-<td>Filters traffic by rules (§7.18.5)</td>
+<td>Filters traffic by rules (<a class="xref" href="#7-18-5-firewalls-idsips-dmz-and-proxy">§7.18.5</a>)</td>
 <td>—</td>
 </tr>
 <tr>
@@ -3853,7 +3853,7 @@ The client renews at 50% of the lease (T1). A <strong>DHCP relay agent</strong> 
 <td><strong>Gateway-to-gateway (site-to-site VPN)</strong> and remote access</td>
 </tr>
 </tbody></table></div>
-<p><strong>VPN protocols:</strong> <strong>PPTP</strong> (old Microsoft protocol — broken), <strong>L2TP/IPsec</strong> (L2TP has no encryption, so IPsec supplies it), <strong>SSTP</strong> (PPP over TLS on port 443), <strong>IKEv2/IPsec</strong> (fast, good for mobiles), <strong>OpenVPN</strong> (open source, SSL/TLS) and <strong>WireGuard</strong> (newest, small and fast). Comparison table in Chapter 17, §17.7.1.</p>
+<p><strong>VPN protocols:</strong> <strong>PPTP</strong> (old Microsoft protocol — broken), <strong>L2TP/IPsec</strong> (L2TP has no encryption, so IPsec supplies it), <strong>SSTP</strong> (PPP over TLS on port 443), <strong>IKEv2/IPsec</strong> (fast, good for mobiles), <strong>OpenVPN</strong> (open source, SSL/TLS) and <strong>WireGuard</strong> (newest, small and fast). Comparison table in Chapter 17, <a class="xref" href="cyber-security.html#17-7-1-network-and-perimeter-controls">§17.7.1</a>.</p>
 <p><strong>GRE</strong> — simple tunnelling (no encryption) often combined with IPsec (GRE over IPsec) to carry routing-protocol multicasts. <strong>SD-WAN</strong> — software-defined WAN that steers traffic over several links (MPLS, broadband, 4G) by policy, with central management; increasingly used for branches.</p>
 </section>
 <section class="sec" data-id="7-18-4-wan-and-access-technologies" data-rank="2"><h3 id="7-18-4-wan-and-access-technologies" data-label="7.18.4 WAN and Access Technologies">7.18.4 WAN and Access Technologies <span class="badge imp">★★ Important</span></h3><div class="tbl"><table>
@@ -3901,7 +3901,7 @@ The client renews at 50% of the lease (T1). A <strong>DHCP relay agent</strong> 
 </tr>
 <tr>
 <td><strong>MPLS VPN, Metro Ethernet, SD-WAN</strong></td>
-<td>Modern carrier services for bank branches (§7.17.6, §7.18.3)</td>
+<td>Modern carrier services for bank branches (<a class="xref" href="#7-17-6-redundancy-fhrp-etherchannel-and-mpls">§7.17.6</a>, <a class="xref" href="#7-18-3-vpn-and-ipsec">§7.18.3</a>)</td>
 </tr>
 </tbody></table></div>
 <p><strong>Bangladesh connectivity facts:</strong> international bandwidth comes through submarine cables <strong>SEA-ME-WE 4</strong> (2006) and <strong>SEA-ME-WE 5</strong> (2017), operated by <strong>Bangladesh Submarine Cables PLC</strong> (landing stations at Cox&#39;s Bazar and Kuakata), plus terrestrial ITC links. <strong>IIGs</strong> (International Internet Gateways) carry Internet traffic in and out of the country, and <strong>NTTN</strong> (Nationwide Telecommunication Transmission Network) licensees such as <strong>Fiber@Home</strong> and <strong>Summit Communications</strong> provide the fibre backbone that banks lease for branch connectivity.</p>
@@ -4354,7 +4354,7 @@ Router(config-if)# ip nat outside
 <p><strong>Lesson from the 2016 Bangladesh Bank cyber heist:</strong> attackers who got into the bank&#39;s network used SWIFT credentials to send fraudulent payment instructions; about <strong>US$ 81 million</strong> was lost. Network lessons: isolate the SWIFT environment in its own secure zone, use multi-factor authentication and jump servers, monitor and reconcile messages, restrict Internet access from critical zones, and patch and log everything.</p>
 <hr>
 </section>
-<section class="sec" data-id="7-21-key-differences-quick-revision-table" data-rank="3"><h2 id="7-21-key-differences-quick-revision-table" data-label="7.21 Key Differences — Quick Revision Table">7.21 Key Differences — Quick Revision Table <span class="badge must">★★★ Must-know</span></h2><p>Differences already covered above (revise from their sections): Simplex/half/full duplex (§7.1.2), Parallel vs Serial and Asynchronous vs Synchronous (§7.4.2), Circuit vs Packet vs Message switching (§7.8), Topologies (§7.9), Client–server vs P2P (§7.10.2), Hub vs Switch vs Router and MAC vs IP (§7.11), OSI vs TCP/IP (§7.12.2), Flow vs Congestion control and Leaky vs Token bucket (§7.13), IPv4 vs IPv6 (§7.14.8), Static vs Dynamic routing and Distance vector vs Link state (§7.17), CSMA/CD vs CSMA/CA, Pure vs Slotted ALOHA (§7.16.2), TCP vs UDP, POP3 vs IMAP (§7.16), IDS vs IPS (§7.18.5), Transport vs Tunnel mode (§7.18.3).</p>
+<section class="sec" data-id="7-21-key-differences-quick-revision-table" data-rank="3"><h2 id="7-21-key-differences-quick-revision-table" data-label="7.21 Key Differences — Quick Revision Table">7.21 Key Differences — Quick Revision Table <span class="badge must">★★★ Must-know</span></h2><p>Differences already covered above (revise from their sections): Simplex/half/full duplex (<a class="xref" href="#7-1-2-data-flow-transmission-modes">§7.1.2</a>), Parallel vs Serial and Asynchronous vs Synchronous (<a class="xref" href="#7-4-2-parallel-and-serial-transmission">§7.4.2</a>), Circuit vs Packet vs Message switching (<a class="xref" href="#7-8-switching">§7.8</a>), Topologies (<a class="xref" href="#7-9-topology">§7.9</a>), Client–server vs P2P (<a class="xref" href="#7-10-2-network-architectures">§7.10.2</a>), Hub vs Switch vs Router and MAC vs IP (<a class="xref" href="#7-11-components-of-a-computer-network-devices">§7.11</a>), OSI vs TCP/IP (<a class="xref" href="#7-12-2-the-tcpip-model">§7.12.2</a>), Flow vs Congestion control and Leaky vs Token bucket (<a class="xref" href="#7-13-flow-control-congestion-control-and-qos">§7.13</a>), IPv4 vs IPv6 (<a class="xref" href="#7-14-8-ipv6">§7.14.8</a>), Static vs Dynamic routing and Distance vector vs Link state (<a class="xref" href="#7-17-advanced-networking-routing-and-switching">§7.17</a>), CSMA/CD vs CSMA/CA, Pure vs Slotted ALOHA (<a class="xref" href="#7-16-2-media-access-control-mac-protocols">§7.16.2</a>), TCP vs UDP, POP3 vs IMAP (<a class="xref" href="#7-16-protocols">§7.16</a>), IDS vs IPS (<a class="xref" href="#7-18-5-firewalls-idsips-dmz-and-proxy">§7.18.5</a>), Transport vs Tunnel mode (<a class="xref" href="#7-18-3-vpn-and-ipsec">§7.18.3</a>).</p>
 <p>Additional pairs:</p>
 <div class="tbl"><table>
 <thead>
@@ -4702,139 +4702,139 @@ Router(config-if)# ip nat outside
 <p>Attempt each question on paper before reading the answer. Time yourself: ~1.5 minutes per mark.</p>
 </blockquote>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q1. What is data communication? Describe its components and characteristics. (5 marks)</strong>
-<em>Answer:</em> Exchange of data between devices over a medium; message, sender, receiver, medium, protocol; delivery, accuracy, timeliness, jitter; protocol elements syntax, semantics, timing (§7.1.1).</p>
+<em>Answer:</em> Exchange of data between devices over a medium; message, sender, receiver, medium, protocol; delivery, accuracy, timeliness, jitter; protocol elements syntax, semantics, timing (<a class="xref" href="#7-1-1-definition-and-components">§7.1.1</a>).</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q2. Explain simplex, half-duplex and full-duplex with examples. (3 marks)</strong>
-<em>Answer:</em> §7.1.2.</p>
+<em>Answer:</em> <a class="xref" href="#7-1-2-data-flow-transmission-modes">§7.1.2</a>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q3. A noiseless channel has a bandwidth of 3,000 Hz and transmits a signal with 4 levels. What is the maximum bit rate? If the SNR is 3,162, what is the Shannon capacity? (4 marks)</strong>
-<em>Answer:</em> Nyquist <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3000</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4</span></span></span></span> = <strong>12,000 bps</strong>; Shannon <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3000</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3163</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span></span></span></span> <strong>34,881 bps</strong> (§7.2.3).</p>
+<em>Answer:</em> Nyquist <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3000</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4</span></span></span></span> = <strong>12,000 bps</strong>; Shannon <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3000</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3163</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span></span></span></span> <strong>34,881 bps</strong> (<a class="xref" href="#7-2-3-channel-capacity-nyquist-and-shannon">§7.2.3</a>).</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q4. A channel has B = 1 MHz and SNR = 63. Find the Shannon capacity and the number of signal levels needed to send 4 Mbps. (4 marks)</strong>
-<em>Answer:</em> C = 6 Mbps; <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">6</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">6</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">L</span></span></span></span> → <strong>L = 4</strong> (§7.2.3).</p>
+<em>Answer:</em> C = 6 Mbps; <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">6</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">6</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">L</span></span></span></span> → <strong>L = 4</strong> (<a class="xref" href="#7-2-3-channel-capacity-nyquist-and-shannon">§7.2.3</a>).</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q5. Define bit rate and baud rate. A 16-QAM signal has 1,000 baud; what is its bit rate? (3 marks)</strong>
-<em>Answer:</em> <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1000</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span> = <strong>4,000 bps</strong> (§7.2.2, §7.5.1).</p>
+<em>Answer:</em> <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1000</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span> = <strong>4,000 bps</strong> (<a class="xref" href="#7-2-2-bit-rate-baud-rate-and-transmission-impairments">§7.2.2</a>, <a class="xref" href="#7-5-1-digital-to-analog-modulation">§7.5.1</a>).</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q6. Find the transmission and propagation delays of a 2,500-byte message on a 1 Gbps link over 12,000 km (propagation speed <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2.4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">8</span></span></span></span></span></span></span></span></span></span></span> m/s). (4 marks)</strong>
-<em>Answer:</em> Transmission <strong>0.02 ms</strong>; propagation <strong>50 ms</strong> (§7.2.4).</p>
+<em>Answer:</em> Transmission <strong>0.02 ms</strong>; propagation <strong>50 ms</strong> (<a class="xref" href="#7-2-4-performance-throughput-latency-bandwidth-delay-product">§7.2.4</a>).</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q7. Draw the NRZ-L, NRZ-I, Manchester and AMI signals for 01001110. (6 marks)</strong>
-<em>Answer:</em> Table in §7.3.1.</p>
+<em>Answer:</em> Table in <a class="xref" href="#7-3-1-line-coding-schemes">§7.3.1</a>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q8. What is PCM? Find the bit rate for digitising voice with a maximum frequency of 4 kHz using 8 bits per sample. (4 marks)</strong>
-<em>Answer:</em> Sampling, quantization, encoding; 8,000 × 8 = <strong>64 kbps</strong> (§7.4.1).</p>
+<em>Answer:</em> Sampling, quantization, encoding; 8,000 × 8 = <strong>64 kbps</strong> (<a class="xref" href="#7-4-1-pcm-and-delta-modulation">§7.4.1</a>).</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q9. Distinguish ASK, FSK, PSK and QAM. (4 marks)</strong>
-<em>Answer:</em> §7.5.1.</p>
+<em>Answer:</em> <a class="xref" href="#7-5-1-digital-to-analog-modulation">§7.5.1</a>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q10. What is multiplexing? Distinguish FDM, TDM and WDM. (5 marks)</strong>
-<em>Answer:</em> §7.6.1.</p>
+<em>Answer:</em> <a class="xref" href="#7-6-1-multiplexing">§7.6.1</a>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q11. Compare twisted-pair, coaxial and fibre-optic cables. Why is fibre preferred for backbone links? (5 marks)</strong>
-<em>Answer:</em> §7.7.1 — bandwidth, distance, EMI immunity, security.</p>
+<em>Answer:</em> <a class="xref" href="#7-7-1-guided-wired-media">§7.7.1</a> — bandwidth, distance, EMI immunity, security.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q12. Distinguish circuit switching and packet switching. Why is the Internet packet-switched? (5 marks)</strong>
-<em>Answer:</em> §7.8 — efficient sharing of links for bursty data, robustness, no setup.</p>
+<em>Answer:</em> <a class="xref" href="#7-8-switching">§7.8</a> — efficient sharing of links for bursty data, robustness, no setup.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q13. Describe the bus, star, ring and mesh topologies with advantages and disadvantages. How many links does a full mesh of 10 devices need? (6 marks)</strong>
-<em>Answer:</em> §7.9; <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.355em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.01em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.485em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mopen mtight">(</span><span class="mord mathnormal mtight">n</span><span class="mbin mtight">−</span><span class="mord mtight">1</span><span class="mclose mtight">)</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span> = <strong>45</strong>.</p>
+<em>Answer:</em> <a class="xref" href="#7-9-topology">§7.9</a>; <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.355em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.01em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.485em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mopen mtight">(</span><span class="mord mathnormal mtight">n</span><span class="mbin mtight">−</span><span class="mord mtight">1</span><span class="mclose mtight">)</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span> = <strong>45</strong>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q14. Define LAN, MAN, WAN and PAN. Distinguish an intranet from an extranet. (4 marks)</strong>
-<em>Answer:</em> §7.10.1.</p>
+<em>Answer:</em> <a class="xref" href="#7-10-1-network-types-by-size">§7.10.1</a>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q15. Distinguish hub, switch and router. Explain how a switch learns MAC addresses. (6 marks)</strong>
-<em>Answer:</em> §7.11.1.</p>
+<em>Answer:</em> <a class="xref" href="#7-11-1-network-devices">§7.11.1</a>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q16. A router has three interfaces: one to a switch with 5 PCs, one to a hub with 4 PCs, one to a switch that has 2 PCs and a hub with 3 PCs. How many collision and broadcast domains are there? (4 marks)</strong>
-<em>Answer:</em> <strong>11 collision domains, 3 broadcast domains</strong> (§7.11.2).</p>
+<em>Answer:</em> <strong>11 collision domains, 3 broadcast domains</strong> (<a class="xref" href="#7-11-2-collision-and-broadcast-domains-worked-example">§7.11.2</a>).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q17. Explain the seven layers of the OSI model with their functions, PDUs, protocols and devices. (10 marks)</strong>
-<em>Answer:</em> Table in §7.12.1.</p>
+<em>Answer:</em> Table in <a class="xref" href="#7-12-1-the-osi-reference-model">§7.12.1</a>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q18. Compare the OSI and TCP/IP models. (5 marks)</strong>
-<em>Answer:</em> §7.12.2.</p>
+<em>Answer:</em> <a class="xref" href="#7-12-2-the-tcpip-model">§7.12.2</a>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q19. What is encapsulation? Show how data is encapsulated from the application layer to the physical layer. (4 marks)</strong>
-<em>Answer:</em> Data → segment (+TCP header) → packet (+IP header) → frame (+Ethernet header and FCS trailer) → bits (§7.12.1).</p>
+<em>Answer:</em> Data → segment (+TCP header) → packet (+IP header) → frame (+Ethernet header and FCS trailer) → bits (<a class="xref" href="#7-12-1-the-osi-reference-model">§7.12.1</a>).</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q20. Distinguish flow control and congestion control. Explain the leaky-bucket and token-bucket algorithms. (6 marks)</strong>
-<em>Answer:</em> §7.13.1, §7.13.3.</p>
+<em>Answer:</em> <a class="xref" href="#7-13-1-flow-control-vs-congestion-control">§7.13.1</a>, <a class="xref" href="#7-13-3-traffic-shaping-leaky-bucket-and-token-bucket">§7.13.3</a>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q21. A token bucket has capacity 250 KB, token rate 2 MB/s and maximum output 25 MB/s. Find the maximum burst length. (3 marks)</strong>
-<em>Answer:</em> <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.3534em;vertical-align:-0.4811em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8723em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.109em;">M</span><span class="mbin mtight">−</span><span class="mord mathnormal mtight">ρ</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0715em;">C</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4811em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span> = 250 KB ÷ 23 MB/s ≈ <strong>10.9 ms</strong> (§7.13.3).</p>
+<em>Answer:</em> <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.3534em;vertical-align:-0.4811em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8723em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.109em;">M</span><span class="mbin mtight">−</span><span class="mord mathnormal mtight">ρ</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0715em;">C</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4811em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span> = 250 KB ÷ 23 MB/s ≈ <strong>10.9 ms</strong> (<a class="xref" href="#7-13-3-traffic-shaping-leaky-bucket-and-token-bucket">§7.13.3</a>).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q22. Explain TCP slow start, congestion avoidance, fast retransmit and fast recovery. (6 marks)</strong>
-<em>Answer:</em> §7.13.4 with the cwnd trace.</p>
+<em>Answer:</em> <a class="xref" href="#7-13-4-tcp-congestion-control">§7.13.4</a> with the cwnd trace.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q23. Explain IPv4 address classes with their ranges, default masks and number of hosts. Which ranges are private? (6 marks)</strong>
-<em>Answer:</em> §7.14.2.</p>
+<em>Answer:</em> <a class="xref" href="#7-14-2-classful-addressing">§7.14.2</a>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q24. For the host 172.16.45.200/20, find the subnet mask, network address, broadcast address, first and last host and number of usable hosts. (6 marks)</strong>
-<em>Answer:</em> 255.255.240.0; 172.16.32.0; 172.16.47.255; 172.16.32.1 – 172.16.47.254; <strong>4,094</strong> (§7.14.4).</p>
+<em>Answer:</em> 255.255.240.0; 172.16.32.0; 172.16.47.255; 172.16.32.1 – 172.16.47.254; <strong>4,094</strong> (<a class="xref" href="#7-14-4-subnetting-worked-examples">§7.14.4</a>).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q25. Find the network and broadcast addresses of 192.168.10.77/26 and 130.45.123.89/22. (4 marks)</strong>
-<em>Answer:</em> 192.168.10.64 / 192.168.10.127; 130.45.120.0 / 130.45.123.255 (§7.14.4).</p>
+<em>Answer:</em> 192.168.10.64 / 192.168.10.127; 130.45.120.0 / 130.45.123.255 (<a class="xref" href="#7-14-4-subnetting-worked-examples">§7.14.4</a>).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q26. Divide 192.168.10.0/24 into 4 equal subnets. Give each subnet&#39;s address, broadcast address and host range. (5 marks)</strong>
-<em>Answer:</em> /26 — .0, .64, .128, .192; broadcasts .63, .127, .191, .255; 62 hosts each (§7.14.4).</p>
+<em>Answer:</em> /26 — .0, .64, .128, .192; broadcasts .63, .127, .191, .255; 62 hosts each (<a class="xref" href="#7-14-4-subnetting-worked-examples">§7.14.4</a>).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q27. A bank has the block 200.10.10.0/24 and needs LANs of 100, 50 and 20 hosts and two point-to-point WAN links. Design a VLSM plan. (8 marks)</strong>
-<em>Answer:</em> /25 (.0), /26 (.128), /27 (.192), /30 (.224), /30 (.228); free from .232 (§7.14.5).</p>
+<em>Answer:</em> /25 (.0), /26 (.128), /27 (.192), /30 (.224), /30 (.228); free from .232 (<a class="xref" href="#7-14-5-vlsm-variable-length-subnet-masking">§7.14.5</a>).</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q28. 172.16.0.0/16 must be divided into at least 500 subnets. Find the new mask and the hosts per subnet. (3 marks)</strong>
-<em>Answer:</em> Borrow 9 bits → <strong>/25</strong> (255.255.255.128), <strong>126</strong> hosts (§7.14.4).</p>
+<em>Answer:</em> Borrow 9 bits → <strong>/25</strong> (255.255.255.128), <strong>126</strong> hosts (<a class="xref" href="#7-14-4-subnetting-worked-examples">§7.14.4</a>).</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q29. Summarise 200.1.4.0/24 – 200.1.7.0/24 into a single route. What is supernetting? (3 marks)</strong>
-<em>Answer:</em> <strong>200.1.4.0/22</strong> (§7.14.6).</p>
+<em>Answer:</em> <strong>200.1.4.0/22</strong> (<a class="xref" href="#7-14-6-cidr-and-supernetting">§7.14.6</a>).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q30. What is NAT? Distinguish static NAT, dynamic NAT and PAT. (5 marks)</strong>
-<em>Answer:</em> §7.14.7.</p>
+<em>Answer:</em> <a class="xref" href="#7-14-7-nat-and-pat">§7.14.7</a>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q31. Why was IPv6 introduced? Compare IPv4 and IPv6. Compress 2001:0db8:0000:0000:0000:ff00:0042:8329. (6 marks)</strong>
-<em>Answer:</em> Address exhaustion, simpler header, autoconfiguration, no NAT; table in §7.14.8; <strong>2001:db8::ff00:42:8329</strong>.</p>
+<em>Answer:</em> Address exhaustion, simpler header, autoconfiguration, no NAT; table in <a class="xref" href="#7-14-8-ipv6">§7.14.8</a>; <strong>2001:db8::ff00:42:8329</strong>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q32. Data 1101011011 is sent using the generator <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">4</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>. Find the CRC and the transmitted frame. (5 marks)</strong>
-<em>Answer:</em> Generator 10011; remainder <strong>1110</strong>; frame <strong>11010110111110</strong> (§7.15.4).</p>
+<em>Answer:</em> Generator 10011; remainder <strong>1110</strong>; frame <strong>11010110111110</strong> (<a class="xref" href="#7-15-4-crc-cyclic-redundancy-check">§7.15.4</a>).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q33. Find the CRC for data 100100 with generator 1101 and show the division. (5 marks)</strong>
-<em>Answer:</em> Remainder <strong>001</strong>; transmitted 100100001 (§7.15.4).</p>
+<em>Answer:</em> Remainder <strong>001</strong>; transmitted 100100001 (<a class="xref" href="#7-15-4-crc-cyclic-redundancy-check">§7.15.4</a>).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q34. Construct the (7,4) Hamming codeword for data 1011 using even parity. If bit 5 is received in error, show how the receiver finds it. (6 marks)</strong>
-<em>Answer:</em> <strong>0110011</strong>; received 0110111 → syndrome 101 = <strong>5</strong> (§7.15.5).</p>
+<em>Answer:</em> <strong>0110011</strong>; received 0110111 → syndrome 101 = <strong>5</strong> (<a class="xref" href="#7-15-5-hamming-code-error-correction">§7.15.5</a>).</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q35. How many redundant bits are needed for 7 data bits in a Hamming code? (2 marks)</strong>
-<em>Answer:</em> 2ʳ ≥ 7 + r + 1 → <strong>r = 4</strong> (§7.15.5).</p>
+<em>Answer:</em> 2ʳ ≥ 7 + r + 1 → <strong>r = 4</strong> (<a class="xref" href="#7-15-5-hamming-code-error-correction">§7.15.5</a>).</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q36. Explain the Internet checksum with an example. (4 marks)</strong>
-<em>Answer:</em> One&#39;s-complement sum and complement; 4-bit example 7, 11, 12, 0, 6 → checksum <strong>9</strong> (§7.15.3).</p>
+<em>Answer:</em> One&#39;s-complement sum and complement; 4-bit example 7, 11, 12, 0, 6 → checksum <strong>9</strong> (<a class="xref" href="#7-15-3-checksum">§7.15.3</a>).</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q37. Explain Hamming distance. What minimum distance is needed to detect 3 errors and to correct 2 errors? (3 marks)</strong>
-<em>Answer:</em> Detect 3 → d_min = <strong>4</strong>; correct 2 → d_min = <strong>5</strong> (§7.15.1).</p>
+<em>Answer:</em> Detect 3 → d_min = <strong>4</strong>; correct 2 → d_min = <strong>5</strong> (<a class="xref" href="#7-15-1-types-of-error-and-basic-ideas">§7.15.1</a>).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q38. Explain Stop-and-Wait, Go-Back-N and Selective Repeat ARQ. (6 marks)</strong>
-<em>Answer:</em> Table in §7.16.1.</p>
+<em>Answer:</em> Table in <a class="xref" href="#7-16-1-data-link-layer-framing-flow-and-error-control-arq">§7.16.1</a>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q39. A 1 Mbps link sends 1,000-bit frames; propagation delay is 20 ms. Find the efficiency of stop-and-wait and the window size needed for full utilisation. (4 marks)</strong>
-<em>Answer:</em> a = 20 → 1/41 = <strong>2.44%</strong>; window <strong>41</strong> (§7.16.1).</p>
+<em>Answer:</em> a = 20 → 1/41 = <strong>2.44%</strong>; window <strong>41</strong> (<a class="xref" href="#7-16-1-data-link-layer-framing-flow-and-error-control-arq">§7.16.1</a>).</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q40. Compare pure and slotted ALOHA. A pure-ALOHA channel carries 200-bit frames at 200 kbps; find the throughput when the system offers 1,000 frames/s. (5 marks)</strong>
-<em>Answer:</em> G = 1 → <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">2</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.135</span></span></span></span> → <strong>≈135 frames/s</strong> (§7.16.2).</p>
+<em>Answer:</em> G = 1 → <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">2</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.135</span></span></span></span> → <strong>≈135 frames/s</strong> (<a class="xref" href="#7-16-2-media-access-control-mac-protocols">§7.16.2</a>).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q41. Explain CSMA/CD. Why does Ethernet have a minimum frame size? Calculate it for 10 Mbps Ethernet. (5 marks)</strong>
-<em>Answer:</em> Collision must be detected while still sending; 2 × 25.6 µs × 10 Mbps = <strong>512 bits = 64 bytes</strong> (§7.16.2).</p>
+<em>Answer:</em> Collision must be detected while still sending; 2 × 25.6 µs × 10 Mbps = <strong>512 bits = 64 bytes</strong> (<a class="xref" href="#7-16-2-media-access-control-mac-protocols">§7.16.2</a>).</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q42. Distinguish CSMA/CD and CSMA/CA. (3 marks)</strong>
-<em>Answer:</em> §7.16.2.</p>
+<em>Answer:</em> <a class="xref" href="#7-16-2-media-access-control-mac-protocols">§7.16.2</a>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q43. What is ARP? How does a host find the MAC address of a host on the same network and of one on another network? (5 marks)</strong>
-<em>Answer:</em> Broadcast request, unicast reply, cache; for a remote host it ARPs for the default gateway (§7.16.4).</p>
+<em>Answer:</em> Broadcast request, unicast reply, cache; for a remote host it ARPs for the default gateway (<a class="xref" href="#7-16-4-network-layer-protocols-ipv4-icmp-arp-dhcp">§7.16.4</a>).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q44. Explain DHCP and its DORA process. (4 marks)</strong>
-<em>Answer:</em> §7.16.4.</p>
+<em>Answer:</em> <a class="xref" href="#7-16-4-network-layer-protocols-ipv4-icmp-arp-dhcp">§7.16.4</a>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q45. A 4,000-byte IP datagram (20-byte header) passes a link with MTU 1,500. Show the fragments with their offsets and MF flags. (5 marks)</strong>
-<em>Answer:</em> 1,500 / 0 / 1; 1,500 / 185 / 1; 1,040 / 370 / 0 (§7.16.4).</p>
+<em>Answer:</em> 1,500 / 0 / 1; 1,500 / 185 / 1; 1,040 / 370 / 0 (<a class="xref" href="#7-16-4-network-layer-protocols-ipv4-icmp-arp-dhcp">§7.16.4</a>).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q46. Compare TCP and UDP. Which applications use each, and why? (5 marks)</strong>
-<em>Answer:</em> §7.16.5.</p>
+<em>Answer:</em> <a class="xref" href="#7-16-5-transport-layer-tcp-and-udp">§7.16.5</a>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q47. Explain the TCP three-way handshake. What is a SYN flood? (5 marks)</strong>
-<em>Answer:</em> SYN, SYN-ACK, ACK with sequence numbers; half-open connections exhaust resources; SYN cookies (§7.16.5).</p>
+<em>Answer:</em> SYN, SYN-ACK, ACK with sequence numbers; half-open connections exhaust resources; SYN cookies (<a class="xref" href="#7-16-5-transport-layer-tcp-and-udp">§7.16.5</a>).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q48. Write the port numbers of FTP, SSH, Telnet, SMTP, DNS, DHCP, HTTP, POP3, IMAP, SNMP, HTTPS and RDP. (4 marks)</strong>
-<em>Answer:</em> §7.16.6.</p>
+<em>Answer:</em> <a class="xref" href="#7-16-6-well-known-port-numbers-memorise">§7.16.6</a>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q49. How does DNS resolve <code>www.bb.org.bd</code>? Distinguish recursive and iterative queries and list the common record types. (6 marks)</strong>
-<em>Answer:</em> Client → resolver (recursive) → root → .bd TLD → org.bd → authoritative (iterative); A, AAAA, CNAME, MX, NS, PTR (§7.16.7).</p>
+<em>Answer:</em> Client → resolver (recursive) → root → .bd TLD → org.bd → authoritative (iterative); A, AAAA, CNAME, MX, NS, PTR (<a class="xref" href="#7-16-7-application-layer-protocols">§7.16.7</a>).</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q50. Distinguish HTTP and HTTPS. List the HTTP methods and status-code classes. (5 marks)</strong>
-<em>Answer:</em> §7.16.7.</p>
+<em>Answer:</em> <a class="xref" href="#7-16-7-application-layer-protocols">§7.16.7</a>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q51. Distinguish SMTP, POP3 and IMAP; Telnet and SSH. (4 marks)</strong>
-<em>Answer:</em> §7.16.7.</p>
+<em>Answer:</em> <a class="xref" href="#7-16-7-application-layer-protocols">§7.16.7</a>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q52. Distinguish static and dynamic routing; distance-vector and link-state routing. (6 marks)</strong>
-<em>Answer:</em> §7.17.1–7.17.2.</p>
+<em>Answer:</em> <a class="xref" href="#7-17-1-routing-basics">§7.17.1</a>–7.17.2.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q53. Compare RIP, OSPF, EIGRP and BGP. (6 marks)</strong>
-<em>Answer:</em> Table in §7.17.2.</p>
+<em>Answer:</em> Table in <a class="xref" href="#7-17-2-routing-protocols">§7.17.2</a>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q54. Use Dijkstra&#39;s algorithm to find the shortest paths from A in the graph A–B 4, A–C 2, B–C 1, B–D 5, C–D 8, C–E 10, D–E 2, D–F 6, E–F 2. (8 marks)</strong>
-<em>Answer:</em> B 3, C 2, D 8, E 10, F 12; paths in §7.17.3.</p>
+<em>Answer:</em> B 3, C 2, D 8, E 10, F 12; paths in <a class="xref" href="#7-17-3-dijkstras-shortest-path-algorithm-worked-example">§7.17.3</a>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q55. What is administrative distance? Which route is chosen if OSPF and RIP both offer the same prefix? (3 marks)</strong>
-<em>Answer:</em> Trust of the route source; OSPF (110) beats RIP (120) (§7.17.1).</p>
+<em>Answer:</em> Trust of the route source; OSPF (110) beats RIP (120) (<a class="xref" href="#7-17-1-routing-basics">§7.17.1</a>).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q56. What is a VLAN? What are its benefits? Explain trunking and inter-VLAN routing. (6 marks)</strong>
-<em>Answer:</em> §7.17.4.</p>
+<em>Answer:</em> <a class="xref" href="#7-17-4-vlans-and-trunking">§7.17.4</a>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q57. Why is STP needed? How is the root bridge elected? (4 marks)</strong>
-<em>Answer:</em> Prevent layer-2 loops and broadcast storms; lowest bridge ID (priority + MAC) (§7.17.5).</p>
+<em>Answer:</em> Prevent layer-2 loops and broadcast storms; lowest bridge ID (priority + MAC) (<a class="xref" href="#7-17-5-spanning-tree-protocol-stp">§7.17.5</a>).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q58. What is a VPN? Explain IPsec (AH, ESP, IKE) and its transport and tunnel modes. (6 marks)</strong>
-<em>Answer:</em> §7.18.3.</p>
+<em>Answer:</em> <a class="xref" href="#7-18-3-vpn-and-ipsec">§7.18.3</a>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q59. Explain the types of firewall. Distinguish IDS and IPS. What is a DMZ? (6 marks)</strong>
-<em>Answer:</em> §7.18.5.</p>
+<em>Answer:</em> <a class="xref" href="#7-18-5-firewalls-idsips-dmz-and-proxy">§7.18.5</a>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q60. List the IEEE 802.11 standards with their speeds. Compare WEP, WPA2 and WPA3. (5 marks)</strong>
-<em>Answer:</em> §7.18.1.</p>
+<em>Answer:</em> <a class="xref" href="#7-18-1-wireless-lan-wi-fi-ieee-802-11">§7.18.1</a>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q61. Compare the cellular generations 1G to 5G. (5 marks)</strong>
-<em>Answer:</em> §7.18.2.</p>
+<em>Answer:</em> <a class="xref" href="#7-18-2-cellular-generations">§7.18.2</a>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q62. Write Cisco commands to: set a hostname and secret, configure SSH, give an interface an IP address and bring it up, and save the configuration. (6 marks)</strong>
-<em>Answer:</em> §7.19.2.</p>
+<em>Answer:</em> <a class="xref" href="#7-19-2-basic-device-configuration-and-hardening">§7.19.2</a>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q63. Write Cisco commands to create VLANs 10 and 20, assign ports, configure a trunk and router-on-a-stick sub-interfaces. (6 marks)</strong>
-<em>Answer:</em> §7.19.4.</p>
+<em>Answer:</em> <a class="xref" href="#7-19-4-vlan-routing-acl-and-nat-configuration">§7.19.4</a>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q64. Write an extended ACL that allows the ATM VLAN 192.168.20.0/24 to reach only HTTPS on server 10.50.1.10 and blocks the rest of its IP traffic. Where should it be applied? (5 marks)</strong>
-<em>Answer:</em> <code>access-list 110 permit tcp 192.168.20.0 0.0.0.255 host 10.50.1.10 eq 443</code>, <code>deny ip 192.168.20.0 0.0.0.255 any</code>, <code>permit ip any any</code>; apply inbound on the ATM VLAN interface (near the source) (§7.19.4).</p>
+<em>Answer:</em> <code>access-list 110 permit tcp 192.168.20.0 0.0.0.255 host 10.50.1.10 eq 443</code>, <code>deny ip 192.168.20.0 0.0.0.255 any</code>, <code>permit ip any any</code>; apply inbound on the ATM VLAN interface (near the source) (<a class="xref" href="#7-19-4-vlan-routing-acl-and-nat-configuration">§7.19.4</a>).</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q65. A user cannot open a web site. Describe the troubleshooting steps and commands you would use. (5 marks)</strong>
-<em>Answer:</em> Bottom-up: link → <code>ipconfig</code> → ping 127.0.0.1 → gateway → remote IP → name (<code>nslookup</code>) → <code>tracert</code> (§7.19.3).</p>
+<em>Answer:</em> Bottom-up: link → <code>ipconfig</code> → ping 127.0.0.1 → gateway → remote IP → name (<code>nslookup</code>) → <code>tracert</code> (<a class="xref" href="#7-19-3-show-and-troubleshooting-commands">§7.19.3</a>).</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q66. Design the network of a new bank branch connected to the head-office data centre. Include redundancy and security. (10 marks)</strong>
-<em>Answer:</em> Router + firewall, dual WAN (MPLS + Internet VPN/4G), VLANs for tellers, ATM, CCTV, guest; DHCP, ACLs, port security, 802.1X, SSH, logging to SIEM, NTP; HSRP at the DC (§7.20.1).</p>
+<em>Answer:</em> Router + firewall, dual WAN (MPLS + Internet VPN/4G), VLANs for tellers, ATM, CCTV, guest; DHCP, ACLs, port security, 802.1X, SSH, logging to SIEM, NTP; HSRP at the DC (<a class="xref" href="#7-20-1-typical-bank-network-design">§7.20.1</a>).</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q67. What are BACH, BEFTN, NPSB and RTGS? What network lessons did the 2016 SWIFT heist teach? (5 marks)</strong>
-<em>Answer:</em> §7.20.2.</p>
+<em>Answer:</em> <a class="xref" href="#7-20-2-bangladesh-payment-system-networks">§7.20.2</a>.</p>
 <hr>
 </section>
 <details class="guide guide-plan"><summary><span class="g-t">Study Plan for This Chapter</span><span class="g-h">click to show</span></summary><section class="sec" data-id="7-24-study-plan-for-this-chapter-6-days-inside-your-1-month-" data-rank="0"><h2 id="7-24-study-plan-for-this-chapter-6-days-inside-your-1-month-" data-label="7.24 Study Plan for This Chapter (≈ 6 days inside your 1-month plan)">7.24 Study Plan for This Chapter (≈ 6 days inside your 1-month plan)</h2><div class="tbl"><table>
@@ -4847,41 +4847,41 @@ Router(config-if)# ip nat outside
 </thead>
 <tbody><tr>
 <td>1</td>
-<td>§7.1–7.4 data communication, signals, capacity, line coding, PCM</td>
+<td><a class="xref" href="#7-1-data-communication">§7.1</a>–7.4 data communication, signals, capacity, line coding, PCM</td>
 <td>Q1–Q8; redo every Nyquist/Shannon and delay numerical</td>
 </tr>
 <tr>
 <td>2</td>
-<td>§7.5–7.11 modulation, multiplexing, media, switching, topology, devices</td>
+<td><a class="xref" href="#7-5-analog-transmission-modulation">§7.5</a>–7.11 modulation, multiplexing, media, switching, topology, devices</td>
 <td>Q9–Q16; draw the collision-domain example from memory</td>
 </tr>
 <tr>
 <td>3</td>
-<td>§7.12–7.13 OSI, TCP/IP, congestion control</td>
+<td><a class="xref" href="#7-12-network-models-osi-and-tcpip">§7.12</a>–7.13 OSI, TCP/IP, congestion control</td>
 <td>Q17–Q22; write the OSI table without notes</td>
 </tr>
 <tr>
 <td>4</td>
-<td>§7.14 IP addressing (all worked examples)</td>
+<td><a class="xref" href="#7-14-ip-addressing">§7.14</a> IP addressing (all worked examples)</td>
 <td>Q23–Q31; ten extra random subnetting problems of your own</td>
 </tr>
 <tr>
 <td>5</td>
-<td>§7.15–7.16 error control, MAC, protocols, ports</td>
+<td><a class="xref" href="#7-15-error-detection-and-correction">§7.15</a>–7.16 error control, MAC, protocols, ports</td>
 <td>Q32–Q51; memorise the port table</td>
 </tr>
 <tr>
 <td>6</td>
-<td>§7.17–7.20 routing, VLAN, STP, wireless, VPN, firewalls, Cisco, bank networks</td>
-<td>Q52–Q67; read §7.21 and §7.22 aloud</td>
+<td><a class="xref" href="#7-17-advanced-networking-routing-and-switching">§7.17</a>–7.20 routing, VLAN, STP, wireless, VPN, firewalls, Cisco, bank networks</td>
+<td>Q52–Q67; read <a class="xref" href="#7-21-key-differences-quick-revision-table">§7.21</a> and <a class="xref" href="#7-22-one-line-facts-rapid-revision-mcq-booster">§7.22</a> aloud</td>
 </tr>
 <tr>
 <td>Revision (week 4)</td>
-<td>Only §7.14, §7.21, §7.22 and the worked-example answers</td>
+<td>Only <a class="xref" href="#7-14-ip-addressing">§7.14</a>, <a class="xref" href="#7-21-key-differences-quick-revision-table">§7.21</a>, <a class="xref" href="#7-22-one-line-facts-rapid-revision-mcq-booster">§7.22</a> and the worked-example answers</td>
 <td>One timed mixed set: Q17 + Q24 + Q27 + Q32 + Q34 + Q46 in 70 minutes</td>
 </tr>
 </tbody></table></div>
-<p><strong>Using the badges with this plan:</strong> on each day, finish every ★★★ item first. Do the ★★ items the same day if time allows, otherwise in the next evening&#39;s slack. Leave all ★ items (§7.3.2, §7.5.2, §7.6.2, §7.10.3, §7.13.5, §7.18.6) for the very end.</p>
+<p><strong>Using the badges with this plan:</strong> on each day, finish every ★★★ item first. Do the ★★ items the same day if time allows, otherwise in the next evening&#39;s slack. Leave all ★ items (<a class="xref" href="#7-3-2-block-coding-and-scrambling">§7.3.2</a>, <a class="xref" href="#7-5-2-analog-to-analog-modulation">§7.5.2</a>, <a class="xref" href="#7-6-2-spread-spectrum">§7.6.2</a>, <a class="xref" href="#7-10-3-network-performance-and-criteria">§7.10.3</a>, <a class="xref" href="#7-13-5-quality-of-service-qos">§7.13.5</a>, <a class="xref" href="#7-18-6-sdn-cdn-and-network-management">§7.18.6</a>) for the very end.</p>
 <p><strong>Self-check before moving on:</strong> can you, without notes, (1) list the OSI layers with PDUs and devices, (2) get network 172.16.32.0 and broadcast 172.16.47.255 for 172.16.45.200/20, (3) build the VLSM plan for 100/50/20/2/2 hosts, (4) get CRC remainder 1110 for 1101011011 ÷ 10011, (5) build Hamming codeword 0110011 for 1011 and locate a flipped bit, (6) state the efficiency formula 1/(1 + 2a) and the 64-byte Ethernet minimum, (7) recite the 20 common port numbers, and (8) compare RIP, OSPF, EIGRP and BGP? If yes, this chapter is exam-ready.</p>
 <hr>
 <p><em>End of Chapter 07. The other chapters are listed on the home page.</em></p>

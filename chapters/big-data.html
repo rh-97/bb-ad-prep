@@ -354,7 +354,7 @@ td .katex, th .katex { font-size: 1.12em; }
     <details class="guide guide-top"><summary><span class="g-t">About this chapter and how to use it</span><span class="g-h">click to show</span></summary><section class="sec" data-id="intro" data-rank="0"><blockquote>
 <p><strong>Bangladesh Bank AD (ICT) Written Preparation — Study Book</strong></p>
 <p>Syllabus topics: 20.1 What big data is · 20.2 Big data vs traditional data processing · 20.3 Hadoop: HDFS, MapReduce and YARN · 20.4 The Hadoop ecosystem · 20.5 Apache Spark · 20.6 Stream processing and Kafka · 20.7 Storage for big data: NoSQL, warehouse, lake, lakehouse · 20.8 Data science and analytics · 20.9 Data governance and quality · 20.10 Big data in banking · 20.11 Challenges.</p>
-<p>The 2026 written syllabus names <strong>&quot;Big Data&quot;</strong> directly and lists <strong>&quot;Data Security&quot;</strong> beside it. Expect definitions (the Vs of big data), differences (structured vs unstructured, Hadoop vs Spark, batch vs stream, data warehouse vs data lake, ETL vs ELT, the four kinds of analytics), short explanations with a diagram (HDFS architecture, MapReduce word count), small numericals (HDFS blocks and replication, support/confidence/lift), and applied questions (&quot;How can a bank use big data for fraud detection?&quot;). NoSQL, CAP, OLAP and the data warehouse are covered in the DBMS chapter (§6.14) and the confusion matrix in the AI chapter (§5.4); this chapter recaps them briefly and links there. Every number and trace in this chapter was computed by a script.</p>
+<p>The 2026 written syllabus names <strong>&quot;Big Data&quot;</strong> directly and lists <strong>&quot;Data Security&quot;</strong> beside it. Expect definitions (the Vs of big data), differences (structured vs unstructured, Hadoop vs Spark, batch vs stream, data warehouse vs data lake, ETL vs ELT, the four kinds of analytics), short explanations with a diagram (HDFS architecture, MapReduce word count), small numericals (HDFS blocks and replication, support/confidence/lift), and applied questions (&quot;How can a bank use big data for fraud detection?&quot;). NoSQL, CAP, OLAP and the data warehouse are covered in the DBMS chapter (<a class="xref" href="dbms.html#6-14-advanced-topics-distributed-nosql-data-warehouse-cloud">§6.14</a>) and the confusion matrix in the AI chapter (<a class="xref" href="artificial-intelligence.html#5-4-confusion-matrix-and-metrics">§5.4</a>); this chapter recaps them briefly and links there. Every number and trace in this chapter was computed by a script.</p>
 <p>Every section carries a <strong>priority badge</strong>.</p>
 </blockquote>
 <hr>
@@ -372,37 +372,37 @@ td .katex, th .katex { font-size: 1.12em; }
 <td><strong>Define / list</strong></td>
 <td>2–5</td>
 <td>&quot;What is big data? Explain its 5 Vs.&quot;</td>
-<td>§20.1</td>
+<td><a class="xref" href="#20-1-what-big-data-is">§20.1</a></td>
 </tr>
 <tr>
 <td><strong>Differentiate</strong></td>
 <td>3–6</td>
 <td>&quot;Hadoop vs Spark.&quot; &quot;Data warehouse vs data lake.&quot; &quot;Batch vs stream processing.&quot;</td>
-<td>§20.2, §20.5, §20.6, §20.7, §20.12</td>
+<td><a class="xref" href="#20-2-big-data-vs-traditional-data-processing">§20.2</a>, <a class="xref" href="#20-5-apache-spark">§20.5</a>, <a class="xref" href="#20-6-stream-processing-and-kafka">§20.6</a>, <a class="xref" href="#20-7-storage-for-big-data">§20.7</a>, <a class="xref" href="#20-12-key-differences-quick-revision-table">§20.12</a></td>
 </tr>
 <tr>
 <td><strong>Explain with a diagram</strong></td>
 <td>5–8</td>
 <td>&quot;Explain HDFS architecture.&quot; &quot;Explain MapReduce with the word-count example.&quot;</td>
-<td>§20.3</td>
+<td><a class="xref" href="#20-3-hadoop-hdfs-mapreduce-and-yarn">§20.3</a></td>
 </tr>
 <tr>
 <td><strong>Numericals</strong></td>
 <td>2–4</td>
 <td>HDFS blocks and storage with replication; support, confidence and lift</td>
-<td>§20.3.2, §20.8.4</td>
+<td><a class="xref" href="#20-3-2-hdfs-numericals">§20.3.2</a>, <a class="xref" href="#20-8-4-data-mining-tasks-and-association-rules">§20.8.4</a></td>
 </tr>
 <tr>
 <td><strong>Applied</strong></td>
 <td>5–10</td>
 <td>&quot;How can a bank use big data analytics?&quot; &quot;What is data governance?&quot;</td>
-<td>§20.9, §20.10</td>
+<td><a class="xref" href="#20-9-data-governance-quality-and-security">§20.9</a>, <a class="xref" href="#20-10-big-data-in-banking">§20.10</a></td>
 </tr>
 <tr>
 <td><strong>MCQ one-liners</strong></td>
 <td>1</td>
 <td>&quot;What is the default HDFS block size?&quot;</td>
-<td>§20.13</td>
+<td><a class="xref" href="#20-13-one-line-facts-rapid-revision-mcq-booster">§20.13</a></td>
 </tr>
 </tbody></table></div>
 </section>
@@ -431,7 +431,7 @@ td .katex, th .katex { font-size: 1.12em; }
 </tr>
 </tbody></table></div>
 <p>A sub-heading without its own badge carries the badge of the section above it.</p>
-<p><strong>Priority order if time is short:</strong> the Vs and data types (§20.1) → HDFS and MapReduce (§20.3) → big data in banking (§20.10) → Hadoop vs Spark (§20.5) → kinds of analytics and the data-science process (§20.8) → warehouse vs lake and ETL vs ELT (§20.7) → batch vs stream (§20.6) → the ecosystem tools (§20.4) → governance and quality (§20.9) → the rest.</p>
+<p><strong>Priority order if time is short:</strong> the Vs and data types (<a class="xref" href="#20-1-what-big-data-is">§20.1</a>) → HDFS and MapReduce (<a class="xref" href="#20-3-hadoop-hdfs-mapreduce-and-yarn">§20.3</a>) → big data in banking (<a class="xref" href="#20-10-big-data-in-banking">§20.10</a>) → Hadoop vs Spark (<a class="xref" href="#20-5-apache-spark">§20.5</a>) → kinds of analytics and the data-science process (<a class="xref" href="#20-8-data-science-and-analytics">§20.8</a>) → warehouse vs lake and ETL vs ELT (<a class="xref" href="#20-7-storage-for-big-data">§20.7</a>) → batch vs stream (<a class="xref" href="#20-6-stream-processing-and-kafka">§20.6</a>) → the ecosystem tools (<a class="xref" href="#20-4-the-hadoop-ecosystem">§20.4</a>) → governance and quality (<a class="xref" href="#20-9-data-governance-quality-and-security">§20.9</a>) → the rest.</p>
 <hr>
 </section>
 </details>
@@ -720,7 +720,7 @@ td .katex, th .katex { font-size: 1.12em; }
 </tr>
 <tr>
 <td><strong>Kafka</strong></td>
-<td>Distributed <strong>streaming / messaging</strong> platform (§20.6)</td>
+<td>Distributed <strong>streaming / messaging</strong> platform (<a class="xref" href="#20-6-stream-processing-and-kafka">§20.6</a>)</td>
 <td>Developed at <strong>LinkedIn</strong></td>
 </tr>
 <tr>
@@ -740,7 +740,7 @@ td .katex, th .katex { font-size: 1.12em; }
 </tr>
 <tr>
 <td><strong>Spark</strong></td>
-<td>Fast in-memory processing engine (§20.5)</td>
+<td>Fast in-memory processing engine (<a class="xref" href="#20-5-apache-spark">§20.5</a>)</td>
 <td>Runs on YARN, Kubernetes or standalone</td>
 </tr>
 <tr>
@@ -839,7 +839,7 @@ td .katex, th .katex { font-size: 1.12em; }
 <hr>
 </section>
 <section class="sec" data-id="20-7-storage-for-big-data" data-rank="3"><h2 id="20-7-storage-for-big-data" data-label="20.7 Storage for Big Data">20.7 Storage for Big Data <span class="badge must">★★★ Must-know</span></h2></section>
-<section class="sec" data-id="20-7-1-nosql-and-cap-recap" data-rank="2"><h3 id="20-7-1-nosql-and-cap-recap" data-label="20.7.1 NoSQL and CAP — recap">20.7.1 NoSQL and CAP — recap <span class="badge imp">★★ Important</span></h3><p>The four NoSQL families — <strong>key–value</strong> (Redis, DynamoDB), <strong>document</strong> (MongoDB), <strong>column-family</strong> (Cassandra, HBase) and <strong>graph</strong> (Neo4j) — and the <strong>CAP theorem</strong> and <strong>BASE vs ACID</strong> are explained in §6.14.2. In short: NoSQL systems scale <strong>horizontally</strong> with flexible schemas; under a network <strong>partition</strong> a distributed store must choose <strong>consistency (CP)</strong> or <strong>availability (AP)</strong>.</p>
+<section class="sec" data-id="20-7-1-nosql-and-cap-recap" data-rank="2"><h3 id="20-7-1-nosql-and-cap-recap" data-label="20.7.1 NoSQL and CAP — recap">20.7.1 NoSQL and CAP — recap <span class="badge imp">★★ Important</span></h3><p>The four NoSQL families — <strong>key–value</strong> (Redis, DynamoDB), <strong>document</strong> (MongoDB), <strong>column-family</strong> (Cassandra, HBase) and <strong>graph</strong> (Neo4j) — and the <strong>CAP theorem</strong> and <strong>BASE vs ACID</strong> are explained in <a class="xref" href="dbms.html#6-14-2-nosql-cap-and-base">§6.14.2</a>. In short: NoSQL systems scale <strong>horizontally</strong> with flexible schemas; under a network <strong>partition</strong> a distributed store must choose <strong>consistency (CP)</strong> or <strong>availability (AP)</strong>.</p>
 </section>
 <section class="sec" data-id="20-7-2-data-warehouse-data-lake-and-lakehouse" data-rank="3"><h3 id="20-7-2-data-warehouse-data-lake-and-lakehouse" data-label="20.7.2 Data warehouse, data lake and lakehouse">20.7.2 Data warehouse, data lake and lakehouse <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
 <thead>
@@ -885,7 +885,7 @@ td .katex, th .katex { font-size: 1.12em; }
 <td>Databricks (Delta Lake), Apache Iceberg, Apache Hudi</td>
 </tr>
 </tbody></table></div>
-<p><strong>Warehouse details</strong> (Inmon&#39;s definition, star and snowflake schemas, OLAP roll-up/drill-down/slice/dice, OLTP vs OLAP) are in §6.14.3.</p>
+<p><strong>Warehouse details</strong> (Inmon&#39;s definition, star and snowflake schemas, OLAP roll-up/drill-down/slice/dice, OLTP vs OLAP) are in <a class="xref" href="dbms.html#6-14-3-data-warehouse-olap-and-data-mining">§6.14.3</a>.</p>
 </section>
 <section class="sec" data-id="20-7-3-etl-vs-elt" data-rank="3"><h3 id="20-7-3-etl-vs-elt" data-label="20.7.3 ETL vs ELT">20.7.3 ETL vs ELT <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
 <thead>
@@ -963,10 +963,10 @@ td .katex, th .katex { font-size: 1.12em; }
 <li><strong>Data understanding</strong> — collect and explore the data; check quality.</li>
 <li><strong>Data preparation</strong> — clean, integrate, transform, select features (usually <strong>the most time-consuming</strong> step — often said to take 60–80 % of the effort).</li>
 <li><strong>Modelling</strong> — choose and train algorithms.</li>
-<li><strong>Evaluation</strong> — test against business goals (precision, recall, AUC — §5.4 of the AI chapter, Ch 25).</li>
+<li><strong>Evaluation</strong> — test against business goals (precision, recall, AUC — AI chapter <a class="xref" href="artificial-intelligence.html#5-4-confusion-matrix-and-metrics">§5.4</a>, Ch 25).</li>
 <li><strong>Deployment</strong> — put the model into production; <strong>monitor</strong> for drift.</li>
 </ol>
-<p>The older <strong>KDD</strong> process (selection → preprocessing → transformation → data mining → interpretation) is in §6.14.3.</p>
+<p>The older <strong>KDD</strong> process (selection → preprocessing → transformation → data mining → interpretation) is in <a class="xref" href="dbms.html#6-14-3-data-warehouse-olap-and-data-mining">§6.14.3</a>.</p>
 <p><strong>Data preparation tasks:</strong> handle <strong>missing values</strong> (drop, impute mean/median), remove <strong>duplicates</strong>, fix <strong>outliers</strong>, <strong>normalise/scale</strong> values, encode categories, join sources, create <strong>features</strong> (e.g. &quot;number of transactions in the last hour&quot;).</p>
 </section>
 <section class="sec" data-id="20-8-4-data-mining-tasks-and-association-rules" data-rank="3"><h3 id="20-8-4-data-mining-tasks-and-association-rules" data-label="20.8.4 Data mining tasks and association rules">20.8.4 Data mining tasks and association rules <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
@@ -1390,7 +1390,7 @@ td .katex, th .katex { font-size: 1.12em; }
 <li>Kafka <strong>topics</strong> are split into <strong>partitions</strong>, stored on <strong>brokers</strong>.</li>
 <li><strong>Flink</strong> and Spark Structured Streaming do <strong>stream processing</strong>.</li>
 <li><strong>Lambda</strong> architecture = batch + speed layers; <strong>Kappa</strong> = stream only.</li>
-<li><strong>CAP</strong>: under a partition, choose <strong>consistency</strong> or <strong>availability</strong> (§6.14.2).</li>
+<li><strong>CAP</strong>: under a partition, choose <strong>consistency</strong> or <strong>availability</strong> (<a class="xref" href="dbms.html#6-14-2-nosql-cap-and-base">§6.14.2</a>).</li>
 <li>A <strong>data lake</strong> stores raw data (<strong>schema-on-read</strong>); a <strong>warehouse</strong> stores curated data (<strong>schema-on-write</strong>).</li>
 <li>A lake without governance becomes a <strong>data swamp</strong>.</li>
 <li><strong>Delta Lake, Iceberg, Hudi</strong> are <strong>lakehouse</strong> table formats.</li>
@@ -1415,51 +1415,51 @@ td .katex, th .katex { font-size: 1.12em; }
 <p>Attempt each on paper first. Answers are outlines — expand them with the section shown.</p>
 </blockquote>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q1. What is big data? Explain the 5 Vs with banking examples. (6 marks)</strong>
-<em>Answer:</em> §20.1.1–§20.1.2.</p>
+<em>Answer:</em> <a class="xref" href="#20-1-1-definition">§20.1.1</a>–<a class="xref" href="#20-1-2-the-vs-of-big-data">§20.1.2</a>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q2. Differentiate between structured, semi-structured and unstructured data with examples. (4 marks)</strong>
-<em>Answer:</em> Table in §20.1.3.</p>
+<em>Answer:</em> Table in <a class="xref" href="#20-1-3-types-of-data">§20.1.3</a>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q3. Why can&#39;t traditional RDBMS handle big data well? Compare traditional and big-data processing. (5 marks)</strong>
-<em>Answer:</em> §20.2 — schema-on-write vs schema-on-read, scale up vs scale out, data locality, fault tolerance, cost.</p>
+<em>Answer:</em> <a class="xref" href="#20-2-big-data-vs-traditional-data-processing">§20.2</a> — schema-on-write vs schema-on-read, scale up vs scale out, data locality, fault tolerance, cost.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q4. What is Hadoop? Name its core components and their roles. (5 marks)</strong>
-<em>Answer:</em> §20.3 intro table — HDFS, MapReduce, YARN, Common; origin (Cutting and Cafarella, GFS/MapReduce papers).</p>
+<em>Answer:</em> <a class="xref" href="#20-3-hadoop-hdfs-mapreduce-and-yarn">§20.3</a> intro table — HDFS, MapReduce, YARN, Common; origin (Cutting and Cafarella, GFS/MapReduce papers).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q5. Explain the architecture of HDFS with a diagram. What is the role of the Secondary NameNode? (8 marks)</strong>
-<em>Answer:</em> §20.3.1 — NameNode/DataNodes, blocks, replication 3, rack awareness, heartbeats; Secondary NameNode checkpoints, not a backup.</p>
+<em>Answer:</em> <a class="xref" href="#20-3-1-hdfs-architecture">§20.3.1</a> — NameNode/DataNodes, blocks, replication 3, rack awareness, heartbeats; Secondary NameNode checkpoints, not a backup.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q6. A 1 GB file is stored in HDFS with 128 MB blocks and replication factor 3. How many blocks and block copies are there, and how much raw disk is used? How is a 300 MB file split? (4 marks)</strong>
-<em>Answer:</em> §20.3.2 — 8 blocks, 24 copies, 3 GB; 128 + 128 + 44 MB.</p>
+<em>Answer:</em> <a class="xref" href="#20-3-2-hdfs-numericals">§20.3.2</a> — 8 blocks, 24 copies, 3 GB; 128 + 128 + 44 MB.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q7. Explain MapReduce with the word-count example. What is a combiner? (8 marks)</strong>
-<em>Answer:</em> §20.3.3 — split, map, shuffle and sort, reduce; the bank/loan/card trace; combiner pre-aggregates.</p>
+<em>Answer:</em> <a class="xref" href="#20-3-3-mapreduce">§20.3.3</a> — split, map, shuffle and sort, reduce; the bank/loan/card trace; combiner pre-aggregates.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q8. What is YARN? How did it improve on Hadoop 1? (4 marks)</strong>
-<em>Answer:</em> §20.3.4 — ResourceManager, NodeManager, ApplicationMaster; replaced the JobTracker bottleneck; runs Spark and others.</p>
+<em>Answer:</em> <a class="xref" href="#20-3-4-yarn">§20.3.4</a> — ResourceManager, NodeManager, ApplicationMaster; replaced the JobTracker bottleneck; runs Spark and others.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q9. Write short notes on Hive, Pig, HBase, Sqoop, Flume, ZooKeeper and Kafka. (7 marks)</strong>
-<em>Answer:</em> §20.4 table.</p>
+<em>Answer:</em> <a class="xref" href="#20-4-the-hadoop-ecosystem">§20.4</a> table.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q10. What is Apache Spark? Explain RDDs, lazy evaluation and the components of Spark. Compare Spark with MapReduce. (8 marks)</strong>
-<em>Answer:</em> §20.5 and its comparison table.</p>
+<em>Answer:</em> <a class="xref" href="#20-5-apache-spark">§20.5</a> and its comparison table.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q11. Differentiate between batch and stream processing. Explain how Kafka works. (6 marks)</strong>
-<em>Answer:</em> §20.6 — table; producers, topics, partitions, brokers, consumers, retention.</p>
+<em>Answer:</em> <a class="xref" href="#20-6-stream-processing-and-kafka">§20.6</a> — table; producers, topics, partitions, brokers, consumers, retention.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q12. Compare the Lambda and Kappa architectures. (3 marks)</strong>
-<em>Answer:</em> §20.6.</p>
+<em>Answer:</em> <a class="xref" href="#20-6-stream-processing-and-kafka">§20.6</a>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q13. Differentiate between a data warehouse, a data lake and a lakehouse. (6 marks)</strong>
-<em>Answer:</em> Table in §20.7.2.</p>
+<em>Answer:</em> Table in <a class="xref" href="#20-7-2-data-warehouse-data-lake-and-lakehouse">§20.7.2</a>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q14. Differentiate between ETL and ELT. (4 marks)</strong>
-<em>Answer:</em> Table in §20.7.3.</p>
+<em>Answer:</em> Table in <a class="xref" href="#20-7-3-etl-vs-elt">§20.7.3</a>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q15. Explain descriptive, diagnostic, predictive and prescriptive analytics with banking examples. (6 marks)</strong>
-<em>Answer:</em> Table in §20.8.2.</p>
+<em>Answer:</em> Table in <a class="xref" href="#20-8-2-the-four-kinds-of-analytics">§20.8.2</a>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q16. Describe the CRISP-DM process. (5 marks)</strong>
-<em>Answer:</em> §20.8.3.</p>
-<p><span class="badge must">★★★ Must-know</span> <strong>Q17. Define support, confidence and lift. From the five customers in §20.8.4, compute them for the rule Savings → DPS and interpret the lift. (6 marks)</strong>
-<em>Answer:</em> §20.8.4 — 0.6, 0.75, 1.25; positive association.</p>
+<em>Answer:</em> <a class="xref" href="#20-8-3-the-data-science-process-crisp-dm">§20.8.3</a>.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q17. Define support, confidence and lift. From the five customers in <a class="xref" href="#20-8-4-data-mining-tasks-and-association-rules">§20.8.4</a>, compute them for the rule Savings → DPS and interpret the lift. (6 marks)</strong>
+<em>Answer:</em> <a class="xref" href="#20-8-4-data-mining-tasks-and-association-rules">§20.8.4</a> — 0.6, 0.75, 1.25; positive association.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q18. Differentiate between classification, regression and clustering, with an example of each. (4 marks)</strong>
-<em>Answer:</em> Table in §20.8.4.</p>
+<em>Answer:</em> Table in <a class="xref" href="#20-8-4-data-mining-tasks-and-association-rules">§20.8.4</a>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q19. What is data governance? Explain the roles of data owner, steward and custodian, and the dimensions of data quality. (8 marks)</strong>
-<em>Answer:</em> §20.9.1–§20.9.2.</p>
+<em>Answer:</em> <a class="xref" href="#20-9-1-data-governance">§20.9.1</a>–<a class="xref" href="#20-9-2-data-quality-dimensions">§20.9.2</a>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q20. How should a bank protect data on its big-data platform? (5 marks)</strong>
-<em>Answer:</em> §20.9.3 — access control, Kerberos, encryption, masking/tokenisation, anonymisation and re-identification risk, audit, retention, law.</p>
+<em>Answer:</em> <a class="xref" href="#20-9-3-data-security-and-privacy-in-big-data">§20.9.3</a> — access control, Kerberos, encryption, masking/tokenisation, anonymisation and re-identification risk, audit, retention, law.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q21. How can a commercial bank in Bangladesh use big data analytics? Give at least five applications. (8 marks)</strong>
-<em>Answer:</em> §20.10 table — fraud, AML (STRs to BFIU), credit scoring with alternative data, customer 360, churn, risk, ATM cash forecasting, RegTech.</p>
+<em>Answer:</em> <a class="xref" href="#20-10-big-data-in-banking">§20.10</a> table — fraud, AML (STRs to BFIU), credit scoring with alternative data, customer 360, churn, risk, ATM cash forecasting, RegTech.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q22. Draw and explain a big-data architecture for real-time card-fraud detection in a bank. (8 marks)</strong>
-<em>Answer:</em> §20.10 architecture + §20.6: card switch events → Kafka → stream processor (Flink/Spark) scoring with an ML model trained on the data lake with Spark → decision back to the switch in milliseconds; alerts to a case-management dashboard; governance and security throughout.</p>
+<em>Answer:</em> <a class="xref" href="#20-10-big-data-in-banking">§20.10</a> architecture + <a class="xref" href="#20-6-stream-processing-and-kafka">§20.6</a>: card switch events → Kafka → stream processor (Flink/Spark) scoring with an ML model trained on the data lake with Spark → decision back to the switch in milliseconds; alerts to a case-management dashboard; governance and security throughout.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q23. What are the main challenges of big data? (4 marks)</strong>
-<em>Answer:</em> §20.11.</p>
+<em>Answer:</em> <a class="xref" href="#20-11-challenges-of-big-data">§20.11</a>.</p>
 <hr>
 </section>
 <details class="guide guide-plan"><summary><span class="g-t">Study Plan for This Chapter</span><span class="g-h">click to show</span></summary><section class="sec" data-id="20-15-study-plan-for-this-chapter-1½-days" data-rank="0"><h2 id="20-15-study-plan-for-this-chapter-1½-days" data-label="20.15 Study Plan for This Chapter (≈ 1½ days)">20.15 Study Plan for This Chapter (≈ 1½ days)</h2><div class="tbl"><table>
@@ -1472,13 +1472,13 @@ td .katex, th .katex { font-size: 1.12em; }
 </thead>
 <tbody><tr>
 <td>1</td>
-<td>§20.1–§20.5: the Vs, data types, traditional vs big data, Hadoop, HDFS, MapReduce, YARN, ecosystem, Spark</td>
+<td><a class="xref" href="#20-1-what-big-data-is">§20.1</a>–<a class="xref" href="#20-5-apache-spark">§20.5</a>: the Vs, data types, traditional vs big data, Hadoop, HDFS, MapReduce, YARN, ecosystem, Spark</td>
 <td>Draw HDFS and the word-count trace from memory; HDFS block numericals; Hadoop vs Spark table; Q1–Q10</td>
 </tr>
 <tr>
 <td>2 (half)</td>
-<td>§20.6–§20.11: streaming and Kafka, warehouse/lake/lakehouse, ETL/ELT, analytics, CRISP-DM, association rules, governance, banking uses</td>
-<td>Support/confidence/lift example; the banking-applications answer; Q11–Q23; read §20.12 and §20.13 aloud</td>
+<td><a class="xref" href="#20-6-stream-processing-and-kafka">§20.6</a>–<a class="xref" href="#20-11-challenges-of-big-data">§20.11</a>: streaming and Kafka, warehouse/lake/lakehouse, ETL/ELT, analytics, CRISP-DM, association rules, governance, banking uses</td>
+<td>Support/confidence/lift example; the banking-applications answer; Q11–Q23; read <a class="xref" href="#20-12-key-differences-quick-revision-table">§20.12</a> and <a class="xref" href="#20-13-one-line-facts-rapid-revision-mcq-booster">§20.13</a> aloud</td>
 </tr>
 </tbody></table></div>
 <p><strong>Using the badges with this plan:</strong> finish every ★★★ item first; ★★ items the same day if time allows.</p>

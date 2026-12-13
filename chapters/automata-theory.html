@@ -372,31 +372,31 @@ td .katex, th .katex { font-size: 1.12em; }
 <td><strong>Design a DFA / NFA</strong></td>
 <td>4–8</td>
 <td>&quot;Draw a DFA for binary strings whose number of 0s is a multiple of 3.&quot;</td>
-<td>§22.2–§22.3</td>
+<td><a class="xref" href="#22-2-deterministic-finite-automata-dfa">§22.2</a>–<a class="xref" href="#22-3-non-deterministic-finite-automata-nfa">§22.3</a></td>
 </tr>
 <tr>
 <td><strong>Write a regular expression</strong></td>
 <td>2–5</td>
 <td>&quot;Regex for strings over {a, b} ending in abb.&quot;</td>
-<td>§22.5</td>
+<td><a class="xref" href="#22-5-regular-expressions">§22.5</a></td>
 </tr>
 <tr>
 <td><strong>Convert</strong></td>
 <td>5–8</td>
 <td>NFA → DFA (subset construction); minimise a DFA; Moore ↔ Mealy</td>
-<td>§22.3, §22.4, §22.7</td>
+<td><a class="xref" href="#22-3-non-deterministic-finite-automata-nfa">§22.3</a>, <a class="xref" href="#22-4-minimising-a-dfa">§22.4</a>, <a class="xref" href="#22-7-finite-automata-with-output-mealy-and-moore-machines">§22.7</a></td>
 </tr>
 <tr>
 <td><strong>Grammar questions</strong></td>
 <td>3–6</td>
 <td>&quot;Is this grammar ambiguous?&quot; &quot;Convert to CNF.&quot; &quot;Grammar for aⁿbⁿ.&quot;</td>
-<td>§22.8</td>
+<td><a class="xref" href="#22-8-context-free-grammars-cfg">§22.8</a></td>
 </tr>
 <tr>
 <td><strong>Theory MCQs</strong></td>
 <td>1</td>
 <td>&quot;Which machine accepts context-free languages?&quot; &quot;Is the halting problem decidable?&quot;</td>
-<td>§22.9–§22.12, §22.15</td>
+<td><a class="xref" href="#22-9-pushdown-automata-pda">§22.9</a>–<a class="xref" href="#22-12-decidability-and-complexity">§22.12</a>, <a class="xref" href="#22-15-one-line-facts-rapid-revision-mcq-booster">§22.15</a></td>
 </tr>
 </tbody></table></div>
 </section>
@@ -425,7 +425,7 @@ td .katex, th .katex { font-size: 1.12em; }
 </tr>
 </tbody></table></div>
 <p>A sub-heading without its own badge carries the badge of the section above it.</p>
-<p><strong>Priority order if time is short:</strong> DFA design (§22.2) → regular expressions (§22.5) → NFA→DFA (§22.3) → Chomsky hierarchy (§22.11) → CFG and ambiguity (§22.8) → PDA and Turing machine basics (§22.9–§22.10) → decidability (§22.12) → minimisation, Mealy/Moore, pumping lemma.</p>
+<p><strong>Priority order if time is short:</strong> DFA design (<a class="xref" href="#22-2-deterministic-finite-automata-dfa">§22.2</a>) → regular expressions (<a class="xref" href="#22-5-regular-expressions">§22.5</a>) → NFA→DFA (<a class="xref" href="#22-3-non-deterministic-finite-automata-nfa">§22.3</a>) → Chomsky hierarchy (<a class="xref" href="#22-11-the-chomsky-hierarchy">§22.11</a>) → CFG and ambiguity (<a class="xref" href="#22-8-context-free-grammars-cfg">§22.8</a>) → PDA and Turing machine basics (<a class="xref" href="#22-9-pushdown-automata-pda">§22.9</a>–<a class="xref" href="#22-10-turing-machines">§22.10</a>) → decidability (<a class="xref" href="#22-12-decidability-and-complexity">§22.12</a>) → minimisation, Mealy/Moore, pumping lemma.</p>
 <p><strong>Answer-writing tips</strong></p>
 <ol>
 <li>For a DFA question, write the <strong>idea of each state</strong> first (&quot;q1 = one 0 seen so far, mod 3&quot;), then the diagram, then the <strong>transition table</strong>. Mark the <strong>start state</strong> (arrow) and <strong>final states</strong> (double circle).</li>
@@ -730,7 +730,7 @@ td .katex, th .katex { font-size: 1.12em; }
 <li>The NFA <strong>accepts</strong> if <strong>at least one</strong> possible path ends in a final state. Missing transitions simply mean that path dies — no dead state is needed.</li>
 <li><strong>ε-NFA:</strong> also allows <strong>ε-transitions</strong> — moves without reading a symbol: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">Σ</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal">ε</span><span class="mclose">})</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8413em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">Q</span></span></span></span></span></span></span></span></span></span></span>.</li>
 <li>NFAs are usually <strong>smaller and easier to design</strong>; DFAs are easier to <strong>run</strong> (one state at a time).</li>
-<li><strong>Equivalence:</strong> every NFA (and ε-NFA) has an <strong>equivalent DFA</strong> — they recognise <strong>exactly the same class</strong>, the <strong>regular languages</strong>. Non-determinism adds convenience, <strong>not power</strong>, for finite automata (unlike for pushdown automata, §22.9).</li>
+<li><strong>Equivalence:</strong> every NFA (and ε-NFA) has an <strong>equivalent DFA</strong> — they recognise <strong>exactly the same class</strong>, the <strong>regular languages</strong>. Non-determinism adds convenience, <strong>not power</strong>, for finite automata (unlike for pushdown automata, <a class="xref" href="#22-9-pushdown-automata-pda">§22.9</a>).</li>
 </ul>
 <div class="tbl"><table>
 <thead>
@@ -1081,7 +1081,7 @@ td .katex, th .katex { font-size: 1.12em; }
 <p><strong>Arden&#39;s theorem:</strong> if P does not contain ε, the equation <strong>R = Q + RP</strong> has the unique solution <strong>R = QP*</strong>. It is used to turn a DFA into an RE by writing one equation per state.</p>
 </section>
 <section class="sec" data-id="22-5-4-converting-between-res-and-automata" data-rank="2"><h3 id="22-5-4-converting-between-res-and-automata" data-label="22.5.4 Converting Between REs and Automata">22.5.4 Converting Between REs and Automata <span class="badge imp">★★ Important</span></h3><ul>
-<li><strong>RE → ε-NFA: Thompson&#39;s construction.</strong> Small ε-NFA fragments are joined: for a symbol, two states joined by that symbol; for <strong>R + S</strong>, a new start with ε-moves into both machines and ε-moves out to a new final state; for <strong>RS</strong>, R&#39;s final state is joined by ε to S&#39;s start; for <strong>R*</strong>, ε-moves allow skipping R entirely or looping back. The result has at most <strong>2 × (number of symbols and operators)</strong> states. Then NFA → DFA by subset construction (§22.3.3), then minimise (§22.4). This <strong>RE → NFA → DFA → minimal DFA</strong> chain is exactly how a <strong>lexical-analyser generator</strong> such as Lex builds a scanner (Chapter 23).</li>
+<li><strong>RE → ε-NFA: Thompson&#39;s construction.</strong> Small ε-NFA fragments are joined: for a symbol, two states joined by that symbol; for <strong>R + S</strong>, a new start with ε-moves into both machines and ε-moves out to a new final state; for <strong>RS</strong>, R&#39;s final state is joined by ε to S&#39;s start; for <strong>R*</strong>, ε-moves allow skipping R entirely or looping back. The result has at most <strong>2 × (number of symbols and operators)</strong> states. Then NFA → DFA by subset construction (<a class="xref" href="#22-3-3-nfa-dfa-subset-construction">§22.3.3</a>), then minimise (<a class="xref" href="#22-4-minimising-a-dfa">§22.4</a>). This <strong>RE → NFA → DFA → minimal DFA</strong> chain is exactly how a <strong>lexical-analyser generator</strong> such as Lex builds a scanner (Chapter 23).</li>
 <li><strong>DFA → RE:</strong> <strong>state elimination</strong> (remove states one by one, labelling edges with REs) or <strong>Arden&#39;s theorem</strong>.</li>
 </ul>
 <hr>
@@ -1227,7 +1227,7 @@ td .katex, th .katex { font-size: 1.12em; }
 <li><strong>Equivalent power:</strong> every Moore machine converts to a Mealy machine with the <strong>same number of states</strong> (put each state&#39;s output on all transitions entering it); a Mealy machine converts to a Moore machine with up to <strong>|Q| × |Δ|</strong> states (split a state for each different output arriving at it).</li>
 <li>Edward F. <strong>Moore</strong> (1956) and George H. <strong>Mealy</strong> (1955). In digital design, sequential circuits are built as Mealy or Moore machines (Chapter 11).</li>
 </ul>
-<p><strong>Example — remainder mod 3 of a binary number</strong> (Moore): states r0, r1, r2 output 0, 1, 2; transitions as in §22.2.4. Input <strong>1011</strong> (= 11): states r0 → r1 → r2 → r2 → r2, so the Moore output is <strong>01222</strong> (5 symbols; the last digit, 2, is 11 mod 3). The Mealy version outputs on each transition: <strong>1222</strong> (4 symbols).</p>
+<p><strong>Example — remainder mod 3 of a binary number</strong> (Moore): states r0, r1, r2 output 0, 1, 2; transitions as in <a class="xref" href="#22-2-4-example-3-binary-numbers-divisible-by-3">§22.2.4</a>. Input <strong>1011</strong> (= 11): states r0 → r1 → r2 → r2 → r2, so the Moore output is <strong>01222</strong> (5 symbols; the last digit, 2, is 11 mod 3). The Mealy version outputs on each transition: <strong>1222</strong> (4 symbols).</p>
 <p><strong>Example — Mealy sequence detector:</strong> output 1 whenever the last two inputs are &quot;01&quot; (overlapping allowed). Input <strong>0101101</strong> → output <strong>0101001</strong>.</p>
 <hr>
 </section>
@@ -1319,7 +1319,7 @@ td .katex, th .katex { font-size: 1.12em; }
 <li>The two trees mean different things (with id = 2, 3, 4: 2 + 12 = 14 or 5 × 4 = 20). Compilers need <strong>one</strong> meaning, so ambiguity is removed by rewriting the grammar with <strong>precedence levels</strong> (E, T, F above: * binds tighter because it is deeper) and <strong>associativity</strong> (left recursion E → E + T makes + left-associative).</li>
 <li>The <strong>dangling else</strong> (if a then if b then s1 else s2) is another famous ambiguity — resolved by matching else with the nearest if.</li>
 <li>Some CFLs are <strong>inherently ambiguous</strong> — every grammar for them is ambiguous: {aⁱbʲcᵏ : i = j or j = k}.</li>
-<li><strong>Deciding whether an arbitrary CFG is ambiguous is undecidable</strong> (§22.12).</li>
+<li><strong>Deciding whether an arbitrary CFG is ambiguous is undecidable</strong> (<a class="xref" href="#22-12-decidability-and-complexity">§22.12</a>).</li>
 </ul>
 </section>
 <section class="sec" data-id="22-8-4-simplifying-grammars-and-normal-forms" data-rank="2"><h3 id="22-8-4-simplifying-grammars-and-normal-forms" data-label="22.8.4 Simplifying Grammars and Normal Forms">22.8.4 Simplifying Grammars and Normal Forms <span class="badge imp">★★ Important</span></h3><p><strong>Simplification</strong> (in this order): (1) remove <strong>ε-productions</strong> (A → ε), (2) remove <strong>unit productions</strong> (A → B), (3) remove <strong>useless symbols</strong> — those that derive no terminal string or are unreachable from S.</p>
@@ -1737,7 +1737,7 @@ td .katex, th .katex { font-size: 1.12em; }
 </ul>
 <hr>
 </section>
-<section class="sec" data-id="22-14-key-differences-quick-revision-table" data-rank="3"><h2 id="22-14-key-differences-quick-revision-table" data-label="22.14 Key Differences — Quick Revision Table">22.14 Key Differences — Quick Revision Table <span class="badge must">★★★ Must-know</span></h2><p>Differences already covered above (revise from their sections): DFA vs NFA (§22.3.1), Moore vs Mealy (§22.7), Recursive vs RE languages (§22.10.3), the Chomsky hierarchy (§22.11), P vs NP vs NP-complete vs NP-hard (§22.12.2).</p>
+<section class="sec" data-id="22-14-key-differences-quick-revision-table" data-rank="3"><h2 id="22-14-key-differences-quick-revision-table" data-label="22.14 Key Differences — Quick Revision Table">22.14 Key Differences — Quick Revision Table <span class="badge must">★★★ Must-know</span></h2><p>Differences already covered above (revise from their sections): DFA vs NFA (<a class="xref" href="#22-3-1-definition">§22.3.1</a>), Moore vs Mealy (<a class="xref" href="#22-7-finite-automata-with-output-mealy-and-moore-machines">§22.7</a>), Recursive vs RE languages (<a class="xref" href="#22-10-3-recursive-and-recursively-enumerable-languages">§22.10.3</a>), the Chomsky hierarchy (<a class="xref" href="#22-11-the-chomsky-hierarchy">§22.11</a>), P vs NP vs NP-complete vs NP-hard (<a class="xref" href="#22-12-2-complexity-classes-p-np-np-complete">§22.12.2</a>).</p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1875,59 +1875,59 @@ td .katex, th .katex { font-size: 1.12em; }
 <p>Attempt each on paper first. For every automaton, test it on two accepted and two rejected strings.</p>
 </blockquote>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q1. Define a DFA formally. Explain each component. (4 marks)</strong>
-<em>Answer:</em> 5-tuple table in §22.2.1; acceptance by ending in a final state; L(M).</p>
+<em>Answer:</em> 5-tuple table in <a class="xref" href="#22-2-1-definition">§22.2.1</a>; acceptance by ending in a final state; L(M).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q2. (Bank AP 2021) Draw a DFA that accepts binary strings in which the number of 0s is a multiple of 3. Give the regular expression. (6 marks)</strong>
-<em>Answer:</em> Three states counting 0s mod 3, 1s loop (§22.2.5); RE 1*(01*01*01*)*; checks: 10001 and 111 accepted, 010010 (four 0s) rejected.</p>
+<em>Answer:</em> Three states counting 0s mod 3, 1s loop (<a class="xref" href="#22-2-5-example-4-number-of-0s-is-a-multiple-of-3-past-paper">§22.2.5</a>); RE 1*(01*01*01*)*; checks: 10001 and 111 accepted, 010010 (four 0s) rejected.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q3. Design a DFA for binary numbers divisible by 3. Show the transition table and trace 110 and 1011. (6 marks)</strong>
-<em>Answer:</em> Remainder states r0, r1, r2, next = (2r + b) mod 3 (§22.2.4); 110 accepted, 1011 rejected.</p>
+<em>Answer:</em> Remainder states r0, r1, r2, next = (2r + b) mod 3 (<a class="xref" href="#22-2-4-example-3-binary-numbers-divisible-by-3">§22.2.4</a>); 110 accepted, 1011 rejected.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q4. Design DFAs over {a, b} for (a) strings containing abb, (b) strings starting with a, (c) strings not containing abb. (8 marks)</strong>
-<em>Answer:</em> §22.2.6 — four states with q2 on a → q1; dead state for (b); swap finals of (a) for (c) (§22.2.7).</p>
+<em>Answer:</em> <a class="xref" href="#22-2-6-example-5-contains-the-substring-abb-example-6-starts">§22.2.6</a> — four states with q2 on a → q1; dead state for (b); swap finals of (a) for (c) (<a class="xref" href="#22-2-7-complement-and-product-constructions">§22.2.7</a>).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q5. Distinguish a DFA from an NFA. Are NFAs more powerful? (5 marks)</strong>
-<em>Answer:</em> Table in §22.3.1; no — both accept exactly the regular languages (subset construction).</p>
+<em>Answer:</em> Table in <a class="xref" href="#22-3-1-definition">§22.3.1</a>; no — both accept exactly the regular languages (subset construction).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q6. Construct an NFA for (a + b)*abb and convert it to a DFA using the subset construction. (8 marks)</strong>
-<em>Answer:</em> Four-state NFA; DFA states {q0}, {q0,q1}, {q0,q2}, {q0,q3} with the table and diagram in §22.3.2–§22.3.3.</p>
+<em>Answer:</em> Four-state NFA; DFA states {q0}, {q0,q1}, {q0,q2}, {q0,q3} with the table and diagram in <a class="xref" href="#22-3-2-example-strings-ending-in-abb">§22.3.2</a>–<a class="xref" href="#22-3-3-nfa-dfa-subset-construction">§22.3.3</a>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q7. What is ε-closure? Find the ε-closures in an ε-NFA for a*b*c*. (4 marks)</strong>
-<em>Answer:</em> §22.3.4: {q0, q1, q2}, {q1, q2}, {q2}.</p>
-<p><span class="badge imp">★★ Important</span> <strong>Q8. Minimise the DFA in §22.4 using the partition method. (6 marks)</strong>
+<em>Answer:</em> <a class="xref" href="#22-3-4-ε-closure">§22.3.4</a>: {q0, q1, q2}, {q1, q2}, {q2}.</p>
+<p><span class="badge imp">★★ Important</span> <strong>Q8. Minimise the DFA in <a class="xref" href="#22-4-minimising-a-dfa">§22.4</a> using the partition method. (6 marks)</strong>
 <em>Answer:</em> P₀ = {A,B,D,E}{C,F}; P₁ = {A,D}{B,E}{C,F}; P₂ = P₁; three states accepting strings ending in 00.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q9. Write regular expressions over {a, b} for: (a) strings ending in abb, (b) strings with an even number of a&#39;s, (c) even-length strings, (d) strings containing aa, (e) binary strings with no two consecutive 1s. (5 marks)</strong>
-<em>Answer:</em> (a + b)*abb; b*(ab*ab*)*; ((a + b)(a + b))*; (a + b)*aa(a + b)*; (0 + 10)*(ε + 1) (§22.5.2).</p>
+<em>Answer:</em> (a + b)*abb; b*(ab*ab*)*; ((a + b)(a + b))*; (a + b)*aa(a + b)*; (0 + 10)*(ε + 1) (<a class="xref" href="#22-5-2-regular-expressions-to-know-by-heart">§22.5.2</a>).</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q10. State and prove two identities of regular expressions. State Arden&#39;s theorem. (4 marks)</strong>
-<em>Answer:</em> Table in §22.5.3 (e.g. (R*)* = R*, ε + RR* = R*); R = Q + RP ⇒ R = QP*.</p>
+<em>Answer:</em> Table in <a class="xref" href="#22-5-3-identities-algebraic-laws">§22.5.3</a> (e.g. (R*)* = R*, ε + RR* = R*); R = Q + RP ⇒ R = QP*.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q11. State the pumping lemma for regular languages and use it to prove that {aⁿbⁿ : n ≥ 0} is not regular. (6 marks)</strong>
-<em>Answer:</em> §22.6.3 — choose aᵖbᵖ, y = aᵏ, pump to aᵖ⁺ᵏbᵖ ∉ L.</p>
+<em>Answer:</em> <a class="xref" href="#22-6-3-the-pumping-lemma-for-regular-languages">§22.6.3</a> — choose aᵖbᵖ, y = aᵏ, pump to aᵖ⁺ᵏbᵖ ∉ L.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q12. State the closure properties of regular languages. Is the intersection of two regular languages regular? Justify. (4 marks)</strong>
-<em>Answer:</em> §22.6.1; yes — product construction (§22.2.7).</p>
+<em>Answer:</em> <a class="xref" href="#22-6-1-closure-properties">§22.6.1</a>; yes — product construction (<a class="xref" href="#22-2-7-complement-and-product-constructions">§22.2.7</a>).</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q13. Distinguish Mealy and Moore machines. Construct a Moore machine that outputs the remainder mod 3 of a binary input, and give its output for 1011. (6 marks)</strong>
-<em>Answer:</em> Table in §22.7; states r0/0, r1/1, r2/2; output 01222 (Mealy: 1222).</p>
+<em>Answer:</em> Table in <a class="xref" href="#22-7-finite-automata-with-output-mealy-and-moore-machines">§22.7</a>; states r0/0, r1/1, r2/2; output 01222 (Mealy: 1222).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q14. Define a context-free grammar. Write grammars for (a) aⁿbⁿ, (b) palindromes over {a, b}, (c) balanced parentheses. Derive aaabbb. (6 marks)</strong>
-<em>Answer:</em> §22.8.1–§22.8.2; S ⇒ aSb ⇒ aaSbb ⇒ aaaSbbb ⇒ aaabbb.</p>
+<em>Answer:</em> <a class="xref" href="#22-8-1-definition-and-derivations">§22.8.1</a>–<a class="xref" href="#22-8-2-grammars-to-know">§22.8.2</a>; S ⇒ aSb ⇒ aaSbb ⇒ aaaSbbb ⇒ aaabbb.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q15. What is an ambiguous grammar? Show that E → E + E | E * E | id is ambiguous. How is ambiguity removed? (6 marks)</strong>
-<em>Answer:</em> Two parse trees for id + id * id (§22.8.3); rewrite with precedence levels E → E + T | T, T → T * F | F, F → (E) | id.</p>
+<em>Answer:</em> Two parse trees for id + id * id (<a class="xref" href="#22-8-3-ambiguity">§22.8.3</a>); rewrite with precedence levels E → E + T | T, T → T * F | F, F → (E) | id.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q16. What is Chomsky Normal Form? Convert S → aSb | ab to CNF. (4 marks)</strong>
-<em>Answer:</em> A → BC | a; S → AX | AB, X → SB, A → a, B → b (§22.8.4).</p>
+<em>Answer:</em> A → BC | a; S → AX | AB, X → SB, A → a, B → b (<a class="xref" href="#22-8-4-simplifying-grammars-and-normal-forms">§22.8.4</a>).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q17. Define a pushdown automaton. Design a PDA for {aⁿbⁿ : n ≥ 1} and trace it on aabb. (8 marks)</strong>
-<em>Answer:</em> 7-tuple (§22.9.1); push A per a, pop per b, accept on Z₀ (§22.9.2); trace table.</p>
+<em>Answer:</em> 7-tuple (<a class="xref" href="#22-9-1-definition">§22.9.1</a>); push A per a, pop per b, accept on Z₀ (<a class="xref" href="#22-9-2-pda-for-aⁿbⁿ">§22.9.2</a>); trace table.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q18. Is an NPDA more powerful than a DPDA? Give an example. (3 marks)</strong>
-<em>Answer:</em> Yes — even-length palindromes wwᴿ need non-determinism to guess the middle (§22.9.3).</p>
+<em>Answer:</em> Yes — even-length palindromes wwᴿ need non-determinism to guess the middle (<a class="xref" href="#22-9-3-dpda-vs-npda">§22.9.3</a>).</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q19. Show that context-free languages are not closed under intersection. (4 marks)</strong>
-<em>Answer:</em> {aⁿbⁿcᵐ} and {aᵐbⁿcⁿ} are CFLs; their intersection {aⁿbⁿcⁿ} is not (§22.9.4).</p>
+<em>Answer:</em> {aⁿbⁿcᵐ} and {aᵐbⁿcⁿ} are CFLs; their intersection {aⁿbⁿcⁿ} is not (<a class="xref" href="#22-9-4-properties-of-context-free-languages">§22.9.4</a>).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q20. Define a Turing machine. How does it differ from a finite automaton and a PDA? State the Church–Turing thesis. (6 marks)</strong>
-<em>Answer:</em> 7-tuple, tape, head, δ (§22.10.1); comparison rows in §22.14; thesis.</p>
+<em>Answer:</em> 7-tuple, tape, head, δ (<a class="xref" href="#22-10-1-definition">§22.10.1</a>); comparison rows in <a class="xref" href="#22-14-key-differences-quick-revision-table">§22.14</a>; thesis.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q21. Design a Turing machine that adds 1 to a binary number. Trace it on 1011. (6 marks)</strong>
-<em>Answer:</em> Table in §22.10.2; 1011 → 1100.</p>
+<em>Answer:</em> Table in <a class="xref" href="#22-10-2-example-adding-1-to-a-binary-number">§22.10.2</a>; 1011 → 1100.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q22. Explain the Chomsky hierarchy with the grammar, machine and an example language for each type. (8 marks)</strong>
-<em>Answer:</em> Table and nested diagram in §22.11.</p>
+<em>Answer:</em> Table and nested diagram in <a class="xref" href="#22-11-the-chomsky-hierarchy">§22.11</a>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q23. What is the halting problem? Prove that it is undecidable. (6 marks)</strong>
-<em>Answer:</em> Definition and the diagonal argument with H and D (§22.12.1).</p>
+<em>Answer:</em> Definition and the diagonal argument with H and D (<a class="xref" href="#22-12-1-decidable-and-undecidable-problems">§22.12.1</a>).</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q24. Distinguish recursive and recursively enumerable languages. (4 marks)</strong>
-<em>Answer:</em> Table in §22.10.3.</p>
+<em>Answer:</em> Table in <a class="xref" href="#22-10-3-recursive-and-recursively-enumerable-languages">§22.10.3</a>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q25. Define P, NP, NP-complete and NP-hard with examples. What is the P vs NP question? (6 marks)</strong>
-<em>Answer:</em> Table in §22.12.2; Cook–Levin; open problem; consequences for cryptography.</p>
+<em>Answer:</em> Table in <a class="xref" href="#22-12-2-complexity-classes-p-np-np-complete">§22.12.2</a>; Cook–Levin; open problem; consequences for cryptography.</p>
 <p><span class="badge opt">★ Optional</span> <strong>Q26. State Rice&#39;s theorem and name three other undecidable problems. (3 marks)</strong>
-<em>Answer:</em> §22.12.1 — PCP, CFG ambiguity, CFG equivalence.</p>
+<em>Answer:</em> <a class="xref" href="#22-12-1-decidable-and-undecidable-problems">§22.12.1</a> — PCP, CFG ambiguity, CFG equivalence.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q27. Model an ATM session as a finite-state machine. (5 marks)</strong>
-<em>Answer:</em> States and events in §22.13 — Idle, Card inserted, PIN check (3 failures → retain card), Menu, Transaction, Dispense, Receipt, Eject.</p>
+<em>Answer:</em> States and events in <a class="xref" href="#22-13-applications-finite-state-machines-in-practice">§22.13</a> — Idle, Card inserted, PIN check (3 failures → retain card), Menu, Transaction, Dispense, Receipt, Eject.</p>
 <hr>
 </section>
 <details class="guide guide-plan"><summary><span class="g-t">Study Plan for This Chapter</span><span class="g-h">click to show</span></summary><section class="sec" data-id="22-17-study-plan-for-this-chapter-2-days-inside-your-plan" data-rank="0"><h2 id="22-17-study-plan-for-this-chapter-2-days-inside-your-plan" data-label="22.17 Study Plan for This Chapter (≈ 2 days inside your plan)">22.17 Study Plan for This Chapter (≈ 2 days inside your plan)</h2><div class="tbl"><table>
@@ -1940,20 +1940,20 @@ td .katex, th .katex { font-size: 1.12em; }
 </thead>
 <tbody><tr>
 <td>1</td>
-<td>§22.1–§22.7: basics, DFA design, NFA and subset construction, minimisation, regular expressions, pumping lemma, Mealy/Moore</td>
-<td>Draw the six DFAs of §22.2 from memory and test each on four strings; Q1–Q13</td>
+<td><a class="xref" href="#22-1-basic-concepts">§22.1</a>–<a class="xref" href="#22-7-finite-automata-with-output-mealy-and-moore-machines">§22.7</a>: basics, DFA design, NFA and subset construction, minimisation, regular expressions, pumping lemma, Mealy/Moore</td>
+<td>Draw the six DFAs of <a class="xref" href="#22-2-deterministic-finite-automata-dfa">§22.2</a> from memory and test each on four strings; Q1–Q13</td>
 </tr>
 <tr>
 <td>2</td>
-<td>§22.8–§22.13: CFGs, ambiguity, normal forms, PDA, Turing machines, Chomsky hierarchy, decidability and complexity</td>
-<td>Q14–Q27; read §22.14 and §22.15 aloud; then start Chapter 23</td>
+<td><a class="xref" href="#22-8-context-free-grammars-cfg">§22.8</a>–<a class="xref" href="#22-13-applications-finite-state-machines-in-practice">§22.13</a>: CFGs, ambiguity, normal forms, PDA, Turing machines, Chomsky hierarchy, decidability and complexity</td>
+<td>Q14–Q27; read <a class="xref" href="#22-14-key-differences-quick-revision-table">§22.14</a> and <a class="xref" href="#22-15-one-line-facts-rapid-revision-mcq-booster">§22.15</a> aloud; then start Chapter 23</td>
 </tr>
 </tbody></table></div>
 <p><strong>Using the badges with this plan:</strong> finish every ★★★ item first; ★★ items the same day if time allows; leave ★ items (Q26) for the end.</p>
 <p><strong>Self-check before moving on:</strong> can you, without notes, (1) write the 5-tuple of a DFA, (2) draw DFAs for &quot;number of 0s divisible by 3&quot; and &quot;binary divisible by 3&quot;, (3) convert the (a + b)*abb NFA to a DFA, (4) write regexes for even number of a&#39;s and no two consecutive 1s, (5) prove aⁿbⁿ is not regular, (6) show id + id * id has two parse trees, (7) give the PDA for aⁿbⁿ, (8) fill in the four rows of the Chomsky hierarchy, and (9) explain why the halting problem is undecidable? If yes, this chapter is exam-ready — go on to Chapter 23.</p>
 </section>
 <section class="sec" data-id="common-mistakes-in-guide-books" data-rank="2"><h3 id="common-mistakes-in-guide-books" data-label="Common mistakes in guide books">Common mistakes in guide books <span class="badge imp">★★ Important</span></h3><ul>
-<li><strong>Wrong example strings for &quot;number of 0s is a multiple of 3&quot;:</strong> 010010 (four 0s) and 101001010111 (five 0s) are <strong>rejected</strong>, not accepted; 10001 (three 0s) is <strong>accepted</strong> (§22.2.5).</li>
+<li><strong>Wrong example strings for &quot;number of 0s is a multiple of 3&quot;:</strong> 010010 (four 0s) and 101001010111 (five 0s) are <strong>rejected</strong>, not accepted; 10001 (three 0s) is <strong>accepted</strong> (<a class="xref" href="#22-2-5-example-4-number-of-0s-is-a-multiple-of-3-past-paper">§22.2.5</a>).</li>
 <li><strong>&quot;An NFA is more powerful than a DFA.&quot;</strong> — No; they accept the same languages. It is <strong>PDAs</strong> for which non-determinism adds power.</li>
 <li><strong>&quot;The pumping lemma proves a language is regular.&quot;</strong> — It can only prove a language is <strong>not</strong> regular.</li>
 <li><strong>&quot;{ε} and ∅ are the same.&quot;</strong> — ∅ has no strings; {ε} has one (the empty string).</li>

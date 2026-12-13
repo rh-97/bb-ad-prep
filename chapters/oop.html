@@ -371,25 +371,25 @@ body.drawer-open { overflow: hidden; }
 <td><strong>Difference between X and Y</strong></td>
 <td>3–5</td>
 <td>&quot;Overloading vs overriding&quot;, &quot;Abstract class vs interface&quot;, &quot;Error vs Exception&quot;</td>
-<td>Tables in each section + §4.21</td>
+<td>Tables in each section + <a class="xref" href="#4-21-key-differences-quick-revision-table">§4.21</a></td>
 </tr>
 <tr>
 <td><strong>Code output / find the error</strong></td>
 <td>1–5</td>
 <td>&quot;What does <code>Test t; System.out.println(t.i);</code> print?&quot;</td>
-<td>§4.5–§4.15, §4.20</td>
+<td><a class="xref" href="#4-5-constructors-and-destructors">§4.5</a>–<a class="xref" href="#4-15-java-essentials">§4.15</a>, <a class="xref" href="#4-20-code-output-practice">§4.20</a></td>
 </tr>
 <tr>
 <td><strong>Write a program</strong></td>
 <td>5–10</td>
 <td>&quot;Write an Overdraft Account class in Java that is safe in multi-threaded mode.&quot;</td>
-<td>§4.19</td>
+<td><a class="xref" href="#4-19-oop-in-banking-programs-asked-in-exams">§4.19</a></td>
 </tr>
 <tr>
 <td><strong>MCQ one-liners</strong></td>
 <td>1</td>
 <td>&quot;Which operator cannot be overloaded in C++?&quot;</td>
-<td>§4.22</td>
+<td><a class="xref" href="#4-22-one-line-facts-rapid-revision-mcq-booster">§4.22</a></td>
 </tr>
 </tbody></table></div>
 </section>
@@ -418,7 +418,7 @@ body.drawer-open { overflow: hidden; }
 </tr>
 </tbody></table></div>
 <p>A sub-heading without its own badge carries the badge of the section above it.</p>
-<p><strong>Priority order if time is short:</strong> four pillars (§4.3) → overloading vs overriding vs hiding (§4.8, §4.10) → virtual functions and abstract classes (§4.9, §4.11) → constructors and their call order (§4.5, §4.7.4) → access specifiers (§4.4) → Java essentials and exceptions (§4.14–§4.15) → code-output practice (§4.20) → everything else.</p>
+<p><strong>Priority order if time is short:</strong> four pillars (<a class="xref" href="#4-3-the-four-pillars-of-oop">§4.3</a>) → overloading vs overriding vs hiding (<a class="xref" href="#4-8-polymorphism">§4.8</a>, <a class="xref" href="#4-10-overloading-overriding-and-hiding-in-java">§4.10</a>) → virtual functions and abstract classes (<a class="xref" href="#4-9-virtual-functions-and-dynamic-binding-c">§4.9</a>, <a class="xref" href="#4-11-abstract-classes-and-interfaces">§4.11</a>) → constructors and their call order (<a class="xref" href="#4-5-constructors-and-destructors">§4.5</a>, <a class="xref" href="#4-7-4-order-of-constructor-and-destructor-calls">§4.7.4</a>) → access specifiers (<a class="xref" href="#4-4-access-control">§4.4</a>) → Java essentials and exceptions (<a class="xref" href="#4-14-exception-handling">§4.14</a>–<a class="xref" href="#4-15-java-essentials">§4.15</a>) → code-output practice (<a class="xref" href="#4-20-code-output-practice">§4.20</a>) → everything else.</p>
 <p><strong>Answer-writing tips</strong></p>
 <ol>
 <li>Define in one line, then give a <strong>short code example</strong>, then 3–4 bullet points. A ten-line program that compiles earns more than a page of prose.</li>
@@ -517,7 +517,7 @@ body.drawer-open { overflow: hidden; }
 </tbody></table></div>
 <ul>
 <li><strong>Pure vs partly OO:</strong> Smalltalk and Ruby are pure. <strong>Java is not 100 % pure</strong> because it has <strong>primitive types</strong> (<code>int</code>, <code>double</code> …) and <strong>static</strong> members that do not belong to any object. <strong>C++ is partly OO</strong> — it also allows global functions and plain C code.</li>
-<li>Java&#39;s slogan: <strong>&quot;Write once, run anywhere&quot; (WORA)</strong> — source is compiled to <strong>bytecode</strong> that runs on any <strong>JVM</strong> (§4.15.1).</li>
+<li>Java&#39;s slogan: <strong>&quot;Write once, run anywhere&quot; (WORA)</strong> — source is compiled to <strong>bytecode</strong> that runs on any <strong>JVM</strong> (<a class="xref" href="#4-15-1-jdk-jre-jvm-and-bytecode">§4.15.1</a>).</li>
 </ul>
 </section>
 <section class="sec" data-id="4-1-3-basic-concepts-features-of-oop-the-textbook-list" data-rank="3"><h3 id="4-1-3-basic-concepts-features-of-oop-the-textbook-list" data-label="4.1.3 Basic Concepts / Features of OOP (the textbook list)">4.1.3 Basic Concepts / Features of OOP (the textbook list) <span class="badge must">★★★ Must-know</span></h3><p>The classic list (Balagurusamy) of OOP concepts — learn it in this order:</p>
@@ -640,7 +640,7 @@ false
 <section class="sec" data-id="4-2-4-size-of-an-object" data-rank="2"><h3 id="4-2-4-size-of-an-object" data-label="4.2.4 Size of an Object">4.2.4 Size of an Object <span class="badge imp">★★ Important</span></h3><ul>
 <li>Size = sum of the <strong>non-static data members</strong> (plus padding for alignment). Member functions and static members add nothing.</li>
 <li>An <strong>empty class has size 1 byte</strong> in C++, so that two distinct objects have distinct addresses.</li>
-<li>A class with <strong>virtual functions</strong> carries a hidden <strong>vptr</strong> (8 bytes on a 64-bit machine) — §4.9.2.</li>
+<li>A class with <strong>virtual functions</strong> carries a hidden <strong>vptr</strong> (8 bytes on a 64-bit machine) — <a class="xref" href="#4-9-2-how-it-works-vtable-and-vptr">§4.9.2</a>.</li>
 </ul>
 <pre><code class="language-cpp">#include &lt;iostream&gt;
 using namespace std;
@@ -701,7 +701,7 @@ int main() {
 </section>
 <section class="sec" data-id="4-3-2-abstraction" data-rank="3"><h3 id="4-3-2-abstraction" data-label="4.3.2 Abstraction">4.3.2 Abstraction <span class="badge must">★★★ Must-know</span></h3><ul>
 <li><strong>Abstraction</strong> hides <strong>implementation complexity</strong> and exposes only the <strong>essential</strong> interface. It is a <strong>design-level</strong> idea (deciding what to show); encapsulation is the <strong>implementation-level</strong> tool (packaging and hiding).</li>
-<li>Achieved with <strong>abstract classes</strong> and <strong>interfaces</strong> (§4.11) — and, in a simpler sense, with any public method that hides its body.</li>
+<li>Achieved with <strong>abstract classes</strong> and <strong>interfaces</strong> (<a class="xref" href="#4-11-abstract-classes-and-interfaces">§4.11</a>) — and, in a simpler sense, with any public method that hides its body.</li>
 </ul>
 <div class="tbl"><table>
 <thead>
@@ -732,7 +732,7 @@ int main() {
 </tr>
 </tbody></table></div>
 </section>
-<section class="sec" data-id="4-3-3-inheritance-and-polymorphism-in-brief" data-rank="3"><h3 id="4-3-3-inheritance-and-polymorphism-in-brief" data-label="4.3.3 Inheritance and Polymorphism — in brief">4.3.3 Inheritance and Polymorphism — in brief</h3><p>Inheritance (§4.7) gives <strong>reuse</strong> and the <strong>is-a</strong> hierarchy; polymorphism (§4.8–§4.10) lets code written for the parent type work for every child type. The two together are what make an OOP program <strong>extensible</strong>: a new account type can be added without changing the code that processes &quot;all accounts&quot;.</p>
+<section class="sec" data-id="4-3-3-inheritance-and-polymorphism-in-brief" data-rank="3"><h3 id="4-3-3-inheritance-and-polymorphism-in-brief" data-label="4.3.3 Inheritance and Polymorphism — in brief">4.3.3 Inheritance and Polymorphism — in brief</h3><p>Inheritance (<a class="xref" href="#4-7-inheritance">§4.7</a>) gives <strong>reuse</strong> and the <strong>is-a</strong> hierarchy; polymorphism (<a class="xref" href="#4-8-polymorphism">§4.8</a>–<a class="xref" href="#4-10-overloading-overriding-and-hiding-in-java">§4.10</a>) lets code written for the parent type work for every child type. The two together are what make an OOP program <strong>extensible</strong>: a new account type can be added without changing the code that processes &quot;all accounts&quot;.</p>
 <hr>
 </section>
 <section class="sec" data-id="4-4-access-control" data-rank="3"><h2 id="4-4-access-control" data-label="4.4 Access Control">4.4 Access Control <span class="badge must">★★★ Must-know</span></h2></section>
@@ -766,7 +766,7 @@ int main() {
 </tbody></table></div>
 <ul>
 <li>Default for <code>class</code> members: <strong>private</strong>; for <code>struct</code>: <strong>public</strong>.</li>
-<li><strong>Friends</strong> (§4.12.1) can also reach private members.</li>
+<li><strong>Friends</strong> (<a class="xref" href="#4-12-1-friend-function-and-friend-class">§4.12.1</a>) can also reach private members.</li>
 </ul>
 <p><strong>Inheritance mode</strong> changes how the base members appear in the derived class (private base members are <strong>never</strong> directly accessible in the derived class, whatever the mode):</p>
 <div class="tbl"><table>
@@ -850,7 +850,7 @@ int main() {
 <ul>
 <li>Same <strong>name as the class</strong>; <strong>no return type</strong> (not even <code>void</code>).</li>
 <li>Can be <strong>overloaded</strong> (several constructors with different parameters).</li>
-<li>In C++ it should be <code>public</code> to create objects freely; a <strong>private constructor</strong> is used to stop outside creation (Singleton pattern, §4.17.3).</li>
+<li>In C++ it should be <code>public</code> to create objects freely; a <strong>private constructor</strong> is used to stop outside creation (Singleton pattern, <a class="xref" href="#4-17-3-design-patterns">§4.17.3</a>).</li>
 <li><strong>Cannot be</strong> <code>virtual</code> (C++), or <code>static</code>, <code>final</code>, <code>abstract</code> (Java). It is <strong>not inherited</strong> (C++11 can opt in with <code>using Base::Base;</code>).</li>
 <li>If you write <strong>no constructor</strong>, the compiler supplies a <strong>default constructor</strong>. Once you write <strong>any</strong> constructor, the free default one is <strong>no longer generated</strong>.</li>
 </ul>
@@ -920,8 +920,8 @@ int main() {
 <li>Name = class name with a <strong>tilde</strong>: <code>~Account()</code>. <strong>No parameters, no return type</strong>, so it <strong>cannot be overloaded</strong> — one per class.</li>
 <li>Runs <strong>automatically</strong> when the object goes out of scope (stack) or on <code>delete</code> (heap). Objects are destroyed in the <strong>reverse order</strong> of construction.</li>
 <li>Used to release resources (memory, files, locks) — the <strong>RAII</strong> idiom (Resource Acquisition Is Initialisation).</li>
-<li>Can be (and in a base class usually <strong>must be</strong>) <strong>virtual</strong> — §4.9.4.</li>
-<li><strong>Java has no destructors.</strong> The garbage collector frees memory; <code>finalize()</code> was <strong>deprecated in Java 9</strong>. Resources are closed with <code>try-with-resources</code> (§4.14.3).</li>
+<li>Can be (and in a base class usually <strong>must be</strong>) <strong>virtual</strong> — <a class="xref" href="#4-9-4-virtual-destructor">§4.9.4</a>.</li>
+<li><strong>Java has no destructors.</strong> The garbage collector frees memory; <code>finalize()</code> was <strong>deprecated in Java 9</strong>. Resources are closed with <code>try-with-resources</code> (<a class="xref" href="#4-14-3-trycatchfinally-throw-and-throws">§4.14.3</a>).</li>
 </ul>
 <pre><code class="language-cpp">#include &lt;iostream&gt;
 using namespace std;
@@ -1030,7 +1030,7 @@ class Main {
 <ul>
 <li><strong>Java static block</strong> <code>static { … }</code> runs <strong>once</strong>, when the class is loaded — before <code>main</code> if it is in the main class. <strong>Instance initialiser blocks</strong> <code>{ … }</code> run before the constructor body on every object creation.</li>
 <li>Java&#39;s <code>main</code> is <code>static</code> so the JVM can call it <strong>without creating an object</strong>.</li>
-<li>A static method <strong>cannot be overridden</strong> — a subclass method with the same signature <strong>hides</strong> it (§4.10).</li>
+<li>A static method <strong>cannot be overridden</strong> — a subclass method with the same signature <strong>hides</strong> it (<a class="xref" href="#4-10-overloading-overriding-and-hiding-in-java">§4.10</a>).</li>
 </ul>
 </section>
 <section class="sec" data-id="4-6-3-const-c-and-final-java" data-rank="2"><h3 id="4-6-3-const-c-and-final-java" data-label="4.6.3 const (C++) and final (Java)">4.6.3 <code>const</code> (C++) and <code>final</code> (Java) <span class="badge imp">★★ Important</span></h3><div class="tbl"><table>
@@ -1057,7 +1057,7 @@ class Main {
 <td>A <code>final</code> reference cannot point to another object, but the object itself can still change</td>
 </tr>
 </tbody></table></div>
-<p>Do not confuse <strong><code>final</code></strong> (keyword: constant / no override / no subclass), <strong><code>finally</code></strong> (block that always runs after try–catch, §4.14) and <strong><code>finalize()</code></strong> (deprecated method once called by the garbage collector).</p>
+<p>Do not confuse <strong><code>final</code></strong> (keyword: constant / no override / no subclass), <strong><code>finally</code></strong> (block that always runs after try–catch, <a class="xref" href="#4-14-exception-handling">§4.14</a>) and <strong><code>finalize()</code></strong> (deprecated method once called by the garbage collector).</p>
 <hr>
 </section>
 <section class="sec" data-id="4-7-inheritance" data-rank="3"><h2 id="4-7-inheritance" data-label="4.7 Inheritance">4.7 Inheritance <span class="badge must">★★★ Must-know</span></h2></section>
@@ -1349,7 +1349,7 @@ int main() {
 </tbody></table></div>
 <p><strong>Java has no user-defined operator overloading.</strong> The only built-in &quot;overload&quot; is <code>+</code> for <strong>string concatenation</strong>.</p>
 </section>
-<section class="sec" data-id="4-8-4-function-overriding" data-rank="3"><h3 id="4-8-4-function-overriding" data-label="4.8.4 Function Overriding">4.8.4 Function Overriding <span class="badge must">★★★ Must-know</span></h3><p><strong>Overriding</strong> = a derived class provides its <strong>own implementation</strong> of a method <strong>already defined in the base class</strong>, with the <strong>same name, same parameters and (compatible) return type</strong>. Which version runs depends on the <strong>object&#39;s actual type</strong> — but in C++ only when the base function is <strong><code>virtual</code></strong> (§4.9). In Java, every non-static, non-private, non-final instance method is overridable (&quot;virtual by default&quot;).</p>
+<section class="sec" data-id="4-8-4-function-overriding" data-rank="3"><h3 id="4-8-4-function-overriding" data-label="4.8.4 Function Overriding">4.8.4 Function Overriding <span class="badge must">★★★ Must-know</span></h3><p><strong>Overriding</strong> = a derived class provides its <strong>own implementation</strong> of a method <strong>already defined in the base class</strong>, with the <strong>same name, same parameters and (compatible) return type</strong>. Which version runs depends on the <strong>object&#39;s actual type</strong> — but in C++ only when the base function is <strong><code>virtual</code></strong> (<a class="xref" href="#4-9-virtual-functions-and-dynamic-binding-c">§4.9</a>). In Java, every non-static, non-private, non-final instance method is overridable (&quot;virtual by default&quot;).</p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1429,7 +1429,7 @@ interest added
 </section>
 <section class="sec" data-id="4-9-2-how-it-works-vtable-and-vptr" data-rank="2"><h3 id="4-9-2-how-it-works-vtable-and-vptr" data-label="4.9.2 How It Works: vtable and vptr">4.9.2 How It Works: vtable and vptr <span class="badge imp">★★ Important</span></h3><ul>
 <li>Each class with virtual functions has one <strong>virtual table (vtable)</strong> — an array of pointers to its virtual function bodies.</li>
-<li>Each <strong>object</strong> of such a class carries a hidden <strong>virtual pointer (vptr)</strong> to its class&#39;s vtable (that is why <code>sizeof</code> grows by a pointer, §4.2.4).</li>
+<li>Each <strong>object</strong> of such a class carries a hidden <strong>virtual pointer (vptr)</strong> to its class&#39;s vtable (that is why <code>sizeof</code> grows by a pointer, <a class="xref" href="#4-2-4-size-of-an-object">§4.2.4</a>).</li>
 <li>A virtual call <code>p-&gt;monthEnd()</code> becomes: follow <code>p</code>&#39;s vptr → look up the slot for <code>monthEnd</code> → call it. This is <strong>late binding</strong>.</li>
 </ul>
 </section>
@@ -1835,7 +1835,7 @@ class Main {
 <td>No arithmetic</td>
 </tr>
 </tbody></table></div>
-<p><strong>Java has no pointers and no pass-by-reference.</strong> Java is <strong>always pass-by-value</strong>; for objects, the <strong>value of the reference</strong> is copied — a method can change the object&#39;s fields but cannot make the caller&#39;s variable point to a different object (§4.20, Q8).</p>
+<p><strong>Java has no pointers and no pass-by-reference.</strong> Java is <strong>always pass-by-value</strong>; for objects, the <strong>value of the reference</strong> is copied — a method can change the object&#39;s fields but cannot make the caller&#39;s variable point to a different object (<a class="xref" href="#4-20-code-output-practice">§4.20</a>, Q8).</p>
 </section>
 <section class="sec" data-id="4-12-5-newdelete-vs-mallocfree" data-rank="2"><h3 id="4-12-5-newdelete-vs-mallocfree" data-label="4.12.5 new/delete vs malloc/free">4.12.5 <code>new</code>/<code>delete</code> vs <code>malloc</code>/<code>free</code> <span class="badge imp">★★ Important</span></h3><div class="tbl"><table>
 <thead>
@@ -2362,7 +2362,7 @@ Error: insufficient funds
 <li><strong><code>synchronized</code></strong> method or block: only <strong>one thread at a time</strong> holds the object&#39;s lock — prevents <strong>race conditions</strong> (two ATM withdrawals reading the same balance). <code>wait()</code>/<code>notify()</code> coordinate threads and must be called inside synchronized code.</li>
 <li><code>sleep()</code> (a <code>Thread</code> static method, keeps the lock) vs <code>wait()</code> (an <code>Object</code> method, <strong>releases</strong> the lock).</li>
 <li><strong><code>volatile</code></strong> — every read sees the latest write (visibility), but <code>count++</code> on a volatile is still not atomic; use <code>AtomicInteger</code> or <code>synchronized</code>.</li>
-<li><strong>Deadlock</strong> — two threads each holding a lock the other needs (see Chapter 09 §9.3).</li>
+<li><strong>Deadlock</strong> — two threads each holding a lock the other needs (see Chapter 09 <a class="xref" href="operating-systems.html#9-3-deadlock">§9.3</a>).</li>
 </ul>
 <hr>
 </section>
@@ -2407,13 +2407,13 @@ Error: insufficient funds
 <td><code>TransferService</code> uses a <code>Notifier</code> interface, not <code>SmsNotifier</code> directly</td>
 </tr>
 </tbody></table></div>
-<p>Also: <strong>high cohesion, low coupling</strong> (Chapter 13 §6), <strong>DRY</strong> (Don&#39;t Repeat Yourself), <strong>composition over inheritance</strong> (§4.7.5).</p>
+<p>Also: <strong>high cohesion, low coupling</strong> (Chapter 13 <a class="xref" href="software-engineering.html#6-software-design">§6</a>), <strong>DRY</strong> (Don&#39;t Repeat Yourself), <strong>composition over inheritance</strong> (<a class="xref" href="#4-7-5-relationships-between-classes-is-a-has-a-uses-a">§4.7.5</a>).</p>
 </section>
 <section class="sec" data-id="4-17-2-uml-class-diagram-notation" data-rank="2"><h3 id="4-17-2-uml-class-diagram-notation" data-label="4.17.2 UML Class Diagram Notation">4.17.2 UML Class Diagram Notation <span class="badge imp">★★ Important</span></h3><ul>
 <li>A class is a box with three compartments: <strong>name</strong>, <strong>attributes</strong>, <strong>operations</strong>.</li>
 <li>Visibility: <strong><code>+</code> public</strong>, <strong><code>-</code> private</strong>, <strong><code>#</code> protected</strong>, <strong><code>~</code> package</strong>. Static members are <strong>underlined</strong>; abstract names in <em>italics</em>.</li>
 <li>Example attribute: <code>- balance : double</code>; operation: <code>+ withdraw(amt : double) : boolean</code>.</li>
-<li>Relationship arrows: §4.7.5. Multiplicity at line ends: <code>1</code>, <code>0..1</code>, <code>*</code>, <code>1..*</code>.</li>
+<li>Relationship arrows: <a class="xref" href="#4-7-5-relationships-between-classes-is-a-has-a-uses-a">§4.7.5</a>. Multiplicity at line ends: <code>1</code>, <code>0..1</code>, <code>*</code>, <code>1..*</code>.</li>
 </ul>
 </section>
 <section class="sec" data-id="4-17-3-design-patterns" data-rank="2"><h3 id="4-17-3-design-patterns" data-label="4.17.3 Design Patterns">4.17.3 Design Patterns <span class="badge imp">★★ Important</span></h3><p>Design patterns are reusable solutions to recurring design problems. The classic catalogue — <strong>&quot;Design Patterns&quot; (1994) by the Gang of Four (GoF)</strong>: Gamma, Helm, Johnson, Vlissides — has <strong>23 patterns</strong> in three groups:</p>
@@ -3092,7 +3092,7 @@ public class Main {
 <p><em>More C++ and Java output questions (44, each compiled and run) are in the practice set at the end of this chapter.</em></p>
 <hr>
 </section>
-<section class="sec" data-id="4-21-key-differences-quick-revision-table" data-rank="3"><h2 id="4-21-key-differences-quick-revision-table" data-label="4.21 Key Differences — Quick Revision Table">4.21 Key Differences — Quick Revision Table <span class="badge must">★★★ Must-know</span></h2><p>Differences already covered above (revise from their sections): Procedural vs OOP (§4.1.1), Class vs Object (§4.2.1), Abstraction vs Encapsulation (§4.3.2), Shallow vs Deep copy (§4.5.2), Aggregation vs Composition (§4.7.5), Compile-time vs Run-time polymorphism (§4.8.1), Overloading vs Overriding (§4.8.4), Early vs Late binding (§4.9.5), Abstract class vs Interface (§4.11.3), Pointer vs Reference, new vs malloc (§4.12), Checked vs Unchecked, Error vs Exception (§4.14.2), String vs StringBuffer vs StringBuilder (§4.15.4), HashMap vs Hashtable (§4.16.1), C vs C++ vs Java (§4.18).</p>
+<section class="sec" data-id="4-21-key-differences-quick-revision-table" data-rank="3"><h2 id="4-21-key-differences-quick-revision-table" data-label="4.21 Key Differences — Quick Revision Table">4.21 Key Differences — Quick Revision Table <span class="badge must">★★★ Must-know</span></h2><p>Differences already covered above (revise from their sections): Procedural vs OOP (<a class="xref" href="#4-1-1-procedural-vs-object-oriented-programming">§4.1.1</a>), Class vs Object (<a class="xref" href="#4-2-1-definitions">§4.2.1</a>), Abstraction vs Encapsulation (<a class="xref" href="#4-3-2-abstraction">§4.3.2</a>), Shallow vs Deep copy (<a class="xref" href="#4-5-2-shallow-vs-deep-copy">§4.5.2</a>), Aggregation vs Composition (<a class="xref" href="#4-7-5-relationships-between-classes-is-a-has-a-uses-a">§4.7.5</a>), Compile-time vs Run-time polymorphism (<a class="xref" href="#4-8-1-types-of-polymorphism">§4.8.1</a>), Overloading vs Overriding (<a class="xref" href="#4-8-4-function-overriding">§4.8.4</a>), Early vs Late binding (<a class="xref" href="#4-9-5-early-vs-late-binding">§4.9.5</a>), Abstract class vs Interface (<a class="xref" href="#4-11-3-abstract-class-vs-interface">§4.11.3</a>), Pointer vs Reference, new vs malloc (<a class="xref" href="#4-12-other-c-features-asked-in-exams">§4.12</a>), Checked vs Unchecked, Error vs Exception (<a class="xref" href="#4-14-2-java-exception-hierarchy">§4.14.2</a>), String vs StringBuffer vs StringBuilder (<a class="xref" href="#4-15-4-strings">§4.15.4</a>), HashMap vs Hashtable (<a class="xref" href="#4-16-1-collections-framework">§4.16.1</a>), C vs C++ vs Java (<a class="xref" href="#4-18-c-c-and-java-compared">§4.18</a>).</p>
 <p>Additional pairs:</p>
 <div class="tbl"><table>
 <thead>
@@ -3286,85 +3286,85 @@ public class Main {
 <p>Attempt each on paper first. Answers are brief outlines — expand them with the section shown.</p>
 </blockquote>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q1. What is object-oriented programming? How does it differ from procedural programming? (5 marks)</strong>
-<em>Answer:</em> Organising a program as objects that bundle data and methods; compare unit, focus, approach (bottom-up vs top-down), data security, reuse, extension in a table (§4.1.1).</p>
+<em>Answer:</em> Organising a program as objects that bundle data and methods; compare unit, focus, approach (bottom-up vs top-down), data security, reuse, extension in a table (<a class="xref" href="#4-1-1-procedural-vs-object-oriented-programming">§4.1.1</a>).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q2. Explain the basic concepts of OOP. (6 marks)</strong>
-<em>Answer:</em> Objects, classes, abstraction and encapsulation, inheritance, polymorphism, dynamic binding, message passing — one line and one example each (§4.1.3).</p>
+<em>Answer:</em> Objects, classes, abstraction and encapsulation, inheritance, polymorphism, dynamic binding, message passing — one line and one example each (<a class="xref" href="#4-1-3-basic-concepts-features-of-oop-the-textbook-list">§4.1.3</a>).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q3. Define class and object. Write a C++ class <code>Account</code> with private data and public methods to deposit, withdraw and show the balance. (6 marks)</strong>
-<em>Answer:</em> Definitions + table (§4.2.1); program in §4.2.2 — note the <code>};</code> and the balance check in <code>withdraw</code>.</p>
+<em>Answer:</em> Definitions + table (<a class="xref" href="#4-2-1-definitions">§4.2.1</a>); program in <a class="xref" href="#4-2-2-a-class-in-c-and-in-java">§4.2.2</a> — note the <code>};</code> and the balance check in <code>withdraw</code>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q4. What is encapsulation? How is it different from abstraction? (4 marks)</strong>
-<em>Answer:</em> §4.3.1–§4.3.2 with the comparison table; example: private <code>balance</code> (encapsulation) vs <code>Payment</code> interface (abstraction).</p>
+<em>Answer:</em> <a class="xref" href="#4-3-1-encapsulation-and-data-hiding">§4.3.1</a>–<a class="xref" href="#4-3-2-abstraction">§4.3.2</a> with the comparison table; example: private <code>balance</code> (encapsulation) vs <code>Payment</code> interface (abstraction).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q5. Explain the access specifiers of C++ and Java. How does the mode of inheritance affect access? (6 marks)</strong>
-<em>Answer:</em> The two access tables and the inheritance-mode table (§4.4).</p>
+<em>Answer:</em> The two access tables and the inheritance-mode table (<a class="xref" href="#4-4-access-control">§4.4</a>).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q6. What is a constructor? Explain its types with examples. Can a constructor be virtual? (6 marks)</strong>
-<em>Answer:</em> Definition and properties; default, parameterised, copy (with reference parameter), conversion; no — the object&#39;s type and vptr are not yet set (§4.5.1, §4.9.1).</p>
+<em>Answer:</em> Definition and properties; default, parameterised, copy (with reference parameter), conversion; no — the object&#39;s type and vptr are not yet set (<a class="xref" href="#4-5-1-constructor">§4.5.1</a>, <a class="xref" href="#4-9-1-virtual-function">§4.9.1</a>).</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q7. What is a copy constructor? When is it called? Why must its argument be a reference? Explain shallow and deep copy. (6 marks)</strong>
-<em>Answer:</em> §4.5.1–§4.5.2: called on initialisation from another object, pass by value, return by value; by-value parameter → infinite recursion; pointer member example.</p>
+<em>Answer:</em> <a class="xref" href="#4-5-1-constructor">§4.5.1</a>–<a class="xref" href="#4-5-2-shallow-vs-deep-copy">§4.5.2</a>: called on initialisation from another object, pass by value, return by value; by-value parameter → infinite recursion; pointer member example.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q8. What is a destructor? Write a program showing the order in which constructors and destructors are called in inheritance. (5 marks)</strong>
-<em>Answer:</em> §4.5.3 and the program in §4.7.4 (Base, Member, Derived; reverse order on destruction).</p>
+<em>Answer:</em> <a class="xref" href="#4-5-3-destructor">§4.5.3</a> and the program in <a class="xref" href="#4-7-4-order-of-constructor-and-destructor-calls">§4.7.4</a> (Base, Member, Derived; reverse order on destruction).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q9. What is inheritance? Explain its types with diagrams. Why doesn&#39;t Java support multiple inheritance of classes? (8 marks)</strong>
-<em>Answer:</em> Definition, five types with the diagram and table; diamond problem ambiguity; Java uses interfaces (§4.7.1–§4.7.2).</p>
+<em>Answer:</em> Definition, five types with the diagram and table; diamond problem ambiguity; Java uses interfaces (<a class="xref" href="#4-7-1-definition-and-terms">§4.7.1</a>–<a class="xref" href="#4-7-2-types-of-inheritance">§4.7.2</a>).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q10. What is the diamond problem? How does C++ solve it? (5 marks)</strong>
-<em>Answer:</em> Two copies of the common base and ambiguous access; <code>virtual</code> base classes give one shared sub-object; program in §4.7.3.</p>
+<em>Answer:</em> Two copies of the common base and ambiguous access; <code>virtual</code> base classes give one shared sub-object; program in <a class="xref" href="#4-7-3-the-diamond-problem-and-virtual-base-classes-c">§4.7.3</a>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q11. What is polymorphism? Distinguish compile-time and run-time polymorphism with examples. (6 marks)</strong>
-<em>Answer:</em> Diagram and table in §4.8.1; <code>area()</code> overloading example; <code>Account*</code> calling <code>monthEnd()</code>.</p>
+<em>Answer:</em> Diagram and table in <a class="xref" href="#4-8-1-types-of-polymorphism">§4.8.1</a>; <code>area()</code> overloading example; <code>Account*</code> calling <code>monthEnd()</code>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q12. Distinguish function overloading from function overriding. (5 marks)</strong>
-<em>Answer:</em> Table in §4.8.4 — parameters, scope, binding time, inheritance, return type, access, static.</p>
+<em>Answer:</em> Table in <a class="xref" href="#4-8-4-function-overriding">§4.8.4</a> — parameters, scope, binding time, inheritance, return type, access, static.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q13. (BB Assistant Programmer 2019 / 2023) Class A has <code>m1()</code>, <code>m2(int)</code>, <code>m3(int)</code>, <code>static m4(int)</code>; class B extends A and has <code>static m1(int)</code>, <code>m2(int)</code>, <code>m3(String)</code>, <code>static m4(int)</code>. Identify overloading, overriding and hiding. (5 marks)</strong>
-<em>Answer:</em> m1 overloaded, m2 overridden, m3 overloaded, m4 hidden — table, program and one-line definitions in §4.10.2.</p>
+<em>Answer:</em> m1 overloaded, m2 overridden, m3 overloaded, m4 hidden — table, program and one-line definitions in <a class="xref" href="#4-10-2-worked-example-the-past-paper-question">§4.10.2</a>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q14. What is operator overloading? Overload <code>+</code> and <code>&lt;&lt;</code> for a <code>Money</code> class. Which operators cannot be overloaded? (8 marks)</strong>
-<em>Answer:</em> Program in §4.8.3; rules table — <code>::</code>, <code>.</code>, <code>.*</code>, <code>?:</code>, <code>sizeof</code>, <code>typeid</code>.</p>
+<em>Answer:</em> Program in <a class="xref" href="#4-8-3-operator-overloading-c">§4.8.3</a>; rules table — <code>::</code>, <code>.</code>, <code>.*</code>, <code>?:</code>, <code>sizeof</code>, <code>typeid</code>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q15. What is a virtual function? Explain with a program how it achieves run-time polymorphism. How is it implemented internally? (8 marks)</strong>
-<em>Answer:</em> §4.9.1 program (non-virtual <code>title</code> vs virtual <code>monthEnd</code>); vtable/vptr (§4.9.2).</p>
+<em>Answer:</em> <a class="xref" href="#4-9-1-virtual-function">§4.9.1</a> program (non-virtual <code>title</code> vs virtual <code>monthEnd</code>); vtable/vptr (<a class="xref" href="#4-9-2-how-it-works-vtable-and-vptr">§4.9.2</a>).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q16. What is a pure virtual function? What is an abstract class? Give an example. (5 marks)</strong>
-<em>Answer:</em> <code>= 0</code>; at least one pure virtual function; cannot instantiate; program in §4.9.3.</p>
+<em>Answer:</em> <code>= 0</code>; at least one pure virtual function; cannot instantiate; program in <a class="xref" href="#4-9-3-pure-virtual-functions-and-abstract-classes">§4.9.3</a>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q17. Why should a base-class destructor be virtual? Illustrate. (4 marks)</strong>
-<em>Answer:</em> Deleting through a base pointer; program in §4.9.4 shows <code>~Derived</code> skipped without <code>virtual</code>.</p>
+<em>Answer:</em> Deleting through a base pointer; program in <a class="xref" href="#4-9-4-virtual-destructor">§4.9.4</a> shows <code>~Derived</code> skipped without <code>virtual</code>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q18. Distinguish an abstract class from an interface in Java. When would you use each? (6 marks)</strong>
-<em>Answer:</em> Table in §4.11.3; abstract class for related classes sharing code and state; interface for a capability shared by unrelated classes.</p>
+<em>Answer:</em> Table in <a class="xref" href="#4-11-3-abstract-class-vs-interface">§4.11.3</a>; abstract class for related classes sharing code and state; interface for a capability shared by unrelated classes.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q19. What are default and static methods in Java interfaces? Why were they added? (4 marks)</strong>
-<em>Answer:</em> Java 8; default methods give a body so existing implementing classes don&#39;t break when an interface grows; static methods are helpers called on the interface (§4.11.2).</p>
+<em>Answer:</em> Java 8; default methods give a body so existing implementing classes don&#39;t break when an interface grows; static methods are helpers called on the interface (<a class="xref" href="#4-11-2-interface-java">§4.11.2</a>).</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q20. What is a friend function? Write an example. Does it violate encapsulation? (5 marks)</strong>
-<em>Answer:</em> §4.12.1; <code>operator&lt;&lt;</code> example in §4.8.3; controlled exception to hiding — granted by the class itself.</p>
+<em>Answer:</em> <a class="xref" href="#4-12-1-friend-function-and-friend-class">§4.12.1</a>; <code>operator&lt;&lt;</code> example in <a class="xref" href="#4-8-3-operator-overloading-c">§4.8.3</a>; controlled exception to hiding — granted by the class itself.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q21. Distinguish (a) pointer and reference, (b) <code>new</code> and <code>malloc</code>, (c) call by value and call by reference. (6 marks)</strong>
-<em>Answer:</em> Tables in §4.12.4–§4.12.5; program Q5 in §4.20.</p>
+<em>Answer:</em> Tables in <a class="xref" href="#4-12-4-references-and-parameter-passing">§4.12.4</a>–<a class="xref" href="#4-12-5-newdelete-vs-mallocfree">§4.12.5</a>; program Q5 in <a class="xref" href="#4-20-code-output-practice">§4.20</a>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q22. Explain <code>this</code> and <code>static</code> with examples. Why can&#39;t a static method use <code>this</code>? (5 marks)</strong>
-<em>Answer:</em> §4.6.1–§4.6.2; static methods are not called on an object, so there is no current object.</p>
+<em>Answer:</em> <a class="xref" href="#4-6-1-this">§4.6.1</a>–<a class="xref" href="#4-6-2-static-members">§4.6.2</a>; static methods are not called on an object, so there is no current object.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q23. Explain <code>final</code>, <code>finally</code> and <code>finalize</code> in Java. (3 marks)</strong>
-<em>Answer:</em> §4.6.3 and the table in §4.21.</p>
+<em>Answer:</em> <a class="xref" href="#4-6-3-const-c-and-final-java">§4.6.3</a> and the table in <a class="xref" href="#4-21-key-differences-quick-revision-table">§4.21</a>.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q24. What is exception handling? Explain try, catch, finally, throw and throws with a Java program. (8 marks)</strong>
-<em>Answer:</em> §4.14.1, §4.14.3 — program with <code>/ by zero</code>, output order try → catch → finally.</p>
+<em>Answer:</em> <a class="xref" href="#4-14-1-concepts">§4.14.1</a>, <a class="xref" href="#4-14-3-trycatchfinally-throw-and-throws">§4.14.3</a> — program with <code>/ by zero</code>, output order try → catch → finally.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q25. (Bank AP 2022) Distinguish Error and Exception. Distinguish checked and unchecked exceptions with examples. (6 marks)</strong>
-<em>Answer:</em> Both tables in §4.14.2.</p>
+<em>Answer:</em> Both tables in <a class="xref" href="#4-14-2-java-exception-hierarchy">§4.14.2</a>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q26. Write a custom exception <code>InsufficientFundsException</code> and use it in a <code>withdraw</code> method. (5 marks)</strong>
-<em>Answer:</em> Pattern in §4.19.2 (<code>ODLimitExceededException extends Exception</code>, <code>throws</code> in the header, <code>throw new …</code> in the body, caller uses try–catch).</p>
+<em>Answer:</em> Pattern in <a class="xref" href="#4-19-2-overdraft-account-in-java-safe-for-multiple-threads">§4.19.2</a> (<code>ODLimitExceededException extends Exception</code>, <code>throws</code> in the header, <code>throw new …</code> in the body, caller uses try–catch).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q27. Explain JDK, JRE and JVM. How does Java achieve platform independence? (6 marks)</strong>
-<em>Answer:</em> Table and diagram in §4.15.1; bytecode + a platform-specific JVM; JIT.</p>
+<em>Answer:</em> Table and diagram in <a class="xref" href="#4-15-1-jdk-jre-jvm-and-bytecode">§4.15.1</a>; bytecode + a platform-specific JVM; JIT.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q28. Why is <code>String</code> immutable in Java? Distinguish <code>String</code>, <code>StringBuffer</code> and <code>StringBuilder</code>. (5 marks)</strong>
-<em>Answer:</em> Security, pool, thread safety, cached hash; table in §4.15.4.</p>
+<em>Answer:</em> Security, pool, thread safety, cached hash; table in <a class="xref" href="#4-15-4-strings">§4.15.4</a>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q29. Explain the Java collection framework. Distinguish <code>ArrayList</code> and <code>LinkedList</code>, <code>HashMap</code> and <code>Hashtable</code>. (8 marks)</strong>
-<em>Answer:</em> Diagram and tables in §4.16.1; §4.21 rows.</p>
+<em>Answer:</em> Diagram and tables in <a class="xref" href="#4-16-1-collections-framework">§4.16.1</a>; <a class="xref" href="#4-21-key-differences-quick-revision-table">§4.21</a> rows.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q30. How do you create a thread in Java? What is synchronization and why is it needed in banking software? (6 marks)</strong>
-<em>Answer:</em> <code>Thread</code> vs <code>Runnable</code>, <code>start()</code>; race condition on a shared balance; <code>synchronized</code> methods (§4.16.2, §4.19.2).</p>
+<em>Answer:</em> <code>Thread</code> vs <code>Runnable</code>, <code>start()</code>; race condition on a shared balance; <code>synchronized</code> methods (<a class="xref" href="#4-16-2-threads">§4.16.2</a>, <a class="xref" href="#4-19-2-overdraft-account-in-java-safe-for-multiple-threads">§4.19.2</a>).</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q31. (BB Assistant Programmer 2019) Implement an Overdraft Account class in Java: deposit, and withdraw beyond the balance up to an approved limit; it must work in multi-threaded mode. (10 marks)</strong>
-<em>Answer:</em> Program in §4.19.2 — private balance, final limit, synchronized methods, custom checked exception, validation, test with three threads.</p>
+<em>Answer:</em> Program in <a class="xref" href="#4-19-2-overdraft-account-in-java-safe-for-multiple-threads">§4.19.2</a> — private balance, final limit, synchronized methods, custom checked exception, validation, test with three threads.</p>
 <p><span class="badge must">★★★ Must-know</span> <strong>Q32. (Bank AP 2021) Design a class hierarchy for a bank with savings and current accounts in C++, showing inheritance and polymorphism. (10 marks)</strong>
-<em>Answer:</em> UML diagram and program in §4.19.1; explain which line shows each pillar.</p>
+<em>Answer:</em> UML diagram and program in <a class="xref" href="#4-19-1-account-hierarchy-in-c-savings-and-current">§4.19.1</a>; explain which line shows each pillar.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q33. Explain association, aggregation and composition with UML notation and examples. (5 marks)</strong>
-<em>Answer:</em> Table in §4.7.5 — hollow vs filled diamond; part can or cannot outlive the whole.</p>
+<em>Answer:</em> Table in <a class="xref" href="#4-7-5-relationships-between-classes-is-a-has-a-uses-a">§4.7.5</a> — hollow vs filled diamond; part can or cannot outlive the whole.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q34. State the SOLID principles with a one-line example each. (5 marks)</strong>
-<em>Answer:</em> Table in §4.17.1.</p>
+<em>Answer:</em> Table in <a class="xref" href="#4-17-1-solid-principles">§4.17.1</a>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q35. What is a design pattern? Explain Singleton with code and give one use in a bank system. (5 marks)</strong>
-<em>Answer:</em> GoF, 23 patterns, three groups; Singleton program (<code>AuditLog</code>) in §4.17.3; uses: audit log, configuration, connection pool manager.</p>
+<em>Answer:</em> GoF, 23 patterns, three groups; Singleton program (<code>AuditLog</code>) in <a class="xref" href="#4-17-3-design-patterns">§4.17.3</a>; uses: audit log, configuration, connection pool manager.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q36. What is a template in C++? Write a function template to find the larger of two values and a class template. (5 marks)</strong>
-<em>Answer:</em> Program in §4.13.1.</p>
+<em>Answer:</em> Program in <a class="xref" href="#4-13-1-c-templates">§4.13.1</a>.</p>
 <p><span class="badge opt">★ Optional</span> <strong>Q37. Explain the components of the STL. (4 marks)</strong>
-<em>Answer:</em> Containers, algorithms, iterators, functors; container table (§4.13.2).</p>
+<em>Answer:</em> Containers, algorithms, iterators, functors; container table (<a class="xref" href="#4-13-2-standard-template-library-stl">§4.13.2</a>).</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q38. Compare C++ and Java (any eight points). (6 marks)</strong>
-<em>Answer:</em> Table in §4.18 — pointers, memory, multiple inheritance, operator overloading, platform independence, globals, virtual defaults, parameter passing.</p>
-<p><span class="badge must">★★★ Must-know</span> <strong>Q39. Find the output and explain: the Java programs Q6, Q7 and Q8 in §4.20. (6 marks)</strong>
+<em>Answer:</em> Table in <a class="xref" href="#4-18-c-c-and-java-compared">§4.18</a> — pointers, memory, multiple inheritance, operator overloading, platform independence, globals, virtual defaults, parameter passing.</p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q39. Find the output and explain: the Java programs Q6, Q7 and Q8 in <a class="xref" href="#4-20-code-output-practice">§4.20</a>. (6 marks)</strong>
 <em>Answer:</em> Compile error (local <code>t</code> not initialised — not 0); <code>true false true</code> / <code>bank</code>; <code>500</code>.</p>
 <p><span class="badge imp">★★ Important</span> <strong>Q40. What is the difference between method overriding and method hiding in Java? Can we override a static or private method? (4 marks)</strong>
-<em>Answer:</em> §4.10.1 — instance vs static, run time vs compile time; static → hidden, private → not inherited for overriding, so neither.</p>
+<em>Answer:</em> <a class="xref" href="#4-10-1-the-rules">§4.10.1</a> — instance vs static, run time vs compile time; static → hidden, private → not inherited for overriding, so neither.</p>
 <hr>
 </section>
 <details class="guide guide-plan"><summary><span class="g-t">Study Plan for This Chapter</span><span class="g-h">click to show</span></summary><section class="sec" data-id="4-24-study-plan-for-this-chapter-3-days-inside-your-plan" data-rank="0"><h2 id="4-24-study-plan-for-this-chapter-3-days-inside-your-plan" data-label="4.24 Study Plan for This Chapter (≈ 3 days inside your plan)">4.24 Study Plan for This Chapter (≈ 3 days inside your plan)</h2><div class="tbl"><table>
@@ -3377,28 +3377,28 @@ public class Main {
 </thead>
 <tbody><tr>
 <td>1</td>
-<td>§4.1–§4.6: paradigms, class/object, pillars, access, constructors, <code>this</code>/<code>static</code></td>
+<td><a class="xref" href="#4-1-programming-paradigms-and-the-origins-of-oop">§4.1</a>–<a class="xref" href="#4-6-this-static-const-and-final">§4.6</a>: paradigms, class/object, pillars, access, constructors, <code>this</code>/<code>static</code></td>
 <td>Write the <code>Account</code> class in C++ and Java from memory; Q1–Q8, Q22–Q23</td>
 </tr>
 <tr>
 <td>2</td>
-<td>§4.7–§4.12: inheritance, polymorphism, virtual functions, overloading/overriding/hiding, abstract classes and interfaces, friends</td>
-<td>Programs in §4.7.3, §4.7.4, §4.9.1, §4.10.2 by hand; Q9–Q21</td>
+<td><a class="xref" href="#4-7-inheritance">§4.7</a>–<a class="xref" href="#4-12-other-c-features-asked-in-exams">§4.12</a>: inheritance, polymorphism, virtual functions, overloading/overriding/hiding, abstract classes and interfaces, friends</td>
+<td>Programs in <a class="xref" href="#4-7-3-the-diamond-problem-and-virtual-base-classes-c">§4.7.3</a>, <a class="xref" href="#4-7-4-order-of-constructor-and-destructor-calls">§4.7.4</a>, <a class="xref" href="#4-9-1-virtual-function">§4.9.1</a>, <a class="xref" href="#4-10-2-worked-example-the-past-paper-question">§4.10.2</a> by hand; Q9–Q21</td>
 </tr>
 <tr>
 <td>3</td>
-<td>§4.13–§4.19: templates, exceptions, Java essentials, collections, threads, design; banking programs</td>
-<td>§4.20 output questions without looking; Q24–Q40; §4.21 and §4.22 aloud</td>
+<td><a class="xref" href="#4-13-templates-stl-and-generics">§4.13</a>–<a class="xref" href="#4-19-oop-in-banking-programs-asked-in-exams">§4.19</a>: templates, exceptions, Java essentials, collections, threads, design; banking programs</td>
+<td><a class="xref" href="#4-20-code-output-practice">§4.20</a> output questions without looking; Q24–Q40; <a class="xref" href="#4-21-key-differences-quick-revision-table">§4.21</a> and <a class="xref" href="#4-22-one-line-facts-rapid-revision-mcq-booster">§4.22</a> aloud</td>
 </tr>
 </tbody></table></div>
-<p><strong>Using the badges with this plan:</strong> finish every ★★★ item each day first; ★★ items the same evening if time allows; leave ★ items (§4.12.6–§4.12.7, Q37) for the end.</p>
+<p><strong>Using the badges with this plan:</strong> finish every ★★★ item each day first; ★★ items the same evening if time allows; leave ★ items (<a class="xref" href="#4-12-6-namespaces-and-the-scope-resolution-operator">§4.12.6</a>–<a class="xref" href="#4-12-7-type-casts-in-c">§4.12.7</a>, Q37) for the end.</p>
 <p><strong>Self-check before moving on:</strong> can you, without notes, (1) list the seven basic OOP concepts, (2) fill in the C++ inheritance-mode table, (3) give the constructor/destructor order for <code>class C : B, A</code>, (4) name the six operators that cannot be overloaded, (5) answer the m1–m4 overloading/overriding/hiding question, (6) write the abstract <code>Account</code> with <code>Savings</code> and <code>Current</code>, (7) say why <code>Test t; System.out.println(t.i);</code> does not compile, and (8) write the synchronized OD account with a custom exception? If yes, this chapter is exam-ready.</p>
 </section>
 <section class="sec" data-id="common-mistakes-in-guide-books" data-rank="2"><h3 id="common-mistakes-in-guide-books" data-label="Common mistakes in guide books">Common mistakes in guide books <span class="badge imp">★★ Important</span></h3><ul>
-<li><strong>&quot;Test t; System.out.println(t.i); prints 0.&quot;</strong> — Wrong. A local reference without a value is a <strong>compile error</strong> in Java (§4.20 Q6).</li>
+<li><strong>&quot;Test t; System.out.println(t.i); prints 0.&quot;</strong> — Wrong. A local reference without a value is a <strong>compile error</strong> in Java (<a class="xref" href="#4-20-code-output-practice">§4.20</a> Q6).</li>
 <li><strong>&quot;Java does not support multiple inheritance at all.&quot;</strong> — Too strong: Java has no multiple inheritance of <strong>classes</strong> (implementation), but a class can implement <strong>many interfaces</strong>, and since Java 8 interfaces can carry default method bodies.</li>
-<li><strong>&quot;Java passes objects by reference.&quot;</strong> — No. Java is <strong>always pass-by-value</strong>; the value passed for an object is a copy of its reference (§4.20 Q8).</li>
-<li><strong>&quot;A static method can be overridden.&quot;</strong> — No; it is <strong>hidden</strong> (§4.10).</li>
+<li><strong>&quot;Java passes objects by reference.&quot;</strong> — No. Java is <strong>always pass-by-value</strong>; the value passed for an object is a copy of its reference (<a class="xref" href="#4-20-code-output-practice">§4.20</a> Q8).</li>
+<li><strong>&quot;A static method can be overridden.&quot;</strong> — No; it is <strong>hidden</strong> (<a class="xref" href="#4-10-overloading-overriding-and-hiding-in-java">§4.10</a>).</li>
 <li><strong>&quot;The size of an empty class is 0.&quot;</strong> — In C++ it is <strong>1</strong> byte.</li>
 <li><strong>&quot;<code>finalize()</code> is Java&#39;s destructor.&quot;</strong> — It never was a reliable destructor and is <strong>deprecated</strong> (Java 9); use try-with-resources.</li>
 <li><strong>&quot;Abstract classes cannot have constructors.&quot;</strong> — They <strong>can</strong>; the constructor runs when a subclass object is created.</li>
