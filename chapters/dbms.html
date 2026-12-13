@@ -180,6 +180,7 @@ p > .badge:first-child, li > .badge:first-child { margin-left: 0; margin-right: 
 .ans[open] > summary { border-bottom: 1px solid var(--rule); }
 .ans > :not(summary) { margin-left: 14px; margin-right: 14px; }
 .ans > :last-child { margin-bottom: 12px; }
+.ans .ans-fig { margin: 6px 14px 12px; }
 @media print { .ans { border: 0; } .ans > summary { display: none; } }
 .lab { margin: 1.1em 0 1.5em; border: 1px solid var(--rule); border-radius: 12px; background: var(--sheet); padding: 12px 14px; }
 .lab-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0 0 8px; font-weight: 600; }
@@ -3368,7 +3369,7 @@ if ("IntersectionObserver" in window) {
 <code>R(cust_id, cust_name, acc_no, acc_type, branch_code, branch_name, balance)</code></p>
 <p><strong>FDs:</strong> cust_id → cust_name; acc_no → acc_type, branch_code, balance; branch_code → branch_name.
 <strong>Candidate key:</strong> (cust_id, acc_no) — neither attribute is on any right-hand side. The relation is in <strong>1NF</strong> only.</p>
-<figure class="dg"><div class="dg-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" data-font="12" width="768" role="img" aria-label="Dependency diagram of the bank relation: what breaks 2NF (red) and 3NF (blue)" style="width:100%;max-width:768px">
+<figure class="dg"><div class="dg-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 256" data-font="12" width="768" role="img" aria-label="Dependency diagram of the bank relation: what breaks 2NF (red) and 3NF (blue)" style="width:100%;max-width:768px">
 <rect x="10.0" y="110.0" width="86.0" height="30.0" rx="4" fill="#0b0b0b" stroke="#0a0a0a" stroke-width="1.6"/>
 <text x="53.0" y="129.0" font-size="11.5" fill="#010101" text-anchor="middle" font-weight="700"><tspan text-decoration='underline'>cust_id</tspan></text>
 <rect x="100.0" y="110.0" width="86.0" height="30.0" rx="4" fill="#060606" stroke="#010101" stroke-width="1.2"/>
@@ -3397,7 +3398,8 @@ if ("IntersectionObserver" in window) {
 <line x1="413.0" y1="180.0" x2="503.0" y2="180.0" stroke="#030303" stroke-width="1.6"/>
 <line x1="503.0" y1="180.0" x2="503.0" y2="144.0" stroke="#030303" stroke-width="1.6"/><polygon points="503.0,140.0 506.1,147.4 499.9,147.4" fill="#030303"/>
 <text x="458.0" y="196.0" font-size="11" fill="#030303" text-anchor="middle" font-weight="700">transitive (acc_no → branch_code → branch_name)</text>
-<text x="320.0" y="228.0" font-size="10.5" fill="#020202" text-anchor="middle">Key = (cust_id, acc_no), shaded. Red arrows depend on only PART of the key (breaks 2NF); blue arrow goes through a non-key column (breaks 3NF).</text>
+<text x="320.0" y="228.0" font-size="10.5" fill="#020202" text-anchor="middle">Key = (cust_id, acc_no), shaded. Red arrows: depend on only PART of the key (breaks 2NF).</text>
+<text x="320.0" y="244.0" font-size="10.5" fill="#020202" text-anchor="middle">Blue arrow: goes through a non-key column (breaks 3NF).</text>
 </svg>
 </div><div class="dg-hint">Tap the diagram to enlarge</div><figcaption>Dependency diagram of the bank relation: what breaks 2NF (red) and 3NF (blue)</figcaption></figure>
 <p><strong>Step 1 — 1NF → 2NF (remove partial dependencies).</strong> cust_name depends on cust_id alone; acc_type, branch_code, branch_name, balance depend on acc_no alone.</p>
@@ -8274,6 +8276,26 @@ var QS = (function () {
 
   // Open folded guides when something inside them is targeted (contents link, #hash, resume)
   function openTo(el) { for (let d = el && el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true; }
+  // Model answers: when an answer is opened, show the figure(s) of any section it tells you to draw.
+  // The figure is copied from the page itself, so nothing extra is downloaded.
+  document.addEventListener("toggle", function (e) {
+    const d = e.target;
+    if (!d.matches || !d.matches("details.ans") || !d.open || d.dataset.figs) return;
+    d.dataset.figs = "1"; const seen = {};
+    d.querySelectorAll("p, li").forEach(function (p) {
+      if (!/draw|figure in|diagram/i.test(p.textContent)) return;
+      let after = p.closest("li") ? p.closest("ul, ol") : p;
+      p.querySelectorAll('a.xref[href^="#"]').forEach(function (a) {
+        const id = a.getAttribute("href").slice(1); if (seen[id]) return; seen[id] = 1;
+        const sec = document.querySelector('section.sec[data-id="' + id.replace(/"/g, "") + '"]'); if (!sec) return;
+        sec.querySelectorAll("figure.dg").forEach(function (f) {
+          if (f.closest(".lab, details.ans")) return;
+          const c = f.cloneNode(true); c.classList.add("ans-fig");
+          after.after(c); after = c;
+        });
+      });
+    });
+  }, true);
   // A link to a section hidden by the priority filter (e.g. from a question's "Read" link) shows all sections first.
   function openHash() { const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) { const s = t.closest("section.sec"); if (s && s.hidden) applyFilter(1); openTo(t); t.scrollIntoView(); } }
   window.addEventListener("hashchange", openHash);

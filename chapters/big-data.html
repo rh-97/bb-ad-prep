@@ -180,6 +180,7 @@ p > .badge:first-child, li > .badge:first-child { margin-left: 0; margin-right: 
 .ans[open] > summary { border-bottom: 1px solid var(--rule); }
 .ans > :not(summary) { margin-left: 14px; margin-right: 14px; }
 .ans > :last-child { margin-bottom: 12px; }
+.ans .ans-fig { margin: 6px 14px 12px; }
 @media print { .ans { border: 0; } .ans > summary { display: none; } }
 .lab { margin: 1.1em 0 1.5em; border: 1px solid var(--rule); border-radius: 12px; background: var(--sheet); padding: 12px 14px; }
 .lab-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0 0 8px; font-weight: 600; }
@@ -1745,6 +1746,26 @@ var QS = (function () {
 
   // Open folded guides when something inside them is targeted (contents link, #hash, resume)
   function openTo(el) { for (let d = el && el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true; }
+  // Model answers: when an answer is opened, show the figure(s) of any section it tells you to draw.
+  // The figure is copied from the page itself, so nothing extra is downloaded.
+  document.addEventListener("toggle", function (e) {
+    const d = e.target;
+    if (!d.matches || !d.matches("details.ans") || !d.open || d.dataset.figs) return;
+    d.dataset.figs = "1"; const seen = {};
+    d.querySelectorAll("p, li").forEach(function (p) {
+      if (!/draw|figure in|diagram/i.test(p.textContent)) return;
+      let after = p.closest("li") ? p.closest("ul, ol") : p;
+      p.querySelectorAll('a.xref[href^="#"]').forEach(function (a) {
+        const id = a.getAttribute("href").slice(1); if (seen[id]) return; seen[id] = 1;
+        const sec = document.querySelector('section.sec[data-id="' + id.replace(/"/g, "") + '"]'); if (!sec) return;
+        sec.querySelectorAll("figure.dg").forEach(function (f) {
+          if (f.closest(".lab, details.ans")) return;
+          const c = f.cloneNode(true); c.classList.add("ans-fig");
+          after.after(c); after = c;
+        });
+      });
+    });
+  }, true);
   // A link to a section hidden by the priority filter (e.g. from a question's "Read" link) shows all sections first.
   function openHash() { const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) { const s = t.closest("section.sec"); if (s && s.hidden) applyFilter(1); openTo(t); t.scrollIntoView(); } }
   window.addEventListener("hashchange", openHash);
