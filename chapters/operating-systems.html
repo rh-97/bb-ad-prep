@@ -6053,8 +6053,13 @@ var QS = (function () {
       p.querySelectorAll('a.xref[href^="#"]').forEach(function (a) {
         const id = a.getAttribute("href").slice(1); if (seen[id]) return; seen[id] = 1;
         const sec = document.querySelector('section.sec[data-id="' + id.replace(/"/g, "") + '"]'); if (!sec) return;
-        sec.querySelectorAll("figure.dg").forEach(function (f) {
-          if (f.closest(".lab, details.ans")) return;
+        let figs = Array.prototype.filter.call(sec.querySelectorAll("figure.dg"), function (f) { return !f.closest(".lab, details.ans"); });
+        if (figs.length > 1) {   // several figures in that section: keep the ones whose caption shares words with the answer line
+          const words = {}; (p.textContent.toLowerCase().match(/[a-z0-9]{3,}/g) || []).forEach(function (w) { if (!/^(the|and|draw|figure|diagram|with|from|for|this|that|show|each|its)$/.test(w)) words[w] = 1; });
+          const score = function (f) { const c = f.querySelector("figcaption"); return ((c ? c.textContent.toLowerCase() : "").match(/[a-z0-9]{3,}/g) || []).filter(function (w) { return words[w]; }).length; };
+          const best = Math.max.apply(null, figs.map(score)); if (best > 0) figs = figs.filter(function (f) { return score(f) === best; });
+        }
+        figs.forEach(function (f) {
           const c = f.cloneNode(true); c.classList.add("ans-fig");
           after.after(c); after = c;
         });
