@@ -58,7 +58,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;600&display=swap">
 <style>
-/* Layout: a study desk. Header strip, exam countdown beside the intro, then three shelves: mock tests, chapters, syllabus. */
+/* Layout: a study desk. Header strip, written-test marks beside the intro, then three shelves: mock tests, chapters, syllabus. */
 :root {
   --paper: #f7f9f8; --sheet: #ffffff; --ink: #18211d; --muted: #5a6761; --rule: #d9e1dc; --soft: #eef3f0;
   --accent: #0b6b4f; --accent-ink: #ffffff; --accent-soft: #dcefe7;
@@ -84,9 +84,9 @@ h1, h2, h3 { font-family: var(--f-head); line-height: 1.15; text-wrap: balance; 
 
 .top { border-bottom: 1px solid var(--rule); background: var(--sheet); padding-top: env(safe-area-inset-top, 0px); }
 .top .wrap { display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap; padding-block: 12px; }
-.brand { font-family: var(--f-head); font-weight: 700; font-size: 18px; color: var(--ink); text-decoration: none; letter-spacing: .01em; flex: 1; }
+.brand { font-family: var(--f-head); font-weight: 700; font-size: 18px; color: var(--ink); text-decoration: none; letter-spacing: .01em; flex: 1 0 auto; white-space: nowrap; }
 .brand span { color: var(--accent); }
-.top nav { display: flex; gap: 4px 16px; flex-wrap: wrap; font-size: 14px; font-weight: 500; }
+.top nav { min-width: 0; display: flex; gap: 4px 16px; flex-wrap: wrap; font-size: 14px; font-weight: 500; }
 .top nav a { color: var(--muted); text-decoration: none; }
 .top nav a:hover { color: var(--ink); }
 
@@ -105,10 +105,8 @@ h1, h2, h3 { font-family: var(--f-head); line-height: 1.15; text-wrap: balance; 
 .count { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 18px; display: grid; gap: 10px; }
 .count .label { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .count .when { font-weight: 600; }
-.count .digits { display: flex; gap: 14px; font-variant-numeric: tabular-nums; }
-.count .digits div { display: grid; }
-.count .digits b { font-family: var(--f-mono); font-size: 34px; line-height: 1; font-weight: 600; }
-.count .digits small { font-size: 12px; color: var(--muted); }
+#written .presets { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.marks { list-style: none; margin: 0; padding: 0; } .marks li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--rule); } .marks li:last-child { border-bottom: 0; } .marks b { font-family: var(--f-mono); }
 .count .note { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 10px; }
 
 .presets .paper small { font-size: 12.5px; }
@@ -116,21 +114,6 @@ h1, h2, h3 { font-family: var(--f-head); line-height: 1.15; text-wrap: balance; 
 .recent .r { display: flex; gap: 6px 12px; flex-wrap: wrap; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--rule); font-size: 14px; }
 .recent .r:last-child { border-bottom: 0; }
 .recent .r b { flex: 1 1 200px; } .recent .r span { color: var(--muted); font-variant-numeric: tabular-nums; } .recent .r em { font-style: normal; font-family: var(--f-mono); font-weight: 600; }
-.card-plan { display: grid; gap: 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 4px 14px; }
-.card-plan .d { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--rule); font-size: 14.5px; }
-.card-plan .d:last-child { border-bottom: 0; }
-.card-plan .d.today { background: var(--accent-soft); margin: 0 -14px; padding: 9px 14px; }
-.card-plan .d time { font-family: var(--f-mono); font-size: 13px; color: var(--muted); }
-.card-plan .d b { font-weight: 600; }
-.plan-foot { font-size: 13.5px; color: var(--muted); margin: 10px 0 0; }
-.plan-box { margin-top: 28px; }
-.plan-box summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--sheet); font-family: var(--f-head); font-weight: 700; font-size: 17px; }
-.plan-box summary::-webkit-details-marker { display: none; }
-.plan-box summary::before { content: "▸"; font-size: 13px; color: var(--muted); transition: transform .15s; }
-.plan-box[open] summary::before { transform: rotate(90deg); }
-.plan-box summary span { font: 400 13.5px var(--f-body); color: var(--muted); }
-.plan-box summary:hover { border-color: var(--accent); }
-.plan-box .card-plan { margin-top: 10px; }
 .sync-box h3 { margin: 0 0 6px; font-size: 17px; }
 .sync-box p { margin: 6px 0; max-width: 75ch; }
 footer .legal { margin-top: 14px; display: flex; gap: 10px; white-space: nowrap; }
@@ -259,7 +242,6 @@ footer p { margin: 4px 0; max-width: 80ch; }
   .papers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .chapters { grid-template-columns: minmax(0, 1fr); }
   .shelf-head h2 { font-size: 22px; }
-  .count .digits b { font-size: 28px; }
 }
 </style>
 </head>
@@ -267,7 +249,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
 <header class="top">
   <div class="wrap">
     <a class="brand" href="index.html">BB AD <span>(ICT)</span> Prep</a>
-    <nav aria-label="Sections"><a href="quiz.html">Quick quiz</a><a href="notebook.html">Mistakes <span id="nb-count"></span></a><a href="mock-tests.html">Mock tests</a><a href="past-papers.html">Past papers</a><a href="revision.html">Revision</a><a href="#general">General</a><a href="#chapters">ICT chapters</a><a href="#syllabus">Syllabus</a></nav>
+    <nav aria-label="Sections"><a href="#written">Written</a><a href="quiz.html">Quick quiz</a><a href="notebook.html">Mistakes <span id="nb-count"></span></a><a href="mock-tests.html">Mock tests</a><a href="past-papers.html">Past papers</a><a href="revision.html">Revision</a><a href="#general">General</a><a href="#chapters">ICT chapters</a><a href="#syllabus">Syllabus</a></nav>
   </div>
 </header>
 
@@ -279,15 +261,15 @@ footer p { margin: 4px 0; max-width: 80ch; }
       <p>23 ICT chapters, plus English, Bangla, GK, Analytical, Maths, Statistics and Writing chapters with priority badges, worked examples and practice questions, and a mock-test builder that draws fresh timed or untimed tests from 3,839 questions.</p>
       <div class="install" id="install" hidden></div>
       <div class="actions">
-        <a class="btn primary" href="#tests">Mock tests</a>
+        <a class="btn primary" href="#written">Written practice</a>
+        <a class="btn" href="#tests">Mock tests</a>
         <a class="btn" href="#chapters">Browse chapters</a>
       </div>
     </div>
-    <aside class="count" aria-label="Time left until the preliminary exam">
-      <div class="label">Preliminary MCQ</div>
-      <div class="when">Friday 11 December 2026, 10:00–11:00</div>
-      <div class="digits" id="digits"><div><b id="d-days">–</b><small>days</small></div><div><b id="d-hours">–</b><small>hours</small></div><div><b id="d-mins">–</b><small>minutes</small></div></div>
-      <div class="note">Admit cards can be downloaded until 08:30 on exam day from erecruitment.bb.org.bd.</div>
+    <aside class="count" aria-label="Written test marks">
+      <div class="label">Written test · 200 marks</div>
+      <ul class="marks"><li><a href="#written">ICT</a><b>150</b></li><li><a href="chapters/mathematics.html">Mathematics</a><b>20</b></li><li><a href="chapters/statistics.html">Statistics</a><b>10</b></li><li><a href="chapters/writing-translation.html">Focus writing</a><b>10</b></li><li><a href="chapters/writing-translation.html">Bangla to English</a><b>10</b></li></ul>
+      <div class="note">Marks are for Bangladesh Bank AD (ICT). Other bank IT papers cover the same topics with different marks.</div>
     </aside>
   </div>
 
@@ -308,6 +290,11 @@ footer p { margin: 4px 0; max-width: 80ch; }
 
   <details class="resume" id="resume" hidden><summary><span class="r-t">Continue reading</span><span class="r-n" id="resume-n"></span></summary><ul class="r-list" id="resume-list"></ul></details>
 
+  <section class="shelf" id="written">
+    <div class="shelf-head"><h2>Written exam practice</h2><p>Real and model questions with full answers. Write yours first, then open the answer</p></div>
+    <div class="papers presets"><a class="paper" href="chapters/networking.html#7-23-practice-written-questions-with-model-answers"><b>Data Communication &amp; Networking</b><small>95 questions with full answers</small></a><a class="paper" href="chapters/dbms.html#6-18-practice-written-questions-with-model-answers"><b>Database Management Systems</b><small>83 questions with full answers</small></a><a class="paper" href="chapters/writing-translation.html"><b>Focus writing and translation</b><small>Model essays, method and practice passages</small></a></div>
+  </section>
+
   <section class="shelf" id="tests">
     <div class="shelf-head"><h2>Mock tests</h2><p>Every test is drawn fresh from the question bank, shuffled each time. Timed or untimed; −0.25 per wrong answer</p></div>
     <div class="papers presets">
@@ -321,12 +308,6 @@ footer p { margin: 4px 0; max-width: 80ch; }
     <a class="pp-link" href="past-papers.html"><b>Past papers</b><span>Real questions from Bangladesh Bank exams (2016–2026) — read them with answers or take them as timed tests</span><em>Open →</em></a>
     <div id="recent" hidden><h3 class="sub-h">Your recent tests <span><a href="mock-tests.html">all tests and reviews</a></span></h3><div class="recent" id="recent-list"></div></div>
   </section>
-
-  <details class="plan-box" id="plan">
-    <summary>Plan to exam day <span>a suggested day-by-day rhythm — open if you want it</span></summary>
-    <div class="card-plan" id="plan-list"></div>
-    <p class="plan-foot">Every day: 15 minutes on your <a href="notebook.html">mistake notebook</a>. In the last two days, read the <a href="revision.html">last-days revision sheet</a>. Adjust it to your own weak areas.</p>
-  </details>
 
   <div class="sylbar" id="sylbar"><span class="syl-l">Chapters shown</span><div class="seg" role="radiogroup" aria-label="Chapters shown">
     <button type="button" role="radio" data-syl="all">All chapters</button><button type="button" role="radio" data-syl="exam">Exam-relevant</button><button type="button" role="radio" data-syl="notice">Notice syllabus</button></div>
@@ -415,11 +396,11 @@ footer p { margin: 4px 0; max-width: 80ch; }
   <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="10" aria-pressed="false">Mark done</button></div>
 <div class="chw"><a class="ch" href="chapters/networking.html" data-ch="07">
   <span class="num">Chapter 07</span><h3>Data Communication &amp; Networking</h3>
-  <span class="meta"><span>104 sections</span><span class="must">55 ★★★</span><span>39 ★★</span><span>~170 min</span></span>
+  <span class="meta"><span>105 sections</span><span class="must">55 ★★★</span><span>39 ★★</span><span>~195 min</span></span>
   <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="07" aria-pressed="false">Mark done</button></div>
 <div class="chw"><a class="ch" href="chapters/dbms.html" data-ch="06">
   <span class="num">Chapter 06</span><h3>Database Management Systems</h3>
-  <span class="meta"><span>108 sections</span><span class="must">64 ★★★</span><span>37 ★★</span><span>~170 min</span></span>
+  <span class="meta"><span>109 sections</span><span class="must">65 ★★★</span><span>37 ★★</span><span>~195 min</span></span>
   <span class="last">Not started</span></a><button type="button" class="ch-done" data-done="06" aria-pressed="false">Mark done</button></div></div></div>
 <div class="part-wrap"><h3 class="sub-h part">Theory of computing <span>read Automata Theory before Compiler Design</span></h3>
 <div class="chapters"><div class="chw"><a class="ch" href="chapters/automata-theory.html" data-ch="22">
@@ -967,17 +948,6 @@ var QS = (function () {
 <script>
 (function () {
   const get = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
-  // Countdown to 11 Dec 2026 10:00 Dhaka time (UTC+6)
-  const exam = Date.UTC(2026, 11, 11, 4, 0, 0);
-  function tick() {
-    let ms = exam - Date.now();
-    const dg = document.getElementById("digits");
-    if (ms <= 0) { dg.innerHTML = "<div><b>Exam day</b><small>has arrived</small></div>"; return; }
-    const d = Math.floor(ms / 864e5); ms -= d * 864e5; const h = Math.floor(ms / 36e5); ms -= h * 36e5; const m = Math.floor(ms / 6e4);
-    document.getElementById("d-days").textContent = d; document.getElementById("d-hours").textContent = h; document.getElementById("d-mins").textContent = m;
-  }
-  tick(); setInterval(tick, 30000);
-
   // Mistake notebook count
   try { const m = JSON.parse(localStorage.getItem("bbad-mistakes") || "{}") || {}; const n = Object.values(m).filter(e => (e.ok || 0) < 2).length;
     if (n) { document.getElementById("nb-count").textContent = "(" + n + ")"; document.getElementById("nb-count2").textContent = n + " to review"; } } catch (e) {}
@@ -992,26 +962,6 @@ var QS = (function () {
     }).join("");
     document.getElementById("recent").hidden = false;
   }
-
-  // Plan to exam day (counted back from the exam date, so it suits anyone who starts later)
-  (function () {
-    const day = 864e5, examDay = Date.UTC(2026, 11, 11), now = new Date();
-    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-    const left = Math.round((examDay - today) / day), el = document.getElementById("plan-list");
-    if (left < 0) { el.innerHTML = '<div class="d"><time>—</time><span>The preliminary is over. Good luck with the result!</span></div>'; return; }
-    const rows = [];
-    for (let k = 0; k <= left; k++) {
-      const d = new Date(today + k * day), toGo = left - k;
-      let what;
-      if (toGo === 0) what = "<b>Exam day.</b> Preliminary MCQ 10:00–11:00. Carry the admit card; arrive early. Skip a question unless you can rule out two options.";
-      else if (toGo === 1) what = "<b>Revision only.</b> Read the revision sheet and your saved questions; recheck the ⟳ current-affairs items in GK §7. No new topics. Sleep early.";
-      else if (toGo === 2) what = "<b>Final full mock at 10:00</b> (60 min), then review every wrong answer.";
-      else if ((left - k) % 2 === 0) what = "<b>Full mock at 10:00</b> (60 min, like the real exam), then review the wrong answers.";
-      else what = "<b>Fix weak areas:</b> ★★★ sections of 1–2 weak chapters, then a 30-question test on just those chapters.";
-      rows.push(`<div class="d${k === 0 ? " today" : ""}"><time>${k === 0 ? "Today" : d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })}</time><span>${what}</span></div>`);
-    }
-    el.innerHTML = rows.join("");
-  })();
 
   // Backup file: save and load everything this site stores (keys starting with "bbad-")
   { const sg = document.getElementById("suggest-home"); if (sg && window.QS) sg.href = QS.suggest("General (home page)"); }
