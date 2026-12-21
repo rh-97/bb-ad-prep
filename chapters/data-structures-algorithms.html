@@ -3290,33 +3290,117 @@ void heapSort(int a[], int n) {
 </tr>
 </tbody></table></div>
 <p>At the second <strong>−</strong>, the stack held + * ^; all three have higher or equal precedence than − (left-associative), so all are popped before − is pushed.</p>
-<figure class="lab" id="xpl">
-<div class="lab-h"><span class="lab-tag">Try it</span> Expression lab <small>Type an infix expression with + − * / ^ and brackets. See the stack at every step, the prefix form, and the value if you use numbers.</small></div>
-<div class="lab-in">
-  <label>Infix<input id="xpl-x" class="wide" value="(A+B)*C-(D-E)^F" style="width:20em" autocapitalize="off" autocomplete="off"></label>
-  <button class="go" id="xpl-n">Next step ▶</button><button id="xpl-a">Show all</button><button id="xpl-r">Restart</button>
-</div>
-<p class="err" id="xpl-err" hidden></p>
-<div class="scroll"><table class="lt"><thead><tr><th>Symbol</th><th>Stack</th><th>Output</th><th style="text-align:left">Why</th></tr></thead><tbody id="xpl-t"></tbody></table></div>
-<p class="why" id="xpl-w" aria-live="polite"></p>
-<div id="xpl-v"></div>
+<figure class="lab" id="exl">
+<div class="lab-h"><span class="lab-tag">Try it</span> Expression compiler <small>Type an assignment or expression. It shows the tokens, postfix and prefix forms, three-address code, quadruples, triples and the code after DAG optimisation (common sub-expressions shared, constants folded).</small></div>
+<div class="lab-in"><label style="flex:1 1 100%">Statement<input id="exl-t" type="text" spellcheck="false" autocomplete="off" style="width:100%;font:inherit" value="a = b * -c + b * -c"></label>
+<label>Example<select id="exl-x"><option value="">(choose)</option><option>a = b * -c + b * -c</option><option>position = initial + rate * 60</option><option>x = (a + b) * (c - d) / e</option><option>y = a * (b + c) / d</option><option>z = (p + q) * (p + q) - r ^ 2 ^ 3</option><option>interest = 2 * 3.5 * bal / 100</option></select></label></div>
+<p class="err" id="exl-err" hidden></p>
+<div class="scroll" id="exl-o"></div>
+<p class="why" id="exl-w" aria-live="polite"></p>
 <script>(function () {
 function $(i) { return document.getElementById(i); }
-var P = { "+": 1, "-": 1, "*": 2, "/": 2, "^": 3 }, S = [], at = 0, R = null;
-function tok(s) { s = s.replace(/[−–]/g, "-").replace(/[×]/g, "*").replace(/[÷]/g, "/"); var t = s.match(/\d+(?:\.\d+)?|[A-Za-z]|[-+*\/^()]|\S/g) || []; return t; }
-function check(t) { var need = true, d = 0; for (var i = 0; i < t.length; i++) { var x = t[i]; if (/^[A-Za-z0-9.]+$/.test(x)) { if (!need) return false; need = false; } else if (x === "(") { if (!need) return false; d++; } else if (x === ")") { if (need || --d < 0) return false; } else if (P[x]) { if (need) return false; need = true; } else return false; } return !need && d === 0; }
-function conv(t) { var st = [], out = [], nodes = [], rows = []; function op(o) { out.push(o); var r = nodes.pop(), l = nodes.pop(); nodes.push(o + " " + l + " " + r); }
-  t.forEach(function (x) { var why;
-    if (P[x]) { var pop = []; while (st.length && st[st.length - 1] !== "(" && (P[st[st.length - 1]] > P[x] || (P[st[st.length - 1]] === P[x] && x !== "^"))) { pop.push(st[st.length - 1]); op(st.pop()); } st.push(x); why = pop.length ? "pop " + pop.join(" ") + " (higher or equal precedence), push " + x : "push " + x; }
-    else if (x === "(") { st.push(x); why = "push ("; } else if (x === ")") { var q = []; while (st[st.length - 1] !== "(") { q.push(st[st.length - 1]); op(st.pop()); } st.pop(); why = (q.length ? "pop " + q.join(" ") + ", then " : "") + "drop both brackets"; }
-    else { out.push(x); nodes.push(x); why = "operand: to the output"; } rows.push([x, st.join(" "), out.join(" "), why]); });
-  if (st.length) { while (st.length) op(st.pop()); rows.push(["end", "", out.join(" "), "pop everything left"]); } return { rows: rows, post: out, pre: nodes[0] }; }
-function ev(p) { var st = [], rows = []; for (var i = 0; i < p.length; i++) { var x = p[i], a; if (!P[x]) { st.push(+x); a = "push " + x; } else { var r = st.pop(), l = st.pop(), v = x === "+" ? l + r : x === "-" ? l - r : x === "*" ? l * r : x === "/" ? l / r : Math.pow(l, r); if (!isFinite(v)) return null; v = +v.toFixed(6); a = l + " " + x + " " + r + " = " + v; st.push(v); } rows.push("<tr><td>" + x + "</td><td>" + st.join(" ") + '</td><td style="text-align:left">' + a + "</td></tr>"); } return { rows: rows, v: st[0] }; }
-function build() { var t = tok($("xpl-x").value), ok = t.length > 0 && t.length <= 40 && check(t); $("xpl-err").hidden = ok; $("xpl-err").textContent = "Check the expression: use single letters or numbers, an operator between every two operands, and matching brackets."; at = 0; R = ok ? conv(t) : null; S = ok ? R.rows : []; draw(); }
-function draw() { $("xpl-t").innerHTML = S.slice(0, at).map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + '</td><td style="text-align:left">' + r[3] + "</td></tr>"; }).join(""); $("xpl-v").innerHTML = "";
-  if (!R) { $("xpl-w").textContent = ""; return; } if (at < S.length) { $("xpl-w").textContent = at ? "Step " + at + " of " + S.length + "." : "Press Next step to read the first symbol."; return; }
-  $("xpl-w").innerHTML = "<b>Postfix:</b> " + R.post.join(" ") + "<br><b>Prefix:</b> " + R.pre; if (R.post.every(function (x) { return P[x] || /^\d/.test(x); })) { var e = ev(R.post); $("xpl-v").innerHTML = e ? '<p class="note"><b>Evaluating the postfix</b>: the value is <b>' + e.v + '</b>.</p><div class="scroll"><table class="lt"><thead><tr><th>Symbol</th><th>Stack</th><th style="text-align:left">Action</th></tr></thead><tbody>' + e.rows.join("") + "</tbody></table></div>" : '<p class="note">The value is undefined (division by zero).</p>'; } }
-$("xpl-n").onclick = function () { if (at < S.length) { at++; draw(); } }; $("xpl-a").onclick = function () { at = S.length; draw(); }; $("xpl-r").onclick = build; $("xpl-x").oninput = build; build();
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+function fmt(x) { x = parseFloat(x.toPrecision(6)); return Object.is(x, -0) ? "0" : String(x); }
+function lex(s) {
+  var t = [], m, re = /\s*(?:([A-Za-z_]\w*)|(\d+(?:\.\d+)?)|([-+*\/^()=]))/y, i = 0;
+  s = s.replace(/\s+$/, "");
+  while (i < s.length) {
+    re.lastIndex = i; m = re.exec(s);
+    if (!m) throw "Character '" + s.slice(i).trim()[0] + "' does not start any token (lexical error).";
+    t.push(m[1] ? { k: "id", v: m[1] } : m[2] ? { k: "num", v: m[2] } : { k: m[3], v: m[3] }); i = re.lastIndex;
+  }
+  if (!t.length) throw "Type an expression.";
+  if (t.length > 40) throw "Use at most 40 tokens.";
+  return t;
+}
+function parse(t) {
+  var p = 0;
+  function pk() { return t[p] ? t[p].k : "$"; }
+  function need(k) { if (pk() !== k) throw "Syntax error: expected '" + k + "' but found " + (t[p] ? "'" + t[p].v + "'" : "end of input") + "."; p++; }
+  function prim() {
+    var x = t[p];
+    if (pk() === "id" || pk() === "num") { p++; return { k: x.k, v: x.k === "num" ? fmt(parseFloat(x.v)) : x.v }; }
+    if (pk() === "(") { p++; var e = expr(); need(")"); return e; }
+    throw "Syntax error: expected an operand but found " + (x ? "'" + x.v + "'" : "end of input") + ".";
+  }
+  function pow() { var b = prim(); if (pk() === "^") { p++; return { k: "bin", op: "^", l: b, r: un() }; } return b; }
+  function un() { if (pk() === "-") { p++; return { k: "neg", e: un() }; } return pow(); }
+  function term() { var l = un(); while (pk() === "*" || pk() === "/") { var o = t[p++].k; l = { k: "bin", op: o, l: l, r: un() }; } return l; }
+  function expr() { var l = term(); while (pk() === "+" || pk() === "-") { var o = t[p++].k; l = { k: "bin", op: o, l: l, r: term() }; } return l; }
+  var tgt = null;
+  if (t.length > 1 && t[0].k === "id" && t[1].k === "=") { tgt = t[0].v; p = 2; }
+  var e = expr();
+  if (p < t.length) throw "Syntax error: unexpected '" + t[p].v + "'.";
+  return { tgt: tgt, e: e };
+}
+function post(n) { return n.k === "bin" ? post(n.l) + " " + post(n.r) + " " + n.op : n.k === "neg" ? post(n.e) + " neg" : n.v; }
+function pre(n) { return n.k === "bin" ? n.op + " " + pre(n.l) + " " + pre(n.r) : n.k === "neg" ? "neg " + pre(n.e) : n.v; }
+function tac(P) {
+  var c = [], k = 0;
+  function g(n) {
+    if (n.k === "id" || n.k === "num") return n.v;
+    var t;
+    if (n.k === "neg") { var a = g(n.e); t = "t" + (++k); c.push({ op: "minus", a: a, b: "", r: t }); }
+    else { var l = g(n.l), r = g(n.r); t = "t" + (++k); c.push({ op: n.op, a: l, b: r, r: t }); }
+    return t;
+  }
+  var v = g(P.e); if (P.tgt) c.push({ op: "=", a: v, b: "", r: P.tgt });
+  return c;
+}
+function opt(P) {
+  var nodes = [], map = {}, folded = 0, shared = 0;
+  function calc(o, a, b) { return o === "+" ? a + b : o === "-" ? a - b : o === "*" ? a * b : o === "/" ? a / b : Math.pow(a, b); }
+  function g(n) {
+    if (n.k === "id" || n.k === "num") return n;
+    if (n.k === "neg") {
+      var e = g(n.e);
+      if (e.k === "num") { folded++; return { k: "num", v: fmt(-parseFloat(e.v)) }; }
+      return mk("minus", e, null);
+    }
+    var l = g(n.l), r = g(n.r);
+    if (l.k === "num" && r.k === "num" && !(n.op === "/" && parseFloat(r.v) === 0)) {
+      var x = calc(n.op, parseFloat(l.v), parseFloat(r.v));
+      if (isFinite(x) && Math.abs(x) < 1e12) { folded++; return { k: "num", v: fmt(x) }; }
+    }
+    return mk(n.op, l, r);
+  }
+  function nm(x) { return x.k === "t" ? x.v : x.v; }
+  function mk(op, l, r) {
+    var key = op + "|" + l.k + ":" + nm(l) + "|" + (r ? r.k + ":" + nm(r) : "");
+    if (map[key]) { shared++; return map[key]; }
+    var t = { k: "t", v: "t" + (nodes.length + 1), op: op, a: nm(l), b: r ? nm(r) : "" };
+    nodes.push(t); map[key] = t; return t;
+  }
+  var v = g(P.e), c = nodes.map(function (x) { return { op: x.op, a: x.a, b: x.b, r: x.v }; });
+  if (P.tgt) c.push({ op: "=", a: v.v, b: "", r: P.tgt });
+  return { c: c, folded: folded, shared: shared };
+}
+function line(i) { return i.op === "=" ? i.r + " = " + i.a : i.op === "minus" ? i.r + " = minus " + i.a : i.r + " = " + i.a + " " + i.op + " " + i.b; }
+function run() {
+  $("exl-err").hidden = true;
+  try {
+    var T = lex($("exl-t").value), P = parse(T), C = tac(P), O = opt(P), pos = {};
+    var pf = P.tgt ? P.tgt + " " + post(P.e) + " =" : post(P.e), pr = P.tgt ? "= " + P.tgt + " " + pre(P.e) : pre(P.e);
+    C.forEach(function (x, i) { if (x.op !== "=") pos[x.r] = i; });
+    function ref(a) { return a in pos ? "(" + pos[a] + ")" : a; }
+    var H = '<table class="lt"><tbody><tr><th>Tokens (' + T.length + ')</th><td style="white-space:normal;text-align:left">' + T.map(function (x) { return x.k === "id" ? "⟨id, " + esc(x.v) + "⟩" : x.k === "num" ? "⟨num, " + esc(x.v) + "⟩" : "⟨" + esc(x.v) + "⟩"; }).join(" ") + "</td></tr>";
+    H += "<tr><th>Postfix</th><td style='white-space:normal;text-align:left'><code>" + esc(pf) + "</code></td></tr><tr><th>Prefix</th><td style='white-space:normal;text-align:left'><code>" + esc(pr) + "</code></td></tr></tbody></table>";
+    H += '<table class="lt"><thead><tr><th>#</th><th>Three-address code</th><th>Quadruple (op, arg1, arg2, result)</th><th>Triple (op, arg1, arg2)</th></tr></thead><tbody>' + C.map(function (x, i) {
+      var tr = x.op === "=" ? ["=", x.r, ref(x.a)] : [x.op, ref(x.a), ref(x.b)];
+      return "<tr><td>" + i + "</td><td><code>" + esc(line(x)) + "</code></td><td>" + esc(x.op) + " | " + esc(x.a) + " | " + (esc(x.b) || "–") + " | " + esc(x.r) + "</td><td>" + tr.map(function (y) { return esc(y) || "–"; }).join(" | ") + "</td></tr>";
+    }).join("") + "</tbody></table>";
+    H += '<table class="lt"><thead><tr><th>#</th><th>After DAG optimisation</th></tr></thead><tbody>' + O.c.map(function (x, i) { return "<tr><td>" + i + "</td><td><code>" + esc(line(x)) + "</code></td></tr>"; }).join("") + "</tbody></table>";
+    $("exl-o").innerHTML = H;
+    $("exl-w").innerHTML = "<b>" + C.length + "</b> three-address instructions before optimisation, <b>" + O.c.length + "</b> after. " +
+      (O.shared ? O.shared + " repeated sub-expression" + (O.shared > 1 ? "s were" : " was") + " found in the DAG and computed once. " : "No common sub-expressions. ") +
+      (O.folded ? O.folded + " constant operation" + (O.folded > 1 ? "s were" : " was") + " folded at compile time. " : "") +
+      "Postfix needs no brackets; <code>neg</code> is unary minus. In a triple, (n) means the result of triple n.";
+    $("exl").dataset.r = T.length + "|" + pf + "|" + pr + "|" + C.map(line).join(";") + "|" + O.c.map(line).join(";");
+  } catch (e) { if (typeof e !== "string") throw e; $("exl-err").textContent = e; $("exl-err").hidden = false; $("exl-o").innerHTML = $("exl-w").innerHTML = ""; $("exl").dataset.r = "error"; }
+}
+$("exl-t").oninput = run;
+$("exl-x").onchange = function () { if (this.value) { $("exl-t").value = this.value; run(); } };
+run();
 })();</script>
 </figure>
 
