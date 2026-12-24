@@ -3796,7 +3796,13 @@ class Main {
 <td>Combined Bank AP 2024 (held 2026)</td>
 <td>Q15</td>
 </tr>
+<tr>
+<td><strong>PCA, cosine similarity, bias–variance, clustering, boosting</strong> (as MCQs)</td>
+<td>Combined Bank SO 2024 and AP 2026; BPSC AME/AP 2026</td>
+<td>Q53, Q70, Q72</td>
+</tr>
 </tbody></table></div>
+<p><strong>Not yet seen as written questions, but in most AI syllabuses:</strong> KNN, Gini, SVM, Q-learning, CNN sizes, TF-IDF, computer vision (Q47–Q78).</p>
 <p><strong>Trend:</strong> older papers asked definitions (ML, ANN). Papers from 2025–26 ask about <strong>generative AI, RAG and agents</strong>, and give <strong>scenarios</strong> (a chatbot, a failure detector) to judge.</p>
 <p><strong>If time is short:</strong> Q1 (three types of learning), Q14 (LLMs), Q16 (RAG), Q12 with the drawing in Q13, and Q10 (recall vs precision).</p>
 </section>
@@ -3892,6 +3898,36 @@ class Main {
 <td>Pre-training → fine-tuning → RLHF / Constitutional AI</td>
 <td><a href="artificial-intelligence.html#7-4-5-how-the-models-are-trained">§7.4.5</a></td>
 </tr>
+<tr>
+<td>RL loop</td>
+<td>Agent, environment, action, state, reward</td>
+<td><a href="artificial-intelligence.html#5-10-reinforcement-learning">§5.10</a></td>
+</tr>
+<tr>
+<td>CNN</td>
+<td>Input → conv + ReLU → pooling → fully connected → softmax</td>
+<td>Q62</td>
+</tr>
+<tr>
+<td>SVM margin</td>
+<td>Boundary, two dashed lines, support vectors</td>
+<td><a href="artificial-intelligence.html#5-8-5-support-vector-machine-svm">§5.8.5</a></td>
+</tr>
+<tr>
+<td>Dendrogram</td>
+<td>Points along the bottom, merge heights at the side</td>
+<td><a href="artificial-intelligence.html#5-9-1-hierarchical-clustering">§5.9.1</a></td>
+</tr>
+<tr>
+<td>RNN unrolled</td>
+<td>Inputs, repeated cell, memory arrow</td>
+<td><a href="artificial-intelligence.html#6-4-rnn-lstm-and-gru">§6.4</a></td>
+</tr>
+<tr>
+<td>GAN</td>
+<td>Noise → generator → fake; real; discriminator; feedback</td>
+<td><a href="artificial-intelligence.html#6-5-generative-vs-discriminative-models-gan-and-diffusion">§6.5</a></td>
+</tr>
 </tbody></table></div>
 </section>
 <section class="sec" data-id="13-4-formula-sheet" data-rank="3"><h3 id="13-4-formula-sheet" data-label="13.4 Formula Sheet">13.4 Formula Sheet <span class="badge must">★★★ Must-know</span></h3><div class="tbl"><table>
@@ -3960,6 +3996,58 @@ class Main {
 <tr>
 <td>Least-squares line</td>
 <td>m = Σ(x − x̄)(y − ȳ) ÷ Σ(x − x̄)²; c = ȳ − m x̄</td>
+</tr>
+<tr>
+<td>Gini</td>
+<td>1 − Σ pᵢ²; split: Σ (nᵢ/n) Gini(childᵢ), choose the lowest</td>
+</tr>
+<tr>
+<td>Euclidean; Manhattan</td>
+<td>√((x₁ − x₂)² + (y₁ − y₂)²); |x₁ − x₂| + |y₁ − y₂|</td>
+</tr>
+<tr>
+<td>SVM margin</td>
+<td>2 ÷ ‖w‖</td>
+</tr>
+<tr>
+<td>AdaBoost weight</td>
+<td>α = ½ ln((1 − ε) ÷ ε)</td>
+</tr>
+<tr>
+<td>Q-learning</td>
+<td>Q ← Q + α[r + γ max Q(s′, a′) − Q]</td>
+</tr>
+<tr>
+<td>Discounted return</td>
+<td>r₁ + γr₂ + γ²r₃ + …</td>
+</tr>
+<tr>
+<td>CNN output size</td>
+<td>⌊(n + 2p − f) ÷ s⌋ + 1</td>
+</tr>
+<tr>
+<td>CNN parameters</td>
+<td>(f × f × c + 1) × K</td>
+</tr>
+<tr>
+<td>Iterations per epoch</td>
+<td>rows ÷ batch size, rounded up</td>
+</tr>
+<tr>
+<td>PCA share kept</td>
+<td>λ₁ ÷ Σλ</td>
+</tr>
+<tr>
+<td>TF-IDF</td>
+<td>(count ÷ words) × log₁₀(N ÷ df)</td>
+</tr>
+<tr>
+<td>Cosine similarity</td>
+<td>A · B ÷ (‖A‖ ‖B‖)</td>
+</tr>
+<tr>
+<td>IoU</td>
+<td>overlap ÷ union</td>
 </tr>
 </tbody></table></div>
 <p><strong>Entropy values to remember:</strong> H(1:1) = 1; H(1:2) = 0.918; H(1:3) = 0.811; H(1:5) = 0.650; H(9:5) = 0.940; pure = 0.</p>
