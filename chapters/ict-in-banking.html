@@ -314,7 +314,14 @@ body.drawer-open { overflow: hidden; }
 .dg [fill="#0c0c0c"]{fill:var(--paper)}.dg [stroke="#0c0c0c"]{stroke:var(--paper)}
 .dg [fill="#0d0d0d"]{fill:var(--code-bg)}.dg [stroke="#0d0d0d"]{stroke:var(--code-bg)}
 .dg [fill="white"]{fill:var(--sheet)}.dg [fill="black"]{fill:var(--ink)}.dg [stroke="black"]{stroke:var(--ink)}
+
+.mathblock { margin: 14px 0; overflow-x: auto; overflow-y: hidden; }
+.mathblock .katex-display { margin: 0; }
+.mathblock figcaption { font-size: 13px; color: var(--muted); text-align: center; margin-top: 4px; }
+.katex { font-size: 1.05em; }
+td .katex, th .katex { font-size: 1.12em; }
 </style>
+<link rel="stylesheet" href="../katex/katex.min.css">
 
 </head>
 <body>
@@ -334,13 +341,13 @@ body.drawer-open { overflow: hidden; }
 <div class="layout">
   <nav class="toc" id="toc" aria-label="Chapter contents">
     <div class="toc-head"><h2>Contents</h2><button class="linkbtn" id="exp-all">Expand all</button><button class="linkbtn" id="col-all">Collapse all</button></div>
-    <ol><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#1-core-banking-system"><span class="dot must"></span><span>1. Core Banking System</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#2-delivery-channels"><span class="dot must"></span><span>2. Delivery Channels</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#3-cards"><span class="dot must"></span><span>3. Cards</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg4" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#4-payment-and-settlement-systems-in-bangladesh"><span class="dot must"></span><span>4. Payment and Settlement Systems in Bangladesh</span></a></div><ol class="sub" id="tg4" hidden><li class="l3"><a href="#4-1-key-facts-and-numbers"><span class="dot must"></span><span>4.1 Key facts and numbers</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#5-messaging-standards-swift-iso-20022-iso-8583"><span class="dot imp"></span><span>5. Messaging Standards: SWIFT, ISO 20022, ISO 8583</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#6-digital-banking-and-fintech"><span class="dot imp"></span><span>6. Digital Banking and Fintech</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#7-data-centre-disaster-recovery-and-it-governance"><span class="dot imp"></span><span>7. Data Centre, Disaster Recovery and IT Governance</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg8" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#8-payment-systems-in-depth"><span class="dot must"></span><span>8. Payment Systems in Depth</span></a></div><ol class="sub" id="tg8" hidden><li class="l3"><a href="#8-1-what-a-payment-system-is"><span class="dot must"></span><span>8.1 What a payment system is</span></a></li><li class="l3"><a href="#8-2-gross-vs-net-settlement"><span class="dot must"></span><span>8.2 Gross vs net settlement</span></a></li><li class="l3"><a href="#8-3-how-a-card-payment-flows"><span class="dot must"></span><span>8.3 How a card payment flows</span></a></li><li class="l3"><a href="#8-4-instant-payments-and-interoperability"><span class="dot must"></span><span>8.4 Instant payments and interoperability</span></a></li><li class="l3"><a href="#8-5-cross-border-payments"><span class="dot imp"></span><span>8.5 Cross-border payments</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg9" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#9-fintech-and-open-banking"><span class="dot must"></span><span>9. Fintech and Open Banking</span></a></div><ol class="sub" id="tg9" hidden><li class="l3"><a href="#9-1-what-fintech-is"><span class="dot must"></span><span>9.1 What fintech is</span></a></li><li class="l3"><a href="#9-2-banks-and-fintechs"><span class="dot imp"></span><span>9.2 Banks and fintechs</span></a></li><li class="l3"><a href="#9-3-open-banking-and-apis"><span class="dot must"></span><span>9.3 Open banking and APIs</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#10-fintech-regulation-and-risk"><span class="dot imp"></span><span>10. Fintech Regulation and Risk</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg11" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#11-central-bank-digital-currency-cbdc"><span class="dot must"></span><span>11. Central Bank Digital Currency (CBDC)</span></a></div><ol class="sub" id="tg11" hidden><li class="l3"><a href="#11-1-definition"><span class="dot must"></span><span>11.1 Definition</span></a></li><li class="l3"><a href="#11-2-types-and-designs"><span class="dot must"></span><span>11.2 Types and designs</span></a></li><li class="l3"><a href="#11-3-why-central-banks-consider-cbdc"><span class="dot must"></span><span>11.3 Why central banks consider CBDC</span></a></li><li class="l3"><a href="#11-4-risks-and-challenges"><span class="dot must"></span><span>11.4 Risks and challenges</span></a></li><li class="l3"><a href="#11-5-cbdc-around-the-world"><span class="dot must"></span><span>11.5 CBDC around the world</span></a></li><li class="l3"><a href="#11-6-bangladesh-and-cbdc"><span class="dot must"></span><span>11.6 Bangladesh and CBDC</span></a></li><li class="l3"><a href="#11-7-cbdc-vs-other-digital-money"><span class="dot must"></span><span>11.7 CBDC vs other digital money</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#12-quick-revision"><span class="dot must"></span><span>12. Quick Revision</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg13" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#13-practice-written-questions-with-model-answers"><span class="dot must"></span><span>13. Practice Written Questions with Model Answers</span></a></div><ol class="sub" id="tg13" hidden><li class="l3"><a href="#13-1-from-real-papers"><span class="dot must"></span><span>13.1 From real papers</span></a></li><li class="l3"><a href="#13-2-payment-systems"><span class="dot must"></span><span>13.2 Payment systems</span></a></li><li class="l3"><a href="#13-3-fintech-and-open-banking"><span class="dot must"></span><span>13.3 Fintech and open banking</span></a></li><li class="l3"><a href="#13-4-central-bank-digital-currency"><span class="dot must"></span><span>13.4 Central bank digital currency</span></a></li><li class="l3"><a href="#13-5-more-practice-banking-technology"><span class="dot must"></span><span>13.5 More practice: banking technology</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg14" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#14-written-exam-toolkit-for-ict-in-banking"><span class="dot must"></span><span>14. Written Exam Toolkit for ICT in Banking</span></a></div><ol class="sub" id="tg14" hidden><li class="l3"><a href="#14-1-what-to-expect"><span class="dot must"></span><span>14.1 What to Expect</span></a></li><li class="l3"><a href="#14-2-how-to-write-a-banking-technology-answer"><span class="dot must"></span><span>14.2 How to Write a Banking-Technology Answer</span></a></li><li class="l3"><a href="#14-3-diagrams-to-practise"><span class="dot must"></span><span>14.3 Diagrams to Practise</span></a></li><li class="l3"><a href="#14-4-facts-to-remember"><span class="dot must"></span><span>14.4 Facts to Remember</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#sources-and-further-reading"><span class="dot" style="background:transparent"></span><span>Sources and Further Reading</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg16" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#mcq-practice"><span class="dot" style="background:transparent"></span><span>MCQ practice (30)</span></a></div><ol class="sub" id="tg16" hidden><li class="l3"><a href="#mcq-core-banking-channels"><span class="dot" style="background:transparent"></span><span>Core banking &amp; channels</span></a></li><li class="l3"><a href="#mcq-cards"><span class="dot" style="background:transparent"></span><span>Cards</span></a></li><li class="l3"><a href="#mcq-card-security"><span class="dot" style="background:transparent"></span><span>Card security</span></a></li><li class="l3"><a href="#mcq-payment-systems"><span class="dot" style="background:transparent"></span><span>Payment systems</span></a></li><li class="l3"><a href="#mcq-messaging-digital-banking"><span class="dot" style="background:transparent"></span><span>Messaging &amp; digital banking</span></a></li><li class="l3"><a href="#mcq-dc-dr-governance"><span class="dot" style="background:transparent"></span><span>DC, DR &amp; governance</span></a></li></ol></li></ol>
+    <ol><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#1-core-banking-system"><span class="dot must"></span><span>1. Core Banking System</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#2-delivery-channels"><span class="dot must"></span><span>2. Delivery Channels</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#3-cards"><span class="dot must"></span><span>3. Cards</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg4" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#4-payment-and-settlement-systems-in-bangladesh"><span class="dot must"></span><span>4. Payment and Settlement Systems in Bangladesh</span></a></div><ol class="sub" id="tg4" hidden><li class="l3"><a href="#4-1-key-facts-and-numbers"><span class="dot must"></span><span>4.1 Key facts and numbers</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#5-messaging-standards-swift-iso-20022-iso-8583"><span class="dot imp"></span><span>5. Messaging Standards: SWIFT, ISO 20022, ISO 8583</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#6-digital-banking-and-fintech"><span class="dot imp"></span><span>6. Digital Banking and Fintech</span></a></div></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#7-data-centre-disaster-recovery-and-it-governance"><span class="dot imp"></span><span>7. Data Centre, Disaster Recovery and IT Governance</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg8" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#8-payment-systems-in-depth"><span class="dot must"></span><span>8. Payment Systems in Depth</span></a></div><ol class="sub" id="tg8" hidden><li class="l3"><a href="#8-1-what-a-payment-system-is"><span class="dot must"></span><span>8.1 What a payment system is</span></a></li><li class="l3"><a href="#8-2-gross-vs-net-settlement"><span class="dot must"></span><span>8.2 Gross vs net settlement</span></a></li><li class="l3"><a href="#8-3-how-a-card-payment-flows"><span class="dot must"></span><span>8.3 How a card payment flows</span></a></li><li class="l3"><a href="#8-4-instant-payments-and-interoperability"><span class="dot must"></span><span>8.4 Instant payments and interoperability</span></a></li><li class="l3"><a href="#8-5-cross-border-payments"><span class="dot imp"></span><span>8.5 Cross-border payments</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg9" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#9-fintech-and-open-banking"><span class="dot must"></span><span>9. Fintech and Open Banking</span></a></div><ol class="sub" id="tg9" hidden><li class="l3"><a href="#9-1-what-fintech-is"><span class="dot must"></span><span>9.1 What fintech is</span></a></li><li class="l3"><a href="#9-2-banks-and-fintechs"><span class="dot imp"></span><span>9.2 Banks and fintechs</span></a></li><li class="l3"><a href="#9-3-open-banking-and-apis"><span class="dot must"></span><span>9.3 Open banking and APIs</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#10-fintech-regulation-and-risk"><span class="dot imp"></span><span>10. Fintech Regulation and Risk</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg11" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#11-central-bank-digital-currency-cbdc"><span class="dot must"></span><span>11. Central Bank Digital Currency (CBDC)</span></a></div><ol class="sub" id="tg11" hidden><li class="l3"><a href="#11-1-definition"><span class="dot must"></span><span>11.1 Definition</span></a></li><li class="l3"><a href="#11-2-types-and-designs"><span class="dot must"></span><span>11.2 Types and designs</span></a></li><li class="l3"><a href="#11-3-why-central-banks-consider-cbdc"><span class="dot must"></span><span>11.3 Why central banks consider CBDC</span></a></li><li class="l3"><a href="#11-4-risks-and-challenges"><span class="dot must"></span><span>11.4 Risks and challenges</span></a></li><li class="l3"><a href="#11-5-cbdc-around-the-world"><span class="dot must"></span><span>11.5 CBDC around the world</span></a></li><li class="l3"><a href="#11-6-bangladesh-and-cbdc"><span class="dot must"></span><span>11.6 Bangladesh and CBDC</span></a></li><li class="l3"><a href="#11-7-cbdc-vs-other-digital-money"><span class="dot must"></span><span>11.7 CBDC vs other digital money</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#12-quick-revision"><span class="dot must"></span><span>12. Quick Revision</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg13" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#13-practice-written-questions-with-model-answers"><span class="dot must"></span><span>13. Practice Written Questions with Model Answers</span></a></div><ol class="sub" id="tg13" hidden><li class="l3"><a href="#13-1-from-real-papers"><span class="dot must"></span><span>13.1 From real papers</span></a></li><li class="l3"><a href="#13-2-payment-systems"><span class="dot must"></span><span>13.2 Payment systems</span></a></li><li class="l3"><a href="#13-3-fintech-and-open-banking"><span class="dot must"></span><span>13.3 Fintech and open banking</span></a></li><li class="l3"><a href="#13-4-central-bank-digital-currency"><span class="dot must"></span><span>13.4 Central bank digital currency</span></a></li><li class="l3"><a href="#13-5-more-practice-banking-technology"><span class="dot must"></span><span>13.5 More practice: banking technology</span></a></li><li class="l3"><a href="#13-6-more-practice-scenarios-and-numericals-on-payments-fint"><span class="dot must"></span><span>13.6 More practice: scenarios and numericals on payments, fintech and CBDC</span></a></li></ol></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg14" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#14-written-exam-toolkit-for-ict-in-banking"><span class="dot must"></span><span>14. Written Exam Toolkit for ICT in Banking</span></a></div><ol class="sub" id="tg14" hidden><li class="l3"><a href="#14-1-what-to-expect"><span class="dot must"></span><span>14.1 What to Expect</span></a></li><li class="l3"><a href="#14-2-how-to-write-a-banking-technology-answer"><span class="dot must"></span><span>14.2 How to Write a Banking-Technology Answer</span></a></li><li class="l3"><a href="#14-3-diagrams-to-practise"><span class="dot must"></span><span>14.3 Diagrams to Practise</span></a></li><li class="l3"><a href="#14-4-facts-to-remember"><span class="dot must"></span><span>14.4 Facts to Remember</span></a></li></ol></li><li class="l2 grp"><div class="gh"><span class="tw-gap"></span><a href="#sources-and-further-reading"><span class="dot" style="background:transparent"></span><span>Sources and Further Reading</span></a></div></li><li class="l2 grp"><div class="gh"><button class="tw" aria-expanded="false" aria-controls="tg16" aria-label="Show sub-topics"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.8 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><a href="#mcq-practice"><span class="dot" style="background:transparent"></span><span>MCQ practice (30)</span></a></div><ol class="sub" id="tg16" hidden><li class="l3"><a href="#mcq-core-banking-channels"><span class="dot" style="background:transparent"></span><span>Core banking &amp; channels</span></a></li><li class="l3"><a href="#mcq-cards"><span class="dot" style="background:transparent"></span><span>Cards</span></a></li><li class="l3"><a href="#mcq-card-security"><span class="dot" style="background:transparent"></span><span>Card security</span></a></li><li class="l3"><a href="#mcq-payment-systems"><span class="dot" style="background:transparent"></span><span>Payment systems</span></a></li><li class="l3"><a href="#mcq-messaging-digital-banking"><span class="dot" style="background:transparent"></span><span>Messaging &amp; digital banking</span></a></li><li class="l3"><a href="#mcq-dc-dr-governance"><span class="dot" style="background:transparent"></span><span>DC, DR &amp; governance</span></a></li></ol></li></ol>
   </nav>
   <main class="prose" id="main">
     <div class="hero">
       <div class="eyebrow">Bangladesh Bank AD (ICT) · Study book</div>
       <h1>ICT in Banking</h1>
-      <div class="stats"><span><b>42</b> sections</span><span><b>33</b> ★★★ Must-know</span><span><b>6</b> ★★ Important</span><span><b>0</b> ★ Optional</span><span>about <b>65</b> min to read</span></div>
+      <div class="stats"><span><b>43</b> sections</span><span><b>34</b> ★★★ Must-know</span><span><b>6</b> ★★ Important</span><span><b>0</b> ★ Optional</span><span>about <b>80</b> min to read</span></div>
       <div class="resume" id="resume"><span id="resume-text"></span><button class="btn" id="resume-go">Continue</button></div>
       <p class="filter-note" id="filter-note" hidden></p>
       <p class="done-chip" id="done-chip" hidden>✓ You marked this chapter as completed</p>
@@ -2454,6 +2461,420 @@ class ODAccount extends BankAccount {
 <p><strong>Segregation of duties:</strong> conflicting tasks are given to <strong>different people</strong>. Examples: a developer cannot move code into production; a system administrator cannot approve transactions; the person who handles cash does not reconcile the accounts. Together with the <strong>audit trail</strong>, these controls prevent and detect fraud.</p>
 </details>
 
+</section>
+<section class="sec" data-id="13-6-more-practice-scenarios-and-numericals-on-payments-fint" data-rank="3"><h3 id="13-6-more-practice-scenarios-and-numericals-on-payments-fint" data-label="13.6 More practice: scenarios and numericals on payments, fintech and CBDC">13.6 More practice: scenarios and numericals on payments, fintech and CBDC <span class="badge must">★★★ Must-know</span></h3><p><em>Written for this book, because the syllabus names these topics but few real questions exist yet.</em></p>
+<p><span class="badge must">★★★ Must-know</span> <strong>Q27. (Scenario) Which payment system would you use for each of these, and why? (a) Tk 12 lakh for machinery that must arrive within the hour; (b) salaries of 2,000 staff with accounts at many banks; (c) Tk 15,000 to a friend&#39;s account at another bank at 11 p.m.; (d) Tk 120 at a tea stall; (e) a supplier who accepts only a cheque, for Tk 8 lakh; (f) USD 50,000 to a supplier in China. (6 marks)</strong></p>
+<details class="ans"><summary>Show answer</summary>
+
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Payment</th>
+<th>System</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>(a) Tk 12 lakh, urgent</td>
+<td><strong>BD-RTGS</strong></td>
+<td>Tk 1 lakh or more; settled one by one at once, and final</td>
+</tr>
+<tr>
+<td>(b) 2,000 salaries</td>
+<td><strong>BEFTN</strong></td>
+<td>One file carries many credits; cheap; a few hours&#39; delay doesn&#39;t matter</td>
+</tr>
+<tr>
+<td>(c) Tk 15,000 at night</td>
+<td><strong>NPSB</strong> (IBFT)</td>
+<td>Real-time transfer between banks from the app, at any hour</td>
+</tr>
+<tr>
+<td>(d) Tk 120 at a tea stall</td>
+<td><strong>Bangla QR</strong></td>
+<td>One QR code works with any bank or MFS app; the shop needs no card machine</td>
+</tr>
+<tr>
+<td>(e) Cheque of Tk 8 lakh</td>
+<td><strong>BACPS</strong>, high-value session</td>
+<td>Cheques of Tk 5 lakh or more settle the same day (T+0)</td>
+</tr>
+<tr>
+<td>(f) USD 50,000 abroad</td>
+<td><strong>SWIFT</strong> message through correspondent banks</td>
+<td>SWIFT carries the instruction; the money moves through nostro accounts, under foreign-exchange rules</td>
+</tr>
+</tbody></table></div>
+<p><strong>Three questions choose the system:</strong> How large? How urgent? One payment or many?</p>
+</details>
+
+<p><span class="badge must">★★★ Must-know</span> <strong>Q28. (Scenario) A customer taps &quot;Pay&quot; once. The app times out, and the customer taps again. How does a payment system avoid charging twice? Explain the idempotency key, reversal and reconciliation. (6 marks)</strong></p>
+<details class="ans"><summary>Show answer</summary>
+
+<p><strong>The problem:</strong> a time-out doesn&#39;t say that the payment failed. Perhaps the request was lost, or perhaps the payment succeeded and only the reply was lost.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>What was lost</th>
+<th>Did money move?</th>
+<th>Right action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The request</td>
+<td>No</td>
+<td>Send it again</td>
+</tr>
+<tr>
+<td>The reply</td>
+<td>Yes</td>
+<td>Send it again, but the server must <strong>not</strong> pay twice</td>
+</tr>
+<tr>
+<td>The answer of the payee&#39;s bank</td>
+<td>Payer was debited, payee not credited</td>
+<td><strong>Reversal</strong></td>
+</tr>
+</tbody></table></div>
+<p><strong>1. Idempotency key.</strong> The app makes one unique reference for each <em>payment</em>, not for each tap, and sends the same reference with every retry. The database allows it only once:</p>
+<pre><code class="language-sql">CREATE TABLE payment (
+    ref_no   CHAR(36)      PRIMARY KEY,                  -- made by the app; same for every retry
+    from_acc VARCHAR(20)   NOT NULL,
+    to_acc   VARCHAR(20)   NOT NULL,
+    amount   DECIMAL(14,2) NOT NULL CHECK (amount &gt; 0),
+    status   VARCHAR(10)   NOT NULL                      -- PENDING, SUCCESS, FAILED, REVERSED
+);
+</code></pre>
+<p>If the reference is already there, the server returns the first result and moves no money. <strong>Idempotent</strong> means that doing it twice has the same effect as doing it once.</p>
+<p><strong>2. Status enquiry.</strong> After a time-out the app first asks, &quot;What happened to reference X?&quot;</p>
+<p><strong>3. Reversal.</strong> If the payer was debited but the payee was not credited, the switch sends a reversal and the money goes back. The same happens when an ATM debits an account but gives no cash.</p>
+<p><strong>4. Reconciliation.</strong> At the end of the day both sides compare their lists by reference number. A payment that is on only one list is investigated and corrected.</p>
+<p><strong>On the screen:</strong> switch the button off after the first tap, show &quot;Processing&quot;, and send an SMS with the final result.</p>
+</details>
+
+<p><span class="badge imp">★★ Important</span> <strong>Q29. Compare ISO 8583 and ISO 20022. (4 marks)</strong></p>
+<details class="ans"><summary>Show answer</summary>
+
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Point</th>
+<th>ISO 8583</th>
+<th>ISO 20022</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Used for</td>
+<td>Card messages: ATM and POS</td>
+<td>All kinds of payments: RTGS, SWIFT cross-border, instant payments</td>
+</tr>
+<tr>
+<td>Format</td>
+<td>Message type + bitmap (shows which fields are present) + short fields</td>
+<td>XML with named fields</td>
+</tr>
+<tr>
+<td>Example</td>
+<td>0200 financial request, 0210 its reply, 0400 reversal</td>
+<td>pacs.008 customer credit transfer</td>
+</tr>
+<tr>
+<td>Strength</td>
+<td>Very small and fast</td>
+<td>Rich data: full names, addresses, purpose, invoice details</td>
+</tr>
+<tr>
+<td>Weakness</td>
+<td>Little room for extra information</td>
+<td>Larger messages</td>
+</tr>
+</tbody></table></div>
+<p><strong>Why banks move to ISO 20022:</strong> structured names and addresses make sanctions and money-laundering checks more accurate, and more payments can be processed without staff.</p>
+</details>
+
+<p><span class="badge must">★★★ Must-know</span> <strong>Q30. What is a digital bank? Compare it with a traditional bank&#39;s internet banking, MFS and agent banking. What does it need to run safely? (8 marks)</strong></p>
+<details class="ans"><summary>Show answer</summary>
+
+<p>A <strong>digital bank</strong> (neobank) is a bank with <strong>no branches</strong>: the customer opens the account and does everything in an app. Bangladesh Bank issued its digital-bank guidelines in <strong>2023</strong>.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Point</th>
+<th>Digital bank</th>
+<th>Internet banking</th>
+<th>MFS</th>
+<th>Agent banking</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>What it is</td>
+<td>A separate bank</td>
+<td>An extra channel of a normal bank</td>
+<td>A mobile-money service</td>
+<td>A bank&#39;s service at an agent&#39;s shop</td>
+</tr>
+<tr>
+<td>Branches</td>
+<td>None</td>
+<td>Yes</td>
+<td>None; agents</td>
+<td>Agents</td>
+</tr>
+<tr>
+<td>Customer&#39;s money is</td>
+<td>A bank deposit</td>
+<td>A bank deposit</td>
+<td>E-money, backed by a trust account in a bank</td>
+<td>A bank deposit</td>
+</tr>
+<tr>
+<td>Main use</td>
+<td>Savings, small loans, payments</td>
+<td>All banking services</td>
+<td>Transfers, cash-in and cash-out, bills</td>
+<td>Deposits, withdrawals, remittances in villages</td>
+</tr>
+<tr>
+<td>Needs a smartphone?</td>
+<td>Yes</td>
+<td>Phone or computer</td>
+<td>No, a simple phone works</td>
+<td>No</td>
+</tr>
+</tbody></table></div>
+<p><strong>What a digital bank needs</strong></p>
+<ol>
+<li><strong>Reliable IT:</strong> core banking, a data centre and a DR site, enough capacity for busy days. If the app is down, the whole bank is closed.</li>
+<li><strong>Strong opening checks:</strong> e-KYC with NID verification and a liveness test, so that fake accounts aren&#39;t opened.</li>
+<li><strong>Strong login:</strong> device binding and MFA.</li>
+<li><strong>24×7 monitoring</strong> of fraud and money laundering.</li>
+<li><strong>Secure APIs</strong> to NPSB, MFS and card networks.</li>
+<li><strong>People to talk to:</strong> a call centre and a clear complaint process, because there is no branch.</li>
+<li><strong>Cash access</strong> through other banks&#39; ATMs or agents.</li>
+</ol>
+<p><strong>Benefits:</strong> lower cost, 24×7 service, wider reach. <strong>Risks:</strong> cyber attack, dependence on technology vendors, and customers who can&#39;t use a smartphone are left out.</p>
+</details>
+
+<p><span class="badge must">★★★ Must-know</span> <strong>Q31. (Numerical) An app gives a loan of Tk 10,000 for 3 months at 9 % a year on the reducing balance, and takes a processing fee of Tk 100 at the start. (a) Find the equal monthly instalment. (b) Show the repayment table. (c) What is the real yearly cost? (d) How can the app judge a customer who has no credit history, and what are the dangers? (8 marks)</strong></p>
+<details class="ans"><summary>Show answer</summary>
+
+<p><strong>(a)</strong> Monthly rate r = 9 % ÷ 12 = 0.75 % = 0.0075, and (1.0075)³ = 1.022669.</p>
+<figure class="mathblock"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">EMI</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.363em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.5904em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0.022669</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">10000</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.0075</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1.022669</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">Tk </span></span><span class="mord">3</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">383.46</span></span></span></span></span></figure>
+<p><strong>(b)</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Month</th>
+<th>Opening balance</th>
+<th>Interest (0.75 %)</th>
+<th>Principal paid</th>
+<th>Closing balance</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>10,000.00</td>
+<td>75.00</td>
+<td>3,308.46</td>
+<td>6,691.54</td>
+</tr>
+<tr>
+<td>2</td>
+<td>6,691.54</td>
+<td>50.19</td>
+<td>3,333.27</td>
+<td>3,358.27</td>
+</tr>
+<tr>
+<td>3</td>
+<td>3,358.27</td>
+<td>25.19</td>
+<td>3,358.27</td>
+<td>0.00</td>
+</tr>
+</tbody></table></div>
+<p>Total interest = 3 × 3,383.46 − 10,000 ≈ <strong>Tk 150</strong>.</p>
+<p><strong>(c)</strong> With the fee, the customer pays 150 + 100 = <strong>Tk 250</strong> to borrow.</p>
+<ul>
+<li>The average balance over the 3 months is about (10,000 + 6,692 + 3,358) ÷ 3 = Tk 6,683.</li>
+<li>The fee alone is 100 ÷ 6,683 = 1.5 % for 3 months, which is about 6 % a year.</li>
+<li><strong>Real cost ≈ 9 % + 6 % = 15 % a year.</strong> (An exact calculation gives 15.1 %.)</li>
+</ul>
+<p>A small fee on a short loan is expensive. So the app should show the <strong>total cost in taka</strong> before the customer agrees.</p>
+<p><strong>(d) Other data for scoring:</strong> MFS transactions, mobile top-ups, electricity bills paid on time, a shop&#39;s sales, regular remittances.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Danger</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Privacy: the app reads more than it needs</td>
+<td>Clear consent; collect only necessary data</td>
+</tr>
+<tr>
+<td>Bias against some groups</td>
+<td>Test the model for fairness</td>
+</tr>
+<tr>
+<td>The customer doesn&#39;t know why a loan was refused</td>
+<td>Explainable model; review by a person on request</td>
+</tr>
+<tr>
+<td>Too many loans at once</td>
+<td>Check the credit bureau (CIB); limit the number of loans</td>
+</tr>
+</tbody></table></div>
+</details>
+
+<p><span class="badge imp">★★ Important</span> <strong>Q32. Explain P2P lending, crowdfunding, BNPL and embedded finance, with one example and one risk for each. (4 marks)</strong></p>
+<details class="ans"><summary>Show answer</summary>
+
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>How it works</th>
+<th>Example</th>
+<th>Main risk</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>P2P lending</strong></td>
+<td>A platform connects people who want to lend with people who want to borrow, and earns a fee</td>
+<td>Prosper (USA)</td>
+<td>The borrower doesn&#39;t repay; the lender has no deposit insurance</td>
+</tr>
+<tr>
+<td><strong>Crowdfunding</strong></td>
+<td>Many people each give a small amount to one project, as a gift, for a reward or for shares</td>
+<td>Kickstarter</td>
+<td>The project fails or is a fraud</td>
+</tr>
+<tr>
+<td><strong>BNPL</strong> (buy now, pay later)</td>
+<td>The shop is paid at once; the customer pays in instalments, often without interest</td>
+<td>Klarna</td>
+<td>People buy more than they can repay; late fees</td>
+</tr>
+<tr>
+<td><strong>Embedded finance</strong></td>
+<td>A financial service inside an app that isn&#39;t a bank</td>
+<td>Paying or borrowing inside a ride-sharing or shopping app</td>
+<td>It is unclear who is responsible when something goes wrong</td>
+</tr>
+</tbody></table></div>
+</details>
+
+<p><span class="badge must">★★★ Must-know</span> <strong>Q33. (Scenario) A start-up wants to launch a wallet app in Bangladesh for transfers and QR payments. You are the reviewing officer at Bangladesh Bank. (a) What would you check before approval? (b) The app has issued e-money of Tk 40 crore, but its trust account holds Tk 38.5 crore. What does this mean? (8 marks)</strong></p>
+<details class="ans"><summary>Show answer</summary>
+
+<p><strong>(a) Checklist</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Licence</strong></td>
+<td>A wallet needs a <strong>PSP</strong> licence under the Payment and Settlement Systems Act, 2024. (A payment gateway or switch would need a <strong>PSO</strong> licence.) A new idea can first be tested in the <strong>regulatory sandbox</strong> run by the RFFO</td>
+</tr>
+<tr>
+<td><strong>Customers&#39; money</strong></td>
+<td>Kept in a <strong>trust cum settlement account</strong> in a scheduled bank, separate from the company&#39;s own money</td>
+</tr>
+<tr>
+<td><strong>Knowing the customer</strong></td>
+<td>e-KYC under the BFIU&#39;s guidelines; limits for accounts with little information</td>
+</tr>
+<tr>
+<td><strong>Money laundering</strong></td>
+<td>Transaction monitoring, screening, reports of suspicious transactions</td>
+</tr>
+<tr>
+<td><strong>Security</strong></td>
+<td>Follows the ICT Security Guideline: VAPT before launch, MFA and device binding, encryption, audit log</td>
+</tr>
+<tr>
+<td><strong>Continuity</strong></td>
+<td>DR site with tested RTO and RPO; a plan for vendor or cloud failure</td>
+</tr>
+<tr>
+<td><strong>Interoperability</strong></td>
+<td>Supports Bangla QR and connects through NPSB, so that customers aren&#39;t locked in</td>
+</tr>
+<tr>
+<td><strong>Customer protection</strong></td>
+<td>Clear fees, a complaint desk with time limits, refund rules, support in Bangla</td>
+</tr>
+</tbody></table></div>
+<p><strong>(b)</strong> Every Tk 1 of e-money must be covered by Tk 1 in the trust account. Here 40 − 38.5 = <strong>Tk 1.5 crore is not covered</strong>. If all customers cashed out, the last ones would not be paid. Either the company created e-money without receiving cash, or it used customers&#39; money.</p>
+<p><strong>Action:</strong> the company must put in Tk 1.5 crore at once and stop issuing new e-money. Bangladesh Bank should inspect the accounts, and require a <strong>daily reconciliation</strong> of e-money with the trust account.</p>
+</details>
+
+<p><span class="badge must">★★★ Must-know</span> <strong>Q34. (Numerical) A digital taka has 4 crore users who make 3 payments a day on average. (a) Find the average and the peak load in transactions per second, if the peak is 5 times the average. (b) Each payment record is 1 KB. How much storage is needed for one year with 3 copies? (c) Each person may hold at most Tk 20,000. How much money could leave the banks? What share is it if bank deposits are Tk 20 lakh crore? (d) What do the results say about the design? (8 marks)</strong></p>
+<details class="ans"><summary>Show answer</summary>
+
+<p><strong>(a)</strong> Payments a day = 4 crore × 3 = 12 crore = 120,000,000.<br>Average = 120,000,000 ÷ 86,400 = <strong>1,389 TPS</strong>.<br>Peak = 5 × 1,389 = <strong>6,944 TPS</strong>.</p>
+<p><strong>(b)</strong> One day: 120,000,000 × 1 KB = 120 GB.<br>One year: 120 × 365 = 43,800 GB = 43.8 TB.<br>Three copies: 3 × 43.8 = <strong>131.4 TB</strong>.</p>
+<p><strong>(c)</strong> 4 crore × Tk 20,000 = <strong>Tk 80,000 crore</strong> = 0.8 lakh crore.<br>Share = 0.8 ÷ 20 = <strong>4 %</strong> of deposits.</p>
+<p><strong>(d) What it means</strong></p>
+<ul>
+<li>A public blockchain like Bitcoin (about 7 TPS) can&#39;t carry this load. A central database or a private ledger run by known members can.</li>
+<li>The system must grow by adding servers, and must be tested above 7,000 TPS before Eid and salary days.</li>
+<li>The <strong>holding limit</strong> protects banks. Without it, far more than 4 % could leave in a crisis (a digital bank run).</li>
+<li>A national system needs at least two active data centres.</li>
+</ul>
+</details>
+
+<p><span class="badge must">★★★ Must-know</span> <strong>Q35. How can a digital taka be paid when both phones are offline? How is double spending stopped? (6 marks)</strong></p>
+<details class="ans"><summary>Show answer</summary>
+
+<p><strong>Online,</strong> the central ledger checks the balance at every payment, so the same money can&#39;t be spent twice. <strong>Offline,</strong> nobody can ask the ledger, so the check must be done by a <strong>secure element</strong>: a tamper-resistant chip in the phone, SIM or card.</p>
+<figure class="dg"><div class="dg-box"><svg
+ viewBox="0.00 0.00 257.01 293.60" xmlns="http://www.w3.org/2000/svg" width="308" role="img" aria-label="An offline payment: the money moves from chip to chip, and the ledger checks everything when a phone is online again" style="width:100%;max-width:308px"><g id="de0015d12-graph0" transform="scale(1 1) rotate(0) translate(10.8 282.8)"><g id="de0015d12-node1"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M223.41,-272C223.41,-272 12,-272 12,-272 6,-272 0,-266 0,-260 0,-260 0,-248 0,-248 0,-242 6,-236 12,-236 12,-236 223.41,-236 223.41,-236 229.41,-236 235.41,-242 235.41,-248 235.41,-248 235.41,-260 235.41,-260 235.41,-266 229.41,-272 223.41,-272"/><text text-anchor="middle" x="117.7" y="-255.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">1. Online: load Tk 1,000 into the phone&#39;s chip</text><text text-anchor="middle" x="117.7" y="-243.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">(online balance falls by Tk 1,000)</text></g><g id="de0015d12-node2"><path fill="#060606" stroke="#010101" stroke-width="1.1" d="M217.31,-213C217.31,-213 18.1,-213 18.1,-213 12.1,-213 6.1,-207 6.1,-201 6.1,-201 6.1,-189 6.1,-189 6.1,-183 12.1,-177 18.1,-177 18.1,-177 217.31,-177 217.31,-177 223.31,-177 229.31,-183 229.31,-189 229.31,-189 229.31,-201 229.31,-201 229.31,-207 223.31,-213 217.31,-213"/><text text-anchor="middle" x="117.7" y="-196.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">2. Offline: phones touch (NFC);</text><text text-anchor="middle" x="117.7" y="-184.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">payer enters a PIN</text></g><g id="de0015d12-edge1"><path fill="none" stroke="#010101" stroke-width="1.1" d="M117.7,-235.59C117.7,-231.28 117.7,-226.57 117.7,-221.95"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="120.16,-221.97 117.71,-214.97 115.26,-221.97 120.16,-221.97"/></g><g id="de0015d12-node3"><path fill="#060606" stroke="#010101" stroke-width="1.1" d="M217.31,-154C217.31,-154 18.1,-154 18.1,-154 12.1,-154 6.1,-148 6.1,-142 6.1,-142 6.1,-130 6.1,-130 6.1,-124 12.1,-118 18.1,-118 18.1,-118 217.31,-118 217.31,-118 223.31,-118 229.31,-124 229.31,-130 229.31,-130 229.31,-142 229.31,-142 229.31,-148 223.31,-154 217.31,-154"/><text text-anchor="middle" x="117.7" y="-137.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">3. Payer&#39;s chip subtracts Tk 200</text><text text-anchor="middle" x="117.7" y="-125.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">and signs the payment</text></g><g id="de0015d12-edge2"><path fill="none" stroke="#010101" stroke-width="1.1" d="M117.7,-176.59C117.7,-172.28 117.7,-167.57 117.7,-162.95"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="120.16,-162.97 117.71,-155.97 115.26,-162.97 120.16,-162.97"/></g><g id="de0015d12-node4"><path fill="#060606" stroke="#010101" stroke-width="1.1" d="M217.31,-95C217.31,-95 18.1,-95 18.1,-95 12.1,-95 6.1,-89 6.1,-83 6.1,-83 6.1,-71 6.1,-71 6.1,-65 12.1,-59 18.1,-59 18.1,-59 217.31,-59 217.31,-59 223.31,-59 229.31,-65 229.31,-71 229.31,-71 229.31,-83 229.31,-83 229.31,-89 223.31,-95 217.31,-95"/><text text-anchor="middle" x="117.7" y="-78.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">4. Payee&#39;s chip checks the signature</text><text text-anchor="middle" x="117.7" y="-66.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">and adds Tk 200</text></g><g id="de0015d12-edge3"><path fill="none" stroke="#010101" stroke-width="1.1" d="M117.7,-117.59C117.7,-113.28 117.7,-108.57 117.7,-103.95"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="120.16,-103.97 117.71,-96.97 115.26,-103.97 120.16,-103.97"/></g><g id="de0015d12-node5"><path fill="#050505" stroke="#030303" stroke-width="1.1" d="M217.31,-36C217.31,-36 18.1,-36 18.1,-36 12.1,-36 6.1,-30 6.1,-24 6.1,-24 6.1,-12 6.1,-12 6.1,-6 12.1,0 18.1,0 18.1,0 217.31,0 217.31,0 223.31,0 229.31,-6 229.31,-12 229.31,-12 229.31,-24 229.31,-24 229.31,-30 223.31,-36 217.31,-36"/><text text-anchor="middle" x="117.7" y="-19.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">5. Online again: the ledger checks</text><text text-anchor="middle" x="117.7" y="-7.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#010101">payment number and signature</text></g><g id="de0015d12-edge4"><path fill="none" stroke="#010101" stroke-width="1.1" d="M117.7,-58.59C117.7,-54.28 117.7,-49.57 117.7,-44.95"/><polygon fill="#010101" stroke="#010101" stroke-width="1.1" points="120.16,-44.97 117.71,-37.97 115.26,-44.97 120.16,-44.97"/></g></g></svg>
+</div><div class="dg-hint">Tap the diagram to enlarge</div><figcaption>An offline payment: the money moves from chip to chip, and the ledger checks everything when a phone is online again</figcaption></figure>
+<p><strong>How double spending is stopped</strong></p>
+<ol>
+<li><strong>Before it happens:</strong> the balance is kept inside the chip, not in the app. Copying the app or restoring an old backup doesn&#39;t bring the money back.</li>
+<li><strong>A counter that only goes up</strong> gives every payment its own number, and the chip <strong>signs</strong> it with its private key.</li>
+<li><strong>After it happens:</strong> two payments with the same number show which device cheated. It is blocked, and its owner is known.</li>
+<li><strong>Limits keep any loss small:</strong> for example at most Tk 5,000 offline, and a limited number of payments before the phone must go online.</li>
+</ol>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>Offline payment</th>
+<th>Online payment</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Works without a network</td>
+<td><strong>Yes</strong> (villages, disasters, power cuts)</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Privacy</td>
+<td>More, like cash</td>
+<td>Less</td>
+</tr>
+<tr>
+<td>Double spending</td>
+<td>Made difficult, and found later</td>
+<td>Impossible</td>
+</tr>
+<tr>
+<td>If the phone is lost</td>
+<td>The money in the chip may be lost, like cash</td>
+<td>The balance is safe in the ledger</td>
+</tr>
+</tbody></table></div>
+</details>
+
 <hr>
 </section>
 <section class="sec" data-id="14-written-exam-toolkit-for-ict-in-banking" data-rank="3"><h2 id="14-written-exam-toolkit-for-ict-in-banking" data-label="14. Written Exam Toolkit for ICT in Banking">14. Written Exam Toolkit for ICT in Banking <span class="badge must">★★★ Must-know</span></h2></section>
@@ -2473,16 +2894,24 @@ class ODAccount extends BankAccount {
 <td>Q13–Q15</td>
 </tr>
 <tr>
-<td>Payment systems of Bangladesh; RTGS vs DNS with netting</td>
-<td>Q5, Q7</td>
+<td>CBDC technology: capacity, offline payments, double spending</td>
+<td>Q34, Q35</td>
+</tr>
+<tr>
+<td>Payment systems of Bangladesh; choosing the right one; RTGS vs DNS with netting</td>
+<td>Q5, Q7, Q27</td>
+</tr>
+<tr>
+<td>Failed and repeated payments; message standards</td>
+<td>Q28, Q29</td>
 </tr>
 <tr>
 <td>Card payment flow, card security</td>
 <td>Q6, Q20</td>
 </tr>
 <tr>
-<td>Fintech, open banking, sandbox</td>
-<td>Q10–Q12</td>
+<td>Fintech, open banking, sandbox; digital bank; digital loans; approving a wallet</td>
+<td>Q10–Q12, Q30–Q33</td>
 </tr>
 <tr>
 <td>Mobile banking, MFS, agent banking, e-KYC</td>
@@ -2497,7 +2926,7 @@ class ODAccount extends BankAccount {
 <td>Q18, Q23</td>
 </tr>
 </tbody></table></div>
-<p><strong>If time is short:</strong> Q15 (CBDC in Bangladesh), Q7 (payment systems), Q5 (netting), Q6 (card flow), Q10 (fintech) and Q1 (mobile banking).</p>
+<p><strong>If time is short:</strong> Q15 (CBDC in Bangladesh), Q7 (payment systems), Q27 (choosing a system), Q5 (netting), Q6 (card flow), Q10 (fintech) and Q30 (digital bank).</p>
 </section>
 <section class="sec" data-id="14-2-how-to-write-a-banking-technology-answer" data-rank="3"><h3 id="14-2-how-to-write-a-banking-technology-answer" data-label="14.2 How to Write a Banking-Technology Answer">14.2 How to Write a Banking-Technology Answer <span class="badge must">★★★ Must-know</span></h3><ol>
 <li><strong>Define</strong> the term in one sentence, with its full form.</li>
@@ -2546,6 +2975,10 @@ class ODAccount extends BankAccount {
 <tr>
 <td>DC–DR replication</td>
 <td>Q23</td>
+</tr>
+<tr>
+<td>Offline CBDC payment</td>
+<td>Q35</td>
 </tr>
 </tbody></table></div>
 </section>
